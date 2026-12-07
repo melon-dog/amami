@@ -98,19 +98,23 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
                 <NativeSelect.Indicator />
               </NativeSelect.Root>
 
-              <div className="grid grid-cols-3 gap-3 pbe-5">
+              <div
+                className="
+                  flex flex-wrap gap-3 overflow-y-auto pbe-5 max-block-[50vh]
+                "
+              >
                 {range(mnemonicSize).map(index => {
                   const inputName = `word${index}`;
                   return (
                     <div
                       className="
-                        flex rounded-sm border border-gray-500 bg-gray-800 p-1
-                        text-sm block-9.5
+                        flex flex-1 basis-29.5 rounded-sm border border-gray-500
+                        bg-gray-800 p-1 text-sm block-9.5 min-inline-max
                       "
                       key={index}
                     >
                       <h2 className="
-                        me-1.5 pbs-1.5 text-end text-sm font-semibold
+                        me-1.5 shrink-0 pbs-1.5 text-end text-sm font-semibold
                         text-gray-400 inline-4.75
                       ">
                         {index + 1}
@@ -119,7 +123,11 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
                       <MnemonicAutocomplete
                         inputName={inputName}
                         inputProps={{
-                          className: "block-full border-0 pl-0.5 text-sm",
+                          className: `
+                            block-full flex-auto border-0 text-sm
+                            field-sizing-content inline-auto ps-0.5 pe-1
+                            min-inline-0
+                          `,
                           // eslint-disable-next-line @typescript-eslint/no-misused-promises
                           onPaste: async e => {
                             e.preventDefault();

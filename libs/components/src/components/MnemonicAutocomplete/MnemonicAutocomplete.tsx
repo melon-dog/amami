@@ -1,5 +1,5 @@
 import { type ComponentProps, useState } from "react";
-import { Input, List } from "../../ui";
+import { Input, List, cn } from "../../ui";
 import { wordlists } from "bip39";
 import {
   type FieldValues,
@@ -54,7 +54,7 @@ export const MnemonicAutocomplete = <T extends FieldValues, U extends Path<T>>({
         autoComplete="off"
         data-testid="mnemonic-input"
         onFocus={() => setHidden(false)}
-        placeholder="Type here..."
+        placeholder="Type here"
         {...register(inputName, {
           required: "Required",
           validate,
@@ -62,13 +62,14 @@ export const MnemonicAutocomplete = <T extends FieldValues, U extends Path<T>>({
           onBlur: () => setHidden(true),
         })}
         {...inputProps}
+        className={cn("font-mono", inputProps?.className)}
       />
 
       {showSuggestions && (
         <List.Root data-testid="suggestions" variant="suggestions" {...listProps}>
           {matching.map(word => (
             <List.Item
-              className="z-1 px-1.75 pbs-0.5 text-sm font-semibold"
+              className="z-1 px-1.75 pbs-0.5 font-mono text-sm font-semibold"
 
               key={word}
               data-testid="suggestion"

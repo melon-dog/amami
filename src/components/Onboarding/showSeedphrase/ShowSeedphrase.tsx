@@ -42,22 +42,27 @@ export const ShowSeedphrase = ({
       title="Record Seed Phrase"
     >
       <div className="flex flex-col">
-        <div className="grid grid-cols-3 gap-2 select-none">
+        <div
+          className="
+            flex flex-wrap gap-2 overflow-y-auto select-none max-block-[50vh]
+          "
+        >
           {account.mnemonic.split(" ").map((item, index) => (
             <div
               className="
-                flex rounded-sm border border-gray-500 p-1.5 inline-31.5
+                flex flex-1 basis-31.5 rounded-sm border border-gray-500 p-1.5
+                min-inline-max
               "
               key={index}
             >
               <h2 className="
-                me-2.5 pbs-0.5 text-end text-sm font-semibold text-gray-450
-                inline-4.5
+                me-2.5 shrink-0 pbs-0.5 text-end text-sm font-semibold
+                text-gray-450 inline-4.5
               ">
                 {index + 1}
               </h2>
               <p
-                className="text-sm"
+                className="font-mono text-sm whitespace-nowrap"
                 data-testid={`mnemonic-word-${index}`}
                 style={{ WebkitTextSecurity: isHidden ? "disc" : "none" } as React.CSSProperties}
               >
