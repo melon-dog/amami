@@ -32,6 +32,7 @@ export type DialogRootProps = {
 
 type DialogContextValue = {
   close: () => void;
+  closeOnInteractOutside: boolean;
   open: boolean;
   variant: DisclosureVariant;
 };
@@ -40,6 +41,7 @@ const DialogContext = createContext<DialogContextValue | undefined>(undefined);
 
 const fallbackDialogContext: DialogContextValue = {
   close: () => { },
+  closeOnInteractOutside: true,
   open: false,
   variant: "dialog",
 };
@@ -166,7 +168,7 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
       <div className="contents" ref={setPortalContainer} />
       <PortalContainerContext.Provider value={portalContainer}>
         {open ? (
-          <DialogContext.Provider value={{ close, open, variant }}>
+          <DialogContext.Provider value={{ close, closeOnInteractOutside, open, variant }}>
             {children}
           </DialogContext.Provider>
         ) : null}
@@ -179,7 +181,7 @@ const Backdrop = () => null;
 
 const DialogPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
   function DialogPositioner({ className, onClick, ...props }, ref) {
-    const { close } = useDialogContext();
+    const { close, closeOnInteractOutside } = useDialogContext();
 
     return (
       <div
@@ -189,7 +191,7 @@ const DialogPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"di
         onClick={event => {
           onClick?.(event);
 
-          if (event.target === event.currentTarget) {
+          if (closeOnInteractOutside && event.target === event.currentTarget) {
             close();
           }
         }}
@@ -268,7 +270,7 @@ export const Dialog = {
 
 const DrawerPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
   function DrawerPositioner({ className, onClick, ...props }, ref) {
-    const { close } = useDialogContext();
+    const { close, closeOnInteractOutside } = useDialogContext();
 
     return (
       <div
@@ -277,7 +279,7 @@ const DrawerPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"di
         onClick={event => {
           onClick?.(event);
 
-          if (event.target === event.currentTarget) {
+          if (closeOnInteractOutside && event.target === event.currentTarget) {
             close();
           }
         }}
