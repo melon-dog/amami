@@ -1,0 +1,58 @@
+import { FormLabel } from "../../FormLabel";
+import { type Stake } from "@amami/core";
+import { Dialog } from "@amami/components";
+
+import { FormProvider } from "react-hook-form";
+
+import { AddressTile } from "../../AddressTile/AddressTile";
+import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { TezTile } from "../../AssetTiles/TezTile";
+import { SignButton } from "../SignButton";
+import { SignPageFee } from "../SignPageFee";
+import { SignPageHeader, headerText } from "../SignPageHeader";
+import { type SignPageProps, useSignPageHelpers } from "../utils";
+
+// TODO: test
+export const SignPage = (props: SignPageProps) => {
+  const { mode, operations } = props;
+  const { isLoading, form, signer, onSign, fee } = useSignPageHelpers(operations, mode);
+
+  const { amount: mutezAmount } = operations.operations[0] as Stake;
+
+  return (
+    <FormProvider {...form}>
+      <Dialog.Positioner>
+        <Dialog.Content>
+          <form>
+            <SignPageHeader
+              {...props}
+              operationsType={operations.type}
+              signer={operations.signer}
+            />
+            <Dialog.Body>
+              <FormLabel className="mbs-6">From</FormLabel>
+              <AddressTile address={operations.sender.address} />
+
+              <div className="mbs-3 flex items-center justify-end">
+                <SignPageFee fee={fee} />
+              </div>
+
+              <FormLabel className="mbs-6">Stake amount</FormLabel>
+              <TezTile mutezAmount={mutezAmount} />
+
+              <AdvancedSettingsAccordion />
+            </Dialog.Body>
+            <Dialog.Footer>
+              <SignButton
+                isLoading={isLoading}
+                onSubmit={onSign}
+                signer={signer}
+                text={headerText(operations.type, mode)}
+              />
+            </Dialog.Footer>
+          </form>
+        </Dialog.Content>
+      </Dialog.Positioner>
+    </FormProvider>
+  );
+};

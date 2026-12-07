@@ -1,0 +1,75 @@
+{
+  "compilerOptions": {
+    "target": "ESNext",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "allowSyntheticDefaultImports": true,
+    "strict": true,
+    "forceConsistentCasingInFileNames": true,
+    "noFallthroughCasesInSwitch": true,
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "types": [
+      "vitest/globals",
+      "node"
+    ],
+    "paths": {
+      "@amami/components": [
+        "./libs/components/src/index.ts"
+      ],
+      "@amami/core": [
+        "./libs/core/src/index.ts"
+      ],
+      "@amami/crypto": [
+        "./libs/crypto/src/index.ts"
+      ],
+      "@amami/data-polling": [
+        "./libs/data-polling/src/index.ts"
+      ],
+      "@amami/multisig": [
+        "./libs/multisig/src/index.ts"
+      ],
+      "@amami/social-auth": [
+        "./libs/social-auth/src/index.ts"
+      ],
+      "@amami/state": [
+        "./libs/state/src/index.ts"
+      ],
+      "@amami/tezos": [
+        "./libs/tezos/src/index.ts"
+      ],
+      "@amami/tzkt": [
+        "./libs/tzkt/src/index.ts"
+      ],
+      "@amami/utils": [
+        "./libs/utils/src/index.ts"
+      ],
+      "@amami/test-utils": [
+        "./libs/test-utils/src/index.ts"
+      ],
+      "@amami/*": [
+        "./libs/*/src"
+      ]
+    }
+  },
+  "include": [
+    "src",
+    "libs",
+    "scripts",
+    "public",
+    "test",
+    "web",
+    "vite.config.mts",
+    "global.d.ts"
+  ]
+}

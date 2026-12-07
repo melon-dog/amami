@@ -1,0 +1,330 @@
+import {
+  type ComponentPropsWithoutRef,
+  type MouseEvent,
+  type ReactNode,
+  type SyntheticEvent,
+  createContext,
+  forwardRef,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
+
+import { CloseButton, PortalContainerContext } from "./primitives";
+import { cn } from "./utils";
+
+type DisclosureVariant = "dialog" | "drawer";
+
+export type DialogRootProps = {
+  children?: ReactNode;
+  className?: string;
+  closeOnEscape?: boolean;
+  closeOnInteractOutside?: boolean;
+  modal?: boolean;
+  onOpenChange?: (details: { open: boolean }) => void;
+  open?: boolean;
+  placement?: string;
+  preventScroll?: boolean;
+  size?: string;
+  variant?: DisclosureVariant;
+};
+
+type DialogContextValue = {
+  close: () => void;
+  open: boolean;
+  variant: DisclosureVariant;
+};
+
+const DialogContext = createContext<DialogContextValue | undefined>(undefined);
+
+const fallbackDialogContext: DialogContextValue = {
+  close: () => { },
+  open: false,
+  variant: "dialog",
+};
+
+const useDialogContext = () => useContext(DialogContext) ?? fallbackDialogContext;
+
+export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(function DialogRoot(
+  {
+    children,
+    className,
+    closeOnEscape = true,
+    closeOnInteractOutside = true,
+    modal = true,
+    onOpenChange,
+    open = false,
+    placement = "center",
+    preventScroll = false,
+    variant = "dialog",
+  },
+  ref
+) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
+
+  const setRefs = (node: HTMLDialogElement | null) => {
+    dialogRef.current = node;
+
+    if (typeof ref === "function") {
+      ref(node);
+    } else if (ref) {
+      ref.current = node;
+    }
+  };
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    if (open && !dialog.open) {
+      if (modal === false) {
+        dialog.show();
+      } else {
+        dialog.showModal();
+      }
+
+      if (variant === "drawer") {
+        dialog.focus();
+      }
+    } else if (!open && dialog.open) {
+      dialog.close();
+    }
+  }, [modal, open, variant]);
+
+  useEffect(() => {
+    if (!open || preventScroll === false) {
+      return;
+    }
+
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+
+    return () => {
+      document.body.style.overflow = originalOverflow;
+    };
+  }, [open, preventScroll]);
+
+  const close = () => {
+    const dialog = dialogRef.current;
+
+    if (dialog?.open) {
+      dialog.close();
+    } else {
+      onOpenChange?.({ open: false });
+    }
+  };
+
+  const handleClose = () => {
+    if (open) {
+      onOpenChange?.({ open: false });
+    }
+  };
+
+  const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
+    if (!closeOnEscape) {
+      event.preventDefault();
+    }
+  };
+
+  const handleClick = (event: MouseEvent<HTMLDialogElement>) => {
+    if (event.target === event.currentTarget && closeOnInteractOutside) {
+      close();
+    }
+  };
+
+  return (
+    <dialog
+      className={cn(
+        `
+          fixed z-50 overflow-visible bg-transparent p-0
+          focus:outline-none
+        `,
+        variant === "drawer"
+          ? `
+            inset-y-0 inset-e-0 m-0 block-full inline-full max-block-none
+            max-inline-none
+          `
+          : `
+            inset-0 m-auto block-fit inline-full max-block-[calc(100vh-2rem)]
+            max-inline-[calc(100vw-2rem)]
+          `,
+        className
+      )}
+      aria-modal={modal || undefined}
+      data-placement={placement}
+      onCancel={handleCancel}
+      onClick={handleClick}
+      onClose={handleClose}
+      ref={setRefs}
+      tabIndex={-1}
+    >
+      <div className="contents" ref={setPortalContainer} />
+      <PortalContainerContext.Provider value={portalContainer}>
+        {open ? (
+          <DialogContext.Provider value={{ close, open, variant }}>
+            {children}
+          </DialogContext.Provider>
+        ) : null}
+      </PortalContainerContext.Provider>
+    </dialog>
+  );
+});
+
+const Backdrop = () => null;
+
+const DialogPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function DialogPositioner({ className, onClick, ...props }, ref) {
+    const { close } = useDialogContext();
+
+    return (
+      <div
+        className={cn(`
+          flex items-center justify-center p-4 block-full inline-full
+        `, className)}
+        onClick={event => {
+          onClick?.(event);
+
+          if (event.target === event.currentTarget) {
+            close();
+          }
+        }}
+        ref={ref}
+        {...props}
+      />
+    );
+  }
+);
+
+const DialogContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function DialogContent({ className, ...props }, ref) {
+    const dialogContext = useContext(DialogContext);
+
+    return (
+      <div
+        className={cn(
+          `
+            relative rounded-lg border border-gray-700 bg-gray-900 p-10
+            inline-full max-inline-120.5
+          `,
+          className
+        )}
+        ref={ref}
+        role={dialogContext ? undefined : "dialog"}
+        {...props}
+      />
+    );
+  }
+);
+
+const DialogHeader = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function DialogHeader({ className, ...props }, ref) {
+    return <div className={cn("p-0 text-xl font-semibold", className)} ref={ref} {...props} />;
+  }
+);
+
+const DialogBody = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function DialogBody(
+  { className, ...props },
+  ref
+) {
+  return <div className={cn("p-0", className)} ref={ref} {...props} />;
+});
+
+const DialogFooter = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function DialogFooter({ className, ...props }, ref) {
+    return <div className={cn("pbs-8", className)} ref={ref} {...props} />;
+  }
+);
+
+const DialogCloseTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(
+  function DialogCloseTrigger({ className, ...props }, ref) {
+    const { close } = useDialogContext();
+
+    return (
+      <CloseButton
+        className={cn("absolute inset-e-2.5 inset-bs-2.5", className)}
+        onClick={close}
+        ref={ref}
+        {...props}
+      />
+    );
+  }
+);
+
+export const Dialog = {
+  Root: DialogRoot,
+  Backdrop,
+  Positioner: DialogPositioner,
+  Content: DialogContent,
+  Header: DialogHeader,
+  Body: DialogBody,
+  Footer: DialogFooter,
+  CloseTrigger: DialogCloseTrigger,
+};
+
+const DrawerPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function DrawerPositioner({ className, onClick, ...props }, ref) {
+    const { close } = useDialogContext();
+
+    return (
+      <div
+        className={cn("flex justify-end block-full", className)}
+        ref={ref}
+        onClick={event => {
+          onClick?.(event);
+
+          if (event.target === event.currentTarget) {
+            close();
+          }
+        }}
+        {...props}
+      />
+    );
+  }
+);
+
+const DrawerContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function DrawerContent({ className, ...props }, ref) {
+    const dialogContext = useContext(DialogContext);
+
+    return (
+      <div
+        className={cn(
+          `
+            flex flex-col border-s border-gray-800 bg-gray-900 block-full
+            inline-full max-inline-148.5
+          `,
+          className
+        )}
+        ref={ref}
+        role={dialogContext ? undefined : "dialog"}
+        {...props}
+      />
+    );
+  }
+);
+
+const DrawerBody = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(function DrawerBody(
+  { className, ...props },
+  ref
+) {
+  return (
+    <div
+      className={cn("flex-1 overflow-auto p-[18px_30px_30px_30px]", className)}
+      ref={ref}
+      {...props}
+    />
+  );
+});
+
+export const Drawer = {
+  Root: (props: DialogRootProps) => <DialogRoot variant="drawer" {...props} />,
+  Backdrop,
+  Positioner: DrawerPositioner,
+  Content: DrawerContent,
+  Body: DrawerBody,
+};

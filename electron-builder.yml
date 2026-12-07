@@ -1,0 +1,50 @@
+appId: com.amami.wallet
+productName: Amami
+files:
+  - build/**
+extraResources:
+  - from: "public/security.txt"
+    to: "security.txt"
+directories:
+  buildResources: public
+protocols:
+  name: amami
+  schemes:
+    - amami
+afterPack: scripts/afterPack.js
+publish:
+  provider: github
+mac:
+  identity: null
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+win:
+  icon: icons/512x512.png
+  target: nsis
+linux:
+  artifactName: amami-${version}.${arch}.${ext}
+  icon: icons/
+  target:
+    - deb
+    - rpm
+  executableName: amami
+  category: Finance
+  mimeTypes:
+    - x-scheme-handler/amami
+deb:
+  artifactName: amami_${version}_${arch}.${ext}
+  depends:
+    - libasound2
+    - libnotify4
+    - libxtst6
+    - libnss3
+    - libc6

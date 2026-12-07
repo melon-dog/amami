@@ -1,0 +1,39 @@
+import { useAccountBalance, useAccountDelegate, useGetAccountStakedBalance } from "@amami/state";
+import { type RawPkh, prettyTezAmount } from "@amami/tezos";
+
+import { memo } from "react";
+
+/**
+ * Right-hand side of an account tile: spendable balance, staked balance and
+ * delegation status.
+ *
+ * Kept as a separate, memoized component so account-state updates only
+ * re-render this column instead of the whole tile and its NFTs.
+ */
+export const AccountTileBalances = memo(function AccountTileBalances({ pkh }: { pkh: RawPkh }) {
+  const balance = useAccountBalance(pkh);
+  const stakedBalance = useGetAccountStakedBalance(pkh);
+  const currentDelegate = useAccountDelegate(pkh);
+
+  const stakedTez = stakedBalance > 0 ? prettyTezAmount(stakedBalance) : null;
+
+  return (
+    <div className="flex flex-col">
+      {balance && (
+        <h2 className="self-end text-base font-semibold" data-testid="balance">
+          {prettyTezAmount(balance)}
+        </h2>
+      )}
+      <p
+        className="text-end text-sm font-bold text-gray-450"
+        data-testid={stakedTez ? "staked-balance" : "is-delegated"}
+      >
+        {stakedTez
+          ? `Staked: ${stakedTez}`
+          : currentDelegate
+            ? "Delegated"
+            : <>&nbsp;</>}
+      </p>
+    </div>
+  );
+});

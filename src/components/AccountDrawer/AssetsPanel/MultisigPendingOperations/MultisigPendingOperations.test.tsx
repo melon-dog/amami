@@ -1,0 +1,59 @@
+import {
+  type MnemonicAccount,
+  estimate,
+  mockImplicitAccount,
+  mockMnemonicAccount,
+  mockMultisigAccount,
+} from "@amami/core";
+import { multisigPendingOpsFixtures } from "@amami/multisig";
+import { addTestAccount, makeStore, multisigsActions } from "@amami/state";
+import { executeParams } from "@amami/test-utils";
+import { mockImplicitAddress } from "@amami/tezos";
+
+import { fireEvent, render, screen, within } from "../../../../mocks/testUtils";
+
+import { MultisigPendingOperations } from ".";
+
+vi.mock("@amami/core", async () => ({
+  ...(await vi.importActual("@amami/core")),
+  estimate: vi.fn(),
+}));
+
+describe("<MultisigPendingOperations />", () => {
+  it("displays multisig executable tez operations", async () => {
+    const store = makeStore();
+    vi.mocked(estimate).mockResolvedValueOnce({
+      type: "implicit",
+      operations: [],
+      sender: mockImplicitAccount(0),
+      signer: mockImplicitAccount(0),
+      estimates: [executeParams()],
+    });
+    const multisig = {
+      ...mockMultisigAccount(0),
+      pendingOperationsBigmapId: 3,
+    };
+    store.dispatch(multisigsActions.setMultisigs([multisig]));
+    store.dispatch(multisigsActions.setPendingOperations(multisigPendingOpsFixtures));
+
+    const mockAccount: MnemonicAccount = mockMnemonicAccount(0, {
+      address: mockImplicitAddress(0),
+    });
+
+    addTestAccount(store, mockAccount);
+
+    render(<MultisigPendingOperations account={multisig} />, { store });
+
+    const allPending = screen.getAllByTestId(/multisig-pending-operation/);
+    expect(allPending).toHaveLength(2);
+    const { getByText } = within(
+      screen.getByTestId("multisig-pending-operation-" + multisigPendingOpsFixtures[0].id)
+    );
+    const executeBtn = getByText(/execute/i);
+
+    fireEvent.click(executeBtn);
+
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByRole("button", { name: "Execute transaction" })).toBeInTheDocument();
+  });
+});

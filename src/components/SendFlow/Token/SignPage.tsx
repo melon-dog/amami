@@ -1,0 +1,74 @@
+import { FormLabel } from "../../FormLabel";
+import { type FA12TokenBalance, type FA2TokenBalance, type TokenTransfer } from "@amami/core";
+import { Dialog } from "@amami/components";
+
+import { FormProvider } from "react-hook-form";
+
+import { AddressTile } from "../../AddressTile/AddressTile";
+import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { TokenTile } from "../../AssetTiles/TokenTile";
+import { OperationSignerSelector } from "../OperationSignerSelector";
+import { SignButton } from "../SignButton";
+import { SignPageFee } from "../SignPageFee";
+import { SignPageHeader, headerText } from "../SignPageHeader";
+import { type SignPageProps, useSignPageHelpers } from "../utils";
+
+export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2TokenBalance }>) => {
+  const {
+    mode,
+    operations: initialOperations,
+    data: { token },
+  } = props;
+  const { fee, operations, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
+    useSignPageHelpers(initialOperations, mode);
+
+  const { amount, recipient } = operations.operations[0] as TokenTransfer;
+
+  return (
+    <FormProvider {...form}>
+      <Dialog.Positioner>
+        <Dialog.Content>
+          <form>
+            <SignPageHeader
+              {...props}
+              operationsType={operations.type}
+              signer={operations.signer}
+            />
+            <Dialog.Body>
+              <TokenTile amount={amount} token={token} />
+
+              <div className="mbs-3 mbe-6 flex items-center justify-end px-1">
+                <div className="flex">
+                  <SignPageFee fee={fee} />
+                </div>
+              </div>
+
+              <FormLabel>From</FormLabel>
+              <AddressTile className="mbe-6" address={operations.sender.address} />
+              <FormLabel>To</FormLabel>
+              <AddressTile address={recipient} />
+
+              <OperationSignerSelector
+                isLoading={isLoading}
+                operationType={operations.type}
+                reEstimate={reEstimate}
+                sender={operations.sender}
+              />
+
+              <AdvancedSettingsAccordion />
+            </Dialog.Body>
+            <Dialog.Footer>
+              <SignButton
+                isDisabled={estimationFailed}
+                isLoading={isLoading}
+                onSubmit={onSign}
+                signer={signer}
+                text={headerText(operations.type, mode)}
+              />
+            </Dialog.Footer>
+          </form>
+        </Dialog.Content>
+      </Dialog.Positioner>
+    </FormProvider>
+  );
+};

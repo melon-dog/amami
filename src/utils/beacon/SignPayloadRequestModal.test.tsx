@@ -1,0 +1,95 @@
+import {
+  BeaconMessageType,
+  type SignPayloadRequestOutput,
+  SigningType,
+} from "@tezos-x/octez.connect-wallet";
+import { stringToBytes } from "@taquito/utils";
+import { mockImplicitAccount, mockMnemonicAccount } from "@amami/core";
+import { type AmamiStore, WalletClient, accountsActions, makeStore } from "@amami/state";
+import { encryptedMnemonic1 } from "@amami/test-utils";
+
+import { SignPayloadRequestModal } from "./SignPayloadRequestModal";
+import { act, fireEvent, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
+
+const payload =
+  "05010000004254657a6f73205369676e6564204d6573736167653a206d79646170702e636f6d20323032312d30312d31345431353a31363a30345a2048656c6c6f20776f726c6421";
+const decodedPayload = "Tezos Signed Message: mydapp.com 2021-01-14T15:16:04Z Hello world!";
+const request: SignPayloadRequestOutput = {
+  payload,
+  senderId: "mockSenderId",
+  type: BeaconMessageType.SignPayloadRequest,
+  version: "2",
+  sourceAddress: mockImplicitAccount(1).address.pkh,
+  signingType: SigningType.RAW,
+  id: "mockMessageId",
+  appMetadata: { name: "mockDappName", senderId: "mockSenderId" },
+};
+
+const account = mockMnemonicAccount(1);
+
+let store: AmamiStore;
+
+beforeEach(() => {
+  store = makeStore();
+  store.dispatch(
+    accountsActions.addMnemonicAccounts({
+      seedFingerprint: account.seedFingerPrint,
+      accounts: [account],
+      encryptedMnemonic: encryptedMnemonic1,
+    })
+  );
+});
+
+describe("<SignPayloadRequestModal />", () => {
+  it("renders the dapp name", async () => {
+    render(<SignPayloadRequestModal request={request} />, { store });
+
+    await waitFor(() =>
+      expect(screen.getByText("mockDappName/dApp Pairing Request")).toBeVisible()
+    );
+  });
+
+  it("renders the payload to sign", async () => {
+    render(<SignPayloadRequestModal request={request} />, { store });
+
+    await waitFor(() => expect(screen.getByText(new RegExp(decodedPayload))).toBeVisible());
+  });
+
+  it("highlights a JSON payload", async () => {
+    const jsonRequest = {
+      ...request,
+      payload: stringToBytes(JSON.stringify({ name: "Tezzardz", count: 2 })),
+    };
+
+    render(<SignPayloadRequestModal request={jsonRequest} />, { store });
+
+    await waitFor(() => expect(screen.getByText('"name"')).toBeVisible());
+    expect(screen.getByText('"name"')).toHaveClass("text-blue-light");
+    expect(screen.getByText("2")).toHaveClass("text-orange-light");
+  });
+
+  it("sends the signed payload back to the DApp", async () => {
+    const user = userEvent.setup();
+    vi.spyOn(WalletClient, "respond").mockResolvedValue(undefined);
+    render(<SignPayloadRequestModal request={request} />, { store });
+
+    const password = screen.getByLabelText("Password");
+    fireEvent.change(password, { target: { value: "123123123" } });
+    fireEvent.blur(password);
+    await waitFor(() => expect(screen.getByRole("button", { name: "Sign" })).toBeEnabled(), {
+      timeout: 3000,
+    });
+
+    await act(() => user.click(screen.getByRole("button", { name: "Sign" })));
+
+    await waitFor(() =>
+      expect(WalletClient.respond).toHaveBeenCalledWith({
+        id: "mockMessageId",
+        signingType: "raw",
+        type: "sign_payload_response",
+        signature:
+          "edsigtqC1pJWaJ7rGm75PZAWyX75hH2BiKCb1EM3MotDSjEqHEA2tVZ1FPd8k4SwRMR74ytDVcCXrZqKJ9LtsDoduCJLMAeBq88",
+      })
+    );
+  });
+});

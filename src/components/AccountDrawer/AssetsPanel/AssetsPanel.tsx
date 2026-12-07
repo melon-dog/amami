@@ -1,0 +1,134 @@
+import {
+  type Account,
+  type FA12TokenBalance,
+  type FA2TokenBalance,
+  type NFTBalance,
+} from "@amami/core";
+import { useHasPendingMultisigOperations, useHasUnstakeRequests, useSelectedNetwork } from "@amami/state";
+import { Button, Tabs } from "@amami/components";
+
+import { EarnTab } from "./EarnTab";
+import { NftsTab } from "./NftsTab";
+import { OperationsTab } from "./OperationsTab";
+import { PendingTab } from "./PendingTab";
+import { TokensTab } from "./TokensTab";
+import { ExternalLinkIcon } from "../../../assets/icons";
+import { ExternalLink } from "../../ExternalLink";
+import { SmallTab } from "../../SmallTab";
+
+/**
+ * Component that displays account assets in the account drawer
+ *
+ * Each tab owns its data subscription so an operations poll does not
+ * re-render the NFTs, tokens or earn tabs.
+ */
+export const AssetsPanel = ({
+  tokens,
+  nfts,
+  account,
+}: {
+  tokens?: Array<FA12TokenBalance | FA2TokenBalance>;
+  nfts?: NFTBalance[];
+  account: Account;
+}) => {
+  const hasPendingMultisigOperations = useHasPendingMultisigOperations(account);
+  const hasPendingUnstakeRequests = useHasUnstakeRequests(account.address.pkh);
+  const showPendingTab = hasPendingMultisigOperations || hasPendingUnstakeRequests;
+
+  const network = useSelectedNetwork();
+
+  return (
+    <Tabs.Root
+      className="mbs-15 flex flex-col inline-full"
+      data-testid="asset-panel"
+      defaultValue={showPendingTab ? "pending" : "operations"}
+    >
+      <Tabs.List className="relative justify-between" data-testid="asset-panel-tablist">
+        <div className="flex">
+          {showPendingTab && (
+            <SmallTab data-testid="account-card-pending-tab" value="pending">
+              <p>Pending</p>
+              <div className="
+                ms-0.75 -me-0.75 -mbs-1.75 rounded-[100%] bg-orange-light
+                block-1.5 inline-1.5
+              " />
+            </SmallTab>
+          )}
+          <SmallTab data-testid="account-card-operations-tab" value="operations">
+            Operations
+          </SmallTab>
+          <SmallTab data-testid="account-card-nfts-tab" value="nfts">
+            NFTs
+          </SmallTab>
+          <SmallTab data-testid="account-card-tokens-tab" value="tokens">
+            Tokens
+          </SmallTab>
+          <SmallTab data-testid="account-card-earn-tab" value="earn">
+            Earn
+          </SmallTab>
+        </div>
+
+        <div className="absolute inset-e-0 inset-bs-1/2 -translate-y-1/2">
+          <ExternalLink href={`${network.tzktExplorerUrl}/${account.address.pkh}`}>
+            <Button className="p-0" variant="CTAWithIcon">
+              <p className="me-1.75 text-sm">View on TzKT</p>
+              <ExternalLinkIcon className="stroke-inherit block-3.5 inline-3.5" />
+            </Button>
+          </ExternalLink>
+        </div>
+      </Tabs.List>
+      <Tabs.ContentGroup className="block-full">
+        {showPendingTab && (
+          <Tabs.Content
+            className="overflow-x-hidden px-0 pbs-6 pbe-15 block-full"
+
+            data-testid="account-card-pending-tab-panel"
+            value="pending"
+          >
+            <PendingTab
+              account={account}
+              hasPendingMultisigOperations={hasPendingMultisigOperations}
+              hasPendingUnstakeRequests={hasPendingUnstakeRequests}
+            />
+          </Tabs.Content>
+        )}
+
+        <Tabs.Content
+          className="overflow-x-hidden px-0 pbs-6 pbe-15 block-full"
+
+          data-testid="account-card-operations-tab-panel"
+          value="operations"
+        >
+          <OperationsTab account={account} />
+        </Tabs.Content>
+
+        <Tabs.Content
+          className="overflow-x-hidden px-0 pbs-6 pbe-0 block-full"
+
+          data-testid="account-card-nfts-tab-panel"
+          value="nfts"
+        >
+          <NftsTab account={account} nfts={nfts} />
+        </Tabs.Content>
+
+        <Tabs.Content
+          className="overflow-x-hidden px-0 pbs-6 block-full"
+
+          data-testid="account-card-tokens-tab-panel"
+          value="tokens"
+        >
+          <TokensTab account={account} tokens={tokens} />
+        </Tabs.Content>
+
+        <Tabs.Content
+          className="overflow-x-hidden px-0 pbs-6"
+
+          data-testid="account-card-earn-tab-panel"
+          value="earn"
+        >
+          <EarnTab account={account} />
+        </Tabs.Content>
+      </Tabs.ContentGroup>
+    </Tabs.Root>
+  );
+};

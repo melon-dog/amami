@@ -1,0 +1,41 @@
+import { Drawer, Portal, useDisclosure } from "@amami/components";
+
+import { NetworkSettingsDrawerBody } from "./NetworkSettingsDrawerBody";
+import { SettingsCardWithDrawerIcon } from "../../../components/ClickableCard";
+import { DrawerTopButtons } from "../../../components/DrawerTopButtons";
+
+export const NetworkSettingsDrawerCard = () => {
+  const { open: isDrawerOpen, onClose: closeDrawer, onOpen: openDrawer } = useDisclosure();
+
+  return (
+    <>
+      <SettingsCardWithDrawerIcon
+        left="Network Settings"
+        isSelected={isDrawerOpen}
+        onClick={openDrawer}
+      />
+      <Drawer.Root
+        onOpenChange={e => {
+          if (!e.open) {
+            closeDrawer();
+          }
+        }}
+        open={isDrawerOpen}
+        placement="end"
+        preventScroll={false}
+      >
+        <Portal>
+          <Drawer.Backdrop />
+          <Drawer.Positioner>
+            <Drawer.Content>
+              <Drawer.Body>
+                <DrawerTopButtons onClose={closeDrawer} />
+                <NetworkSettingsDrawerBody />
+              </Drawer.Body>
+            </Drawer.Content>
+          </Drawer.Positioner>
+        </Portal>
+      </Drawer.Root>
+    </>
+  );
+};

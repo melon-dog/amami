@@ -1,0 +1,44 @@
+import { useBatches } from "@amami/state";
+import { Button } from "@amami/components";
+
+import { BatchView } from "./BatchView";
+import { ExternalLinkIcon } from "../../assets/icons";
+import { CSVFileUploader } from "../../components/CSVFileUploader";
+import { ExternalLink } from "../../components/ExternalLink";
+import { NoItems } from "../../components/NoItems";
+
+const FilterController = ({ batchPending }: { batchPending: number }) => (
+  <div className="my-6 flex items-center">
+    <h2 className="flex-1 text-sm font-semibold text-orange-light">{batchPending} Pending</h2>
+    <CSVFileUploader />
+    <ExternalLink className="ms-2" href="https://github.com/melon-dog/amami">
+      <Button className="pe-0" variant="CTAWithIcon">
+        <p className="me-1 text-sm">See file specs</p>
+        <ExternalLinkIcon stroke="currentcolor" />
+      </Button>
+    </ExternalLink>
+  </div>
+);
+
+export const BatchPage = () => {
+  const batches = useBatches();
+
+  return (
+    <div className="flex flex-col block-full">
+      <FilterController batchPending={batches.length} />
+      <div className="flex-1 overflow-y-auto pe-6 min-block-0">
+        {batches.length > 0 ? (
+          batches.map(operations => (
+            <BatchView key={operations.sender.address.pkh} operations={operations} />
+          ))
+        ) : (
+          <NoItems
+            description="There are no batch transactions to show..."
+            size="lg"
+            title="No batches to show"
+          />
+        )}
+      </div>
+    </div>
+  );
+};

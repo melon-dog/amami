@@ -1,0 +1,99 @@
+# Amami
+
+Amami is a desktop Tezos wallet forked from [Umami](https://umamiwallet.com) and
+maintained by [melon-dog](https://github.com/melon-dog). It is a single-package
+Electron application with a Vite renderer.
+
+## Features
+
+- HD wallet with multiple accounts
+- Multi-signature accounts
+- Ledger support
+- Social login (not available in 0.x.x)
+- NFT gallery
+- FA2 and FA1.2 token support
+- DApp interaction (Beacon and WalletConnect)
+- Batch operations (Tez, FA2 and FA1.2 transfers)
+- Delegation to bakers
+- Address book
+
+## Requirements
+
+- Node.js >= 24
+- npm >= 10 (npm 12 recommended)
+
+## Setup
+
+```bash
+npm install
+```
+
+## Development
+
+Run the Vite dev server and Electron in separate terminals:
+
+```bash
+npm run dev
+npm start
+```
+
+On a fresh clone, run `npm run build` once before `npm start`; `npm start`
+runs the generated `build/electron.js`. Rebuild after editing
+`public/electron.js` or `public/preload.js`.
+
+The Electron main process loads `http://localhost:3000` while developing.
+
+The renderer uses React Compiler, Tailwind CSS 4 and a small local UI kit in
+`libs/components/src/ui`.
+
+## Landing page
+
+The landing is a view of the renderer (`src/views/landing`) served by the
+standalone Vite entry in `web/`. It reuses the wallet's tokens, components and
+brand assets, so UI changes apply to both surfaces. The same router serves the
+app-only legal pages at `/tos` and `/privacypolicy`; the desktop Eula and Help
+view link to those URLs.
+
+```bash
+npm run web:dev
+npm run web:build
+npm run web:preview
+```
+
+`npm run web:build` emits `web-build/` (gitignored). Deploy that folder at the
+root of the domain; the download button points to
+`https://github.com/melon-dog/amami/releases/latest`. The build stays a single
+`index.html`: Cloudflare Pages serves it for unmatched routes as long as there
+is no top-level `404.html`, so do not add one.
+
+Fonts are self-hosted with `@fontsource-variable/inter` (SIL Open Font License
+1.1), so the renderer and the landing do not request Google Fonts.
+
+## Checks
+
+```bash
+npm run check-types
+npm run lint:ci
+npm test
+npm run build
+npm run web:build
+```
+
+TypeScript 7 is used by `npm run check-types` through the `typescript-7`
+alias. ESLint uses TypeScript 6 through the `typescript` compatibility alias.
+
+## Packaging
+
+```bash
+npm run electron:package:linux
+npm run electron:package:mac
+npm run electron:package:win
+```
+
+Builds are not signed. Pushing a `v*` tag runs
+`.github/workflows/release.yaml`, which runs the checks, packages the artifacts
+and publishes them to GitHub Releases.
+
+## License
+
+MIT. See [LICENSE](./LICENSE).

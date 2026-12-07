@@ -1,0 +1,177 @@
+import {
+  estimate,
+  executeOperations,
+  makeAccountOperations,
+  mockImplicitAccount,
+  mockMnemonicAccount,
+  mockTezOperation,
+} from "@amami/core";
+import { type AmamiStore, addTestAccounts, batchesActions, makeStore } from "@amami/state";
+import { executeParams } from "@amami/test-utils";
+import { MAINNET } from "@amami/tezos";
+import type { BatchWalletOperation } from "@taquito/taquito/dist/types/wallet/batch-operation";
+
+import { BatchPage } from "./BatchPage";
+import { act, fireEvent, render, screen, userEvent } from "../../mocks/testUtils";
+
+vi.mock("@amami/core", async () => ({
+  ...(await vi.importActual("@amami/core")),
+  estimate: vi.fn(),
+  executeOperations: vi.fn(),
+}));
+
+let store: AmamiStore;
+
+beforeEach(() => {
+  store = makeStore();
+  addTestAccounts(store, [mockMnemonicAccount(1), mockMnemonicAccount(2), mockMnemonicAccount(3)]);
+  vi.mocked(estimate).mockResolvedValueOnce({
+    type: "implicit",
+    operations: [],
+    sender: mockMnemonicAccount(1),
+    signer: mockMnemonicAccount(2),
+    estimates: [executeParams()],
+  });
+
+  vi.mocked(executeOperations).mockResolvedValue({ opHash: "foo" } as BatchWalletOperation);
+});
+
+describe("<BatchPage />", () => {
+  it("shows empty batch message by default", () => {
+    render(<BatchPage />, { store });
+
+    expect(screen.getByTestId("empty-state-message")).toBeInTheDocument();
+    expect(screen.getByText("No batches to show")).toBeVisible();
+    expect(screen.getByText("There are no batch transactions to show...")).toBeVisible();
+  });
+
+  it("renders the file action icons at 18px", () => {
+    render(<BatchPage />, { store });
+
+    const loadCsvIcon = screen.getByText("Load CSV file").closest("button")!.querySelector("svg")!;
+    const specsIcon = screen.getByText("See file specs").closest("button")!.querySelector("svg")!;
+
+    expect(loadCsvIcon).toHaveAttribute("width", "18px");
+    expect(loadCsvIcon).toHaveAttribute("height", "18px");
+    expect(specsIcon).toHaveAttribute("width", "18px");
+    expect(specsIcon).toHaveAttribute("height", "18px");
+  });
+
+  it("hides empty batch message when batches are present", () => {
+    store.dispatch(
+      batchesActions.add({
+        network: MAINNET,
+        operations: makeAccountOperations(mockImplicitAccount(1), mockImplicitAccount(1), [
+          mockTezOperation(0),
+          mockTezOperation(0),
+        ]),
+      })
+    );
+
+    render(<BatchPage />, { store });
+
+    expect(screen.queryByTestId("empty-state-message")).not.toBeInTheDocument();
+  });
+
+  describe("pending", () => {
+    it("shows 0 when no batches exist", () => {
+      render(<BatchPage />, { store });
+
+      expect(screen.getByText(/0 pending/i)).toBeInTheDocument();
+    });
+
+    it("shows the number of different pending batches", () => {
+      store.dispatch(
+        batchesActions.add({
+          network: MAINNET,
+          operations: makeAccountOperations(mockImplicitAccount(1), mockImplicitAccount(1), [
+            mockTezOperation(0),
+            mockTezOperation(0),
+          ]),
+        })
+      );
+      render(<BatchPage />, { store });
+
+      expect(screen.getByText(/1 pending/i)).toBeInTheDocument();
+      act(() => {
+        store.dispatch(
+          batchesActions.add({
+            network: MAINNET,
+            operations: makeAccountOperations(mockImplicitAccount(2), mockImplicitAccount(2), [
+              mockTezOperation(0),
+              mockTezOperation(0),
+            ]),
+          })
+        );
+      });
+      expect(screen.getByText(/2 pending/i)).toBeInTheDocument();
+    });
+  });
+
+  it("renders all the batches", () => {
+    store.dispatch(
+      batchesActions.add({
+        network: MAINNET,
+        operations: makeAccountOperations(mockImplicitAccount(1), mockImplicitAccount(1), [
+          mockTezOperation(0),
+          mockTezOperation(0),
+        ]),
+      })
+    );
+    store.dispatch(
+      batchesActions.add({
+        network: MAINNET,
+        operations: makeAccountOperations(mockImplicitAccount(2), mockImplicitAccount(2), [
+          mockTezOperation(0),
+          mockTezOperation(0),
+        ]),
+      })
+    );
+
+    render(<BatchPage />, { store });
+
+    expect(screen.getAllByTestId(/batch-table/i)).toHaveLength(2);
+  });
+
+  describe("action buttons", () => {
+    const operations = makeAccountOperations(mockImplicitAccount(2), mockImplicitAccount(2), [
+      mockTezOperation(0),
+      mockTezOperation(0),
+    ]);
+
+    beforeEach(() => {
+      store.dispatch(
+        batchesActions.add({
+          network: MAINNET,
+          operations,
+        })
+      );
+    });
+
+    test("delete batch", async () => {
+      render(<BatchPage />, { store });
+
+      const deleteButton = screen.getByTestId("remove-batch");
+      fireEvent.click(deleteButton);
+      expect(await screen.findByText(/Are you sure/i)).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Delete Batch" }));
+      expect(screen.queryByTestId(/batch-table/i)).not.toBeInTheDocument();
+    });
+
+    test("submit batch", async () => {
+      const user = userEvent.setup();
+      vi.mocked(estimate).mockResolvedValueOnce({
+        ...operations,
+        estimates: [executeParams()],
+      });
+
+      render(<BatchPage />, { store });
+
+      await act(() => user.click(screen.getByRole("button", { name: "Submit Batch" })));
+
+      expect(vi.mocked(estimate)).toHaveBeenCalledWith(operations, MAINNET);
+      expect(screen.getByRole("dialog")).toBeInTheDocument();
+      expect(screen.getByLabelText("Password")).toBeInTheDocument();
+    });
+  });
+});
