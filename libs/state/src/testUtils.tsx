@@ -1,0 +1,61 @@
+import { type Account } from "@amami/core";
+import { type Multisig } from "@amami/multisig";
+import { type RawPkh } from "@amami/tezos";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import * as testLib from "@testing-library/react";
+import { type PropsWithChildren, act } from "react";
+import { Provider } from "react-redux";
+
+import { accountsActions, multisigsActions } from "./slices";
+import { type AmamiStore, makeStore } from "./store";
+
+export const addTestAccount = (store: AmamiStore, account: Account | Multisig) => {
+  if (!("type" in account) || account.type === "multisig") {
+    store.dispatch(multisigsActions.mockAddAccount(account));
+    return;
+  }
+
+  store.dispatch(accountsActions.addAccount(account));
+};
+
+export const addTestAccounts = (store: AmamiStore, accounts: (Account | Multisig)[]) => {
+  accounts.forEach(account => addTestAccount(store, account));
+};
+
+const customRenderHook = <
+  Result,
+  Props,
+  Q extends testLib.Queries = typeof testLib.queries,
+  Container extends Element | DocumentFragment = HTMLElement,
+  BaseElement extends Element | DocumentFragment = Container,
+>(
+  render: (initialProps: Props) => Result,
+  options?: testLib.RenderHookOptions<Props, Q, Container, BaseElement> & {
+    store?: AmamiStore;
+  }
+): testLib.RenderHookResult<Result, Props> & { store: AmamiStore } => {
+  const store = options?.store ?? makeStore();
+
+  const Wrapper = ({ children }: PropsWithChildren) => (
+    <QueryClientProvider client={new QueryClient()}>
+      <Provider store={store}>{children}</Provider>
+    </QueryClientProvider>
+  );
+
+  return {
+    store,
+    ...testLib.renderHook(render, { wrapper: Wrapper, ...options }),
+  };
+};
+
+export const { waitFor } = testLib;
+export { customRenderHook as renderHook, act };
+
+export const fakeIsAccountRevealed = (revealedKeyPairs: { pkh: RawPkh }[]) => (pkh: RawPkh) =>
+  Promise.resolve(revealedKeyPairs.map(keyPair => keyPair.pkh).includes(pkh));
+
+const isVitest = typeof vi !== "undefined";
+
+export const mockToast = (isVitest ? vi.fn() : () => { }) as any;
+mockToast.close = isVitest ? vi.fn() : () => { };
+mockToast.isActive = isVitest ? vi.fn(() => false) : () => false;

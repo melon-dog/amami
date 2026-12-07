@@ -1,0 +1,91 @@
+import { type ComponentProps } from "react";
+import { cn, useAddressKind } from "@amami/components";
+import { type Address, formatPkh } from "@amami/tezos";
+
+import { AddressTileIcon } from "./AddressTileIcon";
+import { AccountBalance } from "../AccountBalance";
+
+/**
+ * Tile component for displaying account (owned / unknown) / contact / baker.
+ *
+ * Contains icon, label (optional), address and balance (optional).
+ *
+ * @param address - Account address.
+ * @param flexProps - Defines component style.
+ * @param expand - If true, the tile grows with its content instead of truncating it.
+ * @param hideBalance - If true, balance will not be displayed.
+ */
+export const AddressTile = ({
+  address,
+  expand = false,
+  hideBalance = false,
+  className,
+  ...flexProps
+}: {
+  address: Address;
+  expand?: boolean;
+  hideBalance?: boolean;
+} & ComponentProps<"div">) => {
+  const addressKind = useAddressKind(address);
+
+  return (
+    <div
+      data-testid="address-tile"
+      {...flexProps}
+      className={cn(
+        `
+          flex items-center justify-between rounded-sm bg-gray-800 p-[9px_10px]
+          inline-full
+        `,
+        expand ? "gap-4" : "gap-2.5",
+        className
+      )}
+    >
+      <div className={cn("flex items-center", !expand && "flex-1 min-inline-0")}>
+        <AddressTileIcon addressKind={addressKind} size="sm" />
+
+        {addressKind.type === "unknown" ? (
+          <p className="ms-2.5 text-sm text-gray-300">{address.pkh}</p>
+        ) : (
+          <>
+            <div
+              className={cn(
+                "ms-2.5",
+                expand
+                  ? "whitespace-nowrap"
+                  : "flex-1 overflow-hidden min-inline-0"
+              )}
+            >
+              <h2
+                className={cn(
+                  "text-sm font-semibold",
+                  expand ? "whitespace-nowrap" : "truncate"
+                )}
+              >
+                {addressKind.label}
+              </h2>
+            </div>
+            <p
+              className={cn(
+                "text-xs text-gray-300",
+                expand
+                  ? "ms-3 whitespace-nowrap"
+                  : "ms-2.5 shrink-0 whitespace-nowrap"
+              )}
+            >
+              {formatPkh(addressKind.pkh)}
+            </p>
+          </>
+        )}
+      </div>
+
+      {!hideBalance && (
+        <AccountBalance
+          className="shrink-0"
+          address={address.pkh}
+          numberProps={expand ? undefined : { className: "max-inline-21.25" }}
+        />
+      )}
+    </div>
+  );
+};

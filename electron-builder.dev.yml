@@ -1,0 +1,19 @@
+appId: com.amami.wallet
+productName: Amami
+files:
+  - build/**
+directories:
+  buildResources: public
+protocols:
+  name: amami
+  schemes:
+    - amami
+afterPack: scripts/afterPack.js
+mac:
+  identity: null
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  target:
+    - target: dmg
+      arch:
+        - arm64

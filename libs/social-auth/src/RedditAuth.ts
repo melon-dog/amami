@@ -1,0 +1,24 @@
+/* istanbul ignore file */
+import { Auth } from "./Auth";
+import { JWT_AUTH_DOMAIN } from "./constants";
+import type { IDP } from "./types";
+
+export class RedditAuth extends Auth {
+  idpName: IDP = "reddit";
+  clientId = "zyQ9tnKfdg3VNyj6MGhZq4dHbBzbmEvl";
+
+  override async login() {
+    const client = await this.getTorusClient();
+
+    return client.triggerLogin({
+      authConnection: "reddit",
+      authConnectionId: "tezos-reddit",
+      clientId: this.clientId,
+      jwtParams: {
+        connection: "Reddit",
+        verifierIdField: "name",
+        domain: JWT_AUTH_DOMAIN,
+      },
+    });
+  }
+}

@@ -1,0 +1,61 @@
+import { RestoreBackupFile } from "./RestoreBackupFile";
+import { fireEvent, render, screen, waitFor } from "../../../mocks/testUtils";
+
+vi.mock("@amami/state", async () => ({
+  ...(await vi.importActual("@amami/state")),
+  useRestoreBackup: vi.fn(),
+}));
+
+describe("<RestoreBackupFile />", () => {
+  // const uploadBackupFile = async (json: any, user: UserEvent, password?: string) => {
+  //   const file = fileUploadMock(json);
+
+  //   await act(() => user.upload(screen.getByLabelText("Upload File"), file));
+  //   if (password) {
+  //     await act(async () => await user.type(screen.getByTestId("password-input"), password));
+  //   }
+  //   await act(() => user.click(screen.getByRole("button", { name: "Import Wallet" })));
+  // };
+
+  it("requires a backup file", async () => {
+    render(<RestoreBackupFile />);
+
+    fireEvent.blur(screen.getByLabelText("Upload File"));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("file-errors")).toHaveTextContent("File is required")
+    );
+  });
+
+  // TODO: add tests for the desktop backup implementation
+  // it("shows error for wrong backup file format", async () => {
+  //   jest
+  //     .mocked(useRestoreBackup)
+  //     .mockImplementation(() =>
+  //       vi.fn(() => Promise.reject(new CustomError("Invalid backup file.")))
+  //     );
+  //   const user = userEvent.setup();
+
+  //   render(<RestoreBackupFile />);
+
+  //   await uploadBackupFile({ foo: "bar" }, user);
+
+  //   expect(mockToast).toHaveBeenCalledWith({
+  //     description: "Invalid backup file.",
+  //     status: "error",
+  //     isClosable: true,
+  //   });
+  // });
+
+  // it("calls useRestoreBackup hook", async () => {
+  //   const mockRestoreBackupFile = vi.fn();
+  //   vi.mocked(useRestoreBackup).mockImplementation(() => mockRestoreBackupFile);
+  //   const user = userEvent.setup();
+
+  //   render(<RestoreBackupFile />);
+
+  //   await uploadBackupFile(amamiBackup, user, "password");
+
+  //   expect(mockRestoreBackupFile).toHaveBeenCalledWith(amamiBackup, "password", expect.any(Object));
+  // });
+});

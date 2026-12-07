@@ -1,0 +1,313 @@
+import {
+  mockLedgerAccount,
+  mockMnemonicAccount,
+  mockMultisigAccount,
+  mockNFTRaw,
+  mockSocialAccount,
+  rawAccountFixture,
+} from "@amami/core";
+import {
+  type AmamiStore,
+  addTestAccount,
+  assetsActions,
+  makeStore,
+  tokensActions,
+} from "@amami/state";
+import { MAINNET, getIPFSurl } from "@amami/tezos";
+import { type RawTzktTokenBalance } from "@amami/tzkt";
+
+import { AccountTile, accountIconGradient, contactIconGradient } from "./AccountTile";
+import { act, fireEvent, render, screen, userEvent } from "../../mocks/testUtils";
+
+const THUMBNAIL_CID = "QmYmJEVEeMF32gGWhcYhZtQv6oYkFherg55DttuVh2y379";
+
+const withThumbnail = (balance: RawTzktTokenBalance) => {
+  balance.token.metadata.thumbnailUri = `ipfs://${THUMBNAIL_CID}`;
+  return balance;
+};
+
+let store: AmamiStore;
+
+beforeEach(() => {
+  store = makeStore();
+});
+
+describe("<AccountTile />", () => {
+  describe.each([
+    {
+      iconTestId: "identicon",
+      account: mockMnemonicAccount(0),
+    },
+    {
+      iconTestId: "ledger-icon",
+      account: mockLedgerAccount(0),
+    },
+    {
+      iconTestId: "google-icon",
+      account: mockSocialAccount(0),
+    },
+    {
+      iconTestId: "key-icon",
+      account: mockMultisigAccount(0),
+    },
+  ])("$account.type account", ({ iconTestId, account }) => {
+    beforeEach(() => addTestAccount(store, account));
+
+    it("renders icon", () => {
+      render(<AccountTile account={account} />, { store });
+
+      expect(screen.getByTestId(iconTestId)).toBeInTheDocument();
+    });
+
+    it("renders label", () => {
+      render(<AccountTile account={account} />, { store });
+
+      expect(screen.getByText(account.label)).toBeInTheDocument();
+    });
+
+    describe("account selection", () => {
+      const testId = `account-tile-${account.address.pkh}`;
+
+      it("is not selected if nothing has been selected", () => {
+        render(<AccountTile account={account} />, { store });
+
+        expect(screen.getByTestId(testId, { exact: true })).toBeInTheDocument();
+        expect(screen.queryByTestId(`${testId}-selected`)).not.toBeInTheDocument();
+      });
+
+      it("is not selected if another account is selected", () => {
+        render(<AccountTile account={account} isSelected={false} />, { store });
+
+        expect(screen.getByTestId(testId, { exact: true })).toBeInTheDocument();
+        expect(screen.queryByTestId(`${testId}-selected`)).not.toBeInTheDocument();
+      });
+
+      it("is highlighted when selected", () => {
+        render(<AccountTile account={account} isSelected />, { store });
+
+        expect(screen.queryByTestId(testId, { exact: true })).not.toBeInTheDocument();
+        expect(screen.getByTestId(`${testId}-selected`)).toBeInTheDocument();
+      });
+
+      it("calls the onSelect callback on a click", async () => {
+        const user = userEvent.setup();
+        const spy = vi.fn();
+
+        render(<AccountTile account={account} onSelect={spy} />, { store });
+
+        await act(() => user.click(screen.getByTestId("account-tile-container")));
+
+        expect(spy).toHaveBeenCalledWith(account);
+      });
+    });
+
+    describe("NFTs", () => {
+      it("doesn't render NFTs if none are owned by the account", () => {
+        render(<AccountTile account={account} />, { store });
+
+        expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
+      });
+
+      it("renders NFTs if there are any", () => {
+        const balances = [
+          withThumbnail(mockNFTRaw(0, account.address.pkh)),
+          withThumbnail(mockNFTRaw(1, account.address.pkh)),
+        ];
+        store.dispatch(assetsActions.updateTokenBalance(balances));
+        store.dispatch(
+          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
+        );
+
+        render(<AccountTile account={account} />, { store });
+
+        expect(screen.getByTestId("nfts-list")).toBeInTheDocument();
+        const nftImage = screen.getAllByTestId("nft-link")[0].querySelector("img")!;
+        expect(nftImage).toHaveClass("block-full", "inline-full", "object-cover");
+        expect(nftImage).toHaveAttribute("src", `https://thumbs.dipdup.net/${THUMBNAIL_CID}`);
+      });
+
+      it("doesn't render NFTs without a trusted thumbnail", () => {
+        const balances = [mockNFTRaw(0, account.address.pkh)];
+        store.dispatch(assetsActions.updateTokenBalance(balances));
+        store.dispatch(
+          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
+        );
+
+        render(<AccountTile account={account} />, { store });
+
+        expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
+      });
+
+      it("doesn't render on-chain NFTs", () => {
+        const balance = withThumbnail(mockNFTRaw(0, account.address.pkh));
+        balance.token.metadata.artifactUri = "data:image/png;base64,AAAA";
+        balance.token.metadata.thumbnailUri = "data:image/png;base64,AAAA";
+        const balances = [balance];
+        store.dispatch(assetsActions.updateTokenBalance(balances));
+        store.dispatch(
+          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
+        );
+
+        render(<AccountTile account={account} />, { store });
+
+        expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
+      });
+
+      it("hides an NFT if both thumbnails fail to load", () => {
+        const balances = [withThumbnail(mockNFTRaw(0, account.address.pkh))];
+        store.dispatch(assetsActions.updateTokenBalance(balances));
+        store.dispatch(
+          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
+        );
+
+        render(<AccountTile account={account} />, { store });
+
+        const nftImage = screen.getByTestId("nft-link").querySelector("img")!;
+        fireEvent.error(nftImage);
+
+        expect(screen.getByTestId("nft-link")).toBeInTheDocument();
+        const fallbackImage = screen.getByTestId("nft-link").querySelector("img")!;
+        expect(fallbackImage).toHaveAttribute(
+          "src",
+          getIPFSurl(`ipfs://${THUMBNAIL_CID}`)
+        );
+
+        fireEvent.error(fallbackImage);
+
+        expect(screen.queryByTestId("nft-link")).not.toBeInTheDocument();
+        expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
+      });
+
+      it("renders a show more icon if there are more than 6 NFTs", () => {
+        const balances = [];
+
+        for (let i = 0; i < 7; i++) {
+          const nextTokenBalance = withThumbnail(mockNFTRaw(0, account.address.pkh));
+          nextTokenBalance.token.tokenId = String(i);
+          balances.push(nextTokenBalance);
+        }
+
+        store.dispatch(assetsActions.updateTokenBalance(balances));
+        store.dispatch(
+          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
+        );
+
+        render(<AccountTile account={account} />, { store });
+
+        expect(screen.getByTestId("nfts-list")).toBeInTheDocument();
+        expect(screen.getAllByTestId("nft-link")).toHaveLength(6);
+        expect(screen.getByTestId("show-more-nfts-link")).toHaveAttribute(
+          "href",
+          `#/nfts?accounts=${account.address.pkh}`
+        );
+      });
+
+      it("renders NFTs sorted by lastLevel desc", () => {
+        const balances: RawTzktTokenBalance[] = [
+          withThumbnail(mockNFTRaw(0, account.address.pkh, { lastLevel: 1 })), // TOKEN 2
+          withThumbnail(mockNFTRaw(0, account.address.pkh, { lastLevel: 2 })), // TOKEN 1
+          withThumbnail(mockNFTRaw(0, account.address.pkh, { lastLevel: 3 })), // TOKEN 0
+        ];
+
+        for (let i = 0; i < balances.length; i++) {
+          balances[i].token.tokenId = String(balances.length - i - 1);
+        }
+
+        store.dispatch(assetsActions.updateTokenBalance(balances));
+        store.dispatch(
+          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
+        );
+
+        render(<AccountTile account={account} />, { store });
+
+        expect(screen.getByTestId("nfts-list")).toBeInTheDocument();
+        const urlPrefix = `#/home/${account.address.pkh}/${balances[0].token.contract.address}`;
+        expect(screen.getAllByTestId("nft-link").map(el => el.getAttribute("href"))).toEqual([
+          `${urlPrefix}:0`,
+          `${urlPrefix}:1`,
+          `${urlPrefix}:2`,
+        ]);
+      });
+    });
+  });
+
+  describe("staked balance", () => {
+    const account = mockMnemonicAccount(0);
+
+    beforeEach(() => addTestAccount(store, account));
+
+    it("shows Delegated when there is no staked tez and the account is delegated", () => {
+      store.dispatch(
+        assetsActions.updateAccountStates([
+          rawAccountFixture({ address: account.address.pkh, stakedBalance: 0 }),
+        ])
+      );
+
+      render(<AccountTile account={account} />, { store });
+
+      expect(screen.queryByTestId("staked-balance")).not.toBeInTheDocument();
+      expect(screen.getByTestId("is-delegated")).toHaveTextContent("Delegated");
+    });
+
+    it("replaces Delegated when the account has staked tez", () => {
+      store.dispatch(
+        assetsActions.updateAccountStates([
+          rawAccountFixture({
+            address: account.address.pkh,
+            balance: 2234000,
+            stakedBalance: 1234000,
+          }),
+        ])
+      );
+
+      render(<AccountTile account={account} />, { store });
+
+      expect(screen.getByTestId("balance")).toHaveTextContent("1.000000 ꜩ");
+      expect(screen.getByTestId("staked-balance")).toHaveTextContent("Staked: 1.234000 ꜩ");
+      expect(screen.queryByTestId("is-delegated")).not.toBeInTheDocument();
+    });
+
+    it("does not show Delegated when the account is not delegated", () => {
+      store.dispatch(
+        assetsActions.updateAccountStates([
+          rawAccountFixture({
+            address: account.address.pkh,
+            delegate: null,
+            stakedBalance: 0,
+          }),
+        ])
+      );
+
+      render(<AccountTile account={account} />, { store });
+
+      expect(screen.queryByTestId("staked-balance")).not.toBeInTheDocument();
+      expect(screen.getByTestId("is-delegated")).not.toHaveTextContent("Delegated");
+    });
+  });
+});
+
+describe("accountIconGradient", () => {
+  it("builds a valid alpha color for CSS variable based accounts", () => {
+    const gradient = accountIconGradient({ account: mockLedgerAccount(0), radius: "120px" });
+
+    expect(gradient).toContain("color-mix(in srgb, var(--color-gray-450) 37.65%, transparent)");
+    expect(gradient).not.toContain("var(--color-gray-450)60");
+    expect(gradient).toContain("var(--color-gray-900)");
+  });
+
+  it("keeps the hex alpha format for identicon colors", () => {
+    const gradient = accountIconGradient({ account: mockMnemonicAccount(0), radius: "100px" });
+
+    expect(gradient).toMatch(/#[0-9a-f]{6}60/);
+  });
+});
+
+describe("contactIconGradient", () => {
+  it("uses the address identicon color", () => {
+    const pkh = mockMnemonicAccount(0).address.pkh;
+    const gradient = contactIconGradient({ pkh, radius: "100px" });
+
+    expect(gradient).toMatch(/#[0-9a-f]{6}60/);
+    expect(gradient).toContain("var(--color-gray-900)");
+  });
+});
