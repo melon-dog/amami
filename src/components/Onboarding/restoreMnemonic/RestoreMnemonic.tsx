@@ -119,7 +119,7 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
                       <MnemonicAutocomplete
                         inputName={inputName}
                         inputProps={{
-                          className: "block-full border-0 pl-0.5 pr-9 placeholder:text-sm",
+                          className: "block-full border-0 pl-0.5 text-sm",
                           // eslint-disable-next-line @typescript-eslint/no-misused-promises
                           onPaste: async e => {
                             e.preventDefault();
