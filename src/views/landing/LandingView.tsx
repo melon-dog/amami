@@ -2,7 +2,7 @@ import { DownloadIcon } from "../../assets/icons/Download";
 import { ExternalLinkIcon } from "../../assets/icons/ExternalLink";
 import { MAKI_BRAND_COLOR, MakiIcon } from "../../assets/icons/Maki";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { FONT_LICENSE_URL, MIT_LICENSE_URL } from "../legal/constants";
+import { MIT_LICENSE_URL } from "../legal/constants";
 import { LegalLink } from "../legal/legal-components";
 import { AppVersion, ButtonLink, MAINNET_GRADIENT, Separator } from "../web-ui";
 import { LandingFeatures } from "./LandingFeatures";
