@@ -10,7 +10,7 @@ describe("PrivacyView", () => {
     expect(
       screen.getByRole("heading", { name: "Network requests and third-party services" })
     ).toBeInTheDocument();
-    expect(screen.getAllByRole("link", { name: "support@amami.jtez.xyz" })).toHaveLength(2);
+    expect(screen.getAllByRole("link", { name: "JackTezos@proton.me" })).toHaveLength(2);
     expect(document.title).toBe("Privacy Policy — Amami");
   });
 });

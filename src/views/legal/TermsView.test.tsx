@@ -8,9 +8,9 @@ describe("TermsView", () => {
 
     expect(screen.getByRole("heading", { level: 1, name: "Terms of Service" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "Your responsibilities" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "support@amami.jtez.xyz" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "JackTezos@proton.me" })).toHaveAttribute(
       "href",
-      "mailto:support@amami.jtez.xyz"
+      "mailto:JackTezos@proton.me"
     );
     expect(screen.getByRole("link", { name: "SIL Open Font License 1.1" })).toHaveAttribute(
       "href",

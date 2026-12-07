@@ -66,7 +66,7 @@ export const ErrorPage = () => {
                   inline-full
                   hover:no-underline
                 "
-                href={`mailto:support@amami.jtez.xyz?subject=Amami feedback&body=${feedbackEmailBodyTemplate}`}
+                href={`mailto:JackTezos@proton.me?subject=Amami feedback&body=${feedbackEmailBodyTemplate}`}
                 rel="noopener noreferrer"
                 target="_blank"
               >

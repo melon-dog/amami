@@ -52,7 +52,7 @@ describe("ErrorPage", () => {
       const emailLink = screen.getByRole("link", { name: "Report Error" });
       expect(emailLink).toHaveAttribute(
         "href",
-        expect.stringContaining("mailto:support@amami.jtez.xyz")
+        expect.stringContaining("mailto:JackTezos@proton.me")
       );
     });
 
@@ -120,7 +120,7 @@ describe("ErrorPage", () => {
       const emailLink = screen.getByRole("link", { name: "Report Error" });
       expect(emailLink).toHaveAttribute(
         "href",
-        expect.stringContaining("mailto:support@amami.jtez.xyz")
+        expect.stringContaining("mailto:JackTezos@proton.me")
       );
     });
 

@@ -79,7 +79,7 @@ export const PermissionRequestModal = ({ request }: { request: PermissionRequest
               <p className="text-xs">Suspicious DApp? </p>
               <a
                 className="text-[12px] underline"
-                href="mailto:support@amami.jtez.xyz"
+                href="mailto:JackTezos@proton.me"
                 rel="noopener noreferrer"
                 target="_blank"
               >
