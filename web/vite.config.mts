@@ -4,6 +4,7 @@ import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
+import { ViteMinifyPlugin } from "vite-plugin-minify";
 
 const libs = [
   "components",
@@ -30,7 +31,7 @@ export default defineConfig({
       ])
     ),
   },
-  plugins: [tailwindcss(), react(), babel({ presets: [reactCompilerPreset()] })],
+  plugins: [tailwindcss(), react(), babel({ presets: [reactCompilerPreset()] }), ViteMinifyPlugin()],
   build: {
     emptyOutDir: true,
     outDir: path.resolve(import.meta.dirname, "../web-build"),
