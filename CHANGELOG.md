@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.1.1](https://github.com/melon-dog/amami/compare/v0.1.0...v0.1.1) (2026-12-07)
+
+
+### Bug Fixes
+
+* **onboarding:** let seed words grow and use monospace ([e040ad6](https://github.com/melon-dog/amami/commit/e040ad619325edee1c5894fa9edbe056bc65c91a8a20d0de2d66b14832c6de20))
+
 ## [0.1.0](https://github.com/melon-dog/amami/compare/v0.0.1...v0.1.0) (2026-12-07)
 
 
