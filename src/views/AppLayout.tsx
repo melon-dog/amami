@@ -2,15 +2,12 @@ import { useSelectedNetwork } from "@amami/state";
 import { type PropsWithChildren } from "react";
 import { Outlet } from "react-router";
 
+import { MAINNET_GRADIENT, networkGradient } from "./web-ui";
 import { SideNavbar } from "../components/SideNavbar";
 import { PageSubtitleProvider, PageTopBar } from "../components/TopBar";
 import { LocationSync } from "../components/useIsActiveNavItem";
 
-const gradient = (rgb: string) =>
-  `linear-gradient(180deg, rgba(${rgb}, 0.35) -41.53%, rgba(${rgb}, 0.00) 34.71%)`;
-
-const MAINNET_GRADIENT = gradient("0, 231, 182");
-const OTHER_NETWORK_GRADIENT = gradient("168, 85, 247");
+const OTHER_NETWORK_GRADIENT = networkGradient("168, 85, 247");
 
 export const AppLayout = ({ children }: PropsWithChildren) => {
   const network = useSelectedNetwork();

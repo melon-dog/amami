@@ -3,7 +3,7 @@
 // and will stop working with the next major React release
 import { memo, useEffect, useRef } from "react";
 
-import { hashString } from "../../utils";
+import { hashString } from "../../utils/hash";
 
 type Props = {
   count?: number;
