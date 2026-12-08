@@ -1,5 +1,5 @@
 import { type ComponentProps, memo } from "react";
-import { Card } from "@amami/components";
+import { Card, cn } from "@amami/components";
 
 import { JsonHighlight } from "./JsonHighlight";
 
@@ -7,10 +7,11 @@ import { JsonHighlight } from "./JsonHighlight";
 export const JsValueWrap = memo(function JsValueWrap({
   value,
   space = 2,
+  className,
   ...props
 }: { value: any; space?: number } & ComponentProps<typeof Card.Root>) {
   return (
-    <Card.Root {...props} className="rounded-[5px] bg-gray-700">
+    <Card.Root {...props} className={cn("rounded-[5px] bg-gray-700", className)}>
       <Card.Body>
         <pre
           style={{

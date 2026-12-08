@@ -23,4 +23,12 @@ describe("<JsValueWrap />", () => {
 
     expect(container.querySelector("pre")?.textContent).toBe("");
   });
+
+  it("merges the passed className", () => {
+    const { container } = render(
+      <JsValueWrap className="overflow-auto max-block-50" value={{ name: "Tezzardz" }} />
+    );
+
+    expect(container.querySelector("div")).toHaveClass("overflow-auto", "max-block-50");
+  });
 });

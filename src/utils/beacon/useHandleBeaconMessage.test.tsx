@@ -28,6 +28,16 @@ const SENDER_ID = "mockSenderId";
 
 const account = mockImplicitAccount(1);
 
+const permissionRequestMessage: PermissionRequestOutput = {
+  appMetadata: { name: "mockDappName", senderId: SENDER_ID },
+  id: "mockMessageId",
+  network: { type: NetworkType.MAINNET },
+  scopes: [PermissionScope.SIGN],
+  senderId: SENDER_ID,
+  type: BeaconMessageType.PermissionRequest,
+  version: "2",
+};
+
 let store: AmamiStore;
 
 beforeEach(() => {
@@ -39,15 +49,7 @@ beforeEach(() => {
 describe("<useHandleBeaconMessage />", () => {
   describe("permission request", () => {
     it("opens a PermissionRequestModal", async () => {
-      const message: PermissionRequestOutput = {
-        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
-        id: "mockMessageId",
-        network: { type: NetworkType.MAINNET },
-        scopes: [PermissionScope.SIGN],
-        senderId: SENDER_ID,
-        type: BeaconMessageType.PermissionRequest,
-        version: "2",
-      };
+      const message = permissionRequestMessage;
 
       const {
         result: { current: handleMessage },
@@ -59,15 +61,7 @@ describe("<useHandleBeaconMessage />", () => {
     });
 
     it("sends an error response to the dapp on close", async () => {
-      const message: PermissionRequestOutput = {
-        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
-        id: "mockMessageId",
-        network: { type: NetworkType.MAINNET },
-        scopes: [PermissionScope.SIGN],
-        senderId: SENDER_ID,
-        type: BeaconMessageType.PermissionRequest,
-        version: "2",
-      };
+      const message = permissionRequestMessage;
 
       const {
         result: { current: handleMessage },
@@ -78,6 +72,25 @@ describe("<useHandleBeaconMessage />", () => {
       await screen.findByText("Permission Request");
 
       act(() => screen.getByRole("button", { name: "Close" }).click());
+      await waitFor(() => expect(WalletClient.respond).toHaveBeenCalled());
+
+      expect(WalletClient.respond).toHaveBeenCalledWith({
+        errorType: "NOT_GRANTED_ERROR",
+        id: "mockMessageId",
+        type: "error",
+      });
+    });
+
+    it("sends an error response to the dapp on cancel", async () => {
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(permissionRequestMessage));
+
+      await screen.findByText("Permission Request");
+
+      act(() => screen.getByRole("button", { name: "Cancel" }).click());
       await waitFor(() => expect(WalletClient.respond).toHaveBeenCalled());
 
       expect(WalletClient.respond).toHaveBeenCalledWith({

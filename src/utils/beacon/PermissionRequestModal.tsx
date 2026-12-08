@@ -3,15 +3,7 @@ import {
   type BeaconResponseInputMessage,
   type PermissionRequestOutput,
 } from "@tezos-x/octez.connect-wallet";
-import {
-  Accordion,
-  AspectRatio,
-  Button,
-  Dialog,
-  Field,
-  Image,
-  useDynamicModalActions,
-} from "@amami/components";
+import { Button, Dialog, Field, useDynamicModalActions } from "@amami/components";
 import {
   WalletClient,
   useAddBeaconConnection,
@@ -22,14 +14,17 @@ import {
 import { capitalize } from "@amami/utils";
 import { FormProvider, useForm } from "react-hook-form";
 
-import { JsValueWrap } from "../../components/AccountDrawer/JsValueWrap";
 import { OwnedImplicitAccountsAutocomplete } from "../../components/AddressAutocomplete";
+import { DappInfoCard } from "./DappInfoCard";
+import { PermissionRequestDetails } from "./PermissionRequestDetails";
+import { PermissionScopeList } from "./PermissionScopeList";
+import { beaconNetworkName } from "./beacon-network";
 
 export const PermissionRequestModal = ({ request }: { request: PermissionRequestOutput }) => {
   const addConnectionToBeaconSlice = useAddBeaconConnection();
   const getAccount = useGetImplicitAccount();
-  const { goBack } = useDynamicModalActions();
-  const { handleAsyncAction } = useAsyncActionHandler();
+  const { close, goBack } = useDynamicModalActions();
+  const { handleAsyncAction, isLoading } = useAsyncActionHandler();
   const form = useForm<{ address: string }>({
     mode: "onBlur",
   });
@@ -58,67 +53,60 @@ export const PermissionRequestModal = ({ request }: { request: PermissionRequest
 
   return (
     <Dialog.Positioner>
-      <Dialog.Content>
-        <Dialog.Header className="mbe-6">
-          <div className="flex items-center justify-center">Permission Request</div>
+      <Dialog.Content className="
+        flex flex-col overflow-hidden max-block-[calc(100vh-4rem)]
+      ">
+        <Dialog.Header className="mbe-6 shrink-0">
+          <h2 className="text-center text-2xl font-semibold">Permission Request</h2>
           <p className="mbs-2.5 text-center text-sm text-gray-400">
-            {request.appMetadata.name} is requesting permission to sign this operation.
+            {request.appMetadata.name} wants to connect to your wallet.
           </p>
         </Dialog.Header>
         <Dialog.CloseTrigger aria-label="Close" />
-        <Dialog.Body data-testid="beacon-request-body">
-          <div className="mbs-4 flex items-center rounded-sm bg-gray-800 p-3.75">
-            <AspectRatio className="me-3 inline-15" ratio={1}>
-              <Image className="rounded-sm" src={request.appMetadata.icon} />
-            </AspectRatio>
-            <h2 className="text-sm font-semibold">{request.appMetadata.name}</h2>
-          </div>
+        <Dialog.Body
+          className="flex-1 overflow-y-auto pe-2 min-block-0"
+          data-testid="beacon-request-body"
+        >
+          <DappInfoCard
+            icon={request.appMetadata.icon}
+            name={request.appMetadata.name}
+            networkName={capitalize(beaconNetworkName(request.network))}
+          />
 
-          <div className="mbs-3 flex items-center justify-between">
-            <div className="flex items-center gap-1">
-              <p className="text-xs">Suspicious DApp? </p>
-              <a
-                className="text-[12px] underline"
-                href="mailto:JackTezos@proton.me"
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Report
-              </a>
-            </div>
-            <div className="flex items-center justify-center">
-              <h2 className="me-1 text-base font-semibold text-gray-450">Network:</h2>
-              <p className="text-gray-400">{capitalize(request.network.type)}</p>
-            </div>
-          </div>
-
-          <Accordion.Root className="mbs-4" collapsible={true}>
-            <Accordion.Item className="rounded-lg border-0 bg-gray-800" value="item-0">
-              <Accordion.ItemTrigger>
-                <h2 className="my-2.5 flex-1 text-start text-base font-semibold">Request</h2>
-                <Accordion.ItemIndicator />
-              </Accordion.ItemTrigger>
-              <Accordion.ItemContent>
-                <Accordion.ItemBody>
-                  <JsValueWrap className="overflow-auto max-block-62.5" value={request} />
-                </Accordion.ItemBody>
-              </Accordion.ItemContent>
-            </Accordion.Item>
-          </Accordion.Root>
+          <PermissionScopeList className="mbs-6" scopes={request.scopes} />
 
           <FormProvider {...form}>
             <Field.Root className="mbs-6" invalid={!!errors.address}>
               <OwnedImplicitAccountsAutocomplete
                 allowUnknown={false}
                 inputName="address"
-                label="Select Account"
+                label="Connect with"
+                placeholder="Select an account"
               />
               {errors.address && <Field.ErrorText>{errors.address.message}</Field.ErrorText>}
             </Field.Root>
           </FormProvider>
+
+          <PermissionRequestDetails request={request} />
         </Dialog.Body>
-        <Dialog.Footer>
-          <Button className="inline-full" disabled={!isValid} onClick={grant} size="lg">
+        <Dialog.Footer className="grid shrink-0 grid-cols-2 gap-3">
+          <Button
+            className="inline-full"
+            disabled={isLoading}
+            onClick={close}
+            size="lg"
+            variant="tertiary"
+          >
+            Cancel
+          </Button>
+          <Button
+            className="inline-full"
+            disabled={!isValid}
+            loading={isLoading}
+            loadingText="Allowing..."
+            onClick={grant}
+            size="lg"
+          >
             Allow
           </Button>
         </Dialog.Footer>

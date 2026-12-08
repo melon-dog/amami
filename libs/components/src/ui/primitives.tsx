@@ -54,7 +54,7 @@ export const AspectRatio = ({
   ...props
 }: HTMLAttributes<HTMLDivElement> & { ratio?: number }) => (
   <div
-    className={cn("relative overflow-hidden inline-full", className)}
+    className={cn("relative overflow-hidden", className)}
     style={{ aspectRatio: ratio, ...style }}
     {...props}
   >

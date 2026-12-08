@@ -8,7 +8,7 @@ export const SendNFTRecapTile = ({ nft }: { nft: NFT }) => {
     <div className="inline-full" aria-label="nft">
       <div className="flex items-center rounded-sm bg-gray-800 p-3 block-15" data-testid="nft-name">
         <div className="shrink-0 block-7.5 inline-7.5">
-          <AspectRatio ratio={1}>
+          <AspectRatio className="inline-full" ratio={1}>
             <Image className="object-cover block-full inline-full" src={url} />
           </AspectRatio>
         </div>

@@ -29,6 +29,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   onUpdate,
   validate,
   label,
+  placeholder = "Enter address or contact name",
   keepValid,
   style,
   size,
@@ -159,7 +160,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
             }}
             onChange={e => handleChange(e.target.value)}
             onFocus={() => setHideSuggestions(false)}
-            placeholder="Enter address or contact name"
+            placeholder={placeholder}
             style={style}
             value={rawValue}
           />

@@ -50,6 +50,24 @@ beforeEach(() => {
 });
 
 describe("<PermissionRequestModal />", () => {
+  it("shows the app, the network and the requested permissions", () => {
+    render(
+      <TestComponent
+        request={{
+          ...request,
+          scopes: [PermissionScope.OPERATION_REQUEST, PermissionScope.SIGN],
+        }}
+      />,
+      { store }
+    );
+
+    expect(screen.getByRole("heading", { name: "Permission Request" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: DAPP_NAME })).toBeInTheDocument();
+    expect(screen.getByText("Mainnet")).toBeInTheDocument();
+    expect(screen.getByText("Request transaction approvals")).toBeInTheDocument();
+    expect(screen.getByText("Sign messages")).toBeInTheDocument();
+  });
+
   it("requires the account", async () => {
     render(<TestComponent request={request} />, { store });
     const grantButton = screen.getByRole("button", { name: "Allow" });

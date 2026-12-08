@@ -10,6 +10,7 @@ export type BaseProps<T extends FieldValues, U extends Path<T>> = {
   inputName: U;
   allowUnknown: boolean;
   label: string;
+  placeholder?: string;
   // do not set the actual input value to an empty string when the user selects an unknown address or in the mid of typing
   // this is useful when the input is used as a select box
   // it is assumed that there is at least one valid suggestion present and one of them is selected
