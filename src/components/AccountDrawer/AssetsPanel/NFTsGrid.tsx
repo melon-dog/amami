@@ -1,6 +1,6 @@
 import { type NFTBalance, fullId, sortedByLastUpdate, thumbnailUri } from "@amami/core";
 import { type RawPkh, getIPFSurl } from "@amami/tezos";
-import { AspectRatio, Card, Image } from "@amami/components";
+import { Card, Image } from "@amami/components";
 
 import { type ComponentProps, type FC } from "react";
 import { Link } from "react-router";
@@ -42,13 +42,6 @@ export const NFTsGrid: FC<{ owner: RawPkh; nfts: NFTBalance[] } & ComponentProps
           const url = getIPFSurl(thumbnailUri(nft));
           const fallbackUrl = getIPFSurl(nft.displayUri);
 
-          const nftImageCommonProps = {
-            width: "100%",
-            height: 40,
-            fallbackSrc: fallbackUrl,
-            src: url,
-          };
-
           return (
             <Link
               key={`${owner}:${fullId(nft)}`}
@@ -60,32 +53,16 @@ export const NFTsGrid: FC<{ owner: RawPkh; nfts: NFTBalance[] } & ComponentProps
                 hover:border-gray-500 hover:bg-gray-700
               ">
                 <Card.Body className="relative overflow-hidden rounded-md p-2">
-                  <div className="flex items-center justify-center">
-                    {/* Check {@link NFTCard} for details why */}
-                    <div className="relative block-full inline-full">
-                      <AspectRatio className="z-2 opacity-0 inline-full" ratio={1}>
-                        <Image {...nftImageCommonProps} className="
-                          block-40 inline-full
-                        " />
-                      </AspectRatio>
-
-                      <AspectRatio className="
-                        absolute inset-bs-0 z-0 blur-[20px] inline-full
-                      " ratio={1}>
-                        <Image {...nftImageCommonProps} className="
-                          block-40 inline-full
-                        " />
-                      </AspectRatio>
-
-                      <AspectRatio className="
-                        absolute inset-bs-0 z-1 inline-full
-                      " ratio={1}>
-                        <Image {...nftImageCommonProps} className="
-                          block-40 inline-full
-                        " />
-                      </AspectRatio>
-                    </div>
-                  </div>
+                  {/* Same image treatment as {@link NFTCard} in the gallery */}
+                  <Image
+                    alt={nft.metadata.name ?? ""}
+                    className="
+                      aspect-square rounded-sm object-cover inline-full
+                    "
+                    data-testid="nft-image"
+                    fallbackSrc={fallbackUrl}
+                    src={url}
+                  />
                   {/* TODO: make a separate component to be shared between this and the drawer NFT card */}
                   {Number(nft.balance) > 1 && (
                     <p

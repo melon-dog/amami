@@ -47,6 +47,16 @@ describe("<NFTsGrid />", () => {
       expect(screen.queryByTestId("buy-nft-button")).not.toBeInTheDocument();
     });
 
+    it("renders the NFT image with the gallery treatment", () => {
+      const nft = mockNFTBalance(mockContractAddress(0).pkh, "some-nft", 1);
+
+      render(<NFTsGrid nfts={[nft]} owner={OWNER} />);
+
+      const image = screen.getByTestId("nft-image");
+      expect(image).toHaveClass("aspect-square", "object-cover");
+      expect(screen.getAllByRole("img")).toHaveLength(1);
+    });
+
     it("renders the owned count anchored to the card", () => {
       const nft = {
         ...mockNFTBalance(mockContractAddress(0).pkh, "some-nft", 1),
