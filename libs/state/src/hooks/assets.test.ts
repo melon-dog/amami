@@ -1,4 +1,4 @@
-import { mockBaker, rawAccountFixture } from "@amami/core";
+import { mockBaker, mockMnemonicAccount, rawAccountFixture } from "@amami/core";
 import { mockImplicitAddress } from "@amami/tezos";
 import { BigNumber } from "bignumber.js";
 
@@ -8,9 +8,9 @@ import {
   useIsBlockFinalised,
   useSpendableBalanceOfAllAccounts,
 } from "./assets";
-import { assetsActions } from "../slices";
+import { accountsActions, assetsActions } from "../slices";
 import { type AmamiStore, makeStore } from "../store";
-import { renderHook } from "../testUtils";
+import { addTestAccount, renderHook } from "../testUtils";
 
 let store: AmamiStore;
 beforeEach(() => {
@@ -35,6 +35,7 @@ describe("useSpendableBalanceOfAllAccounts", () => {
   });
 
   it("returns total balance in both mutez and USD", () => {
+    addTestAccount(store, mockMnemonicAccount(0));
     store.dispatch(assetsActions.updateConversionRate(0.5));
     store.dispatch(
       assetsActions.updateAccountStates([
@@ -45,6 +46,24 @@ describe("useSpendableBalanceOfAllAccounts", () => {
     const { result } = renderHook(() => useSpendableBalanceOfAllAccounts(), { store });
 
     expect(result.current).toEqual({ mutez: "1000000", usd: BigNumber("0.5") });
+  });
+
+  it("excludes hidden accounts from the total balance", () => {
+    const visible = mockMnemonicAccount(0);
+    const hidden = mockMnemonicAccount(1);
+    addTestAccount(store, visible);
+    addTestAccount(store, hidden);
+    store.dispatch(accountsActions.setAccountHidden({ pkh: hidden.address.pkh, hidden: true }));
+    store.dispatch(
+      assetsActions.updateAccountStates([
+        rawAccountFixture({ address: visible.address.pkh, balance: 1000000 }),
+        rawAccountFixture({ address: hidden.address.pkh, balance: 2000000 }),
+      ])
+    );
+
+    const { result } = renderHook(() => useSpendableBalanceOfAllAccounts(), { store });
+
+    expect(result.current).toEqual({ mutez: "1000000", usd: undefined });
   });
 });
 

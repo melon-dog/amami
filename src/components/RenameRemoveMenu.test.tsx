@@ -28,4 +28,17 @@ describe("<RenameRemoveMenu />", () => {
     expect(screen.getByText("Rename")).toBeInTheDocument();
     expect(screen.queryByText("Remove")).not.toBeInTheDocument();
   });
+
+  it("hide button works without a remove action", async () => {
+    const user = userEvent.setup();
+    const mockOnRename = vi.fn();
+    const mockOnHide = vi.fn();
+    render(<RenameRemoveMenu onHide={mockOnHide} onRename={mockOnRename} />);
+
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+    await act(() => user.click(screen.getByText("Hide")));
+
+    expect(mockOnHide).toHaveBeenCalled();
+    expect(screen.queryByText("Remove")).not.toBeInTheDocument();
+  });
 });

@@ -14,6 +14,7 @@ import { shallowEqual } from "react-redux";
 
 import { useGetToken } from "./tokens";
 import { useAppSelector } from "./useAppSelector";
+import { useVisibleAccountPkhs } from "./visibleAccounts";
 
 const useGetAccountStates = () => useAppSelector(s => s.assets.accountStates);
 
@@ -239,16 +240,22 @@ export const useGetDollarBalance = () => {
  *          or null if there are no balances (not fetched yet, for example)
  */
 export const useSpendableBalanceOfAllAccounts = () => {
-  const mutez = useAppSelector(state => {
-    const balances = Object.values(state.assets.accountStates);
+  const visiblePkhs = useVisibleAccountPkhs();
 
-    if (balances.length === 0) {
-      return null;
+  const mutez = useAppSelector(state => {
+    let hasBalance = false;
+    let total = BigNumber(0);
+
+    for (const pkh of visiblePkhs) {
+      const balance = state.assets.accountStates[pkh]?.balance;
+
+      if (balance !== undefined) {
+        hasBalance = true;
+        total = total.plus(balance);
+      }
     }
 
-    return balances
-      .reduce((acc, curr) => acc.plus(curr?.balance || 0), BigNumber(0))
-      .toFixed();
+    return hasBalance ? total.toFixed() : null;
   });
   const rate = useAppSelector(state => state.assets.conversionRate);
 

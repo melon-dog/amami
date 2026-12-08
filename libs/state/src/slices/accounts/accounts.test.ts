@@ -21,6 +21,7 @@ describe("accountsSlice", () => {
   test("store should initialize with empty state", () => {
     expect(store.getState().accounts).toEqual({
       items: [],
+      hiddenAccounts: [],
       seedPhrases: {},
       secretKeys: {},
       password: "",
@@ -28,6 +29,92 @@ describe("accountsSlice", () => {
         isSocialLoginWarningShown: false,
         isExtensionsWarningShown: false,
       },
+    });
+  });
+
+  describe("setAccountHidden", () => {
+    const mnemonic = mockMnemonicAccount(0);
+    const social = mockSocialAccount(1);
+
+    beforeEach(() => {
+      addTestAccount(store, mnemonic);
+      addTestAccount(store, social);
+    });
+
+    it("hides and shows accounts idempotently", () => {
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+      );
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+      );
+
+      expect(store.getState().accounts.hiddenAccounts).toEqual([social.address.pkh]);
+
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: false })
+      );
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: false })
+      );
+
+      expect(store.getState().accounts.hiddenAccounts).toEqual([]);
+    });
+
+    it("changes the current account when hiding it", () => {
+      store.dispatch(accountsActions.setCurrent(social.address.pkh));
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+      );
+
+      expect(store.getState().accounts.current).toEqual(mnemonic.address.pkh);
+    });
+
+    it("skips hidden accounts when changing the current account", () => {
+      const ledger = mockLedgerAccount(2);
+      addTestAccount(store, ledger);
+      store.dispatch(accountsActions.setCurrent(social.address.pkh));
+
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: mnemonic.address.pkh, hidden: true })
+      );
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+      );
+
+      expect(store.getState().accounts.current).toEqual(ledger.address.pkh);
+    });
+
+    it("removes the hidden flag when the account is removed", () => {
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+      );
+
+      store.dispatch(accountsActions.removeAccount(social));
+
+      expect(store.getState().accounts.hiddenAccounts).toEqual([]);
+    });
+
+    it("removes hidden flags when a mnemonic group is removed", () => {
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: mnemonic.address.pkh, hidden: true })
+      );
+
+      store.dispatch(
+        accountsActions.removeMnemonicAndAccounts({ fingerPrint: mnemonic.seedFingerPrint })
+      );
+
+      expect(store.getState().accounts.hiddenAccounts).toEqual([]);
+    });
+
+    it("removes hidden flags for the given addresses", () => {
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+      );
+
+      store.dispatch(accountsActions.removeHiddenAccounts([social.address.pkh]));
+
+      expect(store.getState().accounts.hiddenAccounts).toEqual([]);
     });
   });
 
@@ -58,6 +145,7 @@ describe("accountsSlice", () => {
           mockImplicitAccount(3, undefined, "mockPrint1"),
           mockImplicitAccount(2, undefined, "mockPrint2"),
         ],
+        hiddenAccounts: [],
         seedPhrases: { mockPrint1: {}, mockPrint2: {} },
         secretKeys: {},
         password: "",
@@ -71,6 +159,7 @@ describe("accountsSlice", () => {
 
       expect(store.getState().accounts).toEqual({
         items: [mockImplicitAccount(2, undefined, "mockPrint2")],
+        hiddenAccounts: [],
         seedPhrases: { mockPrint2: {} },
         secretKeys: {},
         password: "",

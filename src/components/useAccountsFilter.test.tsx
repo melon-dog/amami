@@ -1,9 +1,22 @@
 import { mockMnemonicAccount } from "@amami/core";
-import { type AmamiStore, addTestAccounts, makeStore } from "@amami/state";
+import {
+  type AmamiStore,
+  accountsActions,
+  addTestAccounts,
+  makeStore,
+} from "@amami/state";
 import { useSearchParams } from "react-router";
 
 import { useAccountsFilter } from "./useAccountsFilter";
-import { type UserEvent, act, render, renderHook, screen, userEvent } from "../mocks/testUtils";
+import {
+  type UserEvent,
+  act,
+  render,
+  renderHook,
+  screen,
+  userEvent,
+  waitFor,
+} from "../mocks/testUtils";
 
 const accounts = [mockMnemonicAccount(0), mockMnemonicAccount(1), mockMnemonicAccount(2)];
 
@@ -51,6 +64,21 @@ describe("AccountsFilter", () => {
         expect(listItems[1]).toHaveTextContent(accounts[1].label);
         expect(listItems[2]).toHaveTextContent(accounts[2].label);
       });
+
+      it("doesn't display hidden accounts", async () => {
+        store.dispatch(
+          accountsActions.setAccountHidden({ pkh: accounts[1].address.pkh, hidden: true })
+        );
+        const user = userEvent.setup();
+        render(<TestComponent />, { store });
+
+        await act(() => user.click(screen.getByTestId("account-filter")));
+
+        const listItems = screen.getAllByTestId("address-tile");
+        expect(listItems).toHaveLength(2);
+        expect(listItems[0]).toHaveTextContent(accounts[0].label);
+        expect(listItems[1]).toHaveTextContent(accounts[2].label);
+      });
     });
 
     describe("with pre-selected accounts", () => {
@@ -90,6 +118,25 @@ describe("AccountsFilter", () => {
         const listItems = screen.getAllByTestId("address-tile");
         expect(listItems).toHaveLength(1);
         expect(listItems[0]).toHaveTextContent(accounts[1].label);
+      });
+
+      it("removes hidden accounts from the selection", async () => {
+        const preSelected = [accounts[0].address.pkh, accounts[1].address.pkh];
+        const { result: routerHook } = renderHook(() => useSearchParams());
+        const [_, setSearchParams] = routerHook.current;
+        act(() => setSearchParams({ accounts: preSelected }));
+        render(<TestComponent />, { store });
+
+        expect(screen.getAllByTestId("account-pill")).toHaveLength(2);
+
+        act(() =>
+          store.dispatch(
+            accountsActions.setAccountHidden({ pkh: accounts[1].address.pkh, hidden: true })
+          )
+        );
+
+        await waitFor(() => expect(screen.getAllByTestId("account-pill")).toHaveLength(1));
+        expect(screen.getByTestId("account-pill")).toHaveTextContent(accounts[0].label);
       });
     });
   });

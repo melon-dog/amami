@@ -1,4 +1,4 @@
-import { type ComponentProps } from "react";
+import { type ComponentProps, type ReactNode } from "react";
 import { cn, useAddressKind } from "@amami/components";
 import { type Address, formatPkh } from "@amami/tezos";
 
@@ -14,17 +14,20 @@ import { AccountBalance } from "../AccountBalance";
  * @param flexProps - Defines component style.
  * @param expand - If true, the tile grows with its content instead of truncating it.
  * @param hideBalance - If true, balance will not be displayed.
+ * @param rightElement - Element displayed on the right instead of the balance.
  */
 export const AddressTile = ({
   address,
   expand = false,
   hideBalance = false,
+  rightElement,
   className,
   ...flexProps
 }: {
   address: Address;
   expand?: boolean;
   hideBalance?: boolean;
+  rightElement?: ReactNode;
 } & ComponentProps<"div">) => {
   const addressKind = useAddressKind(address);
 
@@ -79,13 +82,14 @@ export const AddressTile = ({
         )}
       </div>
 
-      {!hideBalance && (
-        <AccountBalance
-          className="shrink-0"
-          address={address.pkh}
-          numberProps={expand ? undefined : { className: "max-inline-21.25" }}
-        />
-      )}
+      {rightElement ??
+        (!hideBalance && (
+          <AccountBalance
+            className="shrink-0"
+            address={address.pkh}
+            numberProps={expand ? undefined : { className: "max-inline-21.25" }}
+          />
+        ))}
     </div>
   );
 };

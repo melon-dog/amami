@@ -1,17 +1,51 @@
 import { useDynamicModalActions } from "@amami/components";
 import { type Account } from "@amami/core";
-import { useImplicitAccounts, useRemoveAccount } from "@amami/state";
+import {
+  accountsActions,
+  useAppDispatch,
+  useImplicitAccounts,
+  useRemoveAccount,
+  useVisibleAccounts,
+} from "@amami/state";
 import { useNavigate } from "react-router";
 
 import { RenameAccountModal } from "./RenameAccountModal";
 import { ConfirmationModal } from "../ConfirmationModal";
 import { RenameRemoveMenu } from "../RenameRemoveMenu";
+import { useToast } from "../../hooks/useToast";
 
-export const RenameRemoveMenuSwitch = ({ account }: { account: Account }) => {
+export const RenameRemoveMenuSwitch = ({
+  account,
+  onCloseDrawer,
+}: {
+  account: Account;
+  onCloseDrawer?: () => void;
+}) => {
   const { openWith, close: closeModal } = useDynamicModalActions();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
+  const toast = useToast();
   const isLastImplicitAccount = useImplicitAccounts().length === 1;
+  const visibleAccounts = useVisibleAccounts();
+  const isLastVisibleAccount =
+    visibleAccounts.length === 1 && visibleAccounts[0].address.pkh === account.address.pkh;
   const removeAccount = useRemoveAccount();
+
+  const onHide = isLastVisibleAccount
+    ? undefined
+    : () => {
+      dispatch(accountsActions.setAccountHidden({ pkh: account.address.pkh, hidden: true }));
+      toast({
+        description: "You can unhide it from Settings > Hidden accounts.",
+        status: "success",
+        title: "Account hidden",
+      });
+      if (onCloseDrawer) {
+        onCloseDrawer();
+      } else {
+        void navigate("/");
+      }
+    };
 
   let onRemove = undefined;
   switch (account.type) {
@@ -50,6 +84,7 @@ export const RenameRemoveMenuSwitch = ({ account }: { account: Account }) => {
 
   return (
     <RenameRemoveMenu
+      onHide={onHide}
       onRemove={onRemove}
       onRename={() => openWith(<RenameAccountModal account={account} />)}
     />

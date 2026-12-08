@@ -1,0 +1,60 @@
+import { mockMnemonicAccount, mockMultisigAccount, mockSocialAccount } from "@amami/core";
+
+import {
+  useHiddenAccounts,
+  useVisibleAccountPkhs,
+  useVisibleAccounts,
+  useVisibleImplicitAccounts,
+} from "./visibleAccounts";
+import { accountsActions } from "../slices";
+import { type AmamiStore, makeStore } from "../store";
+import { addTestAccounts, renderHook } from "../testUtils";
+
+let store: AmamiStore;
+
+const mnemonic = mockMnemonicAccount(0);
+const social = mockSocialAccount(1);
+const multisig = mockMultisigAccount(2);
+
+beforeEach(() => {
+  store = makeStore();
+  addTestAccounts(store, [mnemonic, social, multisig]);
+});
+
+describe("visible account hooks", () => {
+  it("returns all accounts when none are hidden", () => {
+    const { result } = renderHook(() => useVisibleAccounts(), { store });
+
+    expect(result.current).toEqual([mnemonic, social, multisig]);
+  });
+
+  it("filters hidden implicit and multisig accounts", () => {
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+    );
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: multisig.address.pkh, hidden: true })
+    );
+
+    const { result: visibleAccounts } = renderHook(() => useVisibleAccounts(), { store });
+    const { result: visibleImplicitAccounts } = renderHook(() => useVisibleImplicitAccounts(), {
+      store,
+    });
+    const { result: visiblePkhs } = renderHook(() => useVisibleAccountPkhs(), { store });
+    const { result: hiddenAccounts } = renderHook(() => useHiddenAccounts(), { store });
+
+    expect(visibleAccounts.current).toEqual([mnemonic]);
+    expect(visibleImplicitAccounts.current).toEqual([mnemonic]);
+    expect(visiblePkhs.current).toEqual([mnemonic.address.pkh]);
+    expect(hiddenAccounts.current).toEqual([social.address.pkh, multisig.address.pkh]);
+  });
+
+  it("keeps stable references while the hidden accounts do not change", () => {
+    const { result, rerender } = renderHook(() => useVisibleAccounts(), { store });
+    const firstResult = result.current;
+
+    rerender();
+
+    expect(result.current).toBe(firstResult);
+  });
+});

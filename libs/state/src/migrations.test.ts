@@ -275,6 +275,10 @@ describe("migrations", () => {
     });
   });
 
+  test("13 adds the hidden accounts list", () => {
+    expect(accountsMigrations[13]({ items: [] })).toEqual({ items: [], hiddenAccounts: [] });
+  });
+
   test("8", () => {
     expect(
       accountsMigrations[8]({

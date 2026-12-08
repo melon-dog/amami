@@ -8,12 +8,13 @@ import {
 import { decrypt } from "@amami/crypto";
 import { type RawPkh, deriveSecretKey } from "@amami/tezos";
 import { CustomError, maxBy } from "@amami/utils";
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
 
 import { useGetAccountBalance } from "./assets";
 import { useMultisigAccounts } from "./multisig";
 import { useAppSelector } from "./useAppSelector";
+import { useVisibleImplicitAccounts } from "./visibleAccounts";
 import { type AccountsState, accountsActions } from "../slices";
 
 export const useSeedPhrases = () => useAppSelector(s => s.accounts.seedPhrases);
@@ -60,7 +61,8 @@ export const useGetAccountsByFingerPrint = () => {
 export const useAllAccounts = (): Account[] => {
   const implicit = useImplicitAccounts();
   const multisig = useMultisigAccounts();
-  return [...implicit, ...multisig];
+
+  return useMemo(() => [...implicit, ...multisig], [implicit, multisig]);
 };
 
 export const useGetOwnedAccountSafe = () => {
@@ -192,7 +194,7 @@ export const useGetSecretKey = () => {
 export const useCurrentAccount = (): ImplicitAccount | undefined => {
   const currentAccountAddress = useAppSelector(s => s.accounts.current);
   const dispatch = useDispatch();
-  const accounts = useImplicitAccounts();
+  const accounts = useVisibleImplicitAccounts();
 
   const currentAccount = accounts.find(account => account.address.pkh === currentAccountAddress);
 

@@ -122,6 +122,38 @@ describe("<AccountsList />", () => {
     expect(screen.getByRole("dialog").parentElement).toHaveClass("inset-e-0");
   });
 
+  it("doesn't display hidden accounts", () => {
+    const mnemonic = mockMnemonicAccount(0);
+    const social = mockSocialAccount(1);
+    addTestAccount(store, mnemonic);
+    addTestAccount(store, social);
+    store.dispatch(accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true }));
+
+    render(<AccountsList />, { store });
+
+    expect(screen.getAllByTestId("account-tile-container")).toHaveLength(1);
+    expect(screen.getByText(mnemonic.label)).toBeInTheDocument();
+    expect(screen.queryByText(social.label)).not.toBeInTheDocument();
+  });
+
+  it("hides account groups with no visible accounts", () => {
+    const mnemonic1 = mockMnemonicAccount(0);
+    const mnemonic2 = mockMnemonicAccount(1);
+    addTestAccount(store, mnemonic1);
+    addTestAccount(store, mnemonic2);
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: mnemonic1.address.pkh, hidden: true })
+    );
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: mnemonic2.address.pkh, hidden: true })
+    );
+
+    render(<AccountsList />, { store });
+
+    expect(screen.queryAllByTestId(/account-group-seedphrase/i)).toHaveLength(0);
+    expect(screen.queryAllByTestId("account-tile-container")).toHaveLength(0);
+  });
+
   it("displays accounts in store with label and formated pkh", () => {
     addTestAccount(store, mockMnemonicAccount(0));
     addTestAccount(store, mockMnemonicAccount(1));

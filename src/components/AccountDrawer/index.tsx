@@ -7,7 +7,13 @@ import { ReceiveModal } from "../ReceiveModal";
 import { FormPage as SendTezForm } from "../SendFlow/Tez/FormPage";
 
 // TODO: replace current component with the underlying one
-export const AccountCard = ({ accountPkh }: { accountPkh: RawPkh }) => {
+export const AccountCard = ({
+  accountPkh,
+  onCloseDrawer,
+}: {
+  accountPkh: RawPkh;
+  onCloseDrawer?: () => void;
+}) => {
   const account = useOwnedAccount(accountPkh);
 
   const { openWith } = useDynamicModalActions();
@@ -19,6 +25,7 @@ export const AccountCard = ({ accountPkh }: { accountPkh: RawPkh }) => {
   return (
     <AccountDrawerDisplay
       account={account}
+      onCloseDrawer={onCloseDrawer}
       onReceive={() => openWith(<ReceiveModal pkh={accountPkh} />)}
       onSend={() => openWith(<SendTezForm sender={account} />)}
     />

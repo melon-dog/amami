@@ -1,5 +1,5 @@
 import { type Account } from "@amami/core";
-import { useAllAccounts } from "@amami/state";
+import { useVisibleAccounts } from "@amami/state";
 import { Button, Menu } from "@amami/components";
 
 import { differenceBy } from "@amami/utils";
@@ -11,15 +11,35 @@ import { AddressPill } from "./AddressPill/AddressPill";
 import { ChevronDownIcon } from "../assets/icons";
 
 export const useAccountsFilter = () => {
-  const allAccounts = useAllAccounts();
+  const visibleAccounts = useVisibleAccounts();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedAddresses = searchParams.getAll("accounts");
   const [isEmpty, setIsEmpty] = useState(selectedAddresses.length === 0);
   const [selectedAccounts, setSelectedAccounts] = useState<Account[]>(
-    allAccounts.filter(acc => selectedAddresses.includes(acc.address.pkh))
+    visibleAccounts.filter(acc => selectedAddresses.includes(acc.address.pkh))
   );
-  const selectableAccounts = differenceBy(allAccounts, selectedAccounts, acc => acc.address.pkh);
-  const alreadySelectedAll = selectedAccounts.length === allAccounts.length;
+  const selectableAccounts = differenceBy(
+    visibleAccounts,
+    selectedAccounts,
+    acc => acc.address.pkh
+  );
+  const alreadySelectedAll = selectedAccounts.length === visibleAccounts.length;
+
+  useEffect(() => {
+    setSelectedAccounts(previous => {
+      const next = previous.filter(account =>
+        visibleAccounts.some(visible => visible.address.pkh === account.address.pkh)
+      );
+
+      return next.length === previous.length ? previous : next;
+    });
+  }, [visibleAccounts]);
+
+  useEffect(() => {
+    if (selectedAccounts.length === 0) {
+      setIsEmpty(true);
+    }
+  }, [selectedAccounts.length]);
 
   useEffect(() => {
     setSearchParams(searchParams => ({
@@ -29,7 +49,7 @@ export const useAccountsFilter = () => {
   }, [selectedAccounts, setSearchParams]);
 
   return {
-    selectedAccounts: isEmpty ? allAccounts : selectedAccounts,
+    selectedAccounts: isEmpty ? visibleAccounts : selectedAccounts,
     accountsFilter: (
       <div className="flex items-center justify-center">
         <div className="self-start">

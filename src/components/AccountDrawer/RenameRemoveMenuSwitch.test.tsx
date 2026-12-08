@@ -1,5 +1,16 @@
-import { mockLedgerAccount, mockMnemonicAccount, mockSocialAccount } from "@amami/core";
-import { type AmamiStore, WalletClient, addTestAccount, makeStore } from "@amami/state";
+import {
+  mockLedgerAccount,
+  mockMnemonicAccount,
+  mockMultisigAccount,
+  mockSocialAccount,
+} from "@amami/core";
+import {
+  type AmamiStore,
+  WalletClient,
+  addTestAccount,
+  makeStore,
+  mockToast,
+} from "@amami/state";
 
 import { RenameRemoveMenuSwitch } from "./RenameRemoveMenuSwitch";
 import { act, render, screen, userEvent } from "../../mocks/testUtils";
@@ -41,6 +52,51 @@ describe("<RenameRemoveMenuSwitch />", () => {
       "This will remove or reset all customized settings to their defaults. " +
       "Personal data (including saved contacts, password and accounts) won't be affected."
     );
+  });
+
+  it("hides an account and closes the drawer", async () => {
+    const user = userEvent.setup();
+    const social = mockSocialAccount(1);
+    addTestAccount(store, mockMnemonicAccount(0));
+    addTestAccount(store, social);
+    const onCloseDrawer = vi.fn();
+
+    render(<RenameRemoveMenuSwitch account={social} onCloseDrawer={onCloseDrawer} />, { store });
+
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+    await act(() => user.click(screen.getByTestId("popover-hide")));
+
+    expect(store.getState().accounts.hiddenAccounts).toEqual([social.address.pkh]);
+    expect(onCloseDrawer).toHaveBeenCalled();
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({ title: "Account hidden" })
+    );
+  });
+
+  it("hides multisig accounts", async () => {
+    const user = userEvent.setup();
+    const multisig = mockMultisigAccount(2);
+    addTestAccount(store, mockMnemonicAccount(0));
+    addTestAccount(store, multisig);
+
+    render(<RenameRemoveMenuSwitch account={multisig} />, { store });
+
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+    await act(() => user.click(screen.getByTestId("popover-hide")));
+
+    expect(store.getState().accounts.hiddenAccounts).toEqual([multisig.address.pkh]);
+  });
+
+  it("doesn't offer hiding the last visible account", async () => {
+    const user = userEvent.setup();
+    const social = mockSocialAccount(0);
+    addTestAccount(store, social);
+
+    render(<RenameRemoveMenuSwitch account={social} />, { store });
+
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+
+    expect(screen.queryByText("Hide")).not.toBeInTheDocument();
   });
 
   it.each([mockSocialAccount(0), mockLedgerAccount(0)])(

@@ -1,6 +1,6 @@
 import { Button, useDynamicModalActions } from "@amami/components";
 import { type Account, getAccountGroupLabel } from "@amami/core";
-import { useAllAccounts } from "@amami/state";
+import { useVisibleAccounts } from "@amami/state";
 
 import { compact, groupBy } from "@amami/utils";
 
@@ -16,7 +16,7 @@ export const AccountsList = ({
   selectedAccountPkh?: string | null;
   onSelectAccount?: (account: Account) => void;
 }) => {
-  const accounts = useAllAccounts();
+  const accounts = useVisibleAccounts();
   const accountsByKind = groupBy(accounts, getAccountGroupLabel);
   const { openWith } = useDynamicModalActions();
 

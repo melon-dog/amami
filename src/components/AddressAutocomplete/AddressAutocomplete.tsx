@@ -1,9 +1,9 @@
 import { type Account, type Contact } from "@amami/core";
 import {
-  useAllAccounts,
   useBakerList,
   useGetOwnedSignersForAccount,
-  useImplicitAccounts,
+  useVisibleAccounts,
+  useVisibleImplicitAccounts,
 } from "@amami/state";
 import { isAddressValid, parsePkh } from "@amami/tezos";
 import { Input, InputGroup } from "@amami/components";
@@ -193,7 +193,7 @@ const CrossButton = (props: IconProps) => (
 export const OwnedImplicitAccountsAutocomplete = <T extends FieldValues, U extends Path<T>>(
   props: BaseProps<T, U>
 ) => {
-  const accounts = useImplicitAccounts().map(account => ({
+  const accounts = useVisibleImplicitAccounts().map(account => ({
     name: account.label,
     pkh: account.address.pkh,
   }));
@@ -204,7 +204,7 @@ export const OwnedImplicitAccountsAutocomplete = <T extends FieldValues, U exten
 export const OwnedAccountsAutocomplete = <T extends FieldValues, U extends Path<T>>(
   props: BaseProps<T, U>
 ) => {
-  const accounts = useAllAccounts().map(account => ({
+  const accounts = useVisibleAccounts().map(account => ({
     name: account.label,
     pkh: account.address.pkh,
   }));

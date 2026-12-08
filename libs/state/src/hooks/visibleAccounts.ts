@@ -1,0 +1,45 @@
+import { type Account, type ImplicitAccount } from "@amami/core";
+import { type RawPkh } from "@amami/tezos";
+import { useMemo } from "react";
+
+import { useAppSelector } from "./useAppSelector";
+
+export const useHiddenAccounts = () => useAppSelector(s => s.accounts.hiddenAccounts);
+
+export const useVisibleImplicitAccounts = (): ImplicitAccount[] => {
+  const accounts = useAppSelector(s => s.accounts.items);
+  const hiddenAccounts = useHiddenAccounts();
+
+  return useMemo(() => filterHiddenAccounts(accounts, hiddenAccounts), [accounts, hiddenAccounts]);
+};
+
+export const useVisibleAccounts = (): Account[] => {
+  const implicitAccounts = useVisibleImplicitAccounts();
+  const multisigAccounts = useAppSelector(s => s.multisigs.items);
+  const hiddenAccounts = useHiddenAccounts();
+
+  return useMemo(
+    () => [...implicitAccounts, ...filterHiddenAccounts(multisigAccounts, hiddenAccounts)],
+    [hiddenAccounts, implicitAccounts, multisigAccounts]
+  );
+};
+
+export const useVisibleAccountPkhs = (): RawPkh[] => {
+  const visibleAccounts = useVisibleAccounts();
+
+  return useMemo(
+    () => visibleAccounts.map(account => account.address.pkh),
+    [visibleAccounts]
+  );
+};
+
+const filterHiddenAccounts = <T extends { address: { pkh: RawPkh } }>(
+  accounts: T[],
+  hiddenAccounts: RawPkh[]
+): T[] => {
+  if (hiddenAccounts.length === 0) {
+    return accounts;
+  }
+
+  return accounts.filter(account => !hiddenAccounts.includes(account.address.pkh));
+};

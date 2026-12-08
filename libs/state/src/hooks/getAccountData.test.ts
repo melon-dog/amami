@@ -244,6 +244,19 @@ describe("getAccountDataHooks", () => {
       expect(currentAccount).toEqual(account);
     });
 
+    it("sets the current account to the first visible account if it went out of sync", async () => {
+      addTestAccount(store, account);
+      const anotherAccount = mockSocialAccount(1);
+      addTestAccount(store, anotherAccount);
+      store.dispatch(
+        accountsActions.setAccountHidden({ pkh: account.address.pkh, hidden: true })
+      );
+
+      const { result } = renderHook(() => useCurrentAccount(), { store });
+
+      expect(result.current).toEqual(anotherAccount);
+    });
+
     it("sets the current account to the first available one if it went out of sync", async () => {
       addTestAccount(store, account);
       const anotherAccount = mockSocialAccount(1);

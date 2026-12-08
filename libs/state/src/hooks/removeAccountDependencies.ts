@@ -4,6 +4,7 @@ import { useRemoveBeaconPeersByAccounts } from "./beacon";
 import { useCurrentAccount, useImplicitAccounts } from "./getAccountData";
 import { useMultisigAccounts } from "./multisig";
 import { useAppDispatch } from "./useAppDispatch";
+import { useVisibleImplicitAccounts } from "./visibleAccounts";
 import {
   accountsActions,
   assetsActions,
@@ -47,13 +48,14 @@ const useRemoveAccountsDependencies = () => {
   const dispatch = useAppDispatch();
   const removePeersByAccounts = useRemoveBeaconPeersByAccounts();
   const currentAccount = useCurrentAccount();
-  const implicitAccounts = useImplicitAccounts();
+  const implicitAccounts = useVisibleImplicitAccounts();
 
   return (accounts: Account[]) => {
     const pkhs = accounts.map(account => account.address.pkh);
     dispatch(batchesActions.removeByAccounts(pkhs));
     void removePeersByAccounts(pkhs);
     dispatch(beaconActions.removeConnections(pkhs));
+    dispatch(accountsActions.removeHiddenAccounts(pkhs));
     dispatch(assetsActions.removeAccountsData(pkhs));
 
     if (!accounts.find(acc => acc.address.pkh === currentAccount?.address.pkh)) {

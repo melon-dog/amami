@@ -96,6 +96,27 @@ describe("<AddressTileIcon />", () => {
       expect(screen.getByText(".800800 ꜩ")).toBeVisible();
     });
 
+    it("shows a custom right element instead of the balance", () => {
+      const account = mockMnemonicAccount(0);
+      addTestAccount(store, account);
+      store.dispatch(
+        assetsActions.updateAccountStates([
+          rawAccountFixture({ address: account.address.pkh, balance: 5000000 }),
+        ])
+      );
+
+      render(
+        <AddressTile
+          address={account.address}
+          rightElement={<button type="button">Unhide</button>}
+        />,
+        { store }
+      );
+
+      expect(screen.getByRole("button", { name: "Unhide" })).toBeVisible();
+      expect(screen.queryByTestId("pretty-number")).not.toBeInTheDocument();
+    });
+
     it('is hidden when "hideBalance" is true', () => {
       const account = mockMnemonicAccount(0);
       addTestAccount(store, account);

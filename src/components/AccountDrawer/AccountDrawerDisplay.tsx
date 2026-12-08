@@ -24,6 +24,7 @@ import { TezRecapDisplay } from "../TezRecapDisplay";
 type Props = {
   onSend: () => void;
   onReceive?: () => void;
+  onCloseDrawer?: () => void;
   tokens?: Array<FA12TokenBalance | FA2TokenBalance>;
   nfts?: NFTBalance[];
   account: Account;
@@ -64,6 +65,7 @@ const RoundButton = ({
 export const AccountDrawerDisplay = ({
   onSend,
   onReceive = () => { },
+  onCloseDrawer,
   tokens,
   nfts,
   account,
@@ -100,7 +102,7 @@ export const AccountDrawerDisplay = ({
       <h2 className="mbs-6 text-base font-semibold">{account.label}</h2>
       <div className="mbs-2 mbe-7.5 flex items-center">
         <AddressPill className="me-1" address={account.address} mode="no_icons" />
-        <RenameRemoveMenuSwitch account={account} />
+        <RenameRemoveMenuSwitch account={account} onCloseDrawer={onCloseDrawer} />
       </div>
       {balance && <TezRecapDisplay balance={balance} center dollarBalance={dollarBalance} />}
       <div className="mbs-8.5 flex items-center justify-center">

@@ -1,5 +1,5 @@
-import { rawAccountFixture } from "@amami/core";
-import { assetsActions, makeStore, settingsActions } from "@amami/state";
+import { mockMnemonicAccount, rawAccountFixture } from "@amami/core";
+import { addTestAccount, assetsActions, makeStore, settingsActions } from "@amami/state";
 
 import { SideNavbar } from "./SideNavbar";
 import { render, screen } from "../mocks/testUtils";
@@ -43,6 +43,7 @@ describe("<SideNavbar />", () => {
 
   it("renders the balance if available", () => {
     const store = makeStore();
+    addTestAccount(store, mockMnemonicAccount(0));
     store.dispatch(assetsActions.updateAccountStates([rawAccountFixture({ balance: 1234567 })]));
     store.dispatch(assetsActions.updateConversionRate(2));
     render(<SideNavbar />, { store });

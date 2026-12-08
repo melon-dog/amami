@@ -89,7 +89,10 @@ export const AccountListWithDrawer = () => {
                     <DerivationInfoButton className="me-1.25" account={selectedAccount} />
                     <CloseDrawerButton onClose={closeDrawer} />
                   </div>
-                  <AccountCard accountPkh={selectedAccount.address.pkh} />
+                  <AccountCard
+                    accountPkh={selectedAccount.address.pkh}
+                    onCloseDrawer={closeDrawer}
+                  />
                 </Drawer.Body>
               )}
             </Drawer.Content>

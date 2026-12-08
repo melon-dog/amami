@@ -4,6 +4,7 @@ import { type PropsWithChildren } from "react";
 
 import { DAppsDrawerCard } from "./DAppsDrawerCard";
 import { ErrorLogsDrawerCard } from "./ErrorLogsDrawerCard";
+import { HiddenAccountsDrawerCard } from "./HiddenAccountsDrawerCard";
 import { NetworkSettingsDrawerCard } from "./network/NetworkSettingsDrawerCard";
 import { PreferencesDrawerCard } from "./preferences/PreferencesDrawerCard";
 import { DownloadIcon } from "../../assets/icons";
@@ -28,6 +29,7 @@ const GeneralSection = () => (
   <SectionContainer title="General">
     <NetworkSettingsDrawerCard />
     <PreferencesDrawerCard />
+    <HiddenAccountsDrawerCard />
     <ErrorLogsDrawerCard />
   </SectionContainer>
 );

@@ -16,6 +16,7 @@ import { changeMnemonicPassword } from "../../thunks/changeMnemonicPassword";
 
 export const accountsInitialState: AccountsState = {
   items: [],
+  hiddenAccounts: [],
   seedPhrases: {},
   secretKeys: {},
   password: "",
@@ -49,10 +50,13 @@ export const accountsSlice = createSlice({
       { payload }: { type: string; payload: { fingerPrint: string } }
     ) => {
       const { fingerPrint } = payload;
-      const newAccounts = state.items.filter(
+      const removedPkhs = state.items
+        .filter(a => a.type === "mnemonic" && a.seedFingerPrint === fingerPrint)
+        .map(a => a.address.pkh);
+      state.items = state.items.filter(
         a => !(a.type === "mnemonic" && a.seedFingerPrint === fingerPrint)
       );
-      state.items = newAccounts;
+      state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, removedPkhs);
       delete state.seedPhrases[fingerPrint];
     },
     // Do not call this directly, use useRemoveNonMnemonic from setAccountDataHooks
@@ -60,10 +64,14 @@ export const accountsSlice = createSlice({
       state,
       { payload }: { type: string; payload: { accountType: AccountType } }
     ) => {
+      const removedPkhs = state.items
+        .filter(account => account.type !== "mnemonic" && account.type === payload.accountType)
+        .map(account => account.address.pkh);
       state.items = remove(
         state.items,
         account => account.type === "mnemonic" || account.type !== payload.accountType
       );
+      state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, removedPkhs);
       if (payload.accountType === "secret_key") {
         state.secretKeys = {};
       }
@@ -74,6 +82,7 @@ export const accountsSlice = createSlice({
       { payload }: { type: string; payload: SocialAccount | LedgerAccount | SecretKeyAccount }
     ) => {
       remove(state.items, account => account.address.pkh === payload.address.pkh);
+      state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, [payload.address.pkh]);
       if (payload.type === "secret_key") {
         delete state.secretKeys[payload.address.pkh];
       }
@@ -139,6 +148,29 @@ export const accountsSlice = createSlice({
     setCurrent: (state, { payload: address }: { payload: RawPkh | undefined }) => {
       state.current = address;
     },
+    setAccountHidden: (
+      state,
+      { payload }: { payload: { pkh: RawPkh; hidden: boolean } }
+    ) => {
+      const { pkh, hidden } = payload;
+      const isHidden = state.hiddenAccounts.includes(pkh);
+
+      if (hidden && !isHidden) {
+        state.hiddenAccounts.push(pkh);
+      } else if (!hidden && isHidden) {
+        state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, [pkh]);
+      }
+
+      if (hidden && state.current === pkh) {
+        state.current = state.items.find(
+          account =>
+            account.address.pkh !== pkh && !state.hiddenAccounts.includes(account.address.pkh)
+        )?.address.pkh;
+      }
+    },
+    removeHiddenAccounts: (state, { payload }: { payload: RawPkh[] }) => {
+      state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, payload);
+    },
     setDefaultAccount: state => {
       if (!state.defaultAccount) {
         state.defaultAccount = hideConfidentialData(state.items[0]);
@@ -166,6 +198,9 @@ export const accountsSlice = createSlice({
     },
   },
 });
+
+const withoutPkhs = (pkhs: RawPkh[], pkhsToRemove: RawPkh[]) =>
+  pkhs.filter(pkh => !pkhsToRemove.includes(pkh));
 
 const concatUnique = (existingAccounts: ImplicitAccount[], newAccounts: ImplicitAccount[]) => {
   newAccounts.forEach(newAccount => {
