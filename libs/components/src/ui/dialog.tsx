@@ -13,6 +13,7 @@ import {
 } from "react";
 
 import { CloseButton, PortalContainerContext } from "./primitives";
+import { registerTopLayerElement } from "./top-layer";
 import { cn } from "./utils";
 
 type DisclosureVariant = "dialog" | "drawer";
@@ -187,6 +188,20 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
       }
     };
   }, [isMounted, modal, open, variant]);
+
+  useEffect(() => {
+    if (!open || modal === false) {
+      return;
+    }
+
+    const dialog = dialogRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    return registerTopLayerElement(dialog);
+  }, [modal, open]);
 
   useEffect(() => {
     if (!shouldRender || preventScroll === false) {

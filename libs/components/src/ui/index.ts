@@ -7,4 +7,5 @@ export * from "./popover";
 export * from "./primitives";
 export * from "./skeleton";
 export * from "./tabs";
+export * from "./top-layer";
 export * from "./utils";

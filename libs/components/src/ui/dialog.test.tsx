@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Dialog, Drawer, Portal } from ".";
+import { Dialog, Drawer, Portal, useTopLayerElement } from ".";
 import { act, fireEvent, render, screen } from "../testUtils";
 
 type OpenChangeHandler = (details: { open: boolean }) => void;
@@ -72,6 +72,22 @@ describe("Dialog", () => {
     fireEvent.click(screen.getByText("dialog content"));
 
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("registers itself as the top-layer element while open", () => {
+    const TopLayerProbe = () => {
+      const topLayerElement = useTopLayerElement();
+
+      return <div data-testid="top-layer">{topLayerElement?.tagName ?? "none"}</div>;
+    };
+
+    render(
+      <Dialog.Root open>
+        <TopLayerProbe />
+      </Dialog.Root>
+    );
+
+    expect(screen.getByTestId("top-layer")).toHaveTextContent("DIALOG");
   });
 });
 
