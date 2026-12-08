@@ -49,6 +49,11 @@ and TypeScript aliases.
   so the available colors are the `@theme` tokens (`orange`, `blue`, `green`,
   `gray-*`, etc.). `cn()` concatenates classes; replace the base class when
   overriding instead of relying on conflicting utilities.
+- Motion: `AppPreferences` writes `data-motion="full" | "reduced"` on `<html>`.
+  `motion-safe:`/`motion-reduce:` are redefined in `src/index.css` to follow it,
+  so use those variants for reduced-motion CSS. Raw
+  `@media (prefers-reduced-motion)` only applies while the attribute is absent
+  (landing/hydration); keep `0.01ms` durations where JS awaits `animationend`.
 - `src/` is the app shell (routes, views, app-specific components/hooks).
   Domain code is in `libs`: `state` (Redux), `tezos` (Taquito), `tzkt` (indexer
   API), `multisig`, `crypto`, `social-auth`, `data-polling`, `utils`, `core`,
