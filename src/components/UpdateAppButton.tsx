@@ -31,13 +31,14 @@ export const UpdateAppButton = () => {
     <div className="mbs-6 mbe-1.5">
       <Button
         className="
-          justify-start bg-green px-2 py-1.75 block-8 inline-full
-          hover:bg-green-light cursor-pointer motion-safe:animate-pulse
+          cursor-pointer justify-start bg-green px-2 py-1.75 block-8 inline-full
+          hover:bg-green-light
+          motion-safe:animate-pulse
         "
         onClick={startUpdate}
       >
         <FlipForwardEnergy />
-        <p className="ms-1 text-sm text-black ">Update Amami</p>
+        <p className="ms-1 text-sm text-black">Update Amami</p>
       </Button>
     </div>
   ) : null;

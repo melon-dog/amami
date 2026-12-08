@@ -9,7 +9,10 @@ const TOKEN_EXAMPLE = `tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb,10,KT1RJ6PbjHpwc3M5r
 tz1aSkwEot3L2kmUvcoxzjMomb9mvBNuzFK6,5,KT1RJ6PbjHpwc3M5rw5s2Nbmefwbuwbdxton`;
 
 const CodeSample = ({ children }: PropsWithChildren) => (
-  <pre className="overflow-x-auto rounded-lg border border-gray-700 bg-gray-900 p-4 font-mono text-xs/5">
+  <pre className="
+    overflow-x-auto rounded-lg border border-gray-700 bg-gray-900 p-4 font-mono
+    text-xs/5
+  ">
     <code>{children}</code>
   </pre>
 );
