@@ -8,4 +8,5 @@ export * from "./multisigs";
 export * from "./networks";
 export * from "./tokens";
 export * from "./protocolSettings";
+export * from "./settings";
 export * from "./WalletConnect";

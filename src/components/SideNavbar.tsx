@@ -1,4 +1,4 @@
-import { useSpendableBalanceOfAllAccounts } from "@amami/state";
+import { useHiddenSections, useSpendableBalanceOfAllAccounts } from "@amami/state";
 import { Separator, Skeleton } from "@amami/components";
 
 import { type ReactElement, memo } from "react";
@@ -7,53 +7,16 @@ import { AppHeaderStrip } from "./AppHeaderStrip";
 import { AppVersion } from "./AppVersion";
 import { CollapseMenuButton, useCollapseMenu } from "./CollapseMenuButton";
 import { MakiLogo } from "./MakiLogo";
+import { MAIN_NAV_ITEMS, SECONDARY_NAV_ITEMS } from "./navigation";
 import { NetworkSelector } from "./NetworkSelector";
 import { TezRecapDisplay } from "./TezRecapDisplay";
 import { UpdateAppButton } from "./UpdateAppButton";
 import { useIsActiveNavItem } from "./useIsActiveNavItem";
-import {
-  AccountsIcon,
-  AddressBookIcon,
-  BatchIcon,
-  CoinIcon,
-  DiamondIcon,
-  GearIcon,
-  HelpIcon,
-  RefreshClockIcon,
-} from "../assets/icons";
-
-type NavItem = {
-  label: string;
-  to: string;
-  icon: ReactElement;
-  className?: string;
-};
-
-const MAIN_NAV_ITEMS: NavItem[] = [
-  { icon: <AccountsIcon />, label: "Accounts", to: "/home" },
-  { icon: <DiamondIcon />, label: "NFTs", to: "/nfts" },
-  {
-    icon: <RefreshClockIcon className="block-6 inline-6" />,
-    label: "Operations",
-    to: "/operations",
-  },
-  { icon: <CoinIcon />, label: "Tokens", to: "/tokens" },
-  { icon: <BatchIcon />, label: "Batch", to: "/batch" },
-];
-
-const SECONDARY_NAV_ITEMS: NavItem[] = [
-  {
-    className: "mbs-5.5",
-    icon: <AddressBookIcon />,
-    label: "Address Book",
-    to: "/address-book",
-  },
-  { icon: <GearIcon />, label: "Settings", to: "/settings" },
-  { icon: <HelpIcon />, label: "Help", to: "/help" },
-];
 
 export const SideNavbar = () => {
   const { isCollapsed, toggle } = useCollapseMenu();
+  const hiddenSections = useHiddenSections();
+  const isVisible = (to: string) => !hiddenSections.includes(to);
 
   const collapseMenuButton = (
     <CollapseMenuButton
@@ -103,7 +66,7 @@ export const SideNavbar = () => {
             </>
           )}
           <div>
-            {MAIN_NAV_ITEMS.map(item => (
+            {MAIN_NAV_ITEMS.filter(item => isVisible(item.to)).map(item => (
               <MenuItem
                 className={item.className}
                 icon={item.icon}
@@ -117,7 +80,7 @@ export const SideNavbar = () => {
         </div>
         <div>
           <Separator />
-          {SECONDARY_NAV_ITEMS.map(item => (
+          {SECONDARY_NAV_ITEMS.filter(item => isVisible(item.to)).map(item => (
             <MenuItem
               className={item.className}
               icon={item.icon}

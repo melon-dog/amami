@@ -154,9 +154,16 @@
   }
 }
 
+/* The app overrides the system preference through its own setting. The landing
+   has no data-motion attribute, so it keeps following the OS preference. */
 @media (prefers-reduced-motion: reduce) {
-  .animate-nft-page-forward,
-  .animate-nft-page-backward {
+  :root:not([data-motion="full"]) .animate-nft-page-forward,
+  :root:not([data-motion="full"]) .animate-nft-page-backward {
     animation-duration: 0.01ms;
   }
+}
+
+:root[data-motion="reduced"] .animate-nft-page-forward,
+:root[data-motion="reduced"] .animate-nft-page-backward {
+  animation-duration: 0.01ms;
 }

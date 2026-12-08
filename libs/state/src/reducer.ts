@@ -16,6 +16,7 @@ import { multisigsSlice } from "./slices/multisigs";
 import { networksSlice } from "./slices/networks";
 import { protocolSettingsSlice } from "./slices/protocolSettings";
 import { sessionSlice } from "./slices/session";
+import { settingsSlice } from "./slices/settings";
 import { tokensSlice } from "./slices/tokens";
 
 let TEST_STORAGE: Storage | undefined;
@@ -46,6 +47,7 @@ const makeRootReducers = () => ({
   protocolSettings: protocolSettingsSlice.reducer,
   tokens: tokensSlice.reducer,
   session: sessionSlice.reducer,
+  settings: settingsSlice.reducer,
 });
 
 export const makeReducer = () => {

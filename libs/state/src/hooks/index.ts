@@ -17,6 +17,7 @@ export * from "./operations";
 export * from "./protocolSettings";
 export * from "./removeAccountDependencies";
 export * from "./setAccountData";
+export * from "./settings";
 export * from "./staking";
 export * from "./tokens";
 export * from "./WalletConnect";

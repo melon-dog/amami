@@ -13,6 +13,7 @@ import { PersistGate } from "redux-persist/integration/react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ErrorPage } from "./components/ErrorPage";
 import { Loader } from "./components/Loader/Loader";
+import { AppPreferences } from "./providers/AppPreferences";
 import { ReactQueryProvider } from "./providers/ReactQueryProvider";
 import { AmamiTheme } from "./providers/AmamiTheme";
 import { Router } from "./Router";
@@ -37,11 +38,13 @@ root.render(
     <AmamiTheme>
       <Provider store={store}>
         <PersistGate loading={<Loader />} persistor={persistor}>
-          <ErrorBoundary fallback={<ErrorPage />} onError={logError}>
-            <ReactQueryProvider>
-              <Router />
-            </ReactQueryProvider>
-          </ErrorBoundary>
+          <AppPreferences>
+            <ErrorBoundary fallback={<ErrorPage />} onError={logError}>
+              <ReactQueryProvider>
+                <Router />
+              </ReactQueryProvider>
+            </ErrorBoundary>
+          </AppPreferences>
         </PersistGate>
       </Provider>
     </AmamiTheme>

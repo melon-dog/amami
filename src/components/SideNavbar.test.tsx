@@ -1,5 +1,5 @@
 import { rawAccountFixture } from "@amami/core";
-import { assetsActions, makeStore } from "@amami/state";
+import { assetsActions, makeStore, settingsActions } from "@amami/state";
 
 import { SideNavbar } from "./SideNavbar";
 import { act, render, screen, userEvent } from "../mocks/testUtils";
@@ -76,6 +76,19 @@ describe("<SideNavbar />", () => {
       MENU_ITEM_LABELS.forEach(label => {
         expect(screen.getByText(label, { exact: true })).toBeInTheDocument();
       });
+    });
+
+    it("hides the sections disabled in settings", () => {
+      const store = makeStore();
+      store.dispatch(settingsActions.setSectionVisible({ section: "/nfts", visible: false }));
+      store.dispatch(settingsActions.setSectionVisible({ section: "/help", visible: false }));
+
+      render(<SideNavbar />, { store });
+
+      expect(screen.queryByText("NFTs")).not.toBeInTheDocument();
+      expect(screen.queryByText("Help")).not.toBeInTheDocument();
+      expect(screen.getByText("Accounts")).toBeInTheDocument();
+      expect(screen.getByText("Settings")).toBeInTheDocument();
     });
   });
 

@@ -5,6 +5,7 @@ import { type PropsWithChildren } from "react";
 import { DAppsDrawerCard } from "./DAppsDrawerCard";
 import { ErrorLogsDrawerCard } from "./ErrorLogsDrawerCard";
 import { NetworkSettingsDrawerCard } from "./network/NetworkSettingsDrawerCard";
+import { PreferencesDrawerCard } from "./preferences/PreferencesDrawerCard";
 import { DownloadIcon } from "../../assets/icons";
 import { ChangePasswordForm } from "../../components/ChangePassword/ChangePasswordForm";
 import { ClickableCard, SettingsCardWithDrawerIcon } from "../../components/ClickableCard";
@@ -26,6 +27,7 @@ export const SettingsView = () => (
 const GeneralSection = () => (
   <SectionContainer title="General">
     <NetworkSettingsDrawerCard />
+    <PreferencesDrawerCard />
     <ErrorLogsDrawerCard />
   </SectionContainer>
 );

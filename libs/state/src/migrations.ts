@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 11;
+export const VERSION = 12;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -101,6 +101,7 @@ export const mainStoreMigrations = {
         fixMainnetRpc(draft.networks.current);
       }
     }),
+  12: identity,
 } as any;
 
 export const accountsMigrations = {
@@ -143,4 +144,5 @@ export const accountsMigrations = {
   9: identity,
   10: identity,
   11: identity,
+  12: identity,
 } as any;
