@@ -68,7 +68,7 @@ export const SideNavbar = () => {
       style={{
         alignItems: isCollapsed ? "center" : "normal",
         width: isCollapsed ? "80px" : "236px",
-        padding: isCollapsed ? "30px 20px" : "30px",
+        padding: isCollapsed ? "42px 20px 20px" : "42px 30px 30px",
       }}
     >
       <div>

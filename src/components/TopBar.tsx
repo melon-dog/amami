@@ -141,7 +141,7 @@ const TopBarActions = memo(function TopBarActions() {
 });
 
 export const TopBar = ({ title, subtitle }: { title: string; subtitle?: string }) => (
-    <div className="mbs-2">
+    <div className="mbs-5">
       <div className="flex items-center justify-between block-22">
         <div className="flex items-end">
           <h2 className="me-1.5 text-xl font-semibold">{title}</h2>
