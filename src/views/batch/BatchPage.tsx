@@ -6,12 +6,13 @@ import { ExternalLinkIcon } from "../../assets/icons";
 import { CSVFileUploader } from "../../components/CSVFileUploader";
 import { ExternalLink } from "../../components/ExternalLink";
 import { NoItems } from "../../components/NoItems";
+import { CSV_SPECS_URL } from "../specs/constants";
 
 const FilterController = ({ batchPending }: { batchPending: number }) => (
   <div className="my-6 flex items-center">
     <h2 className="flex-1 text-sm font-semibold text-orange-light">{batchPending} Pending</h2>
     <CSVFileUploader />
-    <ExternalLink className="ms-2" href="https://github.com/melon-dog/amami">
+    <ExternalLink className="ms-2" href={CSV_SPECS_URL}>
       <Button className="pe-0" variant="CTAWithIcon">
         <p className="me-1 text-sm">See file specs</p>
         <ExternalLinkIcon stroke="currentcolor" />

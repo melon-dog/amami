@@ -57,6 +57,15 @@ describe("<BatchPage />", () => {
     expect(specsIcon).toHaveAttribute("height", "18px");
   });
 
+  it("links the file specs button to the specs page", () => {
+    render(<BatchPage />, { store });
+
+    const specsLink = screen.getByText("See file specs").closest("a")!;
+
+    expect(specsLink).toHaveAttribute("href", "https://amami.jtez.xyz/batch-csv");
+    expect(specsLink).toHaveAttribute("target", "_blank");
+  });
+
   it("hides empty batch message when batches are present", () => {
     store.dispatch(
       batchesActions.add({
