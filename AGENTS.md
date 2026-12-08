@@ -40,6 +40,9 @@ and TypeScript aliases.
 - Electron sources are `public/electron.js` and `public/preload.js`. IPC changes
   touch the preload bridge, the `window.electronAPI` type in `src/global.d.ts`,
   and the main handler.
+- Binary assets (PNG, ICO, fonts, audio/video) are tracked with Git LFS; run
+  `git lfs install` after cloning. Text formats (SVG, JSON) stay in Git. Build
+  workflows must checkout with `lfs: true`.
 - `@amami/<name>` resolves to `libs/<name>/src/index.ts` via aliases in
   `vite.config.mts` and `tsconfig.json`; export each lib's public API from its
   `index.ts`. A new lib needs a Vite alias, a tsconfig path, and a Vitest

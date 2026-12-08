@@ -31,6 +31,9 @@ Electron application with a Vite renderer.
 
 - Node.js >= 24
 - npm >= 10 (npm 12 recommended)
+- [Git LFS](https://git-lfs.com) (`git lfs install` once per machine). The app's
+  PNG/ICO assets are stored with LFS; clone the repository instead of
+  downloading a ZIP, or run `git lfs pull` if the images are missing.
 
 ## Setup
 
