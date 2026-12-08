@@ -57,8 +57,10 @@
   --color-gray-800: #181818;
   --color-gray-900: #121212;
 
-  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "source-code-pro", Menlo, Monaco, Consolas, "Courier New", monospace;
+  /* Fonts are self-hosted from npm in src/fonts.ts: the first family must
+     always be a bundled face. System families are last-resort fallbacks. */
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-mono: "Source Code Pro Variable", ui-monospace, monospace;
 
   --breakpoint-sm: 30rem;
   --breakpoint-md: 48rem;

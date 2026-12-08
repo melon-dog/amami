@@ -1,5 +1,5 @@
 /* istanbul ignore file */
-import "@fontsource-variable/inter";
+import "./fonts";
 import "./zodConfig";
 import "./index.css";
 

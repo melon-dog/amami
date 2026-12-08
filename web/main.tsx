@@ -1,4 +1,4 @@
-import "@fontsource-variable/inter";
+import "../src/fonts";
 import "../src/index.css";
 
 import { StrictMode } from "react";

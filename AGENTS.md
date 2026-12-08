@@ -71,8 +71,11 @@ and TypeScript aliases.
   modules rather than the full `@amami/components` barrel.
 - Legal pages: `src/views/legal` is app-only copy. Update `PrivacyView` whenever
   a new external service, telemetry, or data flow is added. Fonts are
-  self-hosted via `@fontsource-variable/inter`; keep the OFL notices in
-  `public/fonts/OFL.txt` and `web/public/fonts/OFL.txt`.
+  self-hosted from npm via `@fontsource-variable/inter` and
+  `@fontsource-variable/source-code-pro`, imported in `src/fonts.ts`; the first
+  family in every font stack must be a bundled face (system families are
+  last-resort fallbacks only). Keep the OFL notices in `public/fonts/OFL.txt`
+  and `web/public/fonts/OFL.txt`.
 
 ## Code style
 
