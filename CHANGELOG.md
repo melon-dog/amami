@@ -1,5 +1,37 @@
 # Changelog
 
+## [0.2.0](https://github.com/melon-dog/amami/compare/v0.1.1...v0.2.0) (2026-12-08)
+
+
+### Features
+
+* **agents:** add motion preference handling for reduced motion CSS ([13b6300](https://github.com/melon-dog/amami/commit/13b6300da3e68c88a40d6e4a41531916a6ee3519e15ea219170c2534b1e10c01))
+* **batch:** add CSV file specs page ([abc1595](https://github.com/melon-dog/amami/commit/abc15955be983d2afa06eeb75e038056e08ccb8f649824118a63b5c1db9ce56b))
+* **settings:** add preferences drawer with app options ([f6298ec](https://github.com/melon-dog/amami/commit/f6298ec4c70a53e476516b54a33f04f45d7257885c955b0ed5d9785708c97f34))
+* **sidebar:** animate menu item hover ([73c49cf](https://github.com/melon-dog/amami/commit/73c49cfa4489ca6605057ef0b49cfb4a51041164f5c4bbe8802c59b37734e23f))
+* **ui:** animate disclosures and simplify sidebar ([9c7705d](https://github.com/melon-dog/amami/commit/9c7705d600b4f9fa1d546d2bf3b8f3b8212599ffe1687aaaa49d18f0ae02c7aa))
+
+
+### Bug Fixes
+
+* **account-tile:** remove hover outline instantly ([462031a](https://github.com/melon-dog/amami/commit/462031a4b87a51d6b33c35fdf6f594dd8173edaecbeeead59657bed6ae5fcf13))
+* **config:** disable bundler timings checks in rolldownOptions ([ad38cfa](https://github.com/melon-dog/amami/commit/ad38cfac4686d43ec1d237cbb431692e7eb51643e90c9a59af0fbf8e03da8243))
+* **dependencies:** update eslint-plugin-better-tailwindcss to version 4.12.0 ([ab469d1](https://github.com/melon-dog/amami/commit/ab469d18e2352906fbfb88e90cac1fbd44666fa40623b780b0ff5f20866e7a9a))
+* **electron:** disable spellchecker ([d55b1a8](https://github.com/melon-dog/amami/commit/d55b1a8fc985d2327b56da43054495bedd721b4a19bb7cb42b9e9e9d4decfd20))
+* **fonts:** self-host source code pro ([1957158](https://github.com/melon-dog/amami/commit/1957158fc009e285ef1ff628a01019692904f95f073da5591d7acb205674c2c3))
+* **layout:** add spacing between page header and native window controls ([cdb9175](https://github.com/melon-dog/amami/commit/cdb917540e26531b155ce953d8ec6a45dc3e2eb56a4d02844c897f7dfaa0b905))
+* **layout:** align sidebar and page header dividers ([5958f3f](https://github.com/melon-dog/amami/commit/5958f3f60c9fcf3d6d1ad5e5772af853d55597cc5181f46afe04734848820eb5))
+* **nfts:** show account drawer grid images like the gallery ([31336e6](https://github.com/melon-dog/amami/commit/31336e66363e01856521ad7b4fc2c8054ebfd958a6c34f27b01f3daa7fc118be))
+* **skeleton:** stop pulse when reduced motion is enabled ([4f24dab](https://github.com/melon-dog/amami/commit/4f24dabcaeafdd15ba2a7abb8d575db186ffd10ece56ba7fe7a3f3ec5f2154af))
+* **ui:** stop overlay close flicker ([a8940de](https://github.com/melon-dog/amami/commit/a8940deb13531569c3e72af407e5223239a3a67d78e30fda1f7e9f8069a0a5b4))
+* **update:** restyle update app button ([d978d80](https://github.com/melon-dog/amami/commit/d978d809cebe070ab083320902109d8683e4a3e0f0bebeab27ab66530e028bc0))
+* **wallet:** update iconUrl for WalletClient initialization ([2957ac3](https://github.com/melon-dog/amami/commit/2957ac31f61a7621638d1e736bd9949d8a7dbb695c4697f50fb788b3752ece29))
+
+
+### Performance Improvements
+
+* **address-pill:** move hover styling to css ([3b07018](https://github.com/melon-dog/amami/commit/3b070186d3eb8465a2c8468fe882867c0462206377293108b9a7d36272ea285b))
+
 ## [0.1.1](https://github.com/melon-dog/amami/compare/v0.1.0...v0.1.1) (2026-12-07)
 
 
