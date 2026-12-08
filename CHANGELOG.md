@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.3.0](https://github.com/melon-dog/amami/compare/v0.2.0...v0.3.0) (2026-12-08)
+
+
+### Features
+
+* **accounts:** add hidden accounts ([591f2ef](https://github.com/melon-dog/amami/commit/591f2ef3eba098a957f4a8e768a1628bd2ffa7d1d3d121006c9163ca703c4efc))
+* **accounts:** compact selector names and balances ([256f039](https://github.com/melon-dog/amami/commit/256f0397cf7062e204cc5ad3a8fe128d050d08ec3a9798fbc8d2c7c03e7d732c))
+* **accounts:** truncate account names in pills ([cb6e2c7](https://github.com/melon-dog/amami/commit/cb6e2c780f0ca1c20a3fc18f63f45a6cbd10018ca729dc08dfe6c67d1baf3c79))
+* **beacon:** redesign dapp connection request ([f028012](https://github.com/melon-dog/amami/commit/f0280127653b8b0e97f61ec0808dd0d3fd131259a429e78fd6a1449f996db3aa))
+
+
+### Bug Fixes
+
+* **beacon:** keep account selector visible in request modal ([638f11d](https://github.com/melon-dog/amami/commit/638f11d9074885896edb6fcb4206cc66faba5934a7867274e6a31d9908473fe4))
+* **motion:** avoid replaying entrance animations when toggling the setting. ([4655ff1](https://github.com/melon-dog/amami/commit/4655ff111ee719b136d6f0b3b3baff9d4f273d6d713efdce421f1762a7661913))
+
 ## [0.2.0](https://github.com/melon-dog/amami/compare/v0.1.1...v0.2.0) (2026-12-08)
 
 
