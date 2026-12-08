@@ -103,6 +103,27 @@ export const SideNavbar = () => {
   );
 };
 
+const SELECTED_MENU_ITEM_CLASSES = `
+  bg-gray-600
+  hover:bg-gray-500
+`;
+
+const UNSELECTED_MENU_ITEM_CLASSES = `
+  bg-transparent
+  hover:bg-gray-800
+`;
+
+const MENU_ITEM_CLASSES = `
+  mbe-2 flex cursor-pointer items-center justify-start rounded-sm p-2.5
+  motion-safe:transition-colors motion-safe:duration-150
+`;
+
+const MENU_ITEM_CONTENT_CLASSES = `
+  flex items-center
+  motion-safe:transition-transform motion-safe:duration-150
+  motion-safe:group-hover:translate-x-1
+`;
+
 const MenuItem = memo(function MenuItem({
   icon,
   label,
@@ -119,19 +140,19 @@ const MenuItem = memo(function MenuItem({
   const isSelected = useIsActiveNavItem(to);
 
   return (
-    <a href={`#${to}`}>
+    <a className="group" href={`#${to}`}>
       <div
         className={`
-          mbe-2 flex cursor-pointer items-center justify-start rounded-sm p-2.5
+          ${MENU_ITEM_CLASSES}
+          ${isSelected ? SELECTED_MENU_ITEM_CLASSES : UNSELECTED_MENU_ITEM_CLASSES}
           ${className ?? ""}
         `}
-        style={{
-          width: isCollapsed ? "44px" : "176px",
-          background: isSelected ? "var(--color-gray-600)" : "transparent",
-        }}
+        style={{ width: isCollapsed ? "44px" : "176px" }}
       >
-        {icon}
-        {!isCollapsed && <p className="ms-2.5 text-sm">{label}</p>}
+        <span className={MENU_ITEM_CONTENT_CLASSES}>
+          {icon}
+          {!isCollapsed && <p className="ms-2.5 text-sm">{label}</p>}
+        </span>
       </div>
     </a>
   );
