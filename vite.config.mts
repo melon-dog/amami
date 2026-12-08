@@ -72,6 +72,7 @@ export default ({ mode }: { mode: "development" | "production" | "test" }) => {
       chunkSizeWarningLimit: 5 * 1024, // 5MB
       sourcemap: env.DEBUG === "true",
       rolldownOptions: {
+        checks: { bundlerTimings: false },
         output: {
           entryFileNames: "assets/[hash].js",
           chunkFileNames: "assets/[hash].js",
