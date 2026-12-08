@@ -12,7 +12,7 @@ import { MAINNET, mockImplicitAddress } from "@amami/tezos";
 
 import { NFTsView } from "./NftsView";
 import { PageSubtitleProvider, PageTopBar } from "../../components/TopBar";
-import { act, render, screen, userEvent } from "../../mocks/testUtils";
+import { act, fireEvent, render, screen, userEvent } from "../../mocks/testUtils";
 
 const { updateTokenBalance } = assetsSlice.actions;
 
@@ -128,6 +128,28 @@ describe("NFTsView", () => {
       await act(() => user.click(screen.getByTestId("nft-card")));
 
       await screen.findByTestId("nft-drawer-body");
+    });
+
+    it("keeps the drawer content mounted while it animates out", () => {
+      document.documentElement.dataset.motion = "full";
+      vi.useFakeTimers();
+
+      try {
+        render(<NFTsView />, { store });
+
+        fireEvent.click(screen.getByTestId("nft-card"));
+        expect(screen.getByTestId("nft-drawer-body")).toBeInTheDocument();
+
+        fireEvent.click(screen.getByTestId("close-drawer-button"));
+        expect(screen.getByTestId("nft-drawer-body")).toBeInTheDocument();
+
+        act(() => vi.advanceTimersByTime(180));
+
+        expect(screen.queryByTestId("nft-drawer-body")).not.toBeInTheDocument();
+      } finally {
+        vi.useRealTimers();
+        delete document.documentElement.dataset.motion;
+      }
     });
   });
 });

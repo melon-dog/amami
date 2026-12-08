@@ -13,11 +13,12 @@ export const NFTGalleryWithDrawer = ({
   nftsByOwner: Record<RawPkh, NFTBalance[] | undefined>;
 }) => {
   const [drawerNFT, setDrawerNFT] = useState<NFTBalanceWithOwner | undefined>(undefined);
+  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
 
   useEffect(() => {
     const onEscape = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        setDrawerNFT(undefined);
+        setIsDrawerOpen(false);
       }
     };
     document.addEventListener("keydown", onEscape);
@@ -25,21 +26,31 @@ export const NFTGalleryWithDrawer = ({
     return () => document.removeEventListener("keydown", onEscape);
   }, []);
 
+  const openDrawer = (nft: NFTBalanceWithOwner) => {
+    setDrawerNFT(nft);
+    setIsDrawerOpen(true);
+  };
+
+  const closeDrawer = () => {
+    setIsDrawerOpen(false);
+  };
+
   return (
     <>
       <NFTGallery
         nftsByOwner={nftsByOwner}
-        onSelectNFT={setDrawerNFT}
+        onSelectNFT={openDrawer}
         selectedNFT={drawerNFT}
       />
 
       <Drawer.Root
+        onExitComplete={() => setDrawerNFT(undefined)}
         onOpenChange={e => {
           if (!e.open) {
-            setDrawerNFT(undefined);
+            closeDrawer();
           }
         }}
-        open={!!drawerNFT}
+        open={isDrawerOpen}
         placement="end"
         preventScroll={false}
       >
@@ -49,10 +60,7 @@ export const NFTGalleryWithDrawer = ({
             <Drawer.Content>
               <Drawer.Body>
                 {drawerNFT && (
-                  <NFTDrawerBody
-                    nft={drawerNFT}
-                    onCloseDrawer={() => setDrawerNFT(undefined)}
-                  />
+                  <NFTDrawerBody nft={drawerNFT} onCloseDrawer={closeDrawer} />
                 )}
               </Drawer.Body>
             </Drawer.Content>

@@ -25,10 +25,13 @@ export const AccountListWithDrawer = () => {
 
   const navigate = useNavigate();
   const closeDrawer = useCallback(() => {
-    setSelectedAccount(null);
     void onClose();
+  }, [onClose]);
+
+  const handleExitComplete = useCallback(() => {
+    setSelectedAccount(null);
     void navigate("/home");
-  }, [onClose, navigate]);
+  }, [navigate]);
 
   // For some reason the drawer doesn't close on esc for this particular component
   // Until we figure out why, we'll have this crutch
@@ -58,6 +61,7 @@ export const AccountListWithDrawer = () => {
         selectedAccountPkh={selectedAccount?.address.pkh}
       />
       <Drawer.Root
+        onExitComplete={handleExitComplete}
         onOpenChange={e => {
           if (!e.open) {
             closeDrawer();
