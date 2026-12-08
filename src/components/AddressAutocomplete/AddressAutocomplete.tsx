@@ -17,6 +17,10 @@ import { type IconProps } from "../../assets/icons/types";
 import { getSuggestions } from "./getSuggestions";
 import { Suggestions } from "./Suggestions";
 import { ChevronDownIcon, XMarkIcon } from "../../assets/icons";
+import {
+  ACCOUNT_SELECTOR_BALANCE_DECIMALS,
+  ACCOUNT_SELECTOR_NAME_MAX_LENGTH,
+} from "../AccountSelector/constants";
 import { AddressTile } from "../AddressTile/AddressTile";
 import { FormLabel } from "../FormLabel";
 
@@ -110,7 +114,13 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
     <div data-testid={`address-autocomplete-${inputName}`}>
       <FormLabel htmlFor={inputId}>{label}</FormLabel>
       <div className="relative">
-        {state === "disabled_tile" && <AddressTile address={parsePkh(currentRealValue)} />}
+        {state === "disabled_tile" && (
+          <AddressTile
+            balanceDecimals={ACCOUNT_SELECTOR_BALANCE_DECIMALS}
+            labelMaxLength={ACCOUNT_SELECTOR_NAME_MAX_LENGTH}
+            address={parsePkh(currentRealValue)}
+          />
+        )}
         {state === "selected_tile" && (
           <div
             className="
@@ -125,6 +135,8 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
             >
               <div className={tileWidth}>
                 <AddressTile
+                  balanceDecimals={ACCOUNT_SELECTOR_BALANCE_DECIMALS}
+                  labelMaxLength={ACCOUNT_SELECTOR_NAME_MAX_LENGTH}
                   className="bg-transparent pbs-2"
                   address={parsePkh(currentRealValue)}
                 />

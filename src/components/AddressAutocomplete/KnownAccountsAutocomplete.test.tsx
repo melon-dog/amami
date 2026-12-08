@@ -34,7 +34,9 @@ describe("<KnownAccountsAutocomplete />", () => {
     fireEvent.focus(screen.getByLabelText("destination"));
     const suggestions = within(screen.getByTestId("suggestions-list")).queryAllByRole("heading");
     expect(suggestions).toHaveLength(2);
+    expect(suggestions[0]).toHaveAttribute("title", contact1.name);
     expect(suggestions[0]).toHaveTextContent(contact1.name);
+    expect(suggestions[1]).toHaveAttribute("title", contact2.name);
     expect(suggestions[1]).toHaveTextContent(contact2.name);
   });
 
@@ -60,7 +62,9 @@ describe("<KnownAccountsAutocomplete />", () => {
     fireEvent.focus(screen.getByLabelText("destination"));
     const suggestions = within(screen.getByTestId("suggestions-list")).queryAllByRole("heading");
     expect(suggestions).toHaveLength(2);
+    expect(suggestions[0]).toHaveAttribute("title", contact1.name);
     expect(suggestions[0]).toHaveTextContent(contact1.name);
+    expect(suggestions[1]).toHaveAttribute("title", contact3.name);
     expect(suggestions[1]).toHaveTextContent(contact3.name);
   });
 });

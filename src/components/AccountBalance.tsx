@@ -1,17 +1,19 @@
 import { type ComponentProps } from "react";
 import { useAccountBalance } from "@amami/state";
-import { type RawPkh, prettyTezAmount } from "@amami/tezos";
+import { type RawPkh, prettyTezAmount, prettyTezAmountTruncated } from "@amami/tezos";
 
 import { PrettyNumber } from "./PrettyNumber";
 
 export const AccountBalance = ({
   address,
+  balanceDecimals,
   className,
   size,
   numberProps,
   ...props
 }: {
   address: RawPkh;
+  balanceDecimals?: number;
   size?: "md" | "lg";
   numberProps?: ComponentProps<"div">;
 } & ComponentProps<"div">) => {
@@ -21,7 +23,10 @@ export const AccountBalance = ({
     return null;
   }
 
-  const balanceInTez = prettyTezAmount(balance);
+  const balanceInTez =
+    balanceDecimals === undefined
+      ? prettyTezAmount(balance)
+      : prettyTezAmountTruncated(balance, balanceDecimals);
 
   return (
     <div

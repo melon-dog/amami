@@ -21,6 +21,15 @@ describe("<AddressTileIcon />", () => {
     expect(screen.getByText("Account")).toBeVisible();
   });
 
+  it("truncates the label to the provided length", () => {
+    const account = mockMnemonicAccount(0, { label: "LongAccountName" });
+    addTestAccount(store, account);
+
+    render(<AddressTile address={account.address} labelMaxLength={12} />, { store });
+
+    expect(screen.getByText("LongA...Name")).toHaveAttribute("title", "LongAccountName");
+  });
+
   describe("address", () => {
     it("is formatted when known", () => {
       const account = mockMnemonicAccount(0);

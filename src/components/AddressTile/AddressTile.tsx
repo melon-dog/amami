@@ -1,6 +1,6 @@
 import { type ComponentProps, type ReactNode } from "react";
 import { cn, useAddressKind } from "@amami/components";
-import { type Address, formatPkh } from "@amami/tezos";
+import { type Address, formatPkh, truncateMiddle } from "@amami/tezos";
 
 import { AddressTileIcon } from "./AddressTileIcon";
 import { AccountBalance } from "../AccountBalance";
@@ -18,15 +18,19 @@ import { AccountBalance } from "../AccountBalance";
  */
 export const AddressTile = ({
   address,
+  balanceDecimals,
   expand = false,
   hideBalance = false,
+  labelMaxLength,
   rightElement,
   className,
   ...flexProps
 }: {
   address: Address;
+  balanceDecimals?: number;
   expand?: boolean;
   hideBalance?: boolean;
+  labelMaxLength?: number;
   rightElement?: ReactNode;
 } & ComponentProps<"div">) => {
   const addressKind = useAddressKind(address);
@@ -64,8 +68,11 @@ export const AddressTile = ({
                   "text-sm font-semibold",
                   expand ? "whitespace-nowrap" : "truncate"
                 )}
+                title={labelMaxLength === undefined ? undefined : (addressKind.label ?? undefined)}
               >
-                {addressKind.label}
+                {labelMaxLength === undefined
+                  ? addressKind.label
+                  : truncateMiddle(addressKind.label ?? "", labelMaxLength)}
               </h2>
             </div>
             <p
@@ -85,6 +92,7 @@ export const AddressTile = ({
       {rightElement ??
         (!hideBalance && (
           <AccountBalance
+            balanceDecimals={balanceDecimals}
             className="shrink-0"
             address={address.pkh}
             numberProps={expand ? undefined : { className: "max-inline-21.25" }}

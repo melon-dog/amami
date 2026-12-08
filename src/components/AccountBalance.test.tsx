@@ -29,4 +29,13 @@ describe("<AccountBalance />", () => {
     render(<AccountBalance className="ms-4" address={mockImplicitAddress(0).pkh} />, { store });
     expect(screen.getByTestId("account-balance")).toHaveClass("ms-4", "text-end");
   });
+
+  it("truncates the balance to the requested decimals", () => {
+    const store = makeStore();
+    store.dispatch(assetsActions.updateAccountStates([rawAccountFixture({ balance: 1999999 })]));
+    render(<AccountBalance address={mockImplicitAddress(0).pkh} balanceDecimals={2} />, {
+      store,
+    });
+    expect(screen.getByTestId("account-balance")).toHaveTextContent("1.99 ꜩ");
+  });
 });

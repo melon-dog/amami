@@ -1,4 +1,11 @@
-import { formatTezAmountMin0Decimals, formatUsdAmount, prettyTezAmount, truncate } from "./format";
+import {
+  formatTezAmountMin0Decimals,
+  formatUsdAmount,
+  prettyTezAmount,
+  prettyTezAmountTruncated,
+  truncate,
+  truncateMiddle,
+} from "./format";
 
 describe("truncate", () => {
   it("should leave the text untouched if it's shorter than the limit", () => {
@@ -10,11 +17,30 @@ describe("truncate", () => {
   });
 });
 
+describe("truncateMiddle", () => {
+  it("should leave the text untouched if it's shorter than the limit", () => {
+    expect(truncateMiddle("some text", 20)).toEqual("some text");
+  });
+
+  it("should keep the start and end of the text", () => {
+    expect(truncateMiddle("LongAccountName", 12)).toEqual("LongA...Name");
+    expect(truncateMiddle("AnotherLongName", 12)).toEqual("Anoth...Name");
+  });
+});
+
 test("prettyTezAmount displays 6 digits after the decimal point", () => {
   expect(prettyTezAmount("1000000")).toBe("1.000000 ꜩ");
   expect(prettyTezAmount("123")).toBe("0.000123 ꜩ");
   expect(prettyTezAmount("10000123")).toBe("10.000123 ꜩ");
   expect(prettyTezAmount("1000000123")).toBe("1,000.000123 ꜩ");
+});
+
+test("prettyTezAmountTruncated displays 2 decimals without rounding", () => {
+  expect(prettyTezAmountTruncated("1000000")).toBe("1.00 ꜩ");
+  expect(prettyTezAmountTruncated("1234567")).toBe("1.23 ꜩ");
+  expect(prettyTezAmountTruncated("1999999")).toBe("1.99 ꜩ");
+  expect(prettyTezAmountTruncated("123")).toBe("0.00 ꜩ");
+  expect(prettyTezAmountTruncated("1103800800")).toBe("1,103.80 ꜩ");
 });
 
 test("formatTezAmountMin0Decimals displays 0 decimals", () => {

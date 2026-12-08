@@ -5,6 +5,22 @@ import { TEZ, TEZ_DECIMALS } from "./constants";
 export const truncate = (name: string, len: number) =>
   name.length > len ? name.slice(0, len - 3) + "..." : name;
 
+export const truncateMiddle = (text: string, len: number): string => {
+  if (text.length <= len) {
+    return text;
+  }
+
+  if (len <= 3) {
+    return text.slice(0, len);
+  }
+
+  const visibleCharacters = len - 3;
+  const start = Math.ceil(visibleCharacters / 2);
+  const end = Math.floor(visibleCharacters / 2);
+
+  return `${text.slice(0, start)}...${text.slice(-end)}`;
+};
+
 export const tezToMutez = (tez: string): BigNumber =>
   format("tz", "mutez", tez) as unknown as BigNumber;
 
@@ -25,8 +41,30 @@ export const formatTezAmount = (
   return formatter.format(tezAmount);
 };
 
+export const formatTezAmountTruncated = (
+  mutez: BigNumber | string | number,
+  decimals = 2
+): string => {
+  const tezAmount = BigNumber(mutezToTez(mutez)).decimalPlaces(decimals, BigNumber.ROUND_DOWN);
+  const formatter = new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: decimals,
+    maximumFractionDigits: decimals,
+  });
+
+  return formatter.format(tezAmount.toNumber());
+};
+
 export const prettyTezAmount = (mutez: BigNumber | string | number): string => {
   const fee = formatTezAmount(mutez);
+
+  return `${fee} ${TEZ}`;
+};
+
+export const prettyTezAmountTruncated = (
+  mutez: BigNumber | string | number,
+  decimals = 2
+): string => {
+  const fee = formatTezAmountTruncated(mutez, decimals);
 
   return `${fee} ${TEZ}`;
 };
