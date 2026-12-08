@@ -91,7 +91,7 @@ export const Field = {
 };
 
 const inputBaseClasses =
-  "h-12 w-full rounded-md border border-gray-500 bg-gray-800 px-4 text-base text-white placeholder:text-gray-450 transition-colors hover:border-gray-450 focus:border-gray-450 focus:outline-none disabled:cursor-not-allowed disabled:opacity-60 aria-[invalid=true]:border-orange";
+  "h-12 w-full rounded-md border border-gray-500 bg-gray-800 px-4 text-base text-white placeholder:text-gray-450 transition-colors hover:border-gray-450 focus:border-gray-450 focus:outline-none disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-orange";
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   variant?: "filled" | "unstyled";
@@ -142,7 +142,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           placeholder:text-gray-450
           hover:border-gray-450
           focus:border-gray-450 focus:outline-none
-          disabled:cursor-not-allowed disabled:opacity-60
+          disabled:cursor-default disabled:opacity-60
           aria-invalid:border-orange
         `,
         className
@@ -231,7 +231,13 @@ const CheckboxRoot = forwardRef<HTMLInputElement, CheckboxRootProps>(function Ch
   const checked = checkedProp ?? internalChecked;
 
   return (
-    <label className={cn("inline-flex cursor-pointer items-center gap-2", className)}>
+    <label
+      className={cn(
+        "inline-flex items-center gap-2",
+        disabled ? "cursor-default" : "cursor-pointer",
+        className
+      )}
+    >
       <input
         checked={checkedProp}
         className="peer sr-only"
@@ -266,7 +272,7 @@ const CheckboxControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEleme
             peer-focus-visible:ring-2 peer-focus-visible:ring-gray-400
           `,
           context?.checked && "border-green bg-green",
-          context?.disabled && "cursor-not-allowed opacity-60",
+          context?.disabled && "opacity-60",
           className
         )}
         ref={ref}
@@ -380,7 +386,7 @@ const SwitchControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement
             transition-colors block-5 inline-9
           `,
           context?.checked && "bg-green",
-          context?.disabled && "cursor-not-allowed opacity-60",
+          context?.disabled && "opacity-60",
           className
         )}
         ref={ref}
@@ -456,8 +462,8 @@ const RadioGroupItem = forwardRef<HTMLLabelElement, RadioGroupItemProps>(functio
   return (
     <label
       className={cn(
-        "flex cursor-pointer items-center gap-3",
-        context?.disabled && "cursor-not-allowed opacity-60",
+        "flex items-center gap-3",
+        context?.disabled ? "cursor-default opacity-60" : "cursor-pointer",
         className
       )}
       ref={ref}
@@ -536,7 +542,7 @@ const NativeSelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTM
             pe-10 text-base text-white transition-colors block-12 inline-full
             hover:border-gray-450
             focus:border-gray-450 focus:outline-none
-            disabled:cursor-not-allowed disabled:opacity-60
+            disabled:cursor-default disabled:opacity-60
           `,
           className
         )}
