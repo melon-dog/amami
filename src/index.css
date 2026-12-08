@@ -69,6 +69,11 @@
   }
 }
 
+@theme static {
+  /* Shared top strip height; the sidebar and page header dividers sit on this line. */
+  --app-header-height: 108px;
+}
+
 @layer base {
   *,
   ::before,

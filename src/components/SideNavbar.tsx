@@ -3,6 +3,7 @@ import { Separator, Skeleton } from "@amami/components";
 
 import { type ReactElement, memo } from "react";
 
+import { AppHeaderStrip } from "./AppHeaderStrip";
 import { AppVersion } from "./AppVersion";
 import { CollapseMenuButton, useCollapseMenu } from "./CollapseMenuButton";
 import { MakiLogo } from "./MakiLogo";
@@ -68,11 +69,11 @@ export const SideNavbar = () => {
       style={{
         alignItems: isCollapsed ? "center" : "normal",
         width: isCollapsed ? "80px" : "236px",
-        padding: isCollapsed ? "42px 20px 20px" : "42px 30px 30px",
+        padding: isCollapsed ? "0 20px 20px" : "0 30px 30px",
       }}
     >
-      <div>
-        <div className="flex items-center justify-between block-7.5">
+      <AppHeaderStrip topOffset={42}>
+        <div className="flex items-center justify-between block-9.5">
           {isCollapsed ? (
             collapseMenuButton
           ) : (
@@ -85,8 +86,7 @@ export const SideNavbar = () => {
             </>
           )}
         </div>
-        <Separator className="mbs-7" />
-      </div>
+      </AppHeaderStrip>
       <div className="flex flex-1 flex-col justify-between">
         <div
           className="block-full"

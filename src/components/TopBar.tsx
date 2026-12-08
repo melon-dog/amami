@@ -1,7 +1,6 @@
 import {
   Button,
   IconButton,
-  Separator,
   useDynamicModalActions,
   useMediaQuery,
 } from "@amami/components";
@@ -20,6 +19,7 @@ import {
 } from "react";
 import { useLocation } from "react-router";
 
+import { AppHeaderStrip } from "./AppHeaderStrip";
 import { useOpenBuyTez } from "./BuyTez/useOpenBuyTez";
 import { FetchingIcon } from "../assets/icons";
 import { FormPage as SendTezForm } from "./SendFlow/Tez/FormPage";
@@ -141,7 +141,7 @@ const TopBarActions = memo(function TopBarActions() {
 });
 
 export const TopBar = ({ title, subtitle }: { title: string; subtitle?: string }) => (
-    <div className="mbs-5">
+    <AppHeaderStrip topOffset={20}>
       <div className="flex items-center justify-between block-22">
         <div className="flex items-end">
           <h2 className="me-1.5 text-xl font-semibold">{title}</h2>
@@ -154,8 +154,7 @@ export const TopBar = ({ title, subtitle }: { title: string; subtitle?: string }
           <TopBarActions />
         </div>
       </div>
-      <Separator />
-    </div>
+    </AppHeaderStrip>
   );
 
 const PAGE_TITLES = [
