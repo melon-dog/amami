@@ -220,9 +220,12 @@ function createWindow() {
       sandbox: true,
       webSecurity: true,
       experimentalFeatures: false,
+      spellcheck: false,
       devTools: false, // Do not change. It's important for security that devtools are disabled by default
     },
   });
+
+  mainWindow.webContents.session.setSpellCheckerEnabled(false);
 
   // Auto grant device permission if served in electron container as electron is missing the chrome dialog
   // https://www.electronjs.org/docs/latest/api/session#sessetdevicepermissionhandlerhandler
