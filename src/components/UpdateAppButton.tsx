@@ -10,6 +10,10 @@ export const UpdateAppButton = () => {
   const [isAppUpdateAvailable, setIsAppUpdateAvailable] = useState(false);
   const appWindow = window as any;
 
+  // useEffect(() => {
+  //   setIsAppUpdateAvailable(true);
+  // }, []);
+
   // Listen to event from electron on having update available.
   useEffect(() => {
     if (appWindow && appWindow.electronAPI) {
@@ -27,13 +31,13 @@ export const UpdateAppButton = () => {
     <div className="mbs-6 mbe-1.5">
       <Button
         className="
-          justify-start bg-green px-2 py-1.75 text-black block-8 inline-full
-          hover:bg-green-light hover:text-black
+          justify-start bg-green px-2 py-1.75 block-8 inline-full
+          hover:bg-green-light cursor-pointer motion-safe:animate-pulse
         "
         onClick={startUpdate}
       >
         <FlipForwardEnergy />
-        <p className="ms-1 text-sm">Update Amami</p>
+        <p className="ms-1 text-sm text-black ">Update Amami</p>
       </Button>
     </div>
   ) : null;
