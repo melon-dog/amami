@@ -319,9 +319,7 @@ const DialogContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
             relative rounded-lg border border-gray-700 bg-gray-900 p-10
             inline-full max-inline-120.5
           `,
-          isClosing ? "motion-safe:animate-dialog-out" : `
-            motion-safe:animate-dialog-in
-          `,
+          isClosing ? "motion-safe:animate-dialog-out" : `animate-dialog-in`,
           className
         )}
         ref={ref}
@@ -410,9 +408,7 @@ const DrawerContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
             flex flex-col border-s border-gray-800 bg-gray-900 block-full
             inline-full max-inline-148.5
           `,
-          isClosing ? "motion-safe:animate-drawer-out" : `
-            motion-safe:animate-drawer-in
-          `,
+          isClosing ? "motion-safe:animate-drawer-out" : `animate-drawer-in`,
           className
         )}
         ref={ref}

@@ -54,7 +54,11 @@ and TypeScript aliases.
   overriding instead of relying on conflicting utilities.
 - Motion: `AppPreferences` writes `data-motion="full" | "reduced"` on `<html>`.
   `motion-safe:`/`motion-reduce:` are redefined in `src/index.css` to follow it,
-  so use those variants for reduced-motion CSS. Raw
+  so use those variants for reduced-motion CSS. Never gate entrance
+  `animation-name`s with `motion-safe:`: apply the `animate-*` class
+  unconditionally and collapse its duration to `0.01ms` in reduced mode (see
+  the NFT page transition in `src/index.css`), otherwise toggling the setting
+  replays every mounted entrance animation. Raw
   `@media (prefers-reduced-motion)` only applies while the attribute is absent
   (landing/hydration); keep `0.01ms` durations where JS awaits `animationend`.
 - `src/` is the app shell (routes, views, app-specific components/hooks).

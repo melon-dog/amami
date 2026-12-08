@@ -110,8 +110,7 @@ const OperationsListContent = ({
   return (
     <div
       className="
-        mbe-5 flex-1 overflow-y-scroll pe-6 min-block-0
-        motion-safe:animate-content-in
+        mbe-5 flex-1 animate-content-in overflow-y-scroll pe-6 min-block-0
       "
       data-testid="operations-list"
       onScroll={handleScroll}

@@ -223,22 +223,33 @@
   }
 }
 
-/* The NFT page transition keeps a near-zero duration instead of `none` so its
-   animationend handler still runs and pagination completes. */
+/* Functional animations keep a near-zero duration instead of `none` under
+   reduced motion: it preserves `animationend` handlers (NFT pagination) and
+   keeps `animation-name` stable, so toggling the motion preference never
+   restarts a mounted entrance animation. */
 @media (prefers-reduced-motion: reduce) {
   :root:not([data-motion]) .animate-nft-page-forward,
-  :root:not([data-motion]) .animate-nft-page-backward {
+  :root:not([data-motion]) .animate-nft-page-backward,
+  :root:not([data-motion]) .animate-dialog-in,
+  :root:not([data-motion]) .animate-drawer-in,
+  :root:not([data-motion]) .animate-content-in,
+  :root:not([data-motion]) dialog[data-state="open"]::backdrop {
     animation-duration: 0.01ms;
   }
 }
 
 :root[data-motion="reduced"] .animate-nft-page-forward,
-:root[data-motion="reduced"] .animate-nft-page-backward {
+:root[data-motion="reduced"] .animate-nft-page-backward,
+:root[data-motion="reduced"] .animate-dialog-in,
+:root[data-motion="reduced"] .animate-drawer-in,
+:root[data-motion="reduced"] .animate-content-in,
+:root[data-motion="reduced"] dialog[data-state="open"]::backdrop {
   animation-duration: 0.01ms;
 }
 
-/* The native ::backdrop cannot use the `motion-safe:` variant, so mirror the
-   app's motion setting here. */
+/* The native ::backdrop cannot use the `motion-safe:` variant. Its entrance is
+   applied in both motion modes (the duration above collapses it in reduced
+   mode) so changing the preference does not replay it. */
 @keyframes dialog-backdrop-in {
   from {
     opacity: 0;
@@ -251,7 +262,7 @@
   }
 }
 
-:root[data-motion="full"] dialog[data-state="open"]::backdrop {
+dialog[data-state="open"]::backdrop {
   animation: dialog-backdrop-in 150ms ease-out both;
 }
 
@@ -264,10 +275,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  :root:not([data-motion]) dialog[data-state="open"]::backdrop {
-    animation: dialog-backdrop-in 150ms ease-out both;
-  }
-
   :root:not([data-motion])
     dialog[data-state="closing"][data-variant="dialog"]::backdrop {
     animation: dialog-backdrop-out 140ms ease-in forwards;
