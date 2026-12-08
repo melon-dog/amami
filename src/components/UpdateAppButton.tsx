@@ -31,7 +31,7 @@ export const UpdateAppButton = () => {
     <div className="mbs-6 mbe-1.5">
       <Button
         className="
-          cursor-pointer justify-start bg-green px-2 py-1.75 block-8 inline-full
+          justify-start bg-green px-2 py-1.75 block-8 inline-full
           hover:bg-green-light
           motion-safe:animate-pulse
         "

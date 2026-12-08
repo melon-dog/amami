@@ -44,7 +44,7 @@ const BackupSection = () => {
         <div className="flex items-center justify-between">
           <h2 className="text-sm leading-[1.2] font-semibold">Download backup file</h2>
           <Button className="block-9.5 inline-9.5" onClick={onOpen} unstyled>
-            <DownloadIcon className="cursor-pointer block-4 inline-4" />
+            <DownloadIcon className="block-4 inline-4" />
           </Button>
         </div>
       </ClickableCard>

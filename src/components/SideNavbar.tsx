@@ -73,7 +73,7 @@ const UNSELECTED_MENU_ITEM_CLASSES = `
 `;
 
 const MENU_ITEM_CLASSES = `
-  mbe-2 flex cursor-pointer items-center justify-start rounded-sm p-2.5
+  mbe-2 flex items-center justify-start rounded-sm p-2.5
   motion-safe:transition-colors motion-safe:duration-150
 `;
 

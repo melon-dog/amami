@@ -40,7 +40,7 @@ export const SettingsSwitchCard = ({
 }: Omit<ComponentProps<typeof Switch.Root>, "children"> & { label: string }) => (
   <Switch.Root
     className={cn(
-      "inline-flex cursor-pointer items-center justify-between inline-full",
+      "inline-flex items-center justify-between inline-full",
       CARD_CLASSES,
       `
         border-transparent

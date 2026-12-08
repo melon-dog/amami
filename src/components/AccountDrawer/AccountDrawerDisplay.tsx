@@ -58,7 +58,7 @@ const RoundButton = ({
     >
       {icon}
     </IconButton>
-    <p className="cursor-pointer text-sm">{label}</p>
+    <p className="text-sm">{label}</p>
   </div>
 );
 

@@ -42,7 +42,7 @@ const HelpLinkRow = ({
   linkDescription?: string;
 }) => (
   <Link rel="noopener noreferrer" target="_blank" to={externalLink}>
-    <ClickableCard className="cursor-pointer" isSelected={false}>
+    <ClickableCard isSelected={false}>
       <div className="flex items-center justify-between">
         <h2 className="text-sm leading-[1.2] font-semibold">{about}</h2>
 

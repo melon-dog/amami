@@ -80,7 +80,7 @@ export const AddressPill = memo(
                 unstyled
               >
                 <AddressPillText
-                  className="mx-1 cursor-pointer text-sm"
+                  className="mx-1 text-sm"
                   addressKind={addressKind}
                   alias={addressAlias}
 
@@ -104,7 +104,7 @@ export const AddressPill = memo(
           </Popover.Root>
           {showIcons && address.type !== "smart_rollup" && (
             <RightIcon
-              className="me-1 cursor-pointer stroke-gray-300"
+              className="me-1 stroke-gray-300"
               addressKind={addressKind}
               data-testid="address-pill-right-icon"
               onRemove={onRemove}

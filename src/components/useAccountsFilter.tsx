@@ -58,7 +58,7 @@ export const useAccountsFilter = () => {
               <Button
                 className="
                   my-4 bg-transparent! ps-0 font-normal! max-block-6.5
-                  hover:cursor-pointer hover:bg-none
+                  hover:bg-none
                   active:bg-none
                 "
                 data-testid="account-filter"

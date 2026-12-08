@@ -75,7 +75,6 @@ export const ConnectDAppSection = () => {
         <li>Press the button below. Amami will read it from your clipboard.</li>
       </ol>
       <Button
-        className="cursor-pointer"
         loading={isConnecting}
         loadingText="Connecting..."
         onClick={() => void connect()}

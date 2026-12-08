@@ -10,7 +10,7 @@ const AddContact = () => {
   const { openWith } = useDynamicModalActions();
   return (
     <Button
-      className="my-4 cursor-pointer items-center justify-end"
+      className="my-4 items-center justify-end"
       onClick={() => openWith(<UpsertContactModal />)}
       variant="CTAWithIcon"
     >
