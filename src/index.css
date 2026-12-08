@@ -93,6 +93,47 @@
       transform: translateX(0);
     }
   }
+
+  /* Enter/exit animations; applied through the `motion-safe:` variant. */
+  --animate-content-in: content-in 200ms ease-out;
+  --animate-dialog-in: dialog-in 160ms ease-out;
+  --animate-dialog-out: dialog-out 140ms ease-in;
+  --animate-drawer-in: drawer-in 200ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-drawer-out: drawer-out 180ms ease-in;
+
+  @keyframes content-in {
+    from {
+      opacity: 0;
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  @keyframes dialog-out {
+    to {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+
+  @keyframes drawer-in {
+    from {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes drawer-out {
+    to {
+      opacity: 0;
+      transform: translateX(100%);
+    }
+  }
 }
 
 @theme static {
@@ -192,4 +233,46 @@
 :root[data-motion="reduced"] .animate-nft-page-forward,
 :root[data-motion="reduced"] .animate-nft-page-backward {
   animation-duration: 0.01ms;
+}
+
+/* The native ::backdrop cannot use the `motion-safe:` variant, so mirror the
+   app's motion setting here. */
+@keyframes dialog-backdrop-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes dialog-backdrop-out {
+  to {
+    opacity: 0;
+  }
+}
+
+:root[data-motion="full"] dialog[data-state="open"]::backdrop {
+  animation: dialog-backdrop-in 150ms ease-out;
+}
+
+:root[data-motion="full"] dialog[data-state="closing"][data-variant="dialog"]::backdrop {
+  animation: dialog-backdrop-out 140ms ease-in;
+}
+
+:root[data-motion="full"] dialog[data-state="closing"][data-variant="drawer"]::backdrop {
+  animation: dialog-backdrop-out 180ms ease-in;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion]) dialog[data-state="open"]::backdrop {
+    animation: dialog-backdrop-in 150ms ease-out;
+  }
+
+  :root:not([data-motion])
+    dialog[data-state="closing"][data-variant="dialog"]::backdrop {
+    animation: dialog-backdrop-out 140ms ease-in;
+  }
+
+  :root:not([data-motion])
+    dialog[data-state="closing"][data-variant="drawer"]::backdrop {
+    animation: dialog-backdrop-out 180ms ease-in;
+  }
 }

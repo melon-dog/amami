@@ -1,5 +1,5 @@
 import { useDynamicDrawer, useDynamicModal, useDynamicModalContext } from "./DynamicDisclosure";
-import { act, render, renderHook, screen } from "../../testUtils";
+import { act, fireEvent, render, renderHook, screen } from "../../testUtils";
 
 describe("DynamicDisclosure", () => {
   describe("useDynamicModal", () => {
@@ -91,6 +91,46 @@ describe("DynamicDisclosure", () => {
       await act(() => view.result.current.openWith(<div>test data</div>, { onClose }));
       await act(() => view.result.current.onClose());
       expect(onClose).toHaveBeenCalled();
+    });
+  });
+
+  describe("closing animation", () => {
+    beforeEach(() => {
+      document.documentElement.dataset.motion = "full";
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+      delete document.documentElement.dataset.motion;
+    });
+
+    it("keeps the last modal mounted while it animates out", () => {
+      const ModalContent = () => {
+        const { onClose } = useDynamicModalContext();
+
+        return <button onClick={() => void onClose()}>close dynamic modal</button>;
+      };
+
+      const OpenButton = () => {
+        const { openWith } = useDynamicModalContext();
+
+        return (
+          <button onClick={() => void openWith(<ModalContent />)}>open dynamic modal</button>
+        );
+      };
+
+      render(<OpenButton />);
+
+      fireEvent.click(screen.getByText("open dynamic modal"));
+      expect(screen.getByText("close dynamic modal")).toBeInTheDocument();
+
+      fireEvent.click(screen.getByText("close dynamic modal"));
+      expect(screen.getByText("close dynamic modal")).toBeInTheDocument();
+
+      act(() => vi.advanceTimersByTime(140));
+
+      expect(screen.queryByText("close dynamic modal")).not.toBeInTheDocument();
     });
   });
 

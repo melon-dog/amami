@@ -1,5 +1,7 @@
+import { useState } from "react";
+
 import { Dialog, Drawer, Portal } from ".";
-import { fireEvent, render, screen } from "../testUtils";
+import { act, fireEvent, render, screen } from "../testUtils";
 
 type OpenChangeHandler = (details: { open: boolean }) => void;
 
@@ -70,6 +72,65 @@ describe("Dialog", () => {
     fireEvent.click(screen.getByText("dialog content"));
 
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+});
+
+const ControlledDialog = () => {
+  const [open, setOpen] = useState(true);
+
+  return (
+    <Dialog.Root onOpenChange={({ open }) => setOpen(open)} open={open}>
+      <Portal>
+        <Dialog.Backdrop />
+        <Dialog.Positioner data-testid="closing-dialog-positioner">
+          <Dialog.Content>
+            <Dialog.Body>closing dialog content</Dialog.Body>
+          </Dialog.Content>
+        </Dialog.Positioner>
+      </Portal>
+    </Dialog.Root>
+  );
+};
+
+describe("Dialog closing animation", () => {
+  beforeEach(() => {
+    document.documentElement.dataset.motion = "full";
+    vi.useFakeTimers();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    delete document.documentElement.dataset.motion;
+  });
+
+  it("keeps the content mounted until the exit animation finishes", () => {
+    render(<ControlledDialog />);
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+
+    expect(dialog.open).toBe(true);
+    expect(screen.getByText("closing dialog content")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId("closing-dialog-positioner"));
+
+    expect(dialog.open).toBe(true);
+    expect(dialog).toHaveAttribute("data-state", "closing");
+    expect(screen.getByText("closing dialog content")).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(140));
+
+    expect(dialog.open).toBe(false);
+    expect(screen.queryByText("closing dialog content")).not.toBeInTheDocument();
+  });
+
+  it("closes immediately when animations are disabled", () => {
+    document.documentElement.dataset.motion = "reduced";
+    render(<ControlledDialog />);
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+
+    fireEvent.click(screen.getByTestId("closing-dialog-positioner"));
+
+    expect(dialog.open).toBe(false);
+    expect(screen.queryByText("closing dialog content")).not.toBeInTheDocument();
   });
 });
 

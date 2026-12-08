@@ -65,7 +65,10 @@ export const AccountTokens = ({
   }
 
   return (
-    <Card.Root className="mbe-4 overflow-x-auto rounded-b-lg bg-gray-900">
+    <Card.Root className="
+      mbe-4 overflow-x-auto rounded-b-lg bg-gray-900
+      motion-safe:animate-content-in
+    ">
       <Header account={account} />
       <Table.ScrollArea className="px-7.5">
         <Table.Root>

@@ -5,7 +5,6 @@ export * from "./AddressBook";
 export * from "./ArrowLeft";
 export * from "./Baker";
 export * from "./Batch";
-export * from "./BurgerMenu";
 export * from "./Checkmark";
 export * from "./ChevronDown";
 export * from "./ChevronRight";

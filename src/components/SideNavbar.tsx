@@ -1,11 +1,10 @@
 import { useHiddenSections, useSpendableBalanceOfAllAccounts } from "@amami/state";
-import { Separator, Skeleton } from "@amami/components";
+import { Separator, Skeleton, cn } from "@amami/components";
 
 import { type ReactElement, memo } from "react";
 
 import { AppHeaderStrip } from "./AppHeaderStrip";
 import { AppVersion } from "./AppVersion";
-import { CollapseMenuButton, useCollapseMenu } from "./CollapseMenuButton";
 import { MakiLogo } from "./MakiLogo";
 import { MAIN_NAV_ITEMS, SECONDARY_NAV_ITEMS } from "./navigation";
 import { NetworkSelector } from "./NetworkSelector";
@@ -14,63 +13,30 @@ import { UpdateAppButton } from "./UpdateAppButton";
 import { useIsActiveNavItem } from "./useIsActiveNavItem";
 
 export const SideNavbar = () => {
-  const { isCollapsed, toggle } = useCollapseMenu();
   const hiddenSections = useHiddenSections();
   const isVisible = (to: string) => !hiddenSections.includes(to);
-
-  const collapseMenuButton = (
-    <CollapseMenuButton
-      style={{ marginTop: isCollapsed ? 0 : "2px", marginRight: isCollapsed ? 0 : "-14px" }}
-      toggle={toggle}
-    />
-  );
 
   return (
     <div
       className="flex flex-col bg-gray-900"
-      data-testid={`side-navbar${isCollapsed ? "-collapsed" : ""}`}
-      style={{
-        alignItems: isCollapsed ? "center" : "normal",
-        width: isCollapsed ? "80px" : "236px",
-        padding: isCollapsed ? "0 20px 20px" : "0 30px 30px",
-      }}
+      data-testid="side-navbar"
+      style={{ padding: "0 30px 30px", width: "236px" }}
     >
       <AppHeaderStrip topOffset={42}>
         <div className="flex items-center justify-between block-9.5">
-          {isCollapsed ? (
-            collapseMenuButton
-          ) : (
-            <>
-              <MakiLogo className="rounded-lg bg-white block-9.5 inline-9.5" />
-              <div className="flex items-center">
-                <NetworkSelector />
-                {collapseMenuButton}
-              </div>
-            </>
-          )}
+          <MakiLogo className="rounded-lg bg-white block-9.5 inline-9.5" />
+          <NetworkSelector />
         </div>
       </AppHeaderStrip>
       <div className="flex flex-1 flex-col justify-between">
-        <div
-          className="block-full"
-          style={{
-            alignItems: isCollapsed ? "center" : "normal",
-            justifyContent: isCollapsed ? "space-around" : "normal",
-            display: isCollapsed ? "flex" : "block",
-          }}
-        >
-          {!isCollapsed && (
-            <>
-              <UpdateAppButton />
-              <TotalBalance />
-            </>
-          )}
+        <div className="block-full">
+          <UpdateAppButton />
+          <TotalBalance />
           <div>
             {MAIN_NAV_ITEMS.filter(item => isVisible(item.to)).map(item => (
               <MenuItem
                 className={item.className}
                 icon={item.icon}
-                isCollapsed={isCollapsed}
                 key={item.to}
                 label={item.label}
                 to={item.to}
@@ -84,19 +50,12 @@ export const SideNavbar = () => {
             <MenuItem
               className={item.className}
               icon={item.icon}
-              isCollapsed={isCollapsed}
               key={item.to}
               label={item.label}
               to={item.to}
             />
           ))}
-          <AppVersion
-            className={`
-              mbs-6 text-sm text-gray-450
-              ${isCollapsed ? "text-center" : `text-start`}
-            `}
-            isCollapsed={isCollapsed}
-          />
+          <AppVersion className="mbs-6 text-start text-sm text-gray-450" />
         </div>
       </div>
     </div>
@@ -128,30 +87,28 @@ const MenuItem = memo(function MenuItem({
   icon,
   label,
   to,
-  isCollapsed,
   className,
 }: {
   label: string;
   icon: ReactElement;
   to: string;
-  isCollapsed: boolean;
   className?: string;
 }) {
   const isSelected = useIsActiveNavItem(to);
 
   return (
-    <a className="group" href={`#${to}`}>
+    <a aria-current={isSelected ? "page" : undefined} className="group" href={`#${to}`}>
       <div
-        className={`
-          ${MENU_ITEM_CLASSES}
-          ${isSelected ? SELECTED_MENU_ITEM_CLASSES : UNSELECTED_MENU_ITEM_CLASSES}
-          ${className ?? ""}
-        `}
-        style={{ width: isCollapsed ? "44px" : "176px" }}
+        className={cn(
+          MENU_ITEM_CLASSES,
+          isSelected ? SELECTED_MENU_ITEM_CLASSES : UNSELECTED_MENU_ITEM_CLASSES,
+          className
+        )}
+        style={{ width: "176px" }}
       >
         <span className={MENU_ITEM_CONTENT_CLASSES}>
           {icon}
-          {!isCollapsed && <p className="ms-2.5 text-sm">{label}</p>}
+          <p className="ms-2.5 text-sm">{label}</p>
         </span>
       </div>
     </a>

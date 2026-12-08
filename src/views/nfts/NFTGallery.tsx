@@ -86,7 +86,10 @@ export const NFTGallery = ({
     : "";
 
   return (
-    <div className="flex flex-1 flex-col min-block-0">
+    <div className="
+      flex flex-1 flex-col min-block-0
+      motion-safe:animate-content-in
+    ">
       <div className="flex-1 overflow-hidden min-block-0">
         <div
           className={`

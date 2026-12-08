@@ -1,6 +1,6 @@
 import { type NFTBalanceWithOwner, thumbnailUri } from "@amami/core";
 import { getIPFSurl, parsePkh } from "@amami/tezos";
-import { Card, Image } from "@amami/components";
+import { Card, Image, cn } from "@amami/components";
 
 import { memo } from "react";
 
@@ -26,12 +26,19 @@ export const NFTCard = memo(function NFTCard({
       onClick={() => onSelect?.(nft)}
     >
       <Card.Body
-        className="
-          relative flex flex-1 flex-col rounded-lg border bg-gray-900 p-4
-          min-block-0
-          hover:border-gray-500 hover:bg-gray-700
-        "
-        style={{ borderColor: isSelected ? "var(--color-orange-light)" : "transparent" }}
+        className={cn(
+          `
+            relative flex flex-1 flex-col rounded-lg border bg-gray-900 p-4
+            min-block-0
+            hover:bg-gray-700
+            motion-safe:transition-[background-color,border-color]
+            motion-safe:duration-150
+          `,
+          isSelected ? "border-orange-light" : `
+            border-transparent
+            hover:border-gray-500
+          `
+        )}
       >
         <div className="
           @container-size flex flex-1 items-center justify-center min-block-0

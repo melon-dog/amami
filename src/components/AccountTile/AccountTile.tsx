@@ -95,9 +95,11 @@ export const AccountTile = memo(function AccountTile({
   return (
     <div
       className="
-        z-2 cursor-pointer rounded-lg border border-solid px-5.25
+        z-2 cursor-pointer rounded-lg border border-solid px-5.25 outline-0
         -outline-offset-2 outline-green/60
         hover:outline-1
+        motion-safe:transition-[outline-color,outline-width]
+        motion-safe:duration-150
       "
       data-testid="account-tile-container"
       onClick={() => onSelect?.(account)}

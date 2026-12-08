@@ -6,6 +6,7 @@ import {
   createContext,
   useCallback,
   useContext,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
@@ -179,6 +180,7 @@ export const useDynamicModal = () => {
   const disclosure = useDynamicDisclosure();
 
   const { isOpen, props, content, onClose, closeOnOverlayClick } = disclosure;
+  const [lastContent, setLastContent] = useState<ReactElement | null>(null);
   const {
     onClose: _onClose,
     closeOnEsc,
@@ -187,13 +189,26 @@ export const useDynamicModal = () => {
     ...rootProps
   } = props;
 
+  useLayoutEffect(() => {
+    if (content) {
+      setLastContent(content);
+    }
+  }, [content]);
+
+  const handleExitComplete = useCallback(() => {
+    setLastContent(null);
+  }, []);
+
+  const shouldRender = isOpen || lastContent !== null;
+
   return {
     ...disclosure,
-    content: (
+    content: shouldRender ? (
       <Dialog.Root
         {...rootProps}
         closeOnEscape={closeOnEsc}
         closeOnInteractOutside={closeOnOverlayClickProp ?? closeOnOverlayClick}
+        onExitComplete={handleExitComplete}
         onOpenChange={e => {
           if (!e.open) {
             void onClose();
@@ -205,10 +220,10 @@ export const useDynamicModal = () => {
       >
         <Portal>
           <Dialog.Backdrop />
-          {content}
+          {content ?? lastContent}
         </Portal>
       </Dialog.Root>
-    ),
+    ) : null,
   };
 };
 
@@ -216,6 +231,7 @@ export const useDynamicDrawer = () => {
   const disclosure = useDynamicDisclosure();
 
   const { isOpen, content, props, onClose } = disclosure;
+  const [lastContent, setLastContent] = useState<ReactElement | null>(null);
   const {
     onClose: _onClose,
     closeOnEsc,
@@ -225,13 +241,26 @@ export const useDynamicDrawer = () => {
     ...rootProps
   } = props;
 
+  useLayoutEffect(() => {
+    if (content) {
+      setLastContent(content);
+    }
+  }, [content]);
+
+  const handleExitComplete = useCallback(() => {
+    setLastContent(null);
+  }, []);
+
+  const shouldRender = isOpen || lastContent !== null;
+
   return {
     ...disclosure,
-    content: (
+    content: shouldRender ? (
       <Drawer.Root
         {...rootProps}
         closeOnEscape={closeOnEsc}
         closeOnInteractOutside={closeOnOverlayClick}
+        onExitComplete={handleExitComplete}
         onOpenChange={e => {
           if (!e.open) {
             void onClose();
@@ -243,11 +272,11 @@ export const useDynamicDrawer = () => {
         <Portal>
           <Drawer.Backdrop />
           <Drawer.Positioner>
-            <Drawer.Content>{content}</Drawer.Content>
+            <Drawer.Content>{content ?? lastContent}</Drawer.Content>
           </Drawer.Positioner>
         </Portal>
       </Drawer.Root>
-    ),
+    ) : null,
   };
 };
 

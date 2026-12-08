@@ -1,6 +1,8 @@
 import { useLayoutEffect, useSyncExternalStore } from "react";
 import { useLocation } from "react-router";
 
+import { getNavSection } from "./navigation";
+
 const getInitialPathname = () => {
   if (typeof window === "undefined") {
     return "/";
@@ -33,7 +35,7 @@ const updatePathname = (pathname: string) => {
 export const useIsActiveNavItem = (to: string) =>
   useSyncExternalStore(
     subscribe,
-    () => currentPathname.startsWith(to),
+    () => getNavSection(currentPathname) === to,
     () => false
   );
 

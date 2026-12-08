@@ -29,7 +29,7 @@ export const LandingView = () => {
               />
               <div className="flex items-baseline gap-2">
                 <span className="text-xl font-semibold">Amami</span>
-                <AppVersion className="text-xs text-gray-450" isCollapsed />
+                <AppVersion className="text-xs text-gray-450" short />
               </div>
             </div>
 

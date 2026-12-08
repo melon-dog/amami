@@ -44,6 +44,9 @@ export const SECONDARY_NAV_ITEMS: NavItem[] = [
   { icon: <HelpIcon />, isHideable: true, label: "Help", to: "/help" },
 ];
 
-export const HIDEABLE_NAV_ITEMS = [...MAIN_NAV_ITEMS, ...SECONDARY_NAV_ITEMS].filter(
-  item => item.isHideable
-);
+export const ALL_NAV_ITEMS = [...MAIN_NAV_ITEMS, ...SECONDARY_NAV_ITEMS];
+
+export const HIDEABLE_NAV_ITEMS = ALL_NAV_ITEMS.filter(item => item.isHideable);
+
+export const getNavSection = (pathname: string) =>
+  ALL_NAV_ITEMS.find(({ to }) => pathname === to || pathname.startsWith(`${to}/`))?.to;

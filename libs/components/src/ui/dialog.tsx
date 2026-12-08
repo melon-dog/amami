@@ -7,6 +7,7 @@ import {
   forwardRef,
   useContext,
   useEffect,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -16,12 +17,37 @@ import { cn } from "./utils";
 
 type DisclosureVariant = "dialog" | "drawer";
 
+const DIALOG_EXIT_DURATION = 140;
+const DRAWER_EXIT_DURATION = 180;
+
+const isMotionEnabled = () => {
+  if (typeof document === "undefined") {
+    return false;
+  }
+
+  const motion = document.documentElement.dataset.motion;
+
+  if (motion === "full") {
+    return true;
+  }
+
+  if (motion === "reduced") {
+    return false;
+  }
+
+  return (
+    typeof window.matchMedia === "function" &&
+    window.matchMedia("(prefers-reduced-motion: no-preference)").matches
+  );
+};
+
 export type DialogRootProps = {
   children?: ReactNode;
   className?: string;
   closeOnEscape?: boolean;
   closeOnInteractOutside?: boolean;
   modal?: boolean;
+  onExitComplete?: () => void;
   onOpenChange?: (details: { open: boolean }) => void;
   open?: boolean;
   placement?: string;
@@ -33,6 +59,7 @@ export type DialogRootProps = {
 type DialogContextValue = {
   close: () => void;
   closeOnInteractOutside: boolean;
+  isClosing: boolean;
   open: boolean;
   variant: DisclosureVariant;
 };
@@ -42,6 +69,7 @@ const DialogContext = createContext<DialogContextValue | undefined>(undefined);
 const fallbackDialogContext: DialogContextValue = {
   close: () => { },
   closeOnInteractOutside: true,
+  isClosing: false,
   open: false,
   variant: "dialog",
 };
@@ -55,6 +83,7 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     closeOnEscape = true,
     closeOnInteractOutside = true,
     modal = true,
+    onExitComplete,
     onOpenChange,
     open = false,
     placement = "center",
@@ -64,7 +93,17 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
   ref
 ) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const closeTimeoutRef = useRef<number | undefined>(undefined);
+  const onExitCompleteRef = useRef(onExitComplete);
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
+  const [isMounted, setIsMounted] = useState(open);
+
+  const isClosing = isMounted && !open;
+  const shouldRender = open || isMounted;
+
+  useLayoutEffect(() => {
+    onExitCompleteRef.current = onExitComplete;
+  }, [onExitComplete]);
 
   const setRefs = (node: HTMLDialogElement | null) => {
     dialogRef.current = node;
@@ -76,30 +115,81 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     }
   };
 
-  useEffect(() => {
+  // Keep the dialog mounted while its exit animation runs, then close it.
+  useLayoutEffect(() => {
     const dialog = dialogRef.current;
 
     if (!dialog) {
       return;
     }
 
-    if (open && !dialog.open) {
-      if (modal === false) {
-        dialog.show();
-      } else {
-        dialog.showModal();
+    if (open) {
+      if (closeTimeoutRef.current !== undefined) {
+        window.clearTimeout(closeTimeoutRef.current);
+        closeTimeoutRef.current = undefined;
       }
 
-      if (variant === "drawer") {
-        dialog.focus();
+      setIsMounted(true);
+
+      if (!dialog.open) {
+        if (modal === false) {
+          dialog.show();
+        } else {
+          dialog.showModal();
+        }
+
+        if (variant === "drawer") {
+          dialog.focus();
+        }
       }
-    } else if (!open && dialog.open) {
-      dialog.close();
+
+      return;
     }
-  }, [modal, open, variant]);
+
+    if (!isMounted) {
+      return;
+    }
+
+    if (!dialog.open) {
+      setIsMounted(false);
+      onExitCompleteRef.current?.();
+      return;
+    }
+
+    const exitDuration = isMotionEnabled()
+      ? variant === "drawer"
+        ? DRAWER_EXIT_DURATION
+        : DIALOG_EXIT_DURATION
+      : 0;
+
+    const finishClose = () => {
+      closeTimeoutRef.current = undefined;
+
+      if (dialog.open) {
+        dialog.close();
+      }
+
+      setIsMounted(false);
+      onExitCompleteRef.current?.();
+    };
+
+    if (exitDuration === 0) {
+      finishClose();
+      return;
+    }
+
+    closeTimeoutRef.current = window.setTimeout(finishClose, exitDuration);
+
+    return () => {
+      if (closeTimeoutRef.current !== undefined) {
+        window.clearTimeout(closeTimeoutRef.current);
+        closeTimeoutRef.current = undefined;
+      }
+    };
+  }, [isMounted, modal, open, variant]);
 
   useEffect(() => {
-    if (!open || preventScroll === false) {
+    if (!shouldRender || preventScroll === false) {
       return;
     }
 
@@ -109,33 +199,44 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     return () => {
       document.body.style.overflow = originalOverflow;
     };
-  }, [open, preventScroll]);
+  }, [preventScroll, shouldRender]);
 
-  const close = () => {
+  const requestClose = () => {
+    if (!open) {
+      return;
+    }
+
+    if (onOpenChange) {
+      onOpenChange({ open: false });
+      return;
+    }
+
     const dialog = dialogRef.current;
 
     if (dialog?.open) {
       dialog.close();
-    } else {
-      onOpenChange?.({ open: false });
     }
   };
 
   const handleClose = () => {
+    setIsMounted(false);
+
     if (open) {
       onOpenChange?.({ open: false });
     }
   };
 
   const handleCancel = (event: SyntheticEvent<HTMLDialogElement>) => {
-    if (!closeOnEscape) {
-      event.preventDefault();
+    event.preventDefault();
+
+    if (closeOnEscape) {
+      requestClose();
     }
   };
 
   const handleClick = (event: MouseEvent<HTMLDialogElement>) => {
     if (event.target === event.currentTarget && closeOnInteractOutside) {
-      close();
+      requestClose();
     }
   };
 
@@ -159,6 +260,8 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
       )}
       aria-modal={modal || undefined}
       data-placement={placement}
+      data-state={isClosing ? "closing" : open ? "open" : "closed"}
+      data-variant={variant}
       onCancel={handleCancel}
       onClick={handleClick}
       onClose={handleClose}
@@ -167,8 +270,10 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     >
       <div className="contents" ref={setPortalContainer} />
       <PortalContainerContext.Provider value={portalContainer}>
-        {open ? (
-          <DialogContext.Provider value={{ close, closeOnInteractOutside, open, variant }}>
+        {shouldRender ? (
+          <DialogContext.Provider
+            value={{ close: requestClose, closeOnInteractOutside, isClosing, open, variant }}
+          >
             {children}
           </DialogContext.Provider>
         ) : null}
@@ -205,6 +310,7 @@ const DialogPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"di
 const DialogContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
   function DialogContent({ className, ...props }, ref) {
     const dialogContext = useContext(DialogContext);
+    const isClosing = dialogContext?.isClosing ?? false;
 
     return (
       <div
@@ -212,6 +318,9 @@ const DialogContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
           `
             relative rounded-lg border border-gray-700 bg-gray-900 p-10
             inline-full max-inline-120.5
+          `,
+          isClosing ? "motion-safe:animate-dialog-out" : `
+            motion-safe:animate-dialog-in
           `,
           className
         )}
@@ -292,6 +401,7 @@ const DrawerPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"di
 const DrawerContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
   function DrawerContent({ className, ...props }, ref) {
     const dialogContext = useContext(DialogContext);
+    const isClosing = dialogContext?.isClosing ?? false;
 
     return (
       <div
@@ -299,6 +409,9 @@ const DrawerContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
           `
             flex flex-col border-s border-gray-800 bg-gray-900 block-full
             inline-full max-inline-148.5
+          `,
+          isClosing ? "motion-safe:animate-drawer-out" : `
+            motion-safe:animate-drawer-in
           `,
           className
         )}
