@@ -98,8 +98,8 @@ export const AccountTile = memo(function AccountTile({
         z-2 cursor-pointer rounded-lg border border-solid px-5.25 outline-0
         -outline-offset-2 outline-green/60
         hover:outline-1
-        motion-safe:transition-[outline-color,outline-width]
-        motion-safe:duration-150
+        motion-safe:hover:transition-[outline-color,outline-width]
+        motion-safe:hover:duration-150
       "
       data-testid="account-tile-container"
       onClick={() => onSelect?.(account)}
