@@ -30,6 +30,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   validate,
   label,
   placeholder = "Enter address or contact name",
+  suggestionsPlacement = "bottom",
   keepValid,
   style,
   size,
@@ -108,79 +109,86 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   return (
     <div data-testid={`address-autocomplete-${inputName}`}>
       <FormLabel htmlFor={inputId}>{label}</FormLabel>
-      {state === "disabled_tile" && <AddressTile address={parsePkh(currentRealValue)} />}
-      {state === "selected_tile" && (
-        <div
-          className="
-            rounded-sm border border-gray-500 bg-gray-800 py-0 block-12
-          "
-          data-testid={`selected-address-tile-${currentRealValue}`}
-          onClick={clearInput}
-        >
+      <div className="relative">
+        {state === "disabled_tile" && <AddressTile address={parsePkh(currentRealValue)} />}
+        {state === "selected_tile" && (
           <div
-            className="flex cursor-pointer items-center justify-between"
-            data-testid="clear-selected-button"
+            className="
+              rounded-sm border border-gray-500 bg-gray-800 py-0 block-12
+            "
+            data-testid={`selected-address-tile-${currentRealValue}`}
+            onClick={clearInput}
           >
-            <div className={tileWidth}>
-              <AddressTile
-                className="bg-transparent pbs-2"
-                address={parsePkh(currentRealValue)}
-              />
+            <div
+              className="flex cursor-pointer items-center justify-between"
+              data-testid="clear-selected-button"
+            >
+              <div className={tileWidth}>
+                <AddressTile
+                  className="bg-transparent pbs-2"
+                  address={parsePkh(currentRealValue)}
+                />
+              </div>
+              {keepValid ? (
+                <ChevronDownIcon className="me-3" data-testid="chevron-icon" />
+              ) : (
+                <CrossButton className="me-3.5" />
+              )}
             </div>
-            {keepValid ? (
-              <ChevronDownIcon className="me-3" data-testid="chevron-icon" />
-            ) : (
-              <CrossButton className="me-3.5" />
-            )}
           </div>
-        </div>
-      )}
-      {state === "raw_input" && (
-        <InputGroup
-          endElement={
-            rawValue ? (
-              <CrossButton className="me-0" onClick={clearInput} />
-            ) : (
-              <ChevronDownIcon data-testid="chevron-icon" />
-            )
-          }
-        >
-          <Input
-            aria-label={inputName}
-            autoComplete="off"
-            id={inputId}
-            onBlur={e => {
-              e.preventDefault();
-              setHideSuggestions(true);
-              if (keepValid && currentRealValue !== e.target.value) {
-                // if the user types something invalid and then blurs, we want to keep the last valid value
-                return handleChange(currentRealValue);
-              }
-              handleChange(e.target.value);
-            }}
-            onChange={e => handleChange(e.target.value)}
-            onFocus={() => setHideSuggestions(false)}
-            placeholder={placeholder}
-            style={style}
-            value={rawValue}
+        )}
+        {state === "raw_input" && (
+          <InputGroup
+            endElement={
+              rawValue ? (
+                <CrossButton className="me-0" onClick={clearInput} />
+              ) : (
+                <ChevronDownIcon data-testid="chevron-icon" />
+              )
+            }
+          >
+            <Input
+              aria-label={inputName}
+              autoComplete="off"
+              id={inputId}
+              onBlur={e => {
+                e.preventDefault();
+                setHideSuggestions(true);
+                if (keepValid && currentRealValue !== e.target.value) {
+                  // if the user types something invalid and then blurs, we want to keep the last valid value
+                  return handleChange(currentRealValue);
+                }
+                handleChange(e.target.value);
+              }}
+              onChange={e => handleChange(e.target.value)}
+              onFocus={() => setHideSuggestions(false)}
+              placeholder={placeholder}
+              style={style}
+              value={rawValue}
+            />
+          </InputGroup>
+        )}
+        <Input
+          {...register<U>(inputName, {
+            required: "Invalid address or contact name",
+            validate,
+          })}
+
+          className="mbe-0"
+          data-testid={`real-address-input-${inputName}`}
+          name={inputName}
+          type="hidden"
+        />
+
+        {!hideSuggestions && (
+          <Suggestions
+            contacts={suggestions}
+            hideBalance={hideBalance}
+            onChange={handleChange}
+            placement={suggestionsPlacement}
           />
-        </InputGroup>
-      )}
-      <Input
-        {...register<U>(inputName, {
-          required: "Invalid address or contact name",
-          validate,
-        })}
-
-        className="mbe-0"
-        data-testid={`real-address-input-${inputName}`}
-        name={inputName}
-        type="hidden"
-      />
-
-      {!hideSuggestions && (
-        <Suggestions contacts={suggestions} hideBalance={hideBalance} onChange={handleChange} />
-      )}
+        )}
+      </div>
     </div>
   );
 };

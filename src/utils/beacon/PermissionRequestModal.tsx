@@ -53,9 +53,7 @@ export const PermissionRequestModal = ({ request }: { request: PermissionRequest
 
   return (
     <Dialog.Positioner>
-      <Dialog.Content className="
-        flex flex-col overflow-hidden max-block-[calc(100vh-4rem)]
-      ">
+      <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
         <Dialog.Header className="mbe-6 shrink-0">
           <h2 className="text-center text-2xl font-semibold">Permission Request</h2>
           <p className="mbs-2.5 text-center text-sm text-gray-400">
@@ -75,20 +73,22 @@ export const PermissionRequestModal = ({ request }: { request: PermissionRequest
 
           <PermissionScopeList className="mbs-6" scopes={request.scopes} />
 
+          <PermissionRequestDetails request={request} />
+        </Dialog.Body>
+        <div className="mbs-6 shrink-0">
           <FormProvider {...form}>
-            <Field.Root className="mbs-6" invalid={!!errors.address}>
+            <Field.Root invalid={!!errors.address}>
               <OwnedImplicitAccountsAutocomplete
                 allowUnknown={false}
                 inputName="address"
                 label="Connect with"
                 placeholder="Select an account"
+                suggestionsPlacement="top"
               />
               {errors.address && <Field.ErrorText>{errors.address.message}</Field.ErrorText>}
             </Field.Root>
           </FormProvider>
-
-          <PermissionRequestDetails request={request} />
-        </Dialog.Body>
+        </div>
         <Dialog.Footer className="grid shrink-0 grid-cols-2 gap-3">
           <Button
             className="inline-full"

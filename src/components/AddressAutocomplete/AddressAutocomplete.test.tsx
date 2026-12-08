@@ -20,12 +20,14 @@ const TestComponent = ({
   contacts = [mockImplicitContact(0), mockImplicitContact(1), mockImplicitContact(2)],
   label = "",
   keepValid,
+  suggestionsPlacement,
 }: {
   defaultDestination?: string;
   contacts?: Contact[];
   allowUnknown?: boolean;
   label?: string;
   keepValid?: boolean;
+  suggestionsPlacement?: "bottom" | "top";
 }) => {
   const form = useForm<FormFields>({ defaultValues: { destination: defaultDestination } });
 
@@ -37,6 +39,7 @@ const TestComponent = ({
         inputName="destination"
         keepValid={keepValid}
         label={label}
+        suggestionsPlacement={suggestionsPlacement}
       />
     </FormProvider>
   );
@@ -88,6 +91,14 @@ describe("<AddressAutocomplete />", () => {
 
     const suggestions = within(suggestionsContainer).queryAllByRole("listitem");
     expect(suggestions).toHaveLength(3);
+  });
+
+  it("opens the suggestions above the field when requested", () => {
+    render(<TestComponent suggestionsPlacement="top" />, { store });
+
+    fireEvent.focus(screen.getByLabelText("destination"));
+
+    expect(screen.getByTestId("suggestions-list")).toHaveClass("inset-be-full");
   });
 
   it("hides suggestions if input is an exact suggestion", () => {

@@ -1,6 +1,6 @@
 import { type Contact } from "@amami/core";
 import { parsePkh } from "@amami/tezos";
-import { List } from "@amami/components";
+import { List, cn } from "@amami/components";
 
 import { AccountListRow } from "../AccountSelector/AccountListRow";
 
@@ -8,10 +8,12 @@ export const Suggestions = ({
   contacts,
   hideBalance,
   onChange,
+  placement = "bottom",
 }: {
   contacts: Contact[];
   hideBalance: boolean;
   onChange: (name: string) => void;
+  placement?: "bottom" | "top";
 }) => {
   if (contacts.length === 0) {
     return null;
@@ -19,10 +21,13 @@ export const Suggestions = ({
 
   return (
     <List.Root
-      className="
-        absolute z-2 ms-0 mbs-1 list-none overflow-y-scroll rounded-lg border
-        border-gray-500 bg-gray-700 p-0 pe-2 inline-full max-block-75
-      "
+      className={cn(
+        `
+          absolute inset-s-0 z-2 list-none overflow-y-scroll rounded-lg border
+          border-gray-500 bg-gray-700 p-0 pe-2 inline-full max-block-75
+        `,
+        placement === "top" ? "inset-be-full mbe-1" : "inset-bs-full mbs-1"
+      )}
       data-testid="suggestions-list"
     >
       {contacts.map(contact => (
