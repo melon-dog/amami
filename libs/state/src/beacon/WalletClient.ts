@@ -7,7 +7,7 @@ export const WalletClient =
     : new WalletClientClass({
       // production
       name: "Amami",
-      iconUrl: "",
+      iconUrl: "https://amami.jtez.xyz/favicon.svg",
       appUrl: "https://amami.jtez.xyz/",
     });
 
