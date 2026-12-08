@@ -1,3 +1,4 @@
+import { ACCOUNT_NAME_MAX_LENGTH } from "@amami/components";
 import { mockMnemonicAccount, mockMultisigAccount, rawAccountFixture } from "@amami/core";
 import { type AmamiStore, addTestAccount, assetsActions, makeStore } from "@amami/state";
 import { formatPkh } from "@amami/tezos";
@@ -25,9 +26,11 @@ describe("<AddressTileIcon />", () => {
     const account = mockMnemonicAccount(0, { label: "LongAccountName" });
     addTestAccount(store, account);
 
-    render(<AddressTile address={account.address} labelMaxLength={12} />, { store });
+    render(<AddressTile address={account.address} labelMaxLength={ACCOUNT_NAME_MAX_LENGTH} />, {
+      store,
+    });
 
-    expect(screen.getByText("LongA...Name")).toHaveAttribute("title", "LongAccountName");
+    expect(screen.getByText("LongA...tName")).toHaveAttribute("title", "LongAccountName");
   });
 
   describe("address", () => {

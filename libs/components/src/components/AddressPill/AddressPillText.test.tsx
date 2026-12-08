@@ -57,6 +57,19 @@ describe("<AddressPillText />", () => {
     expect(screen.getByText("test alias")).toBeVisible();
   });
 
+  it("truncates long names to the account name max length", () => {
+    render(
+      <AddressPillText
+        addressKind={mockFA2AddressKind()}
+        alias="LongAccountName"
+        showPkh={false}
+      />,
+      { store }
+    );
+
+    expect(screen.getByText("LongA...tName")).toHaveAttribute("title", "LongAccountName");
+  });
+
   it("fallbacks to formatted pkh without fallback text", () => {
     render(<AddressPillText addressKind={mockFA2AddressKind()} showPkh={false} />, { store });
 

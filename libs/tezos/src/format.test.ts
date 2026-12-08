@@ -23,8 +23,8 @@ describe("truncateMiddle", () => {
   });
 
   it("should keep the start and end of the text", () => {
-    expect(truncateMiddle("LongAccountName", 12)).toEqual("LongA...Name");
-    expect(truncateMiddle("AnotherLongName", 12)).toEqual("Anoth...Name");
+    expect(truncateMiddle("LongAccountName", 13)).toEqual("LongA...tName");
+    expect(truncateMiddle("AnotherLongName", 13)).toEqual("Anoth...gName");
   });
 });
 

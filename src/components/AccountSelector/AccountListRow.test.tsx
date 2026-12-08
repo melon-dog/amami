@@ -17,7 +17,7 @@ describe("<AccountListRow />", () => {
 
     render(<AccountListRow address={account.address} />, { store });
 
-    expect(screen.getByText("LongA...Name")).toHaveAttribute("title", "LongAccountName");
+    expect(screen.getByText("LongA...tName")).toHaveAttribute("title", "LongAccountName");
     expect(screen.getByTestId("account-balance")).toHaveTextContent("1.99 ꜩ");
   });
 });

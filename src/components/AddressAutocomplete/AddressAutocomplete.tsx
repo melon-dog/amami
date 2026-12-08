@@ -6,7 +6,7 @@ import {
   useVisibleImplicitAccounts,
 } from "@amami/state";
 import { isAddressValid, parsePkh } from "@amami/tezos";
-import { Input, InputGroup } from "@amami/components";
+import { ACCOUNT_NAME_MAX_LENGTH, Input, InputGroup } from "@amami/components";
 
 import { get } from "@amami/utils";
 import { useId, useState } from "react";
@@ -17,10 +17,7 @@ import { type IconProps } from "../../assets/icons/types";
 import { getSuggestions } from "./getSuggestions";
 import { Suggestions } from "./Suggestions";
 import { ChevronDownIcon, XMarkIcon } from "../../assets/icons";
-import {
-  ACCOUNT_SELECTOR_BALANCE_DECIMALS,
-  ACCOUNT_SELECTOR_NAME_MAX_LENGTH,
-} from "../AccountSelector/constants";
+import { ACCOUNT_SELECTOR_BALANCE_DECIMALS } from "../AccountSelector/constants";
 import { AddressTile } from "../AddressTile/AddressTile";
 import { FormLabel } from "../FormLabel";
 
@@ -117,7 +114,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
         {state === "disabled_tile" && (
           <AddressTile
             balanceDecimals={ACCOUNT_SELECTOR_BALANCE_DECIMALS}
-            labelMaxLength={ACCOUNT_SELECTOR_NAME_MAX_LENGTH}
+            labelMaxLength={ACCOUNT_NAME_MAX_LENGTH}
             address={parsePkh(currentRealValue)}
           />
         )}
@@ -136,7 +133,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
               <div className={tileWidth}>
                 <AddressTile
                   balanceDecimals={ACCOUNT_SELECTOR_BALANCE_DECIMALS}
-                  labelMaxLength={ACCOUNT_SELECTOR_NAME_MAX_LENGTH}
+                  labelMaxLength={ACCOUNT_NAME_MAX_LENGTH}
                   className="bg-transparent pbs-2"
                   address={parsePkh(currentRealValue)}
                 />

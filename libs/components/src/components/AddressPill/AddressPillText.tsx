@@ -1,7 +1,8 @@
 import { useGetContactName } from "@amami/state";
-import { formatPkh, truncate } from "@amami/tezos";
+import { formatPkh, truncateMiddle } from "@amami/tezos";
 import { type ComponentProps } from "react";
 
+import { ACCOUNT_NAME_MAX_LENGTH } from "../../constants";
 import { type AddressKind } from "./types";
 
 export const AddressPillText = ({
@@ -27,11 +28,11 @@ export const AddressPillText = ({
   }
 
   return (
-    <p {...props} className={`
+    <p {...props} title={nameOrLabel} className={`
       overflow-hidden font-normal text-ellipsis
       ${className ?? ""}
     `}>
-      {nameOrLabel ? truncate(nameOrLabel, 50) : formattedPkh}
+      {nameOrLabel ? truncateMiddle(nameOrLabel, ACCOUNT_NAME_MAX_LENGTH) : formattedPkh}
     </p>
   );
 };
