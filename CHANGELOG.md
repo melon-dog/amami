@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.4.0](https://github.com/melon-dog/amami/compare/v0.3.0...v0.4.0) (2026-12-08)
+
+
+### Features
+
+* **dapps:** clarify Beacon pairing flow ([ca0e341](https://github.com/melon-dog/amami/commit/ca0e341cf55caa1f0fd63adbe63ca4c4297ad4f9fc31b110fc4e71cf959e8b5f))
+* **dapps:** confirm before removing a dApp. ([d9ed889](https://github.com/melon-dog/amami/commit/d9ed889d6ee43788027c1a2e9d336935e05fdbfe1aad556c797fc1fe921c1bd7))
+
+
+### Bug Fixes
+
+* **layout:** keep drawer headers clear of native window controls ([528e4d0](https://github.com/melon-dog/amami/commit/528e4d08eada148d75a37042da14ae1352684189ede5e38e0a83afa4b014bea9))
+* **ui:** keep toasts above dialogs ([d22a7d0](https://github.com/melon-dog/amami/commit/d22a7d06e3dab1b7ac4ed59550b1621784ee98b642ecaa3e1e664f2ce4c4a7b6))
+* **ui:** show pointer cursor on all buttons ([1549f9d](https://github.com/melon-dog/amami/commit/1549f9d1f56da8fd4c1f6c7db755d46b86a8c66bfa506d2caf04326334e177c4))
+* **ui:** use the default cursor for disabled controls ([7181e4e](https://github.com/melon-dog/amami/commit/7181e4e66600ae262ad69acd99947a37f80c427862ed9b7ac431ce9c584098ef))
+
 ## [0.3.0](https://github.com/melon-dog/amami/compare/v0.2.0...v0.3.0) (2026-12-08)
 
 
