@@ -6,6 +6,32 @@
 @source "../src";
 @source "../libs";
 
+/* The app's motion setting is the source of truth inside the app. The OS
+   preference only applies while the attribute is absent (landing, hydration). */
+@custom-variant motion-safe {
+  &:where(:root[data-motion="full"] *) {
+    @slot;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:where(:root:not([data-motion]) *) {
+      @slot;
+    }
+  }
+}
+
+@custom-variant motion-reduce {
+  &:where(:root[data-motion="reduced"] *) {
+    @slot;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    &:where(:root:not([data-motion]) *) {
+      @slot;
+    }
+  }
+}
+
 @theme {
   --color-*: initial;
   --color-transparent: transparent;
@@ -154,11 +180,11 @@
   }
 }
 
-/* The app overrides the system preference through its own setting. The landing
-   has no data-motion attribute, so it keeps following the OS preference. */
+/* The NFT page transition keeps a near-zero duration instead of `none` so its
+   animationend handler still runs and pagination completes. */
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion="full"]) .animate-nft-page-forward,
-  :root:not([data-motion="full"]) .animate-nft-page-backward {
+  :root:not([data-motion]) .animate-nft-page-forward,
+  :root:not([data-motion]) .animate-nft-page-backward {
     animation-duration: 0.01ms;
   }
 }
