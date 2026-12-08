@@ -2,10 +2,9 @@ import { type Address, parsePkh } from "@amami/tezos";
 import { type TzktAlias } from "@amami/tzkt";
 import { useDisclosure } from "../../ui";
 
-import { useCallback, useRef, useState } from "react";
+import { useCallback } from "react";
 
 import { type AddressPillMode } from "./types";
-import { useOutsideClick } from "../../hooks/useOutsideClick";
 import { useAddressKind } from "./useAddressKind";
 
 export const useAddressPill = ({
@@ -28,7 +27,6 @@ export const useAddressPill = ({
 
   const addressKind = useAddressKind(address);
   const showIcons = mode !== "no_icons";
-  const [isMouseHover, setIsMouseHover] = useState(false);
   const { onOpen, onClose: closePopover, open: isPopoverOpen } = useDisclosure();
 
   const onClick = useCallback(async () => {
@@ -37,25 +35,14 @@ export const useAddressPill = ({
     setTimeout(closePopover, 1000);
   }, [onOpen, address.pkh, closePopover]);
 
-  // Needed to handle styling after contact modal opens
-  const elementRef = useRef<HTMLDivElement>(null);
-  useOutsideClick({
-    ref: elementRef,
-    handler: () => setIsMouseHover(false),
-  });
-
   return {
     addressKind,
     addressAlias,
     address,
 
-    isMouseHover,
-    setIsMouseHover,
-
     isPopoverOpen,
     closePopover,
 
-    elementRef,
     showIcons,
     onClick,
   };

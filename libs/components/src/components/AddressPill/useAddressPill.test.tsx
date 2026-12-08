@@ -55,30 +55,6 @@ describe("useAddressPill", () => {
     });
   });
 
-  describe("mouse hover", () => {
-    it("is false by default", () => {
-      const {
-        result: {
-          current: { isMouseHover },
-        },
-      } = renderHook(() => useAddressPill({ rawAddress: mockImplicitAddress(0) }), {
-        store,
-      });
-
-      expect(isMouseHover).toEqual(false);
-    });
-
-    it("returns the set value", () => {
-      const { result } = renderHook(() => useAddressPill({ rawAddress: mockImplicitAddress(0) }), {
-        store,
-      });
-
-      act(() => result.current.setIsMouseHover(true));
-
-      expect(result.current.isMouseHover).toEqual(true);
-    });
-  });
-
   describe("onClick", () => {
     it("copies the address to the clipboard", async () => {
       vi.spyOn(navigator.clipboard, "writeText");

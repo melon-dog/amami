@@ -9,7 +9,7 @@ import {
 import { type Address } from "@amami/tezos";
 import { type TzktAlias } from "@amami/tzkt";
 
-import { type ComponentProps, memo } from "react";
+import { type CSSProperties, type ComponentProps, memo } from "react";
 
 import { LeftIcon } from "./LeftIcon";
 import { RightIcon } from "./RightIcon";
@@ -26,47 +26,35 @@ export const AddressPill = memo(
     mode?: AddressPillMode;
     onRemove?: () => void;
   } & ComponentProps<"div">) => {
-    const {
-      isPopoverOpen,
-      showIcons,
-      addressKind,
-      addressAlias,
-      address,
-      onClick,
-      elementRef,
-      isMouseHover,
-      setIsMouseHover,
-    } = useAddressPill({ mode, rawAddress });
-
-    let bgColor, iconColor, textColor;
-
-    if (isPopoverOpen) {
-      bgColor = "var(--color-green)";
-      iconColor = "var(--color-gray-300)";
-      textColor = "white";
-    } else if (isMouseHover) {
-      bgColor = "var(--color-gray-450)";
-      iconColor = "var(--color-gray-400)";
-      textColor = "var(--color-gray-200)";
-    } else {
-      bgColor = "var(--color-gray-500)";
-      iconColor = "var(--color-gray-450)";
-      textColor = "var(--color-gray-300)";
-    }
+    const { isPopoverOpen, showIcons, addressKind, addressAlias, address, onClick } =
+      useAddressPill({ mode, rawAddress });
 
     return (
       <div data-testid="address-pill" {...props} className={cn("max-inline-max", className)}>
         <div
-          className="flex items-center rounded-lg px-1"
-          ref={elementRef}
-          onMouseEnter={() => setIsMouseHover(true)}
-          onMouseLeave={() => setIsMouseHover(false)}
-          style={{ background: bgColor }}
+          className="
+            flex items-center rounded-lg bg-(--pill-bg) px-1
+            [--pill-bg:var(--color-gray-500)]
+            [--pill-icon:var(--color-gray-450)]
+            [--pill-text:var(--color-gray-300)]
+            hover:[--pill-bg:var(--color-gray-450)]
+            hover:[--pill-icon:var(--color-gray-400)]
+            hover:[--pill-text:var(--color-gray-200)]
+          "
+          style={
+            isPopoverOpen
+              ? ({
+                  "--pill-bg": "var(--color-green)",
+                  "--pill-icon": "var(--color-gray-300)",
+                  "--pill-text": "white",
+                } as CSSProperties)
+              : undefined
+          }
         >
           {showIcons && (
             <LeftIcon
               className="ms-1 block-4 inline-4"
-              stroke={iconColor}
+              stroke="var(--pill-icon)"
               addressKind={addressKind}
               data-testid="address-pill-left-icon"
             />
@@ -98,7 +86,7 @@ export const AddressPill = memo(
 
                   data-testid="address-pill-text"
                   showPkh={!showIcons}
-                  style={{ color: textColor }}
+                  style={{ color: "var(--pill-text)" }}
                 />
                 <div className="hidden" data-testid="address-pill-raw-address">
                   {addressKind.pkh}
