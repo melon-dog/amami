@@ -1,3 +1,13 @@
+<p align="center">
+  <a href="https://github.com/melon-dog/amami/releases/latest">
+    <img
+      src="social-preview.png"
+      alt="Amami — self-custodial Tezos wallet for the desktop"
+      width="100%"
+    >
+  </a>
+</p>
+
 # Amami
 
 Amami is a desktop Tezos wallet forked from [Umami](https://umamiwallet.com) and
