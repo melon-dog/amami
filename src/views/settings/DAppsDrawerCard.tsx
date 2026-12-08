@@ -33,6 +33,7 @@ export const DAppsDrawerCard = () => {
                     <h2 className="font-semibold">dApps</h2>
                   </div>
                   <Button
+                    className="cursor-pointer"
                     onClick={() => navigator.clipboard.readText().then(text => addPeer(text))}
                   >
                     Connect with Pairing Request

@@ -6,6 +6,7 @@ import {
   addTestAccounts,
   beaconActions,
   makeStore,
+  mockToast,
 } from "@amami/state";
 import { formatPkh } from "@amami/tezos";
 
@@ -87,10 +88,12 @@ describe("<BeaconPeers />", () => {
     it("shows enabled delete button for each dApp", async () => {
       const peerRows = await getPeerRows();
 
-      for (const peerRow of peerRows) {
-        const deleteButton = within(peerRow).getByRole("button", { name: "Remove Peer" });
+      peerRows.forEach((peerRow, index) => {
+        const deleteButton = within(peerRow).getByRole("button", {
+          name: `Remove ${peersData[index].name}`,
+        });
         expect(deleteButton).toBeEnabled();
-      }
+      });
     });
 
     describe("for saved connections", () => {
@@ -162,17 +165,47 @@ describe("<BeaconPeers />", () => {
       vi.spyOn(WalletClient, "removePeer").mockResolvedValue();
     });
 
-    it("sends a delete request through the beacon api", async () => {
+    const clickRemove = async (user: ReturnType<typeof userEvent.setup>, peerRow: HTMLElement) => {
+      const deleteButton = within(peerRow).getByRole("button", {
+        name: `Remove ${peersData[1].name}`,
+      });
+      await act(() => user.click(deleteButton));
+    };
+
+    const confirmRemove = async (user: ReturnType<typeof userEvent.setup>) =>
+      act(() => user.click(screen.getByRole("button", { name: "Remove dApp" })));
+
+    it("asks for confirmation before deleting the peer", async () => {
       const user = userEvent.setup();
       const peerRows = await getPeerRows();
 
-      const deleteButton = within(peerRows[1]).getByRole("button", { name: "Remove Peer" });
-      await act(() => user.click(deleteButton));
+      await clickRemove(user, peerRows[1]);
+
+      expect(WalletClient.removePeer).not.toHaveBeenCalled();
+      expect(screen.getByRole("heading", { name: "Remove dApp" })).toBeInTheDocument();
+    });
+
+    it("doesn't delete the peer if confirmation is cancelled", async () => {
+      const user = userEvent.setup();
+      const peerRows = await getPeerRows();
+
+      await clickRemove(user, peerRows[1]);
+      await act(() => user.click(screen.getByRole("button", { name: "Close" })));
+
+      expect(WalletClient.removePeer).not.toHaveBeenCalled();
+    });
+
+    it("sends a delete request through the beacon api after confirmation", async () => {
+      const user = userEvent.setup();
+      const peerRows = await getPeerRows();
+
+      await clickRemove(user, peerRows[1]);
+      await confirmRemove(user);
 
       expect(WalletClient.removePeer).toHaveBeenCalledWith(peersData[1], true);
     });
 
-    it("removes connection from beaconSlice", async () => {
+    it("removes connection from beaconSlice after confirmation", async () => {
       const user = userEvent.setup();
       [
         {
@@ -195,10 +228,8 @@ describe("<BeaconPeers />", () => {
       });
       const peerRows = await getPeerRows();
 
-      const deleteButton = within(peerRows[1]).getByRole("button", {
-        name: "Remove Peer",
-      });
-      await act(() => user.click(deleteButton));
+      await clickRemove(user, peerRows[1]);
+      await confirmRemove(user);
 
       expect(store.getState().beacon).toEqual({
         [peersData[0].senderId]: {
@@ -210,6 +241,39 @@ describe("<BeaconPeers />", () => {
           networkType: NetworkType.CUSTOM,
         },
       });
+    });
+
+    it("shows a success toast after removing the peer", async () => {
+      const user = userEvent.setup();
+      const peerRows = await getPeerRows();
+
+      await clickRemove(user, peerRows[1]);
+      await confirmRemove(user);
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({ status: "success", title: "dApp removed" })
+        )
+      );
+    });
+
+    it("shows an error toast and keeps the peer if removal fails", async () => {
+      vi.mocked(WalletClient.removePeer).mockRejectedValue(new Error("network error"));
+      const user = userEvent.setup();
+      const peerRows = await getPeerRows();
+
+      await clickRemove(user, peerRows[1]);
+      await confirmRemove(user);
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            description: `Could not remove ${peersData[1].name}. Please try again.`,
+            status: "error",
+          })
+        )
+      );
+      expect(screen.getByText(peersData[1].name)).toBeInTheDocument();
     });
   });
 });
