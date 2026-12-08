@@ -440,7 +440,13 @@ const DrawerBody = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(f
 ) {
   return (
     <div
-      className={cn("flex-1 overflow-auto p-[18px_30px_30px_30px]", className)}
+      className={cn(
+        `
+          flex-1 overflow-auto
+          p-[calc(18px+var(--title-bar-height))_30px_30px_30px]
+        `,
+        className
+      )}
       ref={ref}
       {...props}
     />

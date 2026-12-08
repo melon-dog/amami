@@ -141,6 +141,9 @@
 @theme static {
   /* Shared top strip height; the sidebar and page header dividers sit on this line. */
   --app-header-height: 108px;
+
+  /* Native title bar overlay; keep in sync with TITLE_BAR_HEIGHT in public/electron.js. */
+  --title-bar-height: 30px;
 }
 
 @layer base {

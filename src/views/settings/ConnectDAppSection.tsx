@@ -66,7 +66,9 @@ export const ConnectDAppSection = () => {
       <p className="mbs-2 text-sm text-gray-400">
         Connect a dApp using a Beacon pairing request.
       </p>
-      <ol className="mbs-3 mbe-5 list-decimal space-y-1 ps-5 text-sm text-gray-400">
+      <ol className="
+        mbs-3 mbe-5 list-decimal space-y-1 ps-5 text-sm text-gray-400
+      ">
         <li>
           Open the dApp and choose <span className="text-white">Beacon</span> as the connection
           method.

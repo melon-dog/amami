@@ -173,8 +173,8 @@ export const Toaster = () => {
       ref={popoverRef}
       popover="manual"
       className="
-        fixed inset-auto inset-e-4 inset-be-4 z-100 m-0 overflow-visible border-0
-        bg-transparent p-0 pointer-events-none
+        pointer-events-none fixed inset-auto inset-e-4 inset-be-4 z-100 m-0
+        overflow-visible border-0 bg-transparent p-0
         inline-[min(24rem,calc(100vw-2rem))]
       "
     >
