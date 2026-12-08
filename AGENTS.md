@@ -17,6 +17,12 @@ and TypeScript aliases.
   renderer build and the landing build.
 - Landing: `npm run web:dev` (Vite on `:3001`), `npm run web:build` (emits
   `web-build/`, gitignored) and `npm run web:preview`.
+- Web deploy: `.github/workflows/web-deploy.yaml` builds the landing with LFS
+  and deploys `web-build/` to the `amami` Cloudflare Pages project on pushes to
+  `main` via Wrangler direct upload. Cloudflare Pages cannot clone this SHA-256
+  repository, so keep automatic production deployments disabled in the project
+  and pass `--branch=main`; the workflow needs the `CLOUDFLARE_API_TOKEN` and
+  `CLOUDFLARE_ACCOUNT_ID` repository secrets.
 - Tailwind classes: `npm run lint:tailwind` reports every
   `eslint-plugin-better-tailwindcss` rule and `npm run lint:tailwind:fix`
   applies every available fixer (`eslint.tailwind.config.mjs`).

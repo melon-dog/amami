@@ -73,8 +73,15 @@ npm run web:build
 npm run web:preview
 ```
 
-`npm run web:build` emits `web-build/` (gitignored). Deploy that folder at the
-root of the domain; the download button points to
+`npm run web:build` emits `web-build/` (gitignored). Pushes to `main` deploy
+that folder to the `amami` Cloudflare Pages project from
+`.github/workflows/web-deploy.yaml` using Wrangler's direct upload. Cloudflare
+Pages cannot clone this repository because it uses the SHA-256 object format,
+so automatic production deployments are disabled in the Pages project. The
+workflow requires the `CLOUDFLARE_API_TOKEN` (Account → Cloudflare Pages →
+Edit) and `CLOUDFLARE_ACCOUNT_ID` repository secrets.
+
+The download button points to
 `https://github.com/melon-dog/amami/releases/latest`. The build stays a single
 `index.html`: Cloudflare Pages serves it for unmatched routes as long as there
 is no top-level `404.html`, so do not add one.
