@@ -2,15 +2,14 @@ import {
   type ExtendedP2PPairingResponse,
   type ExtendedPeerInfo,
   type NetworkType,
-  Serializer,
 } from "@tezos-x/octez.connect-wallet";
 import { type RawPkh } from "@amami/tezos";
-import { uniq, useCustomToast } from "@amami/utils";
+import { uniq } from "@amami/utils";
 import { useQuery } from "@tanstack/react-query";
 import { useDispatch } from "react-redux";
 
 import { useAppSelector } from "./useAppSelector";
-import { WalletClient, parsePeerInfo } from "../beacon";
+import { WalletClient, parsePairingRequest } from "../beacon";
 import { type DAppBeaconConnectionInfo, beaconActions } from "../slices";
 
 /**
@@ -101,27 +100,11 @@ export const useRemoveBeaconPeersByAccounts = () => {
 
 export const useAddPeer = () => {
   const { refresh } = useBeaconPeers();
-  const toast = useCustomToast();
 
-  return (payload: string) =>
-    new Serializer()
-      .deserialize(payload)
-      .then(parsePeerInfo)
-      .then(peer => WalletClient.addPeer(peer as ExtendedPeerInfo))
-      .then(() => refresh())
-      .catch(() => {
-        const description =
-          "To connect, open the dApp’s connect menu and copy the QR code. Look for a Beacon or WalletConnect option.";
-        const type = "info";
-
-        toast.show
-          ? toast.show({
-            type,
-            text1: description,
-          })
-          : toast({
-            description,
-            status: type,
-          });
-      });
+  return async (payload: string) => {
+    const peer = await parsePairingRequest(payload);
+    await WalletClient.addPeer(peer);
+    await refresh();
+    return peer;
+  };
 };

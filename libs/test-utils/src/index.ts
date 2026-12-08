@@ -1,3 +1,4 @@
+export * from "./beacon";
 export * from "./components";
 export * from "./errorContext";
 export * from "./executeParams";

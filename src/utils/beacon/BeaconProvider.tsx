@@ -11,7 +11,7 @@ export const BeaconProvider = ({ children }: PropsWithChildren) => {
   const onBeaconMessage = useEffectEvent(handleBeaconMessage);
   const onBeaconError = useEffectEvent((error: any) => {
     toast({
-      status: error,
+      status: "error",
       description: `Failed to connect to Beacon: ${error.message}`,
     });
   });

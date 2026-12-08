@@ -14,6 +14,7 @@ import {
 import { capitalize } from "@amami/utils";
 import { FormProvider, useForm } from "react-hook-form";
 
+import { useToast } from "../../hooks/useToast";
 import { OwnedImplicitAccountsAutocomplete } from "../../components/AddressAutocomplete";
 import { DappInfoCard } from "./DappInfoCard";
 import { PermissionRequestDetails } from "./PermissionRequestDetails";
@@ -25,6 +26,7 @@ export const PermissionRequestModal = ({ request }: { request: PermissionRequest
   const getAccount = useGetImplicitAccount();
   const { close, goBack } = useDynamicModalActions();
   const { handleAsyncAction, isLoading } = useAsyncActionHandler();
+  const toast = useToast();
   const form = useForm<{ address: string }>({
     mode: "onBlur",
   });
@@ -49,6 +51,11 @@ export const PermissionRequestModal = ({ request }: { request: PermissionRequest
       await WalletClient.respond(response);
 
       addConnectionToBeaconSlice(request.senderId, account.address.pkh, request.network.type);
+      toast({
+        description: `${request.appMetadata.name} can now request signatures.`,
+        status: "success",
+        title: "dApp connected",
+      });
     }).finally(goBack);
 
   return (

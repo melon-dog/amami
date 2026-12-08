@@ -1,13 +1,12 @@
-import { useAddPeer } from "@amami/state";
-import { Button, Drawer, Portal, useDisclosure } from "@amami/components";
+import { Drawer, Portal, useDisclosure } from "@amami/components";
 
+import { ConnectDAppSection } from "./ConnectDAppSection";
 import { SettingsCardWithDrawerIcon } from "../../components/ClickableCard";
 import { DrawerTopButtons } from "../../components/DrawerTopButtons";
 import { BeaconPeers } from "../../utils/beacon/BeaconPeers";
 
 export const DAppsDrawerCard = () => {
   const { open, onClose: closeDrawer, onOpen } = useDisclosure();
-  const addPeer = useAddPeer();
 
   return (
     <>
@@ -32,16 +31,10 @@ export const DAppsDrawerCard = () => {
                   <div className="flex items-center justify-between block-24">
                     <h2 className="font-semibold">dApps</h2>
                   </div>
-                  <Button
-                    className="cursor-pointer"
-                    onClick={() => navigator.clipboard.readText().then(text => addPeer(text))}
-                  >
-                    Connect with Pairing Request
-                  </Button>
-                  <p className="mbs-4 mbe-8 text-gray-400">
-                    or open a deeplink from inside the dApp...
-                  </p>
-                  <BeaconPeers />
+                  <ConnectDAppSection />
+                  <div className="mbs-8">
+                    <BeaconPeers />
+                  </div>
                 </div>
               </Drawer.Body>
             </Drawer.Content>

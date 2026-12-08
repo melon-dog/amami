@@ -79,6 +79,11 @@ describe("<useHandleBeaconMessage />", () => {
         id: "mockMessageId",
         type: "error",
       });
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({ status: "info", title: "Connection cancelled" })
+        )
+      );
     });
 
     it("sends an error response to the dapp on cancel", async () => {

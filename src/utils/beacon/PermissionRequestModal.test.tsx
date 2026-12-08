@@ -5,13 +5,13 @@ import {
   PermissionScope,
 } from "@tezos-x/octez.connect-wallet";
 import { mockMnemonicAccount } from "@amami/core";
-import { type AmamiStore, WalletClient, addTestAccounts, makeStore } from "@amami/state";
+import { type AmamiStore, WalletClient, addTestAccounts, makeStore, mockToast } from "@amami/state";
 import { Dialog, Portal } from "@amami/components";
 
 import { fireEvent } from "@testing-library/react";
 
 import { PermissionRequestModal } from "./PermissionRequestModal";
-import { act, render, screen, userEvent } from "../../mocks/testUtils";
+import { act, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
 
 const TestComponent = ({ request }: { request: PermissionRequestOutput }) => (
   <Dialog.Root
@@ -104,6 +104,11 @@ describe("<PermissionRequestModal />", () => {
       type: "permission_response",
       walletType: "implicit",
     });
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({ status: "success", title: "dApp connected" })
+      )
+    );
   });
 
   it("saves new connection to beaconSlice", async () => {

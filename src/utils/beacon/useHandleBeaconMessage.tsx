@@ -20,6 +20,7 @@ import { SignPayloadRequestModal } from "./SignPayloadRequestModal";
 import { type BeaconNetworkInfo, beaconNetworkName } from "./beacon-network";
 import { BatchSignPage } from "../../components/SendFlow/Beacon/BatchSignPage";
 import { BeaconSignPage } from "../../components/SendFlow/Beacon/BeaconSignPage";
+import { useToast } from "../../hooks/useToast";
 
 /**
  * @returns a function that handles a beacon message and opens a modal with the appropriate content
@@ -33,6 +34,7 @@ export const useHandleBeaconMessage = () => {
   const getAccount = useGetOwnedAccountSafe();
   const findNetwork = useFindNetwork();
   const removePeer = useRemoveBeaconPeerBySenderId();
+  const toast = useToast();
 
   // we should confirm that we support the network that the beacon request is coming from
   const checkNetwork = ({
@@ -78,6 +80,11 @@ export const useHandleBeaconMessage = () => {
                 errorType: BeaconErrorType.NOT_GRANTED_ERROR,
               });
               await removePeer(message.senderId);
+              toast({
+                description: "The dApp was not granted access to your wallet.",
+                status: "info",
+                title: "Connection cancelled",
+              });
             };
             break;
           }
