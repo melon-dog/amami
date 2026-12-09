@@ -45,9 +45,14 @@ export const accountsSlice = createSlice({
   initialState: accountsInitialState,
   extraReducers: builder => {
     builder.addCase(changeMnemonicPassword.fulfilled, (state, action) => {
-      const { newEncryptedMnemonics, newEncryptedSocialPassphrase } = action.payload;
-      // Only update the mnemonic in the store if the password change was successful. The account remains unchanged.
+      const {
+        newEncryptedMnemonics,
+        newEncryptedSecretKeys,
+        newEncryptedSocialPassphrase,
+      } = action.payload;
+      // Only update the encrypted data in the store if the password change was successful. The accounts remain unchanged.
       state.seedPhrases = newEncryptedMnemonics;
+      state.secretKeys = newEncryptedSecretKeys;
       if (newEncryptedSocialPassphrase) {
         state.socialPassphrase = newEncryptedSocialPassphrase;
       }

@@ -1,4 +1,4 @@
-import { type MnemonicAccount, mockImplicitAccount } from "@amami/core";
+import { type MnemonicAccount, mockImplicitAccount, mockSecretKeyAccount } from "@amami/core";
 import { type EncryptedData, decrypt, encrypt } from "@amami/crypto";
 import { mnemonic1, mnemonic2 } from "@amami/test-utils";
 import { generateHash } from "@amami/tezos";
@@ -6,6 +6,7 @@ import { generateHash } from "@amami/tezos";
 import { changeMnemonicPassword } from "./changeMnemonicPassword";
 import { accountsActions } from "../slices/accounts/accounts";
 import { type AmamiStore, makeStore } from "../store";
+import { addTestAccount } from "../testUtils";
 
 const currentPassword = "currentPassword";
 const newPassword = "newPassword";
@@ -85,6 +86,77 @@ describe("changeMnemonicPassword", () => {
       socialPassphrase
     );
     expect(store.getState().accounts.socialPassphrase).toEqual(newEncryptedSocialPassphrase);
+  });
+
+  it("re-encrypts secret keys with the new master password", async () => {
+    const secretKey = "secret-key-content";
+    const secretAccount = mockSecretKeyAccount(3);
+
+    addTestAccount(store, secretAccount);
+    store.dispatch(
+      accountsActions.addSecretKey({
+        pkh: secretAccount.address.pkh,
+        encryptedSecretKey: await encrypt(secretKey, currentPassword),
+      })
+    );
+
+    await store.dispatch<any>(changeMnemonicPassword({ currentPassword, newPassword }));
+
+    const encryptedSecretKey = store.getState().accounts.secretKeys[secretAccount.address.pkh];
+    expect(encryptedSecretKey).toBeDefined();
+
+    await expect(decrypt(encryptedSecretKey as EncryptedData, newPassword)).resolves.toEqual(
+      secretKey
+    );
+  });
+
+  it("returns the re-encrypted secret keys in the payload", async () => {
+    const secretKey = "secret-key-content";
+    const secretAccount = mockSecretKeyAccount(3);
+
+    addTestAccount(store, secretAccount);
+    store.dispatch(
+      accountsActions.addSecretKey({
+        pkh: secretAccount.address.pkh,
+        encryptedSecretKey: await encrypt(secretKey, currentPassword),
+      })
+    );
+
+    const action = await store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/fulfilled");
+    expect(Object.keys(action.payload.newEncryptedSecretKeys)).toEqual([
+      secretAccount.address.pkh,
+    ]);
+  });
+
+  it("does not update anything when a secret key cannot be decrypted", async () => {
+    const secretAccount = mockSecretKeyAccount(3);
+    const previousEncryptedSecretKey = await encrypt("secret-key-content", "anotherPassword");
+
+    addTestAccount(store, secretAccount);
+    store.dispatch(
+      accountsActions.addSecretKey({
+        pkh: secretAccount.address.pkh,
+        encryptedSecretKey: previousEncryptedSecretKey,
+      })
+    );
+
+    const previousEncryptedMnemonic = store.getState().accounts.seedPhrases[fingerPrint1];
+
+    const action = await store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/rejected");
+    expect(store.getState().accounts.seedPhrases[fingerPrint1]).toEqual(
+      previousEncryptedMnemonic
+    );
+    expect(store.getState().accounts.secretKeys[secretAccount.address.pkh]).toEqual(
+      previousEncryptedSecretKey
+    );
   });
 
   it("should throw with old password", async () => {

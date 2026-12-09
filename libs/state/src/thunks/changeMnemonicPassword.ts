@@ -1,4 +1,5 @@
 import { type EncryptedData, decrypt, encrypt } from "@amami/crypto";
+import { type RawPkh } from "@amami/tezos";
 import { CustomError, fromPairs } from "@amami/utils";
 import { createAsyncThunk } from "@reduxjs/toolkit";
 
@@ -7,6 +8,7 @@ import { type AccountsState } from "../slices/accounts/State";
 export const changeMnemonicPassword = createAsyncThunk<
   {
     newEncryptedMnemonics: Record<string, EncryptedData | undefined>;
+    newEncryptedSecretKeys: Record<RawPkh, EncryptedData | undefined>;
     newEncryptedSocialPassphrase: EncryptedData | undefined;
   },
   {
@@ -21,7 +23,7 @@ export const changeMnemonicPassword = createAsyncThunk<
     );
   }
 
-  const { items: accounts, seedPhrases, socialPassphrase } = getState().accounts;
+  const { items: accounts, seedPhrases, secretKeys, socialPassphrase } = getState().accounts;
 
   if (accounts.filter(account => account.type === "mnemonic").length === 0) {
     throw new CustomError("No mnemonic accounts found");
@@ -44,6 +46,22 @@ export const changeMnemonicPassword = createAsyncThunk<
     })
   );
 
+  const newEncryptedSecretKeys = await Promise.all(
+    Object.entries(secretKeys).map(async ([pkh, currentEncryptedSecretKey]) => {
+      if (!currentEncryptedSecretKey) {
+        return [pkh, undefined];
+      }
+      try {
+        const secretKey = await decrypt(currentEncryptedSecretKey, currentPassword);
+        const newEncryptedSecretKey = await encrypt(secretKey, newPassword);
+
+        return [pkh, newEncryptedSecretKey];
+      } catch (err: any) {
+        throw new CustomError(err.message);
+      }
+    })
+  );
+
   let newEncryptedSocialPassphrase: EncryptedData | undefined;
   if (socialPassphrase) {
     try {
@@ -56,6 +74,7 @@ export const changeMnemonicPassword = createAsyncThunk<
 
   return {
     newEncryptedMnemonics: fromPairs(newEncryptedMnemonics),
+    newEncryptedSecretKeys: fromPairs(newEncryptedSecretKeys),
     newEncryptedSocialPassphrase,
   };
 });
