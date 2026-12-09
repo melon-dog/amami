@@ -1,8 +1,13 @@
 import { Button, Field } from "@amami/components";
+import {
+  useAsyncActionHandler,
+  useRestoreSocialAccount,
+} from "@amami/state";
 import { defaultDerivationPathTemplate } from "@amami/tezos";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
+import { useToast } from "../../../hooks/useToast";
 import { DoubleCheckmarkIcon } from "../../../assets/icons";
 import { FormErrorMessage } from "../../FormErrorMessage";
 import { PasswordInput } from "../../PasswordInput";
@@ -12,20 +17,43 @@ import { type OnboardingStep, type VerifySocialPassphraseStep } from "../Onboard
 export const VerifySocialPassphrase = ({
   goToStep,
   account,
+  validatedMasterPassword,
+  onClose,
 }: {
   goToStep: (step: OnboardingStep) => void;
   account: VerifySocialPassphraseStep["account"];
+  validatedMasterPassword?: string;
+  onClose?: () => void;
 }) => {
   const form = useForm<{ passphrase: string }>({ mode: "onTouched" });
   const [error, setError] = useState("");
+  const restoreSocialAccount = useRestoreSocialAccount();
+  const { isLoading, handleAsyncAction } = useAsyncActionHandler();
+  const toast = useToast();
   const {
     handleSubmit,
     formState: { errors, isValid },
   } = form;
 
-  const onSubmit = ({ passphrase }: { passphrase: string }) => {
+  const onSubmit = async ({ passphrase }: { passphrase: string }) => {
     if (passphrase !== account.social.socialPassphrase) {
       setError("The passphrase doesn't match. Please try again.");
+      return;
+    }
+
+    if (validatedMasterPassword) {
+      await handleAsyncAction(async () => {
+        await restoreSocialAccount({
+          mnemonic: account.mnemonic,
+          password: validatedMasterPassword,
+          label: account.social.label,
+          provider: account.social.provider,
+          socialId: account.social.socialId,
+          passphrase: account.social.socialPassphrase,
+        });
+        toast({ description: "Account successfully created!", status: "success" });
+        onClose?.();
+      });
       return;
     }
 
@@ -61,7 +89,14 @@ export const VerifySocialPassphrase = ({
               <FormErrorMessage>{errors.passphrase?.message || error}</FormErrorMessage>
             )}
           </Field.Root>
-          <Button className="mbs-5 inline-full" disabled={!isValid} size="lg" type="submit">
+          <Button
+            className="mbs-5 inline-full"
+            disabled={!isValid || isLoading}
+            loading={isLoading}
+            loadingText="Creating Account"
+            size="lg"
+            type="submit"
+          >
             Continue
           </Button>
         </form>

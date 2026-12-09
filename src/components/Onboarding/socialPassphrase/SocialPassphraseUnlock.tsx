@@ -1,6 +1,10 @@
 import { type SocialProviderId } from "@amami/social-auth";
 import { Button, Field } from "@amami/components";
-import { useAsyncActionHandler, useRevealSocialPassphrase } from "@amami/state";
+import {
+  useAsyncActionHandler,
+  useRevealSocialPassphrase,
+  useValidateMasterPassword,
+} from "@amami/state";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { LockIcon } from "../../../assets/icons";
@@ -13,12 +17,15 @@ import { useSocialOnboarding } from "../useSocialOnboarding";
 export const SocialPassphraseUnlock = ({
   provider,
   goToStep,
+  onMasterPasswordValidated,
 }: {
   provider: SocialProviderId;
   goToStep: (step: OnboardingStep) => void;
+  onMasterPasswordValidated: (password: string) => void;
 }) => {
   const form = useForm<{ password: string }>({ mode: "onTouched" });
   const reveal = useRevealSocialPassphrase();
+  const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const { isLoading: isOnboarding, onboard } = useSocialOnboarding(provider, goToStep);
   const {
@@ -29,7 +36,9 @@ export const SocialPassphraseUnlock = ({
   const onSubmit = handleSubmit(({ password }) =>
     handleAsyncAction(
       async () => {
+        await validateMasterPassword?.(password);
         const passphrase = await reveal(password);
+        onMasterPasswordValidated(password);
         await onboard(passphrase);
       },
       { title: "Social login failed" }

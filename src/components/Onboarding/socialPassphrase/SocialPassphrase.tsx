@@ -7,11 +7,19 @@ import { SocialPassphraseUnlock } from "./SocialPassphraseUnlock";
 export const SocialPassphrase = ({
   provider,
   goToStep,
-}: SocialPassphraseStep & { goToStep: (step: OnboardingStep) => void }) => {
+  onMasterPasswordValidated,
+}: SocialPassphraseStep & {
+  goToStep: (step: OnboardingStep) => void;
+  onMasterPasswordValidated: (password: string) => void;
+}) => {
   const isConfigured = useIsSocialPassphraseSet();
 
   return isConfigured ? (
-    <SocialPassphraseUnlock goToStep={goToStep} provider={provider} />
+    <SocialPassphraseUnlock
+      goToStep={goToStep}
+      onMasterPasswordValidated={onMasterPasswordValidated}
+      provider={provider}
+    />
   ) : (
     <SocialPassphraseSetup goToStep={goToStep} provider={provider} />
   );

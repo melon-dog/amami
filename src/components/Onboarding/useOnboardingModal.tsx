@@ -1,5 +1,6 @@
 import { Dialog, Portal, useDisclosure, useStepHistory } from "@amami/components";
 import { useImplicitAccounts } from "@amami/state";
+import { useRef } from "react";
 
 import { ModalBackButton } from "../ModalBackButton";
 import { ConnectOptions } from "./connectOptions/ConnectOptions";
@@ -27,13 +28,19 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
     type: hasAccounts ? "connectOrCreate" : "eula",
   });
   const { currentStep, goToStep } = history;
+  const validatedMasterPassword = useRef<string | undefined>(undefined);
 
   const closeModal = () => {
+    validatedMasterPassword.current = undefined;
     history.reset();
     if (onModalClose) {
       onModalClose();
     }
     onClose();
+  };
+
+  const onMasterPasswordValidated = (password: string) => {
+    validatedMasterPassword.current = password;
   };
 
   const getStepPage = () => {
@@ -55,9 +62,22 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       case "verifySeedphrase":
         return <VerifySeedphrase goToStep={goToStep} {...currentStep} />;
       case "verifySocialPassphrase":
-        return <VerifySocialPassphrase goToStep={goToStep} {...currentStep} />;
+        return (
+          <VerifySocialPassphrase
+            goToStep={goToStep}
+            onClose={closeModal}
+            validatedMasterPassword={validatedMasterPassword.current}
+            {...currentStep}
+          />
+        );
       case "socialPassphrase":
-        return <SocialPassphrase goToStep={goToStep} {...currentStep} />;
+        return (
+          <SocialPassphrase
+            goToStep={goToStep}
+            onMasterPasswordValidated={onMasterPasswordValidated}
+            {...currentStep}
+          />
+        );
       case "nameAccount":
         return <NameAccount goToStep={goToStep} {...currentStep} />;
       case "derivationPath":
