@@ -28,4 +28,22 @@ describe("<GeneratedSocialPassphrase />", () => {
 
     expect(onContinue).toHaveBeenCalledTimes(1);
   });
+
+  it("offers recovering an existing passphrase when configured", async () => {
+    const onUseExisting = vi.fn();
+    const user = userEvent.setup();
+    render(
+      <GeneratedSocialPassphrase
+        onContinue={vi.fn()}
+        onUseExisting={onUseExisting}
+        passphrase={passphrase}
+      />
+    );
+
+    await act(() =>
+      user.click(screen.getByRole("button", { name: "I already have a social passphrase" }))
+    );
+
+    expect(onUseExisting).toHaveBeenCalledTimes(1);
+  });
 });

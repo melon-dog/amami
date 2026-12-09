@@ -1,3 +1,6 @@
+import { mockMnemonicAccount } from "@amami/core";
+import { addTestAccount, makeStore } from "@amami/state";
+
 import { SocialPassphraseUnlock } from "./SocialPassphraseUnlock";
 import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
 
@@ -87,5 +90,63 @@ describe("<SocialPassphraseUnlock />", () => {
       expect(onMasterPasswordValidated).toHaveBeenCalledWith("master-password");
       expect(onboardMock).toHaveBeenCalledWith("my social passphrase");
     });
+  });
+
+  it("recovers with a different existing passphrase", async () => {
+    const passphrase = "one two three four five six seven eight nine ten";
+    validateMock.mockResolvedValue(undefined);
+    onboardMock.mockResolvedValue(undefined);
+    const user = userEvent.setup();
+    render(
+      <SocialPassphraseUnlock
+        goToStep={goToStep}
+        onMasterPasswordValidated={onMasterPasswordValidated}
+        provider="google"
+      />
+    );
+
+    await act(() =>
+      user.click(screen.getByRole("button", { name: "Use a different passphrase" }))
+    );
+    expect(screen.getByText("Recover Social Accounts")).toBeInTheDocument();
+
+    await act(() =>
+      user.type(screen.getByPlaceholderText("Enter your master password"), "master-password")
+    );
+    await act(() =>
+      user.type(screen.getByPlaceholderText("Enter your 10-word social passphrase"), passphrase)
+    );
+    await act(() => user.click(screen.getByRole("button", { name: "Recover accounts" })));
+
+    await waitFor(() => {
+      expect(validateMock).toHaveBeenCalledWith("master-password");
+      expect(onMasterPasswordValidated).toHaveBeenCalledWith("master-password");
+      expect(onboardMock).toHaveBeenCalledWith(passphrase);
+      expect(revealMock).not.toHaveBeenCalled();
+    });
+  });
+
+  it("disables recovery when the wallet already has social accounts", () => {
+    const store = makeStore();
+    addTestAccount(
+      store,
+      mockMnemonicAccount(0, { socialProvider: "google", socialId: "google-user-id" })
+    );
+
+    render(
+      <SocialPassphraseUnlock
+        goToStep={goToStep}
+        onMasterPasswordValidated={onMasterPasswordValidated}
+        provider="google"
+      />,
+      { store }
+    );
+
+    expect(screen.getByRole("button", { name: "Use a different passphrase" })).toBeDisabled();
+    expect(
+      screen.getByText(
+        "Remove your existing social accounts before recovering with a different passphrase."
+      )
+    ).toBeInTheDocument();
   });
 });

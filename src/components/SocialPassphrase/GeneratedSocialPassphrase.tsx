@@ -15,11 +15,13 @@ const CHECKBOX_ITEMS = [
 export const GeneratedSocialPassphrase = ({
   passphrase,
   onContinue,
+  onUseExisting,
   isLoading = false,
   continueLabel = "Continue",
 }: {
   passphrase: string;
   onContinue: () => void | Promise<void>;
+  onUseExisting?: () => void;
   isLoading?: boolean;
   continueLabel?: string;
 }) => {
@@ -98,6 +100,17 @@ export const GeneratedSocialPassphrase = ({
       >
         {continueLabel}
       </Button>
+
+      {onUseExisting && (
+        <Button
+          className="mbs-3 inline-full"
+          onClick={onUseExisting}
+          type="button"
+          variant="tertiary"
+        >
+          I already have a social passphrase
+        </Button>
+      )}
     </div>
   );
 };
