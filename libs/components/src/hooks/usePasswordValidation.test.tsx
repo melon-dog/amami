@@ -58,10 +58,10 @@ describe("usePasswordValidation", () => {
   });
 
   it.each([
-    [password.short, "Password must be at least 12 characters long"],
-    [password.noUppercase, "Password must contain at least one uppercase letter"],
-    [password.noNumber, "Password must contain at least one number"],
-    [password.noSpecialChar, "Password must contain at least one special character"],
+    [password.short, "Master password must be at least 12 characters long"],
+    [password.noUppercase, "Master password must contain at least one uppercase letter"],
+    [password.noNumber, "Master password must contain at least one number"],
+    [password.noSpecialChar, "Master password must contain at least one special character"],
   ])("should update PasswordStrengthBar based on score", async (password, text) => {
     const user = userEvent.setup();
     render(<Wrapper />);
@@ -81,7 +81,7 @@ describe("usePasswordValidation", () => {
     await act(() => user.type(screen.getByLabelText("Password"), password.strong));
 
     expect(screen.getByTestId("password-strength-text")).toHaveTextContent(
-      "Your password is strong"
+      "Your master password is strong"
     );
   });
 });

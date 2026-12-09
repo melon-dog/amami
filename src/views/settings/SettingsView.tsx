@@ -67,7 +67,7 @@ const AdvancedSection = () => {
       />
       <SocialPassphraseDrawerCard />
       <SettingsCardWithDrawerIcon
-        left="Change Password"
+        left="Change Master Password"
         isSelected={false}
         onClick={() => openWith(<ChangePasswordForm />)}
       />

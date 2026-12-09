@@ -34,12 +34,12 @@ const getPasswordSchema = () =>
   z
     .string()
     .min(PASSWORD_MIN_LENGTH, {
-      error: `Password must be at least ${PASSWORD_MIN_LENGTH} characters long`,
+      error: `Master password must be at least ${PASSWORD_MIN_LENGTH} characters long`,
     })
-    .regex(/[A-Z]/, { error: "Password must contain at least one uppercase letter" })
-    .regex(/\d/, { error: "Password must contain at least one number" })
+    .regex(/[A-Z]/, { error: "Master password must contain at least one uppercase letter" })
+    .regex(/\d/, { error: "Master password must contain at least one number" })
     .regex(/[!@#$%^&*(),.?":{}|<>]/, {
-      error: "Password must contain at least one special character",
+      error: "Master password must contain at least one special character",
     });
 
 const getSectionColor = (index: number, score: number, baseColor: string) => {
@@ -72,7 +72,7 @@ const PasswordStrengthBar = ({ score, color, hasError, mode }: PasswordStrengthB
       </div>
       {showPasswordStrengthText && (
         <p className="text-sm/normal" data-testid="password-strength-text">
-          {mode === "passphrase" ? "Your passphrase is strong" : "Your password is strong"}
+          {mode === "passphrase" ? "Your passphrase is strong" : "Your master password is strong"}
         </p>
       )}
     </div>
@@ -141,7 +141,7 @@ export const usePasswordValidation = (props: UsePasswordValidationProps = {}) =>
     }
 
     if (result.score < 4) {
-      return result.feedback.suggestions.at(-1) ?? "Keep on, make the password more complex!";
+      return result.feedback.suggestions.at(-1) ?? "Keep on, make the master password more complex!";
     }
 
     return true;

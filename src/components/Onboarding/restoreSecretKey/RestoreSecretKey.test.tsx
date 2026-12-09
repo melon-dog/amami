@@ -31,7 +31,7 @@ describe("<RestoreSecretKey />", () => {
       fireEvent.blur(screen.getByTestId("password"));
 
       await waitFor(() => {
-        expect(screen.getByText("Password is required")).toBeInTheDocument();
+        expect(screen.getByText("Secret key password is required")).toBeInTheDocument();
       });
     });
   });

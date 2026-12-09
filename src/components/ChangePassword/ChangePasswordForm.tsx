@@ -36,7 +36,7 @@ export const ChangePasswordForm = () => {
 
     return handleAsyncAction(async () => {
       await dispatch(changeMnemonicPassword({ currentPassword, newPassword })).unwrap();
-      toast({ description: "Password updated", status: "success" });
+      toast({ description: "Master password updated", status: "success" });
       onClose();
     });
   };
@@ -49,16 +49,16 @@ export const ChangePasswordForm = () => {
             <Dialog.CloseTrigger aria-label="Close" />
 
             <Dialog.Header className="text-center">
-              <h2 className="font-semibold">Change Password</h2>
+              <h2 className="font-semibold">Change Master Password</h2>
             </Dialog.Header>
             <Dialog.Body>
               <Field.Root className="mbs-8" invalid={!!errors.currentPassword}>
                 <PasswordInput
                   data-testid="current-password"
                   inputName="currentPassword"
-                  label="Current Password"
-                  placeholder="Enter your current password"
-                  required="Current password is required"
+                  label="Current Master Password"
+                  placeholder="Enter your current master password"
+                  required="Current master password is required"
                 />
                 {errors.currentPassword && (
                   <FormErrorMessage data-testid="current-password-error">
@@ -72,11 +72,12 @@ export const ChangePasswordForm = () => {
                   data-testid="new-password"
                   inputName="newPassword"
                   isStrengthCheckEnabled
-                  label="New Password"
-                  placeholder="Enter new password"
-                  required="New password is required"
+                  label="New Master Password"
+                  placeholder="Enter new master password"
+                  required="New master password is required"
                   validate={(val: string) =>
-                    getValues("currentPassword") !== val || "Cannot be the same as old password"
+                    getValues("currentPassword") !== val ||
+                    "Cannot be the same as the current master password"
                   }
                 />
                 {errors.newPassword && (
@@ -90,11 +91,11 @@ export const ChangePasswordForm = () => {
                 <PasswordInput
                   data-testid="new-password-confirmation"
                   inputName="newPasswordConfirmation"
-                  label="Confirm New Password"
-                  placeholder="Confirm new password"
+                  label="Confirm New Master Password"
+                  placeholder="Confirm new master password"
                   required="Confirmation is required"
                   validate={(val: string) =>
-                    getValues("newPassword") === val || "Your new passwords do no match"
+                    getValues("newPassword") === val || "Your new master passwords do not match"
                   }
                 />
 
@@ -113,7 +114,7 @@ export const ChangePasswordForm = () => {
                 size="lg"
                 type="submit"
               >
-                Update Password
+                Update Master Password
               </Button>
             </Dialog.Footer>
           </form>

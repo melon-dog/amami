@@ -64,6 +64,7 @@ export const SocialPassphraseSetup = ({
               isStrengthCheckEnabled
               label="Social Passphrase"
               placeholder="Write your social passphrase"
+              required="Passphrase is required"
               strengthMode="passphrase"
               validate={validateSocialPassphrase}
             />

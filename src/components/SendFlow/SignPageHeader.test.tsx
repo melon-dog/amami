@@ -65,11 +65,11 @@ test.each([
   { account: mockSocialAccount(0), result: undefined },
   {
     account: mockMnemonicAccount(0),
-    result: "Enter your password to confirm this transaction.",
+    result: "Enter your master password to confirm this transaction.",
   },
   {
     account: mockSecretKeyAccount(0),
-    result: "Enter your password to confirm this transaction.",
+    result: "Enter your master password to confirm this transaction.",
   },
 ])("subTitle for $account.type", ({ account, result }) => {
   expect(subTitle(account)).toEqual(result);

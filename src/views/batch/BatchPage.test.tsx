@@ -180,7 +180,7 @@ describe("<BatchPage />", () => {
 
       expect(vi.mocked(estimate)).toHaveBeenCalledWith(operations, MAINNET);
       expect(screen.getByRole("dialog")).toBeInTheDocument();
-      expect(screen.getByLabelText("Password")).toBeInTheDocument();
+      expect(screen.getByLabelText("Master Password")).toBeInTheDocument();
     });
   });
 });

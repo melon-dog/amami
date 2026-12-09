@@ -64,7 +64,13 @@ export const RestoreSecretKey = ({ goToStep }: { goToStep: (step: OnboardingStep
 
           {isEncrypted && (
             <Field.Root className="mbs-5" invalid={!!errors.password}>
-              <PasswordInput data-testid="password" inputName="password" />
+              <PasswordInput
+                data-testid="password"
+                inputName="password"
+                label="Secret Key Password"
+                placeholder="Enter the secret key password"
+                required="Secret key password is required"
+              />
               {errors.password && <Field.ErrorText>{errors.password.message}</Field.ErrorText>}
             </Field.Root>
           )}

@@ -21,9 +21,9 @@ type PasswordInputProps<T extends FieldValues, U extends Path<T>> = {
 // TODO: add an error message and make it nested under FormControl
 export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
   inputName,
-  label = "Password",
-  placeholder = "Enter your password",
-  required = "Password is required",
+  label = "Master Password",
+  placeholder = "Enter your master password",
+  required = "Master password is required",
   isStrengthCheckEnabled = false,
   strengthMode = "password",
   isVisibilityLocked = false,

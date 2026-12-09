@@ -35,7 +35,7 @@ export const RestoreBackupFile = () => {
   return (
     <ModalContentWrapper
       icon={<RotateIcon />}
-      subtitle="Select a JSON backup file and enter the password you used to encrypt it."
+      subtitle="Select a JSON backup file and enter the master password you used to encrypt it."
       title="Restore from Backup"
     >
       <FormProvider {...form}>
@@ -62,7 +62,7 @@ export const RestoreBackupFile = () => {
               <PasswordInput
                 data-testid="password-input"
                 inputName="password"
-                label="Your password (if you have one)"
+                label="Your master password (if you have one)"
                 required={false}
               />
             </Field.Root>

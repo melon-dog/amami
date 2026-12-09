@@ -34,7 +34,7 @@ export const subTitle = (signer: ImplicitAccount): string | undefined => {
       return;
     case "mnemonic":
     case "secret_key":
-      return "Enter your password to confirm this transaction.";
+      return "Enter your master password to confirm this transaction.";
   }
 };
 

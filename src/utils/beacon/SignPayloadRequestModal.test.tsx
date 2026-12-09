@@ -73,7 +73,7 @@ describe("<SignPayloadRequestModal />", () => {
     vi.spyOn(WalletClient, "respond").mockResolvedValue(undefined);
     render(<SignPayloadRequestModal request={request} />, { store });
 
-    const password = screen.getByLabelText("Password");
+    const password = screen.getByLabelText("Master Password");
     fireEvent.change(password, { target: { value: "123123123" } });
     fireEvent.blur(password);
     await waitFor(() => expect(screen.getByRole("button", { name: "Sign" })).toBeEnabled(), {

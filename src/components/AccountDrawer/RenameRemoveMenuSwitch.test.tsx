@@ -50,7 +50,7 @@ describe("<RenameRemoveMenuSwitch />", () => {
     expect(screen.getByTestId("description")).toHaveTextContent(
       "Removing your last account will off-board you from Amami. " +
       "This will remove or reset all customized settings to their defaults. " +
-      "Personal data (including saved contacts, password and accounts) won't be affected."
+      "Personal data (including saved contacts, master password and accounts) won't be affected."
     );
   });
 
