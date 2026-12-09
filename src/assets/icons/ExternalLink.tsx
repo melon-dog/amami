@@ -2,12 +2,17 @@ import { IconBase } from "./IconBase";
 import { type IconProps } from "./types";
 
 export const ExternalLinkIcon = (props: IconProps) => (
-  <IconBase stroke="var(--color-gray-450)" viewBox="0 0 18 18" width="18px" height="18px" {...props}>
-    <path
-      d="M15 3L9 9M15 3V6.375M15 3H11.625M14.25 9.375V12.6C14.25 13.4401 14.25 13.8601 14.0865 14.181C13.9427 14.4632 13.7132 14.6927 13.431 14.8365C13.1101 15 12.6901 15 11.85 15H5.4C4.55992 15 4.13988 15 3.81901 14.8365C3.53677 14.6927 3.3073 14.4632 3.16349 14.181C3 13.8601 3 13.4401 3 12.6V6.15C3 5.30992 3 4.88988 3.16349 4.56901C3.3073 4.28677 3.53677 4.0573 3.81901 3.91349C4.13988 3.75 4.55992 3.75 5.4 3.75H8.625"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.2"
-    />
+  <IconBase
+    height="18px"
+    stroke="var(--color-gray-450)"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="1.4"
+    viewBox="0 0 18 18"
+    width="18px"
+    {...props}
+  >
+    <path d="M8.25 3.75H5C3.89543 3.75 3 4.64543 3 5.75V13C3 14.1046 3.89543 15 5 15H12.25C13.3546 15 14.25 14.1046 14.25 13V9.75" />
+    <path d="M11.25 3H15V6.75M14.75 3.25L8.75 9.25" />
   </IconBase>
 );

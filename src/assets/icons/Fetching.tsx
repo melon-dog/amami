@@ -2,12 +2,17 @@ import { IconBase } from "./IconBase";
 import { type IconProps } from "./types";
 
 export const FetchingIcon = (props: IconProps) => (
-  <IconBase stroke="var(--color-gray-400)" viewBox="0 0 19 19" {...props}>
-    <path
-      d="M15.7842 10.2916C15.8165 10.0323 15.8332 9.76807 15.8332 9.49996C15.8332 6.00216 12.9976 3.16663 9.49984 3.16663C7.52021 3.16663 5.75273 4.07488 4.59135 5.49742M3.2155 8.70829C3.18316 8.96764 3.1665 9.23185 3.1665 9.49996C3.1665 12.9978 6.00203 15.8333 9.49984 15.8333C11.3914 15.8333 13.0893 15.004 14.2498 13.6892M11.8748 13.4583H14.2498V13.6892M4.59135 3.16663V5.49742M4.59135 5.49742V5.54157L6.96635 5.54163M14.2498 15.8333V13.6892"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.2"
-    />
+  <IconBase
+    stroke="var(--color-gray-400)"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="1.4"
+    viewBox="0 0 18 18"
+    {...props}
+  >
+    <path d="M15.15 9.75C15.22 9.5 15.25 9.25 15.25 9C15.25 5.54822 12.4518 2.75 9 2.75C6.98 2.75 5.18 3.71 4.05 5.2" />
+    <path d="M4.05 2.75V5.2H6.5" />
+    <path d="M2.85 8.25C2.78 8.5 2.75 8.75 2.75 9C2.75 12.4518 5.54822 15.25 9 15.25C11.02 15.25 12.82 14.29 13.95 12.8" />
+    <path d="M13.95 15.25V12.8H11.5" />
   </IconBase>
 );

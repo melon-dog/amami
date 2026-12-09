@@ -57,7 +57,7 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
             {showPassword ? (
               <EyeSlashIcon data-testid="eye-slash-icon" />
             ) : (
-              <EyeIcon className="inline-[16.5px]" data-testid="eye-icon" />
+              <EyeIcon data-testid="eye-icon" />
             )}
           </Button>
         }

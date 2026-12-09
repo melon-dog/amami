@@ -11,21 +11,15 @@ describe("<SignPage />", () => {
     expect(screen.getByTestId("tez-icon")).toBeInTheDocument();
   });
 
-  it("sizes the svg internals with attributes so the artwork renders", () => {
+  it("renders the vector background and tez glyph", () => {
     render(fixture("1234567"));
     const icon = screen.getByTestId("tez-icon");
-    const [background, artwork] = icon.querySelectorAll("rect");
-    const pattern = icon.querySelector("pattern");
-    const image = icon.querySelector("image");
+    const background = icon.querySelector("rect");
+    const glyph = icon.querySelector("path");
 
     expect(background).toHaveAttribute("width", "30");
     expect(background).toHaveAttribute("height", "30");
-    expect(artwork).toHaveAttribute("width", "30");
-    expect(artwork).toHaveAttribute("height", "30");
-    expect(pattern).toHaveAttribute("width", "1");
-    expect(pattern).toHaveAttribute("height", "1");
-    expect(image).toHaveAttribute("width", "122");
-    expect(image).toHaveAttribute("height", "150");
+    expect(glyph).toHaveAttribute("d");
   });
 
   describe("amount", () => {

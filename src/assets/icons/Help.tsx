@@ -2,13 +2,16 @@ import { IconBase } from "./IconBase";
 import { type IconProps } from "./types";
 
 export const HelpIcon = (props: IconProps) => (
-  <IconBase viewBox="0 0 24 24" {...props}>
-    <path
-      d="M18.3795 5.65166L14.1055 9.86303M9.89445 14.137L5.63994 18.3679M5.63408 5.63799L9.89445 9.86303M14.1056 14.137L18.364 18.364M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12ZM15 12C15 13.6569 13.6569 15 12 15C10.3431 15 9 13.6569 9 12C9 10.3431 10.3431 9 12 9C13.6569 9 15 10.3431 15 12Z"
-      stroke="var(--color-gray-450)"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.2"
-    />
+  <IconBase
+    stroke="var(--color-gray-450)"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="1.5"
+    viewBox="0 0 24 24"
+    {...props}
+  >
+    <circle cx="12" cy="12" r="8.5" />
+    <circle cx="12" cy="12" r="3.25" />
+    <path d="M5.99 5.99L9.7 9.7M14.3 14.3L18.01 18.01M18.01 5.99L14.3 9.7M9.7 14.3L5.99 18.01" />
   </IconBase>
 );

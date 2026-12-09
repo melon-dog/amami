@@ -4,10 +4,10 @@ import { type IconProps } from "./types";
 export const TwitterIcon = (props: IconProps) => (
   <IconBase
     data-testid="twitter-icon"
-    viewBox="0 0 20 18"
     fill="black"
+    viewBox="0 0 20 18"
     {...props}
   >
-    <path d="M0.0467972 0L7.472 9.92803L0 18H1.68178L8.22366 10.9327L13.5091 18H19.2319L11.3887 7.51364L18.3437 0H16.6619L10.6374 6.50863L5.76957 0H0.0467972ZM2.51993 1.23866H5.14894L16.7584 16.7613H14.1294L2.51993 1.23866Z" />
+    <path d="M0.38 0L7.81 9.93L0.33 18H2.02L8.56 10.93L13.84 18H19.57L11.72 7.51L18.68 0H17L10.97 6.51L6.1 0H0.38ZM2.85 1.24H5.48L17.09 16.76H14.46L2.85 1.24Z" />
   </IconBase>
 );

@@ -3,17 +3,16 @@ import { type IconProps } from "./types";
 
 export const OutlineExclamationCircleIcon = (props: IconProps) => (
   <IconBase
+    height="16px"
     stroke="var(--color-gray-450)"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="1.3"
     viewBox="0 0 16 16"
     width="16px"
-    height="16px"
     {...props}
   >
-    <path
-      d="M8 5V8.75M8 11H8.0075M14.75 8C14.75 11.7279 11.7279 14.75 8 14.75C4.27208 14.75 1.25 11.7279 1.25 8C1.25 4.27208 4.27208 1.25 8 1.25C11.7279 1.25 14.75 4.27208 14.75 8Z"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.2"
-    />
+    <circle cx="8" cy="8" r="6.5" />
+    <path d="M8 4.75V8.5M8 11H8.01" />
   </IconBase>
 );

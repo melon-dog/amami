@@ -1,6 +1,5 @@
-import { type IconProps } from "./types";
-
 import { OutgoingArrow } from "./OutgoingArrow";
+import { type IconProps } from "./types";
 
 export const IncomingArrow = ({ className, ...props }: IconProps) => (
   <OutgoingArrow

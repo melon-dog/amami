@@ -2,12 +2,17 @@ import { IconBase } from "./IconBase";
 import { type IconProps } from "./types";
 
 export const AddContactIcon = (props: IconProps) => (
-  <IconBase viewBox="0 0 13 17" width="18px" height="18px" {...props}>
-    <path
-      d="M13 12.5L10.75 12.5M10.75 12.5L8.5 12.5M10.75 12.5V10.25M10.75 12.5V14.75M6.25 14.75H1C1 11.8505 3.35051 9.5 6.25 9.5C6.77123 9.5 7.27472 9.57596 7.75 9.71741M9.25 4.25C9.25 5.90685 7.90685 7.25 6.25 7.25C4.59315 7.25 3.25 5.90685 3.25 4.25C3.25 2.59315 4.59315 1.25 6.25 1.25C7.90685 1.25 9.25 2.59315 9.25 4.25Z"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.2"
-    />
+  <IconBase
+    height="18px"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="1.35"
+    viewBox="0 0 18 18"
+    width="18px"
+    {...props}
+  >
+    <circle cx="7" cy="5.5" r="2.75" />
+    <path d="M2.25 14.75C2.25 12.1266 4.37665 10 7 10C8.02093 10 8.96658 10.3219 9.74121 10.8701" />
+    <path d="M13.5 10.25V14.75M11.25 12.5H15.75" />
   </IconBase>
 );

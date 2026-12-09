@@ -2,12 +2,15 @@ import { IconBase } from "./IconBase";
 import { type IconProps } from "./types";
 
 export const ExitArrowIcon = (props: IconProps) => (
-  <IconBase stroke="var(--color-gray-450)" viewBox="0 0 18 18" {...props}>
-    <path
-      d="M15 3V15M3 9H12M12 9L9 6M12 9L9 12"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth="1.2"
-    />
+  <IconBase
+    stroke="var(--color-gray-450)"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="1.4"
+    viewBox="0 0 18 18"
+    {...props}
+  >
+    <path d="M14.75 3.25V14.75" />
+    <path d="M3.25 9H12M12 9L8.75 5.75M12 9L8.75 12.25" />
   </IconBase>
 );

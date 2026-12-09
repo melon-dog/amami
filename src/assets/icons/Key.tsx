@@ -3,16 +3,15 @@ import { type IconProps } from "./types";
 
 export const KeyIcon = (props: IconProps) => (
   <IconBase
-    stroke="var(--color-gray-450)"
     data-testid="key-icon"
-    strokeWidth="1.2"
+    stroke="var(--color-gray-450)"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    strokeWidth="1.4"
     viewBox="0 0 18 18"
     {...props}
   >
-    <path
-      d="M9.24092 8.01389L3 14.25L4.5 15.75M5.25 12L6.75 13.5M15 5.625C15 7.48896 13.489 9 11.625 9C9.76104 9 8.25 7.48896 8.25 5.625C8.25 3.76104 9.76104 2.25 11.625 2.25C13.489 2.25 15 3.76104 15 5.625Z"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    />
+    <circle cx="11.65" cy="5.6" r="3.35" />
+    <path d="M9.28 7.97L2.75 14.5L4.5 16.25M5.25 12L7 13.75" />
   </IconBase>
 );
