@@ -128,10 +128,6 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
 
               <MnemonicWordsGrid
                 inputProps={{
-                  className: `
-                    block-full flex-auto border-0 text-sm field-sizing-content
-                    inline-auto ps-0.5 pe-1 min-inline-0
-                  `,
                   // eslint-disable-next-line @typescript-eslint/no-misused-promises
                   onPaste: async e => {
                     e.preventDefault();
@@ -139,7 +135,6 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
                     return pasteMnemonic(mnemonic);
                   },
                 }}
-                listProps={{ className: "w-[126px] mt-[38px] -ml-[5px]" }}
                 wordCount={mnemonicSize}
               />
               <Button className="inline-full" disabled={!isValid} size="lg" type="submit">

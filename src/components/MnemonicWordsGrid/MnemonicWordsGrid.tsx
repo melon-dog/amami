@@ -7,6 +7,12 @@ import { MnemonicWordIndex } from "../Onboarding/MnemonicWordIndex";
 
 type AutocompleteProps = ComponentProps<typeof MnemonicAutocomplete>;
 
+const DEFAULT_INPUT_CLASSNAME = `
+  block-full flex-auto border-0 text-sm field-sizing-content inline-auto
+  ps-0.5 pe-1 min-inline-0
+`;
+const DEFAULT_LIST_CLASSNAME = "w-[126px] mt-[38px] -ml-[5px]";
+
 export const MnemonicWordsGrid = <T extends FieldValues>({
   wordCount,
   inputNamePrefix = "word",
@@ -42,8 +48,14 @@ export const MnemonicWordsGrid = <T extends FieldValues>({
           <MnemonicWordIndex className="pbs-1" index={index} />
           <MnemonicAutocomplete
             inputName={inputName}
-            inputProps={inputProps}
-            listProps={listProps}
+            inputProps={{
+              ...inputProps,
+              className: cn(DEFAULT_INPUT_CLASSNAME, inputProps?.className),
+            }}
+            listProps={{
+              ...listProps,
+              className: cn(DEFAULT_LIST_CLASSNAME, listProps?.className),
+            }}
             validate={validate}
           />
         </div>
