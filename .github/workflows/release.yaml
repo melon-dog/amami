@@ -90,6 +90,11 @@ jobs:
         run: npm ci
 
       - name: Build renderer
+        env:
+          REQUIRE_SOCIAL_CONFIG: "true"
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          TWITTER_CLIENT_ID: ${{ secrets.TWITTER_CLIENT_ID }}
         run: npm run build
 
       - name: Install Linux packaging tools

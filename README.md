@@ -19,7 +19,7 @@ Electron application with a Vite renderer.
 - HD wallet with multiple accounts
 - Multi-signature accounts
 - Ledger support
-- Social login (Google + social passphrase; X prepared but disabled)
+- Social login (Google and X with a social passphrase)
 - NFT gallery
 - FA2 and FA1.2 token support
 - DApp interaction (Beacon and WalletConnect)
@@ -36,11 +36,32 @@ Google, and is mandatory to recover the social wallet. The derived seed must be
 written down: it is the only backup that does not depend on the identity
 provider.
 
-OAuth uses a Google **Desktop app** client with a loopback redirect and PKCE. Set
-the permanent client ID (and its non-confidential desktop client secret) in
-`public/social-providers.json` before building. The same file already contains
-the X (OAuth 2.0 PKCE) provider, kept disabled until its client and callback are
-configured.
+OAuth credentials are not committed. `public/social-providers.json` is the
+template with placeholders; `npm run build` merges credentials from the
+environment into `build/social-providers.json` through
+`scripts/generate-social-providers.mjs`.
+
+For local builds, copy `.env.example` to `.env` (gitignored) and set
+`GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` and `TWITTER_CLIENT_ID`. For releases,
+define the same names as repository secrets; the release workflow builds with
+`REQUIRE_SOCIAL_CONFIG=true`, so a missing value fails the build instead of
+shipping a placeholder.
+
+Google uses a **Desktop app** client with a loopback redirect and PKCE. X uses
+the same loopback flow with a Native app (public client) and a small set of
+pre-registered ports; its internal provider key is `twitter` (the UI label is
+still "X"). X login also requires an API plan that covers `GET /2/users/me`.
+
+The requested scopes are intentionally minimal:
+
+- Google: only `openid`, which returns the stable `sub`. Without `email` or
+  `profile`, accounts are labelled "Google" by default and can be renamed.
+- X: `tweet.read` and `users.read`, the minimum required by `GET /2/users/me`
+  (X rejects the call if either is missing).
+
+The values end up in the packaged app because desktop apps cannot keep secrets:
+Google's Desktop client secret is non-confidential and is only used for the
+token exchange. X uses a public client and does not need a client secret.
 
 ## Requirements
 
