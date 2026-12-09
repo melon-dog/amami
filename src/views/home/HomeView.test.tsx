@@ -34,5 +34,10 @@ describe("<HomeView />", () => {
 
     expect(accountCard.closest("dialog")).toHaveFocus();
     expect(screen.getByTestId("derivation-info-button")).not.toHaveFocus();
+
+    // The panel, not the card, paints the gradient so it reaches the top and
+    // the scrollbar gutter without leaving strips behind.
+    expect(accountCard.getAttribute("style")).toBeNull();
+    expect(accountCard.parentElement?.getAttribute("style")).toContain("radial-gradient");
   });
 });

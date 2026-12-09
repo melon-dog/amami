@@ -14,7 +14,6 @@ import { AssetsPanel } from "./AssetsPanel/AssetsPanel";
 import { MultisigApprovers } from "./MultisigApprovers";
 import { RenameRemoveMenuSwitch } from "./RenameRemoveMenuSwitch";
 import { BakerIcon, IncomingArrow, OutgoingArrow, PlusIcon } from "../../assets/icons";
-import { accountIconGradient } from "../AccountTile/AccountTile";
 import { AccountTileIcon } from "../AccountTile/AccountTileIcon";
 import { AddressPill } from "../AddressPill/AddressPill";
 import { useOpenBuyTez } from "../BuyTez/useOpenBuyTez";
@@ -81,22 +80,12 @@ export const AccountDrawerDisplay = ({
 
   return (
     <div
-      // crutch for the sticky background gradient
-
+      // The negative margin and its matching top padding keep the content
+      // below the drawer header while anchoring the card box to the top.
       className="
         z-2 -mbs-21.5 flex flex-col items-center pe-7.5 pbs-21.5 block-full
       "
       data-testid={`account-card-${account.address.pkh}`}
-      style={{
-        background: accountIconGradient({
-          account,
-          radius: "350px",
-          opacity: "35",
-          mainBackgroundColor: "transparent",
-          left: "300px",
-          top: "-125px",
-        }),
-      }}
     >
       <AccountTileIcon account={account} size="lg" />
       <h2 className="mbs-6 text-base font-semibold">{account.label}</h2>
