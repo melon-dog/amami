@@ -40,8 +40,9 @@ describe("<ShowSeedphrase />", () => {
     });
   });
 
-  test("social mnemonic goes directly to the social passphrase verification", async () => {
+  test("social mnemonic continues through the social onboarding callback", async () => {
     const user = userEvent.setup();
+    const onSocialContinueMock = vi.fn();
     const social = {
       provider: "google" as const,
       socialId: "google-user-id",
@@ -52,17 +53,20 @@ describe("<ShowSeedphrase />", () => {
       <ShowSeedphrase
         account={{ type: "mnemonic", mnemonic: mnemonic1, social }}
         goToStep={goToStepMock}
+        onSocialContinue={onSocialContinueMock}
       />
     );
 
     const confirmBtn = screen.getByRole("button", {
-      name: "OK, I've recorded it",
+      name: "I already have it written down",
     });
     await act(() => user.click(confirmBtn));
 
-    expect(goToStepMock).toHaveBeenCalledWith({
-      type: "verifySocialPassphrase",
-      account: { type: "mnemonic", mnemonic: mnemonic1, social },
+    expect(onSocialContinueMock).toHaveBeenCalledWith({
+      type: "mnemonic",
+      mnemonic: mnemonic1,
+      social,
     });
+    expect(goToStepMock).not.toHaveBeenCalled();
   });
 });

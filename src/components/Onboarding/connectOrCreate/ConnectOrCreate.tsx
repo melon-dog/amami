@@ -1,6 +1,10 @@
-import { type SocialProviderId, socialProviderLabel } from "@amami/social-auth";
+import {
+  type SocialProviderId,
+  generateSocialPassphrase,
+  socialProviderLabel,
+} from "@amami/social-auth";
 import { Button, IconButton } from "@amami/components";
-import { useSocialAccounts } from "@amami/state";
+import { useIsSocialPassphraseSet, useSocialAccounts } from "@amami/state";
 import { type ReactNode, useCallback } from "react";
 
 import { useToast } from "../../../hooks/useToast";
@@ -43,6 +47,7 @@ export const ConnectOrCreate = ({
 }) => {
   const providers = useAvailableSocialProviders();
   const socialAccounts = useSocialAccounts();
+  const isSocialPassphraseSet = useIsSocialPassphraseSet();
   const toast = useToast();
 
   const onSocialLogin = useCallback(
@@ -56,9 +61,12 @@ export const ConnectOrCreate = ({
         return;
       }
 
-      goToStep({ type: "socialPassphrase", provider });
+      const step = { type: "socialPassphrase" as const, provider };
+      goToStep(
+        isSocialPassphraseSet ? step : { ...step, passphrase: generateSocialPassphrase() }
+      );
     },
-    [socialAccounts, toast, goToStep]
+    [socialAccounts, isSocialPassphraseSet, toast, goToStep]
   );
 
   return (

@@ -18,8 +18,8 @@ import { RestoreMnemonic } from "./restoreMnemonic/RestoreMnemonic";
 import { RestoreSecretKey } from "./restoreSecretKey/RestoreSecretKey";
 import { ShowSeedphrase } from "./showSeedphrase/ShowSeedphrase";
 import { SocialPassphrase } from "./socialPassphrase/SocialPassphrase";
+import { useFinishSocialOnboarding } from "./useFinishSocialOnboarding";
 import { VerifySeedphrase } from "./verifySeedphrase/VerifySeedphrase";
-import { VerifySocialPassphrase } from "./verifySocialPassphrase/VerifySocialPassphrase";
 
 export const useOnboardingModal = (onModalClose?: () => void) => {
   const { open, onOpen, onClose } = useDisclosure();
@@ -47,6 +47,12 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
     onOpen();
   };
 
+  const finishSocialOnboarding = useFinishSocialOnboarding({
+    validatedMasterPassword,
+    goToStep,
+    closeModal,
+  });
+
   const onMasterPasswordValidated = (password: string) => {
     validatedMasterPassword.current = password;
   };
@@ -73,18 +79,16 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       case "restoreBackup":
         return <RestoreBackupFile />;
       case "showSeedphrase":
-        return <ShowSeedphrase goToStep={safeGoToStep} {...currentStep} />;
-      case "verifySeedphrase":
-        return <VerifySeedphrase goToStep={safeGoToStep} {...currentStep} />;
-      case "verifySocialPassphrase":
         return (
-          <VerifySocialPassphrase
+          <ShowSeedphrase
             goToStep={safeGoToStep}
-            onClose={closeModal}
-            validatedMasterPassword={validatedMasterPassword.current}
+            isSocialContinueLoading={finishSocialOnboarding.isLoading}
+            onSocialContinue={finishSocialOnboarding.handleSocialSeedRecorded}
             {...currentStep}
           />
         );
+      case "verifySeedphrase":
+        return <VerifySeedphrase goToStep={safeGoToStep} {...currentStep} />;
       case "socialPassphrase":
         return (
           <SocialPassphrase

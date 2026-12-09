@@ -62,7 +62,13 @@ describe("<ConnectOrCreate />", () => {
     const googleButton = await screen.findByTestId("login-button-google");
     await act(() => user.click(googleButton));
 
-    expect(goToStepMock).toHaveBeenCalledWith({ type: "socialPassphrase", provider: "google" });
+    expect(goToStepMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "socialPassphrase",
+        provider: "google",
+        passphrase: expect.any(String),
+      })
+    );
   });
 
   test("offers X social login", async () => {
@@ -72,7 +78,13 @@ describe("<ConnectOrCreate />", () => {
     const twitterButton = await screen.findByTestId("login-button-twitter");
     await act(() => user.click(twitterButton));
 
-    expect(goToStepMock).toHaveBeenCalledWith({ type: "socialPassphrase", provider: "twitter" });
+    expect(goToStepMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "socialPassphrase",
+        provider: "twitter",
+        passphrase: expect.any(String),
+      })
+    );
   });
 
   test("shows only the configured providers", async () => {

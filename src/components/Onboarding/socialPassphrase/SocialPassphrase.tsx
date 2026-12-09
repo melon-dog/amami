@@ -6,6 +6,7 @@ import { SocialPassphraseUnlock } from "./SocialPassphraseUnlock";
 
 export const SocialPassphrase = ({
   provider,
+  passphrase,
   goToStep,
   onMasterPasswordValidated,
 }: SocialPassphraseStep & {
@@ -21,6 +22,6 @@ export const SocialPassphrase = ({
       provider={provider}
     />
   ) : (
-    <SocialPassphraseSetup goToStep={goToStep} provider={provider} />
+    <SocialPassphraseSetup goToStep={goToStep} passphrase={passphrase} provider={provider} />
   );
 };

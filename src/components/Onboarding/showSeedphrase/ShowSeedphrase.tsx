@@ -12,9 +12,13 @@ const COPIED_POPUP_DURATION = 2000;
 export const ShowSeedphrase = ({
   goToStep,
   account,
+  onSocialContinue,
+  isSocialContinueLoading = false,
 }: {
   goToStep: (step: OnboardingStep) => void;
   account: ShowSeedphraseStep["account"];
+  onSocialContinue?: (account: ShowSeedphraseStep["account"]) => void | Promise<void>;
+  isSocialContinueLoading?: boolean;
 }) => {
   const [isHidden, setIsHidden] = useState(true);
   const {
@@ -105,12 +109,11 @@ export const ShowSeedphrase = ({
         </div>
         <Button
           className="mbs-2 inline-full"
+          loading={account.social ? isSocialContinueLoading : false}
+          loadingText={account.social ? "Creating account" : "Continue"}
           onClick={_ => {
             if (account.social) {
-              goToStep({
-                type: "verifySocialPassphrase",
-                account: { ...account, social: account.social },
-              });
+              void onSocialContinue?.(account);
               return;
             }
 
@@ -118,7 +121,7 @@ export const ShowSeedphrase = ({
           }}
           size="lg"
         >
-          OK, I've recorded it
+          {account.social ? "I already have it written down" : "OK, I've recorded it"}
         </Button>
       </div>
     </ModalContentWrapper>

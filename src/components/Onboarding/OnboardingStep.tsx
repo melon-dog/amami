@@ -16,7 +16,6 @@ export type OnboardingStep =
   | RestoreSeedphraseStep
   | RestoreSecretKeyStep
   | VerifySeedphraseStep
-  | VerifySocialPassphraseStep
   | SocialPassphraseStep
   | NameAccountStep
   | DerivationPathStep
@@ -49,14 +48,11 @@ export type VerifySeedphraseStep = {
 export type SocialPassphraseStep = {
   type: "socialPassphrase";
   provider: SocialProviderId;
-};
-export type VerifySocialPassphraseStep = {
-  type: "verifySocialPassphrase";
-  account: {
-    type: "mnemonic";
-    mnemonic: string;
-    social: SocialOnboardingMeta;
-  };
+  /**
+   * Generated once when the social setup starts so going back to this step
+   * shows the same words the user already wrote down.
+   */
+  passphrase?: string;
 };
 export type NameAccountStep = {
   type: "nameAccount";
