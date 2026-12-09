@@ -126,6 +126,10 @@ describe("<RestoreMnemonic />", () => {
       expect(
         screen.getByText("tz2XP1sHKe9YjpfQTt7oWcMgyxN8RkMURnHE")
       ).toBeInTheDocument();
+      expect(
+        screen.getByText("Only continue if you created this phrase yourself.")
+      ).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Import key account" })).toBeDisabled();
       expect(goToStepMock).not.toHaveBeenCalled();
     });
 
@@ -138,6 +142,9 @@ describe("<RestoreMnemonic />", () => {
       const confirmBtn = screen.getByRole("button", { name: "Continue" });
       await waitFor(() => expect(confirmBtn).toBeEnabled());
       await act(() => user.click(confirmBtn));
+
+      await act(() => user.click(screen.getByRole("checkbox")));
+      expect(screen.getByRole("button", { name: "Import key account" })).toBeEnabled();
 
       await act(() => user.click(screen.getByRole("button", { name: "Import key account" })));
 
