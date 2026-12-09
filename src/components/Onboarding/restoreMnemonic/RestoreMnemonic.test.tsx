@@ -127,7 +127,9 @@ describe("<RestoreMnemonic />", () => {
         screen.getByText("tz2XP1sHKe9YjpfQTt7oWcMgyxN8RkMURnHE")
       ).toBeInTheDocument();
       expect(
-        screen.getByText("Only continue if you created this phrase yourself.")
+        screen.getByText(
+          "Only continue if this phrase comes from a wallet you control. Never use a phrase someone sent you."
+        )
       ).toBeInTheDocument();
       expect(screen.getByRole("button", { name: "Import key account" })).toBeDisabled();
       expect(goToStepMock).not.toHaveBeenCalled();

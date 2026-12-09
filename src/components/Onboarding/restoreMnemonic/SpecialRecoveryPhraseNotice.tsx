@@ -24,12 +24,13 @@ export const SpecialRecoveryPhraseNotice = ({
     >
       <div className="flex flex-col items-center inline-full">
         <p className="text-center text-sm font-semibold text-orange">
-          Only continue if you created this phrase yourself.
+          Only continue if this phrase comes from a wallet you control. Never use a phrase someone
+          sent you.
         </p>
         <p className="mbs-4 text-sm text-gray-400">Account address</p>
         <p className="mbs-2 text-center font-mono text-sm break-all">{pkh}</p>
         <p className="mbs-4 text-center text-sm/4.5 text-gray-400">
-          Make sure it matches the address shown in the wallet where this phrase was created.
+          Make sure it matches the address shown in the wallet this phrase came from.
         </p>
         <Checkbox.Root
           checked={hasVerifiedAddress}
@@ -42,7 +43,7 @@ export const SpecialRecoveryPhraseNotice = ({
           </Checkbox.Control>
           <Checkbox.Label>
             <p className="text-start text-sm">
-              I have verified this address matches the wallet where I created the phrase.
+              I have verified this address matches the wallet this phrase came from.
             </p>
           </Checkbox.Label>
         </Checkbox.Root>
