@@ -7,14 +7,13 @@ export const BakerIcon = (props: IconProps) => (
     stroke="var(--color-gray-450)"
     strokeLinecap="round"
     strokeLinejoin="round"
-    strokeWidth="1.35"
+    strokeWidth="1"
     viewBox="0 0 18 18"
     {...props}
   >
-    <path d="M12.8 2.45C13.15 2.1 13.7 2.1 14.05 2.45L15.55 3.95C15.9 4.3 15.9 4.85 15.55 5.2L5.2 15.55C4.85 15.9 4.3 15.9 3.95 15.55L2.45 14.05C2.1 13.7 2.1 13.15 2.45 12.8L12.8 2.45Z" />
-    <path d="M10.45 4.8L13.2 7.55" />
-    <path d="M3.75 4.75V7.75M2.25 6.25H5.25" />
-    <path d="M7.25 1.75V4.25M6 3H8.5" />
-    <path d="M13.75 11.75V14.75M12.25 13.25H15.25" />
+    <path d="M3 10.5C3 7.5 5.4 5.5 9 5.5C12.6 5.5 15 7.5 15 10.5C15 12.2 14.1 13.5 12.8 14H5.2C3.9 13.5 3 12.2 3 10.5Z" />
+    <path d="M5.6 7.4L7.2 10.3" />
+    <path d="M8.6 6.2L10.2 9.4" />
+    <path d="M11.6 7.1L13.1 9.9" />
   </IconBase>
 );
