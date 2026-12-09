@@ -3,10 +3,10 @@ import { wordlists } from "bip39";
 import { generateSocialPassphrase } from "./passphrase";
 
 describe("generateSocialPassphrase", () => {
-  it("generates eight words from the BIP39 English wordlist", () => {
+  it("generates ten words from the BIP39 English wordlist", () => {
     const words = generateSocialPassphrase().split(" ");
 
-    expect(words).toHaveLength(8);
+    expect(words).toHaveLength(10);
     words.forEach(word => expect(wordlists.english).toContain(word));
   });
 

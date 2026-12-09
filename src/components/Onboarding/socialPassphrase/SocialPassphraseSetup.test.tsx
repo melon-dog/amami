@@ -16,7 +16,7 @@ describe("<SocialPassphraseSetup />", () => {
     const user = userEvent.setup();
     render(<SocialPassphraseSetup goToStep={vi.fn()} provider="google" />);
 
-    const words = Array.from({ length: 8 }, (_, index) =>
+    const words = Array.from({ length: 10 }, (_, index) =>
       screen.getByTestId(`social-passphrase-word-${index}`).textContent
     ).join(" ");
 

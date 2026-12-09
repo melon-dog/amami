@@ -22,7 +22,7 @@ export const SocialPassphraseSetup = ({
   return (
     <ModalContentWrapper
       icon={<KeyIcon className="block-6 inline-6" />}
-      subtitle="Write down these 8 words. They derive your social wallets and are required to recover them on another device using social login. They are not your Google/X password."
+      subtitle="Write down these 10 words. They derive your social wallets and are required to recover them on another device using social login. They are not your Google/X password."
       title="Your Social Passphrase"
     >
       <GeneratedSocialPassphrase

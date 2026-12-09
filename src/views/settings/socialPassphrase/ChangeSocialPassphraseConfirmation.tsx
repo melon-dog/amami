@@ -19,7 +19,7 @@ export const ChangeSocialPassphraseConfirmation = ({
       </Dialog.Header>
       <Dialog.Body>
         <p className="mbe-4 text-sm text-orange">
-          Write down these 8 words. They will replace the current social passphrase.
+          Write down these 10 words. They will replace the current social passphrase.
         </p>
         <GeneratedSocialPassphrase
           continueLabel="Change Passphrase"

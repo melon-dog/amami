@@ -1,6 +1,6 @@
 import { wordlists } from "bip39";
 
-const SOCIAL_PASSPHRASE_WORDS = 8;
+const SOCIAL_PASSPHRASE_WORDS = 10;
 
 /**
  * Generates a human-writable social passphrase.
