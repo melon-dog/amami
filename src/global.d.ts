@@ -9,6 +9,7 @@ declare global {
       onAppUpdateDownloaded: (callback: () => void) => void;
       installAppUpdateAndQuit: () => void;
       getBackupData: () => Promise<Record<string, string> | undefined>;
+      getSocialProviders: () => Promise<("google" | "twitter")[]>;
       socialSignIn: (provider: "google" | "twitter") => Promise<{
         provider: "google" | "twitter";
         userId: string;

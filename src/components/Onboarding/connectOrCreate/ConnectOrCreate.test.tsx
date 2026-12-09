@@ -2,9 +2,10 @@ import { mockMnemonicAccount } from "@amami/core";
 import { type AmamiStore, addTestAccount, makeStore, mockToast } from "@amami/state";
 
 import { ConnectOrCreate } from "./ConnectOrCreate";
-import { act, render, screen, userEvent } from "../../../mocks/testUtils";
+import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
 
 const goToStepMock = vi.fn();
+const getSocialProvidersMock = vi.fn();
 
 const fixture = () => <ConnectOrCreate goToStep={goToStepMock} />;
 
@@ -14,6 +15,16 @@ beforeEach(() => {
   store = makeStore();
   goToStepMock.mockClear();
   mockToast.mockClear();
+  getSocialProvidersMock.mockReset();
+  getSocialProvidersMock.mockResolvedValue(["google", "twitter"]);
+  Object.defineProperty(window, "electronAPI", {
+    configurable: true,
+    value: { getSocialProviders: getSocialProvidersMock },
+  });
+});
+
+afterEach(() => {
+  delete (window as { electronAPI?: unknown }).electronAPI;
 });
 
 describe("<ConnectOrCreate />", () => {
@@ -47,8 +58,9 @@ describe("<ConnectOrCreate />", () => {
     const user = userEvent.setup();
     render(fixture(), { store });
 
-    expect(screen.getByText("Continue with social")).toBeInTheDocument();
-    await act(() => user.click(screen.getByTestId("login-button-google")));
+    expect(await screen.findByText("Continue with social")).toBeInTheDocument();
+    const googleButton = await screen.findByTestId("login-button-google");
+    await act(() => user.click(googleButton));
 
     expect(goToStepMock).toHaveBeenCalledWith({ type: "socialPassphrase", provider: "google" });
   });
@@ -57,9 +69,36 @@ describe("<ConnectOrCreate />", () => {
     const user = userEvent.setup();
     render(fixture(), { store });
 
-    await act(() => user.click(screen.getByTestId("login-button-twitter")));
+    const twitterButton = await screen.findByTestId("login-button-twitter");
+    await act(() => user.click(twitterButton));
 
     expect(goToStepMock).toHaveBeenCalledWith({ type: "socialPassphrase", provider: "twitter" });
+  });
+
+  test("shows only the configured providers", async () => {
+    getSocialProvidersMock.mockResolvedValue(["google"]);
+    render(fixture(), { store });
+
+    expect(await screen.findByTestId("login-button-google")).toBeInTheDocument();
+    expect(screen.queryByTestId("login-button-twitter")).not.toBeInTheDocument();
+  });
+
+  test("hides social login when no providers are configured", async () => {
+    getSocialProvidersMock.mockResolvedValue([]);
+    render(fixture(), { store });
+
+    await waitFor(() => expect(getSocialProvidersMock).toHaveBeenCalled());
+    expect(screen.queryByText("Continue with social")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("login-button-google")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("login-button-twitter")).not.toBeInTheDocument();
+  });
+
+  test("hides social login when the desktop API is unavailable", () => {
+    delete (window as { electronAPI?: unknown }).electronAPI;
+    render(fixture(), { store });
+
+    expect(screen.queryByText("Continue with social")).not.toBeInTheDocument();
+    expect(getSocialProvidersMock).not.toHaveBeenCalled();
   });
 
   test("blocks Google when a Google wallet already exists", async () => {
@@ -70,7 +109,8 @@ describe("<ConnectOrCreate />", () => {
     );
     render(fixture(), { store });
 
-    await act(() => user.click(screen.getByTestId("login-button-google")));
+    const googleButton = await screen.findByTestId("login-button-google");
+    await act(() => user.click(googleButton));
 
     expect(goToStepMock).not.toHaveBeenCalled();
     expect(mockToast).toHaveBeenCalledWith({
@@ -88,7 +128,8 @@ describe("<ConnectOrCreate />", () => {
     );
     render(fixture(), { store });
 
-    await act(() => user.click(screen.getByTestId("login-button-twitter")));
+    const twitterButton = await screen.findByTestId("login-button-twitter");
+    await act(() => user.click(twitterButton));
 
     expect(goToStepMock).not.toHaveBeenCalled();
     expect(mockToast).toHaveBeenCalledWith({

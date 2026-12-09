@@ -1,4 +1,4 @@
-import { type SocialProviderId, enabledSocialProviders, socialProviderLabel } from "@amami/social-auth";
+import { type SocialProviderId, socialProviderLabel } from "@amami/social-auth";
 import { IconButton } from "@amami/components";
 import { useSocialAccounts } from "@amami/state";
 import { type ReactNode, useCallback } from "react";
@@ -6,6 +6,7 @@ import { type ReactNode, useCallback } from "react";
 import { useToast } from "../../../hooks/useToast";
 import { GoogleIcon, TwitterIcon } from "../../../assets/icons";
 import { type OnboardingStep } from "../OnboardingStep";
+import { useAvailableSocialProviders } from "./useAvailableSocialProviders";
 
 const SOCIAL_ICONS: Partial<Record<SocialProviderId, ReactNode>> = {
   google: <GoogleIcon />,
@@ -40,7 +41,7 @@ export const ConnectOrCreate = ({
 }: {
   goToStep: (step: OnboardingStep) => void;
 }) => {
-  const providers = enabledSocialProviders();
+  const providers = useAvailableSocialProviders();
   const socialAccounts = useSocialAccounts();
   const toast = useToast();
 

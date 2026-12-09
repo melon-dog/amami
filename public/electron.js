@@ -306,6 +306,19 @@ async function socialSignIn(providerId) {
 
 ipcMain.handle("social-sign-in", (_, providerId) => socialSignIn(providerId));
 
+const isSocialProviderConfigured = provider =>
+  provider.enabled &&
+  provider.clientId &&
+  !provider.clientId.startsWith("REPLACE_WITH_") &&
+  (provider.tokenAuth !== "body" ||
+    (provider.clientSecret && !provider.clientSecret.startsWith("REPLACE_WITH_")));
+
+ipcMain.handle("get-social-providers", () =>
+  Object.values(socialProviders)
+    .filter(isSocialProviderConfigured)
+    .map(provider => provider.id)
+);
+
 async function createBackupFromPrevDB() {
   const dbPath = path.normalize(path.join(app.getPath("userData"), "Local Storage", "leveldb"));
   const backupPath = path.normalize(
