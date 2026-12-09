@@ -4,7 +4,6 @@ import {
   mockLedgerAccount,
   mockMnemonicAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 
 import { accountsActions } from "./accounts";
@@ -26,7 +25,6 @@ describe("accountsSlice", () => {
       secretKeys: {},
       password: "",
       alerts: {
-        isSocialLoginWarningShown: false,
         isExtensionsWarningShown: false,
       },
     });
@@ -34,37 +32,37 @@ describe("accountsSlice", () => {
 
   describe("setAccountHidden", () => {
     const mnemonic = mockMnemonicAccount(0);
-    const social = mockSocialAccount(1);
+    const secretKey = mockSecretKeyAccount(1);
 
     beforeEach(() => {
       addTestAccount(store, mnemonic);
-      addTestAccount(store, social);
+      addTestAccount(store, secretKey);
     });
 
     it("hides and shows accounts idempotently", () => {
       store.dispatch(
-        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+        accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: true })
       );
       store.dispatch(
-        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+        accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: true })
       );
 
-      expect(store.getState().accounts.hiddenAccounts).toEqual([social.address.pkh]);
+      expect(store.getState().accounts.hiddenAccounts).toEqual([secretKey.address.pkh]);
 
       store.dispatch(
-        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: false })
+        accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: false })
       );
       store.dispatch(
-        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: false })
+        accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: false })
       );
 
       expect(store.getState().accounts.hiddenAccounts).toEqual([]);
     });
 
     it("changes the current account when hiding it", () => {
-      store.dispatch(accountsActions.setCurrent(social.address.pkh));
+      store.dispatch(accountsActions.setCurrent(secretKey.address.pkh));
       store.dispatch(
-        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+        accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: true })
       );
 
       expect(store.getState().accounts.current).toEqual(mnemonic.address.pkh);
@@ -73,13 +71,13 @@ describe("accountsSlice", () => {
     it("skips hidden accounts when changing the current account", () => {
       const ledger = mockLedgerAccount(2);
       addTestAccount(store, ledger);
-      store.dispatch(accountsActions.setCurrent(social.address.pkh));
+      store.dispatch(accountsActions.setCurrent(secretKey.address.pkh));
 
       store.dispatch(
         accountsActions.setAccountHidden({ pkh: mnemonic.address.pkh, hidden: true })
       );
       store.dispatch(
-        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+        accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: true })
       );
 
       expect(store.getState().accounts.current).toEqual(ledger.address.pkh);
@@ -87,10 +85,10 @@ describe("accountsSlice", () => {
 
     it("removes the hidden flag when the account is removed", () => {
       store.dispatch(
-        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+        accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: true })
       );
 
-      store.dispatch(accountsActions.removeAccount(social));
+      store.dispatch(accountsActions.removeAccount(secretKey));
 
       expect(store.getState().accounts.hiddenAccounts).toEqual([]);
     });
@@ -109,10 +107,10 @@ describe("accountsSlice", () => {
 
     it("removes hidden flags for the given addresses", () => {
       store.dispatch(
-        accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+        accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: true })
       );
 
-      store.dispatch(accountsActions.removeHiddenAccounts([social.address.pkh]));
+      store.dispatch(accountsActions.removeHiddenAccounts([secretKey.address.pkh]));
 
       expect(store.getState().accounts.hiddenAccounts).toEqual([]);
     });
@@ -150,7 +148,6 @@ describe("accountsSlice", () => {
         secretKeys: {},
         password: "",
         alerts: {
-          isSocialLoginWarningShown: false,
           isExtensionsWarningShown: false,
         },
       });
@@ -164,7 +161,6 @@ describe("accountsSlice", () => {
         secretKeys: {},
         password: "",
         alerts: {
-          isSocialLoginWarningShown: false,
           isExtensionsWarningShown: false,
         },
       });
@@ -173,16 +169,12 @@ describe("accountsSlice", () => {
 
   describe("removeNonMnemonicAccounts", () => {
     const mnemonic = mockMnemonicAccount(0);
-    const social1 = mockSocialAccount(1);
-    const social2 = mockSocialAccount(2);
     const ledger = mockLedgerAccount(3);
     const secretKey1 = mockSecretKeyAccount(4);
     const secretKey2 = mockSecretKeyAccount(5);
 
     beforeEach(() => {
       addTestAccount(store, mnemonic);
-      addTestAccount(store, social1);
-      addTestAccount(store, social2);
       addTestAccount(store, ledger);
       addTestAccount(store, secretKey1);
       addTestAccount(store, secretKey2);
@@ -206,7 +198,7 @@ describe("accountsSlice", () => {
           accountType: "mnemonic",
         })
       );
-      expect(store.getState().accounts.items).toHaveLength(6);
+      expect(store.getState().accounts.items).toHaveLength(4);
       expect(Object.keys(store.getState().accounts.secretKeys)).toHaveLength(2);
     });
 
@@ -218,8 +210,6 @@ describe("accountsSlice", () => {
       );
       expect(store.getState().accounts.items).toEqual([
         mnemonic,
-        social1,
-        social2,
         secretKey1,
         secretKey2,
       ]);
@@ -232,37 +222,24 @@ describe("accountsSlice", () => {
           accountType: "secret_key",
         })
       );
-      expect(store.getState().accounts.items).toEqual([mnemonic, social1, social2, ledger]);
+      expect(store.getState().accounts.items).toEqual([mnemonic, ledger]);
       expect(store.getState().accounts.secretKeys).toEqual({});
     });
 
-    it("should remove multiple social accounts", () => {
-      store.dispatch(
-        accountsActions.removeNonMnemonicAccounts({
-          accountType: "social",
-        })
-      );
-      expect(store.getState().accounts.items).toEqual([mnemonic, ledger, secretKey1, secretKey2]);
-      expect(Object.keys(store.getState().accounts.secretKeys)).toHaveLength(2);
-    });
   });
 
   describe("removeAccount", () => {
     const mnemonic = mockMnemonicAccount(0);
-    const social1 = mockSocialAccount(1);
-    const social2 = mockSocialAccount(2);
     const ledger = mockLedgerAccount(3);
     const secretKey = mockSecretKeyAccount(4);
 
     beforeEach(() => {
       addTestAccount(store, mnemonic);
-      addTestAccount(store, social1);
-      addTestAccount(store, social2);
       addTestAccount(store, ledger);
       addTestAccount(store, secretKey);
     });
 
-    const accounts = [social1, social2, ledger, secretKey];
+    const accounts = [ledger, secretKey];
 
     it.each(accounts)("removes $type account", account => {
       store.dispatch(accountsActions.removeAccount(account));
@@ -288,7 +265,7 @@ describe("accountsSlice", () => {
 
       store.dispatch(accountsActions.removeAccount(secretKey));
 
-      expect(store.getState().accounts.items).toEqual([mnemonic, social1, social2, ledger]);
+      expect(store.getState().accounts.items).toEqual([mnemonic, ledger]);
       expect(store.getState().accounts.secretKeys).toEqual({
         [secretKeyAccount2.address.pkh]: "encryptedSecretKey2",
       });
@@ -322,13 +299,13 @@ describe("accountsSlice", () => {
   describe("rename account", () => {
     const mnemonic1 = mockMnemonicAccount(1);
     const mnemonic2 = mockMnemonicAccount(2);
-    const social = mockSocialAccount(3);
+    const secretKey = mockSecretKeyAccount(3);
     const ledger = mockLedgerAccount(4);
 
     beforeEach(() => {
       addTestAccount(store, mnemonic1);
       addTestAccount(store, mnemonic2);
-      addTestAccount(store, social);
+      addTestAccount(store, secretKey);
       addTestAccount(store, ledger);
     });
 
@@ -340,21 +317,21 @@ describe("accountsSlice", () => {
 
     it("throws when the new name is used by other implicit account", () => {
       expect(() =>
-        store.dispatch(accountsActions.renameAccount({ account: mnemonic1, newName: social.label }))
+        store.dispatch(accountsActions.renameAccount({ account: mnemonic1, newName: secretKey.label }))
       ).toThrow(
         "Cannot rename account tz1UZFB9kGauB6F5c2gfJo4hVcvrD8MeJ3Vf to Account 4 since the name already exists."
       );
     });
 
     it("doesn't do anything for non existing account", () => {
-      expect(store.getState().accounts.items).toEqual([mnemonic1, mnemonic2, social, ledger]);
+      expect(store.getState().accounts.items).toEqual([mnemonic1, mnemonic2, secretKey, ledger]);
       store.dispatch(
         accountsActions.renameAccount({
           account: { ...mnemonic1, label: "non existing account" },
           newName: "new name",
         })
       );
-      expect(store.getState().accounts.items).toEqual([mnemonic1, mnemonic2, social, ledger]);
+      expect(store.getState().accounts.items).toEqual([mnemonic1, mnemonic2, secretKey, ledger]);
     });
 
     it("renames mnemonic account", () => {
@@ -369,16 +346,16 @@ describe("accountsSlice", () => {
       ).toEqual({ ...mnemonic2, label: "new mnemonic2 label" });
     });
 
-    it("renames social account", () => {
+    it("renames secret key account", () => {
       store.dispatch(
-        accountsActions.renameAccount({ account: social, newName: "new social label" })
+        accountsActions.renameAccount({ account: secretKey, newName: "new secret key label" })
       );
       expect(
-        store.getState().accounts.items.find(account => account.label === social.label)
+        store.getState().accounts.items.find(account => account.label === secretKey.label)
       ).toBeUndefined();
       expect(
-        store.getState().accounts.items.find(account => account.label === "new social label")
-      ).toEqual({ ...social, label: "new social label" });
+        store.getState().accounts.items.find(account => account.label === "new secret key label")
+      ).toEqual({ ...secretKey, label: "new secret key label" });
     });
 
     it("renames ledger account", () => {

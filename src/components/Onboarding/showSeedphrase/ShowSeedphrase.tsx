@@ -12,13 +12,9 @@ const COPIED_POPUP_DURATION = 2000;
 export const ShowSeedphrase = ({
   goToStep,
   account,
-  onSocialContinue,
-  isSocialContinueLoading = false,
 }: {
   goToStep: (step: OnboardingStep) => void;
   account: ShowSeedphraseStep["account"];
-  onSocialContinue?: (account: ShowSeedphraseStep["account"]) => void | Promise<void>;
-  isSocialContinueLoading?: boolean;
 }) => {
   const [isHidden, setIsHidden] = useState(true);
   const {
@@ -43,12 +39,8 @@ export const ShowSeedphrase = ({
   return (
     <ModalContentWrapper
       icon={<KeyIcon className="block-6 inline-6" />}
-      subtitle={
-        account.social
-          ? "These 24 words are the seed of your social wallet. Write them down and keep them safe: they are the only backup that does not depend on Google / X."
-          : "Please record the following 24 words in sequence in order to restore it in the future."
-      }
-      title={account.social ? "Record Social Wallet Seed" : "Record Seed Phrase"}
+      subtitle="Please record the following 24 words in sequence in order to restore it in the future."
+      title="Record Seed Phrase"
     >
       <div className="flex flex-col">
         <div
@@ -109,19 +101,10 @@ export const ShowSeedphrase = ({
         </div>
         <Button
           className="mbs-2 inline-full"
-          loading={account.social ? isSocialContinueLoading : false}
-          loadingText={account.social ? "Creating account" : "Continue"}
-          onClick={_ => {
-            if (account.social) {
-              void onSocialContinue?.(account);
-              return;
-            }
-
-            goToStep({ type: "verifySeedphrase", account });
-          }}
+          onClick={_ => goToStep({ type: "verifySeedphrase", account })}
           size="lg"
         >
-          {account.social ? "I already have it written down" : "OK, I've recorded it"}
+          OK, I've recorded it
         </Button>
       </div>
     </ModalContentWrapper>

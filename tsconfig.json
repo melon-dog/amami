@@ -39,9 +39,6 @@
       "@amami/multisig": [
         "./libs/multisig/src/index.ts"
       ],
-      "@amami/social-auth": [
-        "./libs/social-auth/src/index.ts"
-      ],
       "@amami/state": [
         "./libs/state/src/index.ts"
       ],

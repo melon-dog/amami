@@ -2,9 +2,7 @@ import {
   mockLedgerAccount,
   mockMnemonicAccount,
   mockMultisigAccount,
-  mockSocialAccount,
 } from "@amami/core";
-import { type IDP } from "@amami/social-auth";
 import { type AmamiStore, addTestAccount, makeStore } from "@amami/state";
 
 import { AccountTileIcon } from "./AccountTileIcon";
@@ -31,19 +29,6 @@ describe("<AccountTileIcon />", () => {
     const icon = screen.getByTestId("identicon");
     expect(icon).toHaveStyle({ width: expectedSize, height: expectedSize });
     expect(icon).toHaveClass("object-cover");
-  });
-
-  it.each([
-    "google" as const,
-    "facebook" as const,
-    "twitter" as const,
-    "reddit" as const,
-    "email" as const,
-  ])("displays the %s social icon", (idp: IDP) => {
-    render(<AccountTileIcon account={mockSocialAccount(0, "account label", idp)} size="sm" />, {
-      store,
-    });
-    expect(screen.getByTestId(`${idp}-icon`)).toBeVisible();
   });
 
   it("displays the ledger icon", () => {

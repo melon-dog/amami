@@ -2,7 +2,7 @@ import {
   type ImplicitAccount,
   mockContractContact,
   mockImplicitContact,
-  mockSocialAccount,
+  mockSecretKeyAccount,
 } from "@amami/core";
 import { mnemonic1 } from "@amami/test-utils";
 import {
@@ -195,7 +195,7 @@ describe.each(["ed25519", "secp256k1", "p256"] as const)("with %s curve", curve 
       store.dispatch(
         contactsActions.upsert(mockContractContact(2, "mainnet", `${CUSTOM_LABEL} 5`))
       );
-      addTestAccount(store, mockSocialAccount(1, `${CUSTOM_LABEL} 3`));
+      addTestAccount(store, mockSecretKeyAccount(1, `${CUSTOM_LABEL} 3`));
 
       const {
         result: { current: restoreRevealedMnemonicsHook },

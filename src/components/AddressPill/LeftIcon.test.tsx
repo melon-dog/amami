@@ -21,7 +21,7 @@ describe("<LeftIcon />", () => {
     }
   );
 
-  it.each(["ledger", "social", "secret_key", "social", "unknown"])("returns null for %s", type => {
+  it.each(["ledger", "secret_key", "unknown"])("returns null for %s", type => {
     render(
       <LeftIcon
         addressKind={{

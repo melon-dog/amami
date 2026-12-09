@@ -1,12 +1,3 @@
-import { type SocialProviderId } from "@amami/social-auth";
-
-export type SocialOnboardingMeta = {
-  provider: SocialProviderId;
-  socialId: string;
-  socialPassphrase: string;
-  label: string;
-};
-
 export type OnboardingStep =
   | EulaStep
   | ConnectOrCreateStep
@@ -16,7 +7,6 @@ export type OnboardingStep =
   | RestoreSeedphraseStep
   | RestoreSecretKeyStep
   | VerifySeedphraseStep
-  | SocialPassphraseStep
   | NameAccountStep
   | DerivationPathStep
   | RestoreLedgerStep
@@ -33,7 +23,6 @@ export type ShowSeedphraseStep = {
   account: {
     type: "mnemonic";
     mnemonic: string;
-    social?: SocialOnboardingMeta;
   };
 };
 type RestoreSeedphraseStep = { type: "restoreMnemonic" };
@@ -44,15 +33,6 @@ export type VerifySeedphraseStep = {
     type: "mnemonic";
     mnemonic: string;
   };
-};
-export type SocialPassphraseStep = {
-  type: "socialPassphrase";
-  provider: SocialProviderId;
-  /**
-   * Generated once when the social setup starts so going back to this step
-   * shows the same words the user already wrote down.
-   */
-  passphrase?: string;
 };
 export type NameAccountStep = {
   type: "nameAccount";
@@ -86,7 +66,6 @@ export type MasterPasswordStep = {
     mnemonic: string;
     label: string;
     derivationPathTemplate: string;
-    social?: SocialOnboardingMeta;
   }
   | { type: "secret_key"; secretKey: string; label: string };
 };

@@ -40,19 +40,6 @@ const accountIconGradientColor = (account: Account) => {
     case "ledger":
     case "multisig":
       return "var(--color-gray-450)";
-    case "social":
-      switch (account.idp) {
-        case "facebook":
-          return "#1977F2";
-        case "google":
-        case "reddit":
-          return "#EA4335";
-        case "email":
-        case "twitter":
-          return "var(--color-gray-450)";
-        case "apple":
-          throw new Error("Apple auth is not supported yet");
-      }
   }
 };
 

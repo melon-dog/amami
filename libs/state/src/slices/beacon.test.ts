@@ -1,5 +1,5 @@
 import { NetworkType } from "@tezos-x/octez.connect-wallet";
-import { mockMnemonicAccount, mockSecretKeyAccount, mockSocialAccount } from "@amami/core";
+import { mockMnemonicAccount, mockSecretKeyAccount } from "@amami/core";
 import { type RawPkh } from "@amami/tezos";
 
 import { beaconActions } from "./beacon";
@@ -15,7 +15,7 @@ describe("Beacon slice", () => {
   const dAppId2 = "test-dAppId-1";
 
   const pkh1 = mockMnemonicAccount(0).address.pkh;
-  const pkh2 = mockSocialAccount(1).address.pkh;
+  const pkh2 = mockMnemonicAccount(1).address.pkh;
   const pkh3 = mockSecretKeyAccount(2).address.pkh;
 
   const addConnection = (dAppId: string, accountPkh: RawPkh, networkType: NetworkType) =>

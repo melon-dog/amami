@@ -4,7 +4,6 @@ import {
   type LedgerAccount,
   type MnemonicAccount,
   type SecretKeyAccount,
-  type SocialAccount,
 } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
 import { type RawPkh } from "@amami/tezos";
@@ -14,22 +13,13 @@ import { createSlice } from "@reduxjs/toolkit";
 import { type AccountsState } from "./State";
 import { changeMnemonicPassword } from "../../thunks/changeMnemonicPassword";
 
-type SocialAccountReplacement = {
-  oldSeedFingerPrint: string;
-  seedFingerprint: string;
-  accounts: MnemonicAccount[];
-  encryptedMnemonic: EncryptedData;
-};
-
 export const accountsInitialState: AccountsState = {
   items: [],
   hiddenAccounts: [],
   seedPhrases: {},
   secretKeys: {},
-  socialPassphrase: undefined,
   password: "",
   alerts: {
-    isSocialLoginWarningShown: false,
     isExtensionsWarningShown: false,
   },
 };
@@ -45,17 +35,10 @@ export const accountsSlice = createSlice({
   initialState: accountsInitialState,
   extraReducers: builder => {
     builder.addCase(changeMnemonicPassword.fulfilled, (state, action) => {
-      const {
-        newEncryptedMnemonics,
-        newEncryptedSecretKeys,
-        newEncryptedSocialPassphrase,
-      } = action.payload;
+      const { newEncryptedMnemonics, newEncryptedSecretKeys } = action.payload;
       // Only update the encrypted data in the store if the password change was successful. The accounts remain unchanged.
       state.seedPhrases = newEncryptedMnemonics;
       state.secretKeys = newEncryptedSecretKeys;
-      if (newEncryptedSocialPassphrase) {
-        state.socialPassphrase = newEncryptedSocialPassphrase;
-      }
     });
   },
   reducers: {
@@ -101,7 +84,7 @@ export const accountsSlice = createSlice({
     // Do not call this directly, use useRemoveAccount from setAccountDataHooks
     removeAccount: (
       state,
-      { payload }: { type: string; payload: SocialAccount | LedgerAccount | SecretKeyAccount }
+      { payload }: { type: string; payload: LedgerAccount | SecretKeyAccount }
     ) => {
       remove(state.items, account => account.address.pkh === payload.address.pkh);
       state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, [payload.address.pkh]);
@@ -159,61 +142,6 @@ export const accountsSlice = createSlice({
       state.items = concatUnique(state.items, accounts);
       state.seedPhrases[seedFingerprint] = encryptedMnemonic;
     },
-    /**
-     * Replaces all social mnemonic groups in one transaction.
-     *
-     * All heavy work (derivation, network lookup and encryption) must be done
-     * before dispatching this action, so a failure cannot leave the wallet
-     * without its old social accounts.
-     */
-    replaceSocialAccounts: (
-      state,
-      {
-        payload: { groups, encryptedSocialPassphrase },
-      }: {
-        payload: {
-          groups: SocialAccountReplacement[];
-          encryptedSocialPassphrase: EncryptedData;
-        };
-      }
-    ) => {
-      const oldFingerprints = new Set(groups.map(group => group.oldSeedFingerPrint));
-      const removedPkhs = state.items
-        .filter(
-          account =>
-            account.type === "mnemonic" && oldFingerprints.has(account.seedFingerPrint)
-        )
-        .map(account => account.address.pkh);
-      const remainingItems = state.items.filter(
-        account =>
-          !(account.type === "mnemonic" && oldFingerprints.has(account.seedFingerPrint))
-      );
-      const newAccounts = groups.flatMap(group => group.accounts);
-      const newPkhs = new Set<RawPkh>();
-
-      newAccounts.forEach(account => {
-        if (newPkhs.has(account.address.pkh)) {
-          throw new CustomError(
-            `Can't add account with address ${account.address.pkh} because it already exists.`
-          );
-        }
-        newPkhs.add(account.address.pkh);
-      });
-
-      state.items = concatUnique(remainingItems, newAccounts);
-      groups.forEach(group => {
-        delete state.seedPhrases[group.oldSeedFingerPrint];
-        state.seedPhrases[group.seedFingerprint] = group.encryptedMnemonic;
-      });
-      state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, removedPkhs);
-      if (state.defaultAccount && removedPkhs.includes(state.defaultAccount.address.pkh)) {
-        state.defaultAccount = undefined;
-      }
-      if (state.current && removedPkhs.includes(state.current)) {
-        state.current = undefined;
-      }
-      state.socialPassphrase = encryptedSocialPassphrase;
-    },
     addSecretKey: (
       state,
       {
@@ -264,12 +192,6 @@ export const accountsSlice = createSlice({
     setPassword: (state, { payload }: { payload: string }) => {
       state.password = payload;
     },
-    setSocialPassphrase: (
-      state,
-      { payload }: { payload: { encrypted: EncryptedData | undefined } }
-    ) => {
-      state.socialPassphrase = payload.encrypted;
-    },
     setAlerts: (
       state,
       { payload }: { payload: { key: keyof AccountsState["alerts"]; value: boolean } }
@@ -303,12 +225,6 @@ const concatUnique = (existingAccounts: ImplicitAccount[], newAccounts: Implicit
 
 function hideConfidentialData(acct: ImplicitAccount): ImplicitAccount {
   const account = { ...acct } as ImplicitAccount;
-  if (account.type === "social") {
-    if (account.label.includes("@")) {
-      account.label =
-        account.label.slice(0, 2) + "..." + account.label.slice(account.label.indexOf("@"));
-    }
-  }
   account.pk = "********";
 
   return account;

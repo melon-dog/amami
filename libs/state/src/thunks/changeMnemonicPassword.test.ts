@@ -67,26 +67,6 @@ describe("changeMnemonicPassword", () => {
     expect(decryptedMnemonic2).toEqual(mnemonic2);
   });
 
-  it("re-encrypts the social passphrase with the new password", async () => {
-    const socialPassphrase = "my social passphrase";
-    store.dispatch(
-      accountsActions.setSocialPassphrase({
-        encrypted: await encrypt(socialPassphrase, currentPassword),
-      })
-    );
-
-    const action = await store.dispatch<any>(
-      changeMnemonicPassword({ currentPassword, newPassword })
-    );
-
-    expect(action.type).toEqual("accounts/changeMnemonicPassword/fulfilled");
-    const { newEncryptedSocialPassphrase } = action.payload;
-    await expect(decrypt(newEncryptedSocialPassphrase, newPassword)).resolves.toEqual(
-      socialPassphrase
-    );
-    expect(store.getState().accounts.socialPassphrase).toEqual(newEncryptedSocialPassphrase);
-  });
-
   it("re-encrypts secret keys with the new master password", async () => {
     const secretKey = "secret-key-content";
     const secretAccount = mockSecretKeyAccount(3);

@@ -3,7 +3,6 @@ import {
   mockMnemonicAccount,
   mockMultisigAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 
 import { DerivationInfoButton } from "./DerivationInfoButton";
@@ -11,9 +10,7 @@ import { InfoModal } from "./InfoModal";
 import { act, dynamicModalContextMock, render, screen, userEvent } from "../../../mocks/testUtils";
 
 describe("<DerivationInfoButton />", () => {
-  describe.each([mockSocialAccount(0), mockSecretKeyAccount(0), mockMultisigAccount(0)])(
-    "for $type",
-    account => {
+  describe.each([mockSecretKeyAccount(0), mockMultisigAccount(0)])("for $type", account => {
       it("returns null", () => {
         render(<DerivationInfoButton account={account} />);
 

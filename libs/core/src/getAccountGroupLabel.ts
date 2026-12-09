@@ -1,4 +1,3 @@
-import { socialProviderLabel } from "@amami/social-auth";
 import { type Account, type MnemonicAccount } from "./Account";
 
 const SEED_FINGERPRINT_DISPLAY_LENGTH = 8;
@@ -15,20 +14,12 @@ export const shortSeedFingerprint = (seedFingerPrint: string) =>
 const mnemonicGroupLabel = (
   account: MnemonicAccount,
   formatFingerprint: (seedFingerPrint: string) => string
-) => {
-  const seedFingerPrint = formatFingerprint(account.seedFingerPrint);
-
-  return account.socialProvider
-    ? `${socialProviderLabel(account.socialProvider)} Seedphrase ${seedFingerPrint}`
-    : `Seedphrase ${seedFingerPrint}`;
-};
+) => `Seedphrase ${formatFingerprint(account.seedFingerPrint)}`;
 
 export const getAccountGroupLabel = (account: Account) => {
   switch (account.type) {
     case "mnemonic":
       return mnemonicGroupLabel(account, seedFingerPrint => seedFingerPrint);
-    case "social":
-      return "Social accounts";
     case "ledger":
       return "Ledger accounts";
     case "secret_key":

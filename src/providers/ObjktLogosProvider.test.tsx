@@ -3,7 +3,6 @@ import {
   mockLedgerAccount,
   mockMnemonicAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 import { type AmamiStore, addTestAccount, contactsActions, makeStore } from "@amami/state";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
@@ -174,34 +173,6 @@ describe("<ObjktLogosProvider />", () => {
 
     expect(screen.getByTestId(`logo-${account.address.pkh}`)).toHaveTextContent("none");
     expect(readCachedLogo(account.address.pkh)).toBeUndefined();
-  });
-
-  it("ignores social accounts", async () => {
-    const software = mockMnemonicAccount(0);
-    const social = mockSocialAccount(1, "social", "google");
-    addTestAccount(store, software);
-    addTestAccount(store, social);
-    mockHolders([{ address: software.address.pkh, logo: "https://cdn.example/software.png" }]);
-
-    renderProvider([software.address.pkh]);
-
-    await waitFor(() => {
-      expect(screen.getByTestId(`logo-${software.address.pkh}`)).toHaveTextContent(
-        "https://cdn.example/software.png"
-      );
-    });
-
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect(readRequestBody().variables.addresses).toEqual([software.address.pkh]);
-  });
-
-  it("does not fetch when there are no software accounts", () => {
-    const social = mockSocialAccount(0, "social", "google");
-    addTestAccount(store, social);
-
-    renderProvider([]);
-
-    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("ignores ledger accounts", () => {

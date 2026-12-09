@@ -30,7 +30,6 @@ const libs = [
   "crypto",
   "data-polling",
   "multisig",
-  "social-auth",
   "state",
   "tezos",
   "tzkt",
@@ -165,14 +164,6 @@ export default ({ mode }: { mode: "development" | "production" | "test" }) => {
             name: "multisig",
             include: ["libs/multisig/**/*.test.{ts,tsx}"],
             setupFiles: ["./libs/multisig/src/setupTests.ts"],
-          },
-        },
-        {
-          extends: true,
-          test: {
-            name: "social-auth",
-            include: ["libs/social-auth/**/*.test.{ts,tsx}"],
-            setupFiles: ["./libs/social-auth/src/setupTests.ts"],
           },
         },
         {

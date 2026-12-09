@@ -12,7 +12,6 @@ const libs = [
   "crypto",
   "data-polling",
   "multisig",
-  "social-auth",
   "state",
   "tezos",
   "tzkt",

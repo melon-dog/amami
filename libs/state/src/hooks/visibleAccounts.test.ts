@@ -1,4 +1,4 @@
-import { mockMnemonicAccount, mockMultisigAccount, mockSocialAccount } from "@amami/core";
+import { mockMnemonicAccount, mockMultisigAccount, mockSecretKeyAccount } from "@amami/core";
 
 import {
   useHiddenAccounts,
@@ -13,24 +13,24 @@ import { addTestAccounts, renderHook } from "../testUtils";
 let store: AmamiStore;
 
 const mnemonic = mockMnemonicAccount(0);
-const social = mockSocialAccount(1);
+const secretKey = mockSecretKeyAccount(1);
 const multisig = mockMultisigAccount(2);
 
 beforeEach(() => {
   store = makeStore();
-  addTestAccounts(store, [mnemonic, social, multisig]);
+  addTestAccounts(store, [mnemonic, secretKey, multisig]);
 });
 
 describe("visible account hooks", () => {
   it("returns all accounts when none are hidden", () => {
     const { result } = renderHook(() => useVisibleAccounts(), { store });
 
-    expect(result.current).toEqual([mnemonic, social, multisig]);
+    expect(result.current).toEqual([mnemonic, secretKey, multisig]);
   });
 
   it("filters hidden implicit and multisig accounts", () => {
     store.dispatch(
-      accountsActions.setAccountHidden({ pkh: social.address.pkh, hidden: true })
+      accountsActions.setAccountHidden({ pkh: secretKey.address.pkh, hidden: true })
     );
     store.dispatch(
       accountsActions.setAccountHidden({ pkh: multisig.address.pkh, hidden: true })
@@ -46,7 +46,7 @@ describe("visible account hooks", () => {
     expect(visibleAccounts.current).toEqual([mnemonic]);
     expect(visibleImplicitAccounts.current).toEqual([mnemonic]);
     expect(visiblePkhs.current).toEqual([mnemonic.address.pkh]);
-    expect(hiddenAccounts.current).toEqual([social.address.pkh, multisig.address.pkh]);
+    expect(hiddenAccounts.current).toEqual([secretKey.address.pkh, multisig.address.pkh]);
   });
 
   it("keeps stable references while the hidden accounts do not change", () => {

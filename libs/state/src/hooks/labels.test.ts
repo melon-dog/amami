@@ -5,7 +5,6 @@ import {
   mockMnemonicAccount,
   mockMultisigAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 import { MAINNET } from "@amami/tezos";
 
@@ -70,7 +69,6 @@ describe("labelsHooks", () => {
 
       it.each([
         "Ledger Account Label",
-        "Social Account Label",
         "Secret Key Account Label",
         "Mnemonic Account Label",
         "Multisig Account Label",
@@ -79,7 +77,6 @@ describe("labelsHooks", () => {
       ])("fails on reusing %s", takenName => {
         addTestAccounts(store, [
           mockLedgerAccount(0, "Ledger Account Label"),
-          mockSocialAccount(1, "Social Account Label"),
           mockSecretKeyAccount(2, "Secret Key Account Label"),
           mockMnemonicAccount(3, { label: "Mnemonic Account Label" }),
         ]);
@@ -117,10 +114,6 @@ describe("labelsHooks", () => {
       {
         type: "ledger" as const,
         accounts: [mockLedgerAccount(0, "Test acc 2"), mockLedgerAccount(1, "Test acc 4")],
-      },
-      {
-        type: "social" as const,
-        accounts: [mockSocialAccount(0, "Test acc 2"), mockSocialAccount(1, "Test acc 4")],
       },
       {
         type: "mnemonic" as const,

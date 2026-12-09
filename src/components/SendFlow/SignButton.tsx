@@ -111,16 +111,6 @@ export const SignButton = ({
         </div>
       );
 
-    case "social":
-      return (
-        <div className="inline-full">
-          <p className="mbs-2 text-center text-sm text-orange">
-            Social wallets created by older versions of Amami are not supported anymore. Restore
-            this account with its seed phrase or a backup file.
-          </p>
-        </div>
-      );
-
     case "ledger":
       return (
         <Button

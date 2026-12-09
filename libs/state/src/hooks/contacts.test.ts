@@ -5,7 +5,6 @@ import {
   mockMnemonicAccount,
   mockMultisigAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 import { GHOSTNET, MAINNET, mockImplicitAddress } from "@amami/tezos";
 
@@ -176,7 +175,7 @@ describe("contactsHooks", () => {
 
     it.each([
       mockLedgerAccount(0),
-      mockSocialAccount(1),
+      mockLedgerAccount(1),
       mockSecretKeyAccount(2),
       mockMnemonicAccount(3),
       mockMultisigAccount(0),

@@ -3,7 +3,6 @@ import {
   mockMnemonicAccount,
   mockMultisigAccount,
   mockNFTRaw,
-  mockSocialAccount,
   rawAccountFixture,
 } from "@amami/core";
 import {
@@ -41,10 +40,6 @@ describe("<AccountTile />", () => {
     {
       iconTestId: "ledger-icon",
       account: mockLedgerAccount(0),
-    },
-    {
-      iconTestId: "google-icon",
-      account: mockSocialAccount(0),
     },
     {
       iconTestId: "key-icon",

@@ -1,4 +1,4 @@
-import { mockLedgerAccount, mockMnemonicAccount, mockSocialAccount } from "@amami/core";
+import { mockLedgerAccount, mockMnemonicAccount } from "@amami/core";
 
 import { useDownloadBackupFile, useRestoreBackup } from "./backup";
 import { type AmamiStore, makeStore } from "../store";
@@ -67,7 +67,6 @@ describe("useDownloadBackupFile", () => {
     mockMnemonicAccount(0, { isVerified: true }),
     mockMnemonicAccount(1, { isVerified: false }),
     mockMnemonicAccount(2, { isVerified: true }),
-    mockSocialAccount(3),
     mockLedgerAccount(4),
   ];
 

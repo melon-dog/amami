@@ -4,7 +4,6 @@ import {
   mockImplicitAccount,
   mockLedgerAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 import { decrypt, encrypt } from "@amami/crypto";
 import { mnemonic1 } from "@amami/test-utils";
@@ -167,7 +166,7 @@ describe.each(["ed25519", "secp256k1", "p256"] as const)(
         it("assigns unique labels to revealed accounts", async () => {
           // Add existing accounts
           const existingAccounts = [
-            mockSocialAccount(0, LABEL_BASE),
+            mockLedgerAccount(0, LABEL_BASE),
             mockSecretKeyAccount(2, `${LABEL_BASE} 3`),
           ];
 
@@ -296,45 +295,9 @@ describe.each(["ed25519", "secp256k1", "p256"] as const)(
           expect(vi.mocked(decrypt)).toHaveBeenCalledWith(MOCK_ENCRYPTED, PASSWORD);
         });
 
-        it("keeps the social provider metadata for derived accounts", async () => {
-          const existingAccount = {
-            ...(await mnemonicAccount(0, LABEL_BASE, curve)),
-            socialProvider: "google" as const,
-            socialId: "google-user-id",
-          };
-
-          store.dispatch(
-            accountsActions.addMnemonicAccounts({
-              seedFingerprint: MOCK_FINGERPRINT,
-              accounts: [existingAccount],
-              encryptedMnemonic: MOCK_ENCRYPTED,
-            })
-          );
-
-          const {
-            result: { current: deriveMnemonicAccount },
-          } = renderHook(() => useDeriveMnemonicAccount(), { store });
-          await act(() =>
-            deriveMnemonicAccount({
-              fingerPrint: MOCK_FINGERPRINT,
-              password: PASSWORD,
-              label: LABEL_BASE,
-            })
-          );
-
-          const [primary, derived] = store.getState().accounts.items;
-          expect(primary).toEqual(existingAccount);
-          expect(derived).toMatchObject({
-            type: "mnemonic",
-            seedFingerPrint: MOCK_FINGERPRINT,
-            socialProvider: "google",
-            socialId: "google-user-id",
-          });
-        });
-
         it("assigns unique label to derived account", async () => {
           const otherAccounts = [
-            mockSocialAccount(0, LABEL_BASE),
+            mockLedgerAccount(0, LABEL_BASE),
             mockSecretKeyAccount(2, `${LABEL_BASE} 5`),
           ];
 
@@ -431,8 +394,6 @@ describe("useRemoveMnemonic", () => {
 
 describe("useRemoveNonMnemonic", () => {
   const accounts = [
-    mockSocialAccount(1),
-    mockSocialAccount(2),
     mockLedgerAccount(3),
     mockLedgerAccount(4),
     mockSecretKeyAccount(5),
@@ -441,7 +402,7 @@ describe("useRemoveNonMnemonic", () => {
 
   beforeEach(() => addTestAccounts(store, accounts));
 
-  describe.each(["social" as const, "ledger" as const, "secret_key" as const])(
+  describe.each(["ledger" as const, "secret_key" as const])(
     "for %s type",
     type => {
       it("deletes all accounts", () => {
@@ -496,8 +457,8 @@ describe("useRemoveAccount", () => {
       result: { current: removeAccount },
     } = renderHook(() => useRemoveAccount(), { store });
 
-    act(() => removeAccount(mockSocialAccount(5)));
+    act(() => removeAccount(mockLedgerAccount(5)));
 
-    expect(mockedRemoveAccountsDependencies).toHaveBeenCalledWith([mockSocialAccount(5)]);
+    expect(mockedRemoveAccountsDependencies).toHaveBeenCalledWith([mockLedgerAccount(5)]);
   });
 });

@@ -3,13 +3,8 @@ import { cn } from "@amami/components";
 import { memo } from "react";
 
 import {
-  EmailIcon,
-  FacebookIcon,
-  GoogleIcon,
   KeyIcon,
   LedgerIcon,
-  RedditIcon,
-  TwitterIcon,
 } from "../../assets/icons";
 import { type AddressTileIconSize } from "../AddressTile/AddressTileIconSize";
 import { Identicon } from "../Identicon";
@@ -40,25 +35,6 @@ const SIZES = {
     secret_key: {
       identiconSize: 48,
     },
-    social: {
-      google: {
-        paddingX: "10.28px",
-        paddingY: "10px",
-      },
-      facebook: {
-        padding: "9px",
-      },
-      twitter: {
-        paddingX: "12.78px",
-        paddingY: "13.5px",
-      },
-      reddit: {
-        padding: "10px",
-      },
-      email: {
-        padding: "10px",
-      },
-    },
   },
   sm: {
     defaults: {
@@ -72,25 +48,6 @@ const SIZES = {
     secret_key: {
       identiconSize: 30,
     },
-    social: {
-      google: {
-        paddingX: "6.425px",
-        paddingY: "6.25px",
-      },
-      facebook: {
-        padding: "6px",
-      },
-      twitter: {
-        paddingX: "7.5px",
-        paddingY: "8px",
-      },
-      reddit: {
-        padding: "6px",
-      },
-      email: {
-        padding: "6px",
-      },
-    },
   },
 } as const;
 
@@ -103,7 +60,6 @@ const SIZES = {
 export const AccountTileIcon = memo(
   ({ account, size }: { account: Account; size: AddressTileIconSize }) => {
     const sizeObj = SIZES[size];
-    const defaults = sizeObj.defaults;
     const tileSize = TILE_SIZES[size];
 
     switch (account.type) {
@@ -126,39 +82,6 @@ export const AccountTileIcon = memo(
           </div>
         );
 
-      case "social": {
-        switch (account.idp) {
-          case "google":
-            return <GoogleIcon {...defaults} {...sizeObj.social.google} className="
-              bg-white
-            " />;
-
-          case "facebook":
-            return <FacebookIcon {...defaults} {...sizeObj.social.facebook} className="
-              bg-white
-            " />;
-
-          case "twitter":
-            return <TwitterIcon {...defaults} {...sizeObj.social.twitter} className="
-              bg-white
-            " />;
-
-          case "reddit":
-            return <RedditIcon {...defaults} {...sizeObj.social.reddit} className="
-              bg-white
-            " />;
-
-          case "email":
-            return (
-              <EmailIcon {...defaults} {...sizeObj.social.email} className="
-                bg-white text-black
-              " />
-            );
-
-          case "apple":
-            throw new Error("Apple auth is not supported yet");
-        }
-      }
     }
   }
 );

@@ -146,7 +146,6 @@ export const useGetOwnedSignersForAccount = () => {
     switch (account.type) {
       case "ledger":
       case "mnemonic":
-      case "social":
       case "secret_key":
         return [account];
       case "multisig":

@@ -40,7 +40,6 @@ export const curveToDerivationType = (curve: Curves): DerivationType => {
 
 export const makeSigner = async (config: SignerConfig) => {
   switch (config.type) {
-    case "social":
     case "mnemonic":
     case "secret_key":
       return new InMemorySigner(config.secretKey);

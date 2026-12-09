@@ -2,7 +2,6 @@ import {
   mockLedgerAccount,
   mockMnemonicAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 import { Dialog, Portal } from "@amami/components";
 
@@ -62,7 +61,6 @@ describe("headerText", () => {
 
 test.each([
   { account: mockLedgerAccount(0), result: undefined },
-  { account: mockSocialAccount(0), result: undefined },
   {
     account: mockMnemonicAccount(0),
     result: "Enter your master password to confirm this transaction.",

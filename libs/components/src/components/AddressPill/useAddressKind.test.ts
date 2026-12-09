@@ -3,7 +3,6 @@ import {
   mockLedgerAccount,
   mockMnemonicAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 import { multisigsFixture } from "@amami/multisig";
 import {
@@ -38,9 +37,9 @@ beforeEach(() => {
 });
 
 describe("useAddressKind", () => {
-  it.each([
-    (mockMnemonicAccount(0), mockLedgerAccount(0), mockSocialAccount(0), mockSecretKeyAccount(0)),
-  ])("returns owned $type account", account => {
+  it.each([mockMnemonicAccount(0), mockLedgerAccount(0), mockSecretKeyAccount(0)])(
+    "returns owned $type account",
+    account => {
     addTestAccount(store, account);
 
     const { result: addressKindRef } = renderHook(() => useAddressKind(account.address), {
@@ -166,7 +165,6 @@ describe("useAddressKind", () => {
 
     it.each([
       { type: "mnemonic", address: mockMnemonicAccount(0).address.pkh },
-      { type: "social", address: mockSocialAccount(1).address.pkh },
       { type: "ledger", address: mockLedgerAccount(2).address.pkh },
       { type: "secret_key", address: mockSecretKeyAccount(3).address.pkh },
       { type: "multisig", address: multisigsFixture[0].address.pkh },
@@ -178,7 +176,6 @@ describe("useAddressKind", () => {
       { type: "baker", address: mockBaker(4).address },
     ])("prioritizes $type over the contact", ({ type, address }) => {
       addTestAccount(store, mockMnemonicAccount(0));
-      addTestAccount(store, mockSocialAccount(1));
       addTestAccount(store, mockLedgerAccount(2));
       addTestAccount(store, mockSecretKeyAccount(3));
       store.dispatch(multisigsActions.setMultisigs(multisigsFixture));

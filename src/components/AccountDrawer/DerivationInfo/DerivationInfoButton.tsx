@@ -21,7 +21,6 @@ export const DerivationInfoButton = ({
     // for those we cannot know the derivation path
     case "multisig":
     case "secret_key":
-    case "social":
       return null;
     case "ledger":
     case "mnemonic":

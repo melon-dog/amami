@@ -20,16 +20,6 @@ describe("account group labels", () => {
     expect(getAccountGroupDisplayLabel(account)).toBe("Seedphrase 12345678");
   });
 
-  it("keeps the social provider in the display label", () => {
-    const account = mockMnemonicAccount(0, {
-      seedFingerPrint: fullFingerprint,
-      socialProvider: "google",
-      socialId: "google-id",
-    });
-
-    expect(getAccountGroupDisplayLabel(account)).toBe("Google Seedphrase 12345678");
-  });
-
   it("shortens fingerprints to eight characters", () => {
     expect(shortSeedFingerprint(fullFingerprint)).toBe("12345678");
     expect(shortSeedFingerprint("5fd091e1")).toBe("5fd091e1");

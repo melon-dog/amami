@@ -111,7 +111,7 @@ describe("helpers", () => {
   });
 
   describe("makeSigner", () => {
-    it.each(["social" as const, "mnemonic" as const, "secret_key" as const])(
+    it.each(["mnemonic" as const, "secret_key" as const])(
       "returns an InMemorySigner for %s config",
       async type => {
         expect(await makeSigner({ type, network: MAINNET, secretKey })).toBeInstanceOf(

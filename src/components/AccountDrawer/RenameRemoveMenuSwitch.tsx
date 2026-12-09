@@ -51,7 +51,6 @@ export const RenameRemoveMenuSwitch = ({
   switch (account.type) {
     case "secret_key":
     case "ledger":
-    case "social":
       onRemove = () =>
         openWith(
           <ConfirmationModal

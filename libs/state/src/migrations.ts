@@ -153,28 +153,5 @@ export const accountsMigrations = {
       draft.hiddenAccounts = draft.hiddenAccounts ?? [];
     }),
   14: identity,
-  15: (state: any) =>
-    produce(state, (draft: any) => {
-      const socialMetadata = new Map<string, { socialProvider: string; socialId: string }>();
-
-      draft.items.forEach((account: any) => {
-        if (account.type === "mnemonic" && account.socialProvider && account.socialId) {
-          socialMetadata.set(account.seedFingerPrint, {
-            socialProvider: account.socialProvider,
-            socialId: account.socialId,
-          });
-        }
-      });
-
-      draft.items.forEach((account: any) => {
-        if (account.type !== "mnemonic" || account.socialProvider) {
-          return;
-        }
-        const metadata = socialMetadata.get(account.seedFingerPrint);
-        if (metadata) {
-          account.socialProvider = metadata.socialProvider;
-          account.socialId = metadata.socialId;
-        }
-      });
-    }),
+  15: identity,
 } as any;

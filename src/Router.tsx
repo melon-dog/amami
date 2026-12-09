@@ -1,18 +1,15 @@
 /* istanbul ignore file */
-import { DynamicModalProvider, useDynamicModalActions } from "@amami/components";
+import { DynamicModalProvider } from "@amami/components";
 import {
   WalletClient,
-  useCurrentAccount,
-  useGetUserAlerts,
   useImplicitAccounts,
   useResetBeaconConnections,
 } from "@amami/state";
 import { noop } from "@amami/utils";
-import { useEffect, useEffectEvent } from "react";
+import { useEffect } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router";
 
 import { DataPolling } from "./components/DataPolling/DataPolling";
-import { SocialLoginWarningModal } from "./components/SocialLoginWarningModal/SocialLoginWarningModal";
 import { WindowDragRegion } from "./components/WindowDragRegion";
 import { ObjktLogosProvider } from "./providers/ObjktLogosProvider";
 import { BeaconProvider } from "./utils/beacon/BeaconProvider";
@@ -71,34 +68,14 @@ const LoggedInRouter = () => (
   </>
 );
 
-const LoggedInContent = () => {
-  const { openWith } = useDynamicModalActions();
-  const currentUser = useCurrentAccount();
-  const getUserAlerts = useGetUserAlerts();
-
-  const showSocialLoginWarning = useEffectEvent(() => {
-    if (currentUser?.type === "social") {
-      const isInformed = getUserAlerts("isSocialLoginWarningShown");
-
-      if (!isInformed) {
-        void openWith(<SocialLoginWarningModal />, { closeOnEsc: false });
-      }
-    }
-  });
-
-  useEffect(() => {
-    showSocialLoginWarning();
-  }, [currentUser]);
-
-  return (
-    <BeaconProvider>
-      <Routes>
-        {APP_ROUTES}
-        <Route element={<Navigate to="/home" />} path="/*" />
-      </Routes>
-    </BeaconProvider>
-  );
-};
+const LoggedInContent = () => (
+  <BeaconProvider>
+    <Routes>
+      {APP_ROUTES}
+      <Route element={<Navigate to="/home" />} path="/*" />
+    </Routes>
+  </BeaconProvider>
+);
 
 const LoggedOutRouter = () => {
   const resetBeaconConnections = useResetBeaconConnections();

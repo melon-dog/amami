@@ -3,9 +3,7 @@ import {
   mockMnemonicAccount,
   mockMultisigAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
-import type { IDP } from "@amami/social-auth";
 import { type AmamiStore, addTestAccount, makeStore } from "@amami/state";
 import { mockImplicitAddress } from "@amami/tezos";
 
@@ -27,24 +25,6 @@ describe("<AddressTileIcon />", () => {
       store,
     });
     expect(screen.getByTestId("identicon")).toBeVisible();
-  });
-
-  it.each([
-    "google" as const,
-    "facebook" as const,
-    "twitter" as const,
-    "reddit" as const,
-    "email" as const,
-  ])("displays the %s social icon", (idp: IDP) => {
-    const account = mockSocialAccount(0, "account label", idp);
-    addTestAccount(store, account);
-
-    render(
-      <AddressTileIcon addressKind={{ ...account.address, type: "social", label }} size="sm" />,
-      { store }
-    );
-
-    expect(screen.getByTestId(`${idp}-icon`)).toBeVisible();
   });
 
   it("displays the ledger icon", () => {

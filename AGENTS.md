@@ -69,7 +69,7 @@ and TypeScript aliases.
   (landing/hydration); keep `0.01ms` durations where JS awaits `animationend`.
 - `src/` is the app shell (routes, views, app-specific components/hooks).
   Domain code is in `libs`: `state` (Redux), `tezos` (Taquito), `tzkt` (indexer
-  API), `multisig`, `crypto`, `social-auth`, `data-polling`, `utils`, `core`,
+  API), `multisig`, `crypto`, `data-polling`, `utils`, `core`,
   and `components` (shared UI kit in `libs/components/src/ui`).
 - Landing: `web/` is a separate Vite entry (root `web/`, config
   `web/vite.config.mts`) that mounts the landing router at `/`, with the

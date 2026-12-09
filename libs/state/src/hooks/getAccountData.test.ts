@@ -6,7 +6,6 @@ import {
   mockMnemonicAccount,
   mockMultisigAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
   rawAccountFixture,
 } from "@amami/core";
 import { encryptedMnemonic1 } from "@amami/test-utils";
@@ -33,14 +32,12 @@ describe("getAccountDataHooks", () => {
     const accounts = [
       mockMnemonicAccount(0),
       mockMnemonicAccount(1),
-      mockSocialAccount(2),
-      mockSocialAccount(3),
       mockLedgerAccount(4),
       mockLedgerAccount(5),
       mockSecretKeyAccount(6),
       mockSecretKeyAccount(7),
     ];
-    const accountTypes: ImplicitAccount["type"][] = ["mnemonic", "social", "ledger", "secret_key"];
+    const accountTypes: ImplicitAccount["type"][] = ["mnemonic", "ledger", "secret_key"];
 
     beforeEach(() => addTestAccounts(store, accounts));
 
@@ -155,15 +152,6 @@ describe("getAccountDataHooks", () => {
       expect(result).toEqual(null);
     });
 
-    it("returns null if only social account exists", () => {
-      addTestAccount(store, mockSocialAccount(0));
-      const {
-        result: { current: result },
-      } = renderHook(() => useValidateMasterPassword(), { store });
-
-      expect(result).toEqual(null);
-    });
-
     it("returns null if only ledger account exists", () => {
       addTestAccount(store, mockLedgerAccount(0));
       const {
@@ -246,7 +234,7 @@ describe("getAccountDataHooks", () => {
 
     it("sets the current account to the first visible account if it went out of sync", async () => {
       addTestAccount(store, account);
-      const anotherAccount = mockSocialAccount(1);
+      const anotherAccount = mockSecretKeyAccount(1);
       addTestAccount(store, anotherAccount);
       store.dispatch(
         accountsActions.setAccountHidden({ pkh: account.address.pkh, hidden: true })
@@ -259,7 +247,7 @@ describe("getAccountDataHooks", () => {
 
     it("sets the current account to the first available one if it went out of sync", async () => {
       addTestAccount(store, account);
-      const anotherAccount = mockSocialAccount(1);
+      const anotherAccount = mockSecretKeyAccount(1);
       addTestAccount(store, anotherAccount);
 
       store.dispatch(accountsActions.setCurrent(anotherAccount.address.pkh));
@@ -274,7 +262,7 @@ describe("getAccountDataHooks", () => {
     });
 
     it("sets the current account undefined if last account was removed", async () => {
-      const account = mockSocialAccount(1);
+      const account = mockSecretKeyAccount(1);
       addTestAccount(store, account);
 
       store.dispatch(accountsActions.setCurrent(account.address.pkh));

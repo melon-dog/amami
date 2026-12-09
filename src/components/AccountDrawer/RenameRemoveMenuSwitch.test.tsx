@@ -2,7 +2,7 @@ import {
   mockLedgerAccount,
   mockMnemonicAccount,
   mockMultisigAccount,
-  mockSocialAccount,
+  mockSecretKeyAccount,
 } from "@amami/core";
 import {
   type AmamiStore,
@@ -25,10 +25,10 @@ beforeEach(() => {
 describe("<RenameRemoveMenuSwitch />", () => {
   it("shows removal message", async () => {
     const user = userEvent.setup();
-    const social = mockSocialAccount(1);
+    const secretKey = mockSecretKeyAccount(1);
     addTestAccount(store, mockMnemonicAccount(0));
-    addTestAccount(store, social);
-    render(<RenameRemoveMenuSwitch account={social} />, { store });
+    addTestAccount(store, secretKey);
+    render(<RenameRemoveMenuSwitch account={secretKey} />, { store });
 
     await act(() => user.click(screen.getByTestId("popover-cta")));
     await act(() => user.click(screen.getByTestId("popover-remove")));
@@ -40,9 +40,9 @@ describe("<RenameRemoveMenuSwitch />", () => {
 
   it("shows offboarding message for last account", async () => {
     const user = userEvent.setup();
-    const social = mockSocialAccount(0);
-    addTestAccount(store, social);
-    render(<RenameRemoveMenuSwitch account={social} />, { store });
+    const secretKey = mockSecretKeyAccount(0);
+    addTestAccount(store, secretKey);
+    render(<RenameRemoveMenuSwitch account={secretKey} />, { store });
 
     await act(() => user.click(screen.getByTestId("popover-cta")));
     await act(() => user.click(screen.getByTestId("popover-remove")));
@@ -56,17 +56,17 @@ describe("<RenameRemoveMenuSwitch />", () => {
 
   it("hides an account and closes the drawer", async () => {
     const user = userEvent.setup();
-    const social = mockSocialAccount(1);
+    const secretKey = mockSecretKeyAccount(1);
     addTestAccount(store, mockMnemonicAccount(0));
-    addTestAccount(store, social);
+    addTestAccount(store, secretKey);
     const onCloseDrawer = vi.fn();
 
-    render(<RenameRemoveMenuSwitch account={social} onCloseDrawer={onCloseDrawer} />, { store });
+    render(<RenameRemoveMenuSwitch account={secretKey} onCloseDrawer={onCloseDrawer} />, { store });
 
     await act(() => user.click(screen.getByTestId("popover-cta")));
     await act(() => user.click(screen.getByTestId("popover-hide")));
 
-    expect(store.getState().accounts.hiddenAccounts).toEqual([social.address.pkh]);
+    expect(store.getState().accounts.hiddenAccounts).toEqual([secretKey.address.pkh]);
     expect(onCloseDrawer).toHaveBeenCalled();
     expect(mockToast).toHaveBeenCalledWith(
       expect.objectContaining({ title: "Account hidden" })
@@ -89,20 +89,20 @@ describe("<RenameRemoveMenuSwitch />", () => {
 
   it("doesn't offer hiding the last visible account", async () => {
     const user = userEvent.setup();
-    const social = mockSocialAccount(0);
-    addTestAccount(store, social);
+    const secretKey = mockSecretKeyAccount(0);
+    addTestAccount(store, secretKey);
 
-    render(<RenameRemoveMenuSwitch account={social} />, { store });
+    render(<RenameRemoveMenuSwitch account={secretKey} />, { store });
 
     await act(() => user.click(screen.getByTestId("popover-cta")));
 
     expect(screen.queryByText("Hide")).not.toBeInTheDocument();
   });
 
-  it.each([mockSocialAccount(0), mockLedgerAccount(0)])(
+  it.each([mockSecretKeyAccount(0), mockLedgerAccount(0)])(
     "removes only the $type account",
     async account => {
-      const allAccounts = [mockSocialAccount(0), mockLedgerAccount(1), mockMnemonicAccount(2)];
+      const allAccounts = [mockSecretKeyAccount(0), mockLedgerAccount(1), mockMnemonicAccount(2)];
       allAccounts.forEach(account => addTestAccount(store, account));
       const user = userEvent.setup();
 

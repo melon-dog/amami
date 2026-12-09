@@ -22,7 +22,6 @@
     "web:dev": "vite dev web --host 127.0.0.1 --open",
     "web:build": "vite build web",
     "web:preview": "vite preview web --host 127.0.0.1",
-    "postbuild": "node scripts/generate-social-providers.mjs",
     "start": "electronmon .",
     "test": "cross-env TZ=CET vitest run",
     "test:watch": "cross-env TZ=CET DEV=true vitest",

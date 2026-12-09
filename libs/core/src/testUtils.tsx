@@ -1,4 +1,3 @@
-import { type IDP } from "@amami/social-auth";
 import { uUSD } from "@amami/test-utils";
 import {
   type ImplicitAddress,
@@ -31,7 +30,6 @@ import {
   type MnemonicAccount,
   type MultisigAccount,
   type SecretKeyAccount,
-  type SocialAccount,
 } from "./Account";
 import { type StoredContactInfo } from "./Contact";
 import { type Delegate } from "./Delegate";
@@ -113,8 +111,6 @@ export const mockImplicitAccount = (
   switch (type) {
     case "mnemonic":
       return mockMnemonicAccount(index, { label, seedFingerPrint: fingerPrint });
-    case "social":
-      return mockSocialAccount(index, label);
     case "ledger":
       return mockLedgerAccount(index, label);
     case "secret_key":
@@ -144,14 +140,6 @@ export const mockSecretKeyAccount = (index: number, label?: string): SecretKeyAc
   label: label || mockAccountLabel(index),
   address: mockImplicitAddress(index),
   pk: mockPk(index),
-});
-
-export const mockSocialAccount = (index: number, label?: string, idp?: IDP): SocialAccount => ({
-  type: "social",
-  label: label || mockAccountLabel(index),
-  address: mockImplicitAddress(index),
-  pk: mockPk(index),
-  idp: idp || "google",
 });
 
 export const mockLedgerAccount = (index: number, label?: string): LedgerAccount => {

@@ -36,7 +36,7 @@ export const restoreBackupFile = (backup: Backup) => {
 export const useDownloadBackupFile =
   (flush?: () => Promise<void>) => async () => {
     // Redux-persist writes with throttling. Flush before reading localStorage so
-    // the backup always contains the latest accounts, including social ones.
+    // the backup always contains the latest accounts.
     await flush?.();
 
     const storage = {

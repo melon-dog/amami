@@ -47,6 +47,5 @@ export type SignerConfig = { network: Network } & (
   | { type: "ledger"; account: { derivationPath: string; curve: Curves } }
   | { type: "mnemonic"; secretKey: string }
   | { type: "secret_key"; secretKey: string }
-  | { type: "social"; secretKey: string }
   | { type: "fake"; signer: { pk: string; address: ImplicitAddress } }
 );

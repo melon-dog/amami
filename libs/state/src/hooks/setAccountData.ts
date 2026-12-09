@@ -3,7 +3,6 @@ import {
   type LedgerAccount,
   type MnemonicAccount,
   type SecretKeyAccount,
-  type SocialAccount,
 } from "@amami/core";
 import { decrypt, encrypt } from "@amami/crypto";
 import { derivePublicKeyPair, getDerivationPathNextIndex, makeDerivationPath } from "@amami/tezos";
@@ -147,9 +146,6 @@ export const useDeriveMnemonicAccount = () => {
     const { pk, pkh } = await derivePublicKeyPair(seedphrase, nextDerivationPath, nextCurve);
 
     const uniqueLabel = getNextAvailableAccountLabels(label, 1)[0];
-    const socialAccount = existingGroupAccounts.find(
-      account => account.socialProvider && account.socialId
-    );
     const account: MnemonicAccount = {
       type: "mnemonic",
       curve: nextCurve,
@@ -160,9 +156,6 @@ export const useDeriveMnemonicAccount = () => {
       derivationPathTemplate,
       label: uniqueLabel,
       isVerified: true,
-      ...(socialAccount
-        ? { socialProvider: socialAccount.socialProvider, socialId: socialAccount.socialId }
-        : {}),
     };
 
     dispatch(accountsActions.addAccount(account));
@@ -241,7 +234,7 @@ export const useRemoveAccount = () => {
   const dispatch = useAppDispatch();
   const removeDependenciesAndMultisigs = useRemoveDependenciesAndMultisigs();
 
-  return (account: SocialAccount | LedgerAccount | SecretKeyAccount) => {
+  return (account: LedgerAccount | SecretKeyAccount) => {
     removeDependenciesAndMultisigs([account]);
 
     dispatch(accountsActions.removeAccount(account));

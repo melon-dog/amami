@@ -37,7 +37,6 @@ export const LeftIcon = memo(
       case "ledger":
       case "mnemonic":
       case "secret_key":
-      case "social":
         return null;
     }
   }

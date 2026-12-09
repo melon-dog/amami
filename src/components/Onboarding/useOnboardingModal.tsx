@@ -17,8 +17,6 @@ import { RestoreLedger } from "./restoreLedger/RestoreLedger";
 import { RestoreMnemonic } from "./restoreMnemonic/RestoreMnemonic";
 import { RestoreSecretKey } from "./restoreSecretKey/RestoreSecretKey";
 import { ShowSeedphrase } from "./showSeedphrase/ShowSeedphrase";
-import { SocialPassphrase } from "./socialPassphrase/SocialPassphrase";
-import { useFinishSocialOnboarding } from "./useFinishSocialOnboarding";
 import { VerifySeedphrase } from "./verifySeedphrase/VerifySeedphrase";
 
 export const useOnboardingModal = (onModalClose?: () => void) => {
@@ -28,12 +26,10 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
     type: hasAccounts ? "connectOrCreate" : "eula",
   });
   const { currentStep, goToStep } = history;
-  const validatedMasterPassword = useRef<string | undefined>(undefined);
   const sessionId = useRef(0);
 
   const closeModal = () => {
     sessionId.current += 1;
-    validatedMasterPassword.current = undefined;
     history.reset();
     if (onModalClose) {
       onModalClose();
@@ -45,16 +41,6 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
     sessionId.current += 1;
     history.reset();
     onOpen();
-  };
-
-  const finishSocialOnboarding = useFinishSocialOnboarding({
-    validatedMasterPassword,
-    goToStep,
-    closeModal,
-  });
-
-  const onMasterPasswordValidated = (password: string) => {
-    validatedMasterPassword.current = password;
   };
 
   const getStepPage = () => {
@@ -79,24 +65,9 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       case "restoreBackup":
         return <RestoreBackupFile />;
       case "showSeedphrase":
-        return (
-          <ShowSeedphrase
-            goToStep={safeGoToStep}
-            isSocialContinueLoading={finishSocialOnboarding.isLoading}
-            onSocialContinue={finishSocialOnboarding.handleSocialSeedRecorded}
-            {...currentStep}
-          />
-        );
+        return <ShowSeedphrase goToStep={safeGoToStep} {...currentStep} />;
       case "verifySeedphrase":
         return <VerifySeedphrase goToStep={safeGoToStep} {...currentStep} />;
-      case "socialPassphrase":
-        return (
-          <SocialPassphrase
-            goToStep={safeGoToStep}
-            onMasterPasswordValidated={onMasterPasswordValidated}
-            {...currentStep}
-          />
-        );
       case "nameAccount":
         return <NameAccount goToStep={safeGoToStep} {...currentStep} />;
       case "derivationPath":

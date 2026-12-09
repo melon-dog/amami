@@ -18,7 +18,6 @@ export * from "./protocolSettings";
 export * from "./removeAccountDependencies";
 export * from "./setAccountData";
 export * from "./settings";
-export * from "./socialPassphrase";
 export * from "./staking";
 export * from "./tokens";
 export * from "./visibleAccounts";

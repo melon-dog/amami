@@ -13,18 +13,18 @@ const { capturedGoToStep } = vi.hoisted(() => ({
 vi.mock("./connectOrCreate/ConnectOrCreate", () => ({
   ConnectOrCreate: ({ goToStep }: { goToStep: (step: unknown) => void }) => (
     <button
-      onClick={() => goToStep({ type: "socialPassphrase", provider: "google" })}
+      onClick={() => goToStep({ type: "notice" })}
       type="button"
     >
-      Add social
+      Add account
     </button>
   ),
 }));
 
-vi.mock("./socialPassphrase/SocialPassphrase", () => ({
-  SocialPassphrase: ({ goToStep }: { goToStep: (step: unknown) => void }) => {
+vi.mock("./notice/Notice", () => ({
+  Notice: ({ goToStep }: { goToStep: (step: unknown) => void }) => {
     capturedGoToStep.current = goToStep;
-    return <div>Social step</div>;
+    return <div>Notice step</div>;
   },
 }));
 
@@ -59,15 +59,15 @@ describe("useOnboardingModal", () => {
     render(<Harness />, { store });
 
     await act(() => user.click(screen.getByRole("button", { name: "Open onboarding" })));
-    await act(() => user.click(screen.getByRole("button", { name: "Add social" })));
+    await act(() => user.click(screen.getByRole("button", { name: "Add account" })));
 
-    expect(screen.getByText("Social step")).toBeInTheDocument();
+    expect(screen.getByText("Notice step")).toBeInTheDocument();
     expect(capturedGoToStep.current).toBeDefined();
 
     await act(() => user.click(screen.getByRole("button", { name: "Close" })));
     await act(() => user.click(screen.getByRole("button", { name: "Open onboarding" })));
 
-    expect(screen.getByRole("button", { name: "Add social" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add account" })).toBeInTheDocument();
 
     act(() => {
       capturedGoToStep.current?.({
@@ -76,7 +76,7 @@ describe("useOnboardingModal", () => {
       });
     });
 
-    expect(screen.getByRole("button", { name: "Add social" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Add account" })).toBeInTheDocument();
     expect(screen.queryByText("Seed step")).not.toBeInTheDocument();
   });
 });

@@ -1,5 +1,5 @@
 import { NetworkType } from "@tezos-x/octez.connect-wallet";
-import { mockMnemonicAccount, mockSocialAccount } from "@amami/core";
+import { mockMnemonicAccount } from "@amami/core";
 import { type RawPkh } from "@amami/tezos";
 
 import {
@@ -16,7 +16,7 @@ const dAppId1 = "test-dAppId-0";
 const dAppId2 = "test-dAppId-1";
 
 const pkh1 = mockMnemonicAccount(0).address.pkh;
-const pkh2 = mockSocialAccount(1).address.pkh;
+const pkh2 = mockMnemonicAccount(1).address.pkh;
 
 let store: AmamiStore;
 beforeEach(() => {

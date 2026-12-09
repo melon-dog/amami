@@ -41,7 +41,6 @@ export const makeAccountOperations = (
   switch (sender.type) {
     case "ledger":
     case "mnemonic":
-    case "social":
     case "secret_key":
       if (sender.address.pkh !== signer.address.pkh) {
         throw new CustomError("Sender and Signer must be the same");

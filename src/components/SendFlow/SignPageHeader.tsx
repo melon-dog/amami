@@ -30,7 +30,6 @@ export const headerText = (
 export const subTitle = (signer: ImplicitAccount): string | undefined => {
   switch (signer.type) {
     case "ledger":
-    case "social":
       return;
     case "mnemonic":
     case "secret_key":

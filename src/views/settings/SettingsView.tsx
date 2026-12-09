@@ -7,7 +7,6 @@ import { ErrorLogsDrawerCard } from "./ErrorLogsDrawerCard";
 import { HiddenAccountsDrawerCard } from "./HiddenAccountsDrawerCard";
 import { NetworkSettingsDrawerCard } from "./network/NetworkSettingsDrawerCard";
 import { PreferencesDrawerCard } from "./preferences/PreferencesDrawerCard";
-import { SocialPassphraseDrawerCard } from "./socialPassphrase/SocialPassphraseDrawerCard";
 import { DownloadIcon } from "../../assets/icons";
 import { ChangePasswordForm } from "../../components/ChangePassword/ChangePasswordForm";
 import { ClickableCard, SettingsCardWithDrawerIcon } from "../../components/ClickableCard";
@@ -65,7 +64,6 @@ const AdvancedSection = () => {
         isSelected={false}
         onClick={onOpenOffboardingModal}
       />
-      <SocialPassphraseDrawerCard />
       <SettingsCardWithDrawerIcon
         left="Change Master Password"
         isSelected={false}

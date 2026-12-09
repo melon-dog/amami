@@ -1,4 +1,4 @@
-import { mockSocialAccount } from "@amami/core";
+import { mockMnemonicAccount } from "@amami/core";
 import { type AmamiStore, addTestAccount, makeStore } from "@amami/state";
 
 import { ConnectOptions } from "./ConnectOptions";
@@ -31,7 +31,7 @@ describe("<ConnectOptions />", () => {
     });
 
     it("hides the button if a user tries to add another account", () => {
-      addTestAccount(store, mockSocialAccount(0));
+      addTestAccount(store, mockMnemonicAccount(0));
 
       render(<ConnectOptions goToStep={goToStepMock} />, { store });
 

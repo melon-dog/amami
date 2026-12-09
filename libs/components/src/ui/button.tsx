@@ -25,7 +25,6 @@ export type ButtonVariant =
   | "specialCTA"
   | "CTAWithIcon"
   | "popover"
-  | "socialLogin"
   | "unstyled";
 
 export type ButtonSize = "xs" | "sm" | "md" | "lg";
@@ -76,8 +75,6 @@ const variantClasses: Record<ButtonVariant, string> = {
     "gap-0! font-normal! bg-transparent px-[7px] py-2 text-gray-300 stroke-gray-450 hover:text-green hover:stroke-green disabled:text-gray-450",
   popover:
     "h-6 w-full justify-end bg-transparent p-0 text-sm text-gray-300 stroke-gray-450 hover:text-green hover:stroke-green disabled:text-gray-450",
-  socialLogin:
-    "size-12 rounded-full border-0 bg-white p-0 text-black hover:bg-gray-600 hover:text-white disabled:bg-gray-600 disabled:text-white",
   unstyled: "border-0 bg-transparent p-0",
 };
 
@@ -89,12 +86,11 @@ const isCustomSized = (variant: ButtonVariant) =>
     "specialCTA",
     "CTAWithIcon",
     "popover",
-    "socialLogin",
     "unstyled",
   ].includes(variant);
 
 const isCircle = (variant: ButtonVariant) =>
-  ["circle", "circle_without_color", "circle_without_hover_color", "socialLogin"].includes(variant);
+  ["circle", "circle_without_color", "circle_without_hover_color"].includes(variant);
 
 const getButtonClassName = ({
   className,

@@ -78,7 +78,6 @@ export const AddressTileIcon = memo(
 
       case "secret_key":
       case "mnemonic":
-      case "social":
       case "ledger":
       case "multisig":
       case "fa1.2":

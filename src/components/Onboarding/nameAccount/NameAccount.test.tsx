@@ -5,7 +5,6 @@ import {
   mockMnemonicAccount,
   mockMultisigAccount,
   mockSecretKeyAccount,
-  mockSocialAccount,
 } from "@amami/core";
 import {
   type AmamiStore,
@@ -80,10 +79,6 @@ describe("<NameAccount />", () => {
       {
         type: "ledger" as const,
         accounts: [mockLedgerAccount(0, labelBase), mockLedgerAccount(2, `${labelBase} 3`)],
-      },
-      {
-        type: "social" as const,
-        accounts: [mockSocialAccount(0, labelBase), mockSocialAccount(2, `${labelBase} 3`)],
       },
       {
         type: "mnemonic" as const,
