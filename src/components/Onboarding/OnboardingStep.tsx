@@ -1,3 +1,12 @@
+import { type SocialProviderId } from "@amami/social-auth";
+
+export type SocialOnboardingMeta = {
+  provider: SocialProviderId;
+  socialId: string;
+  socialPassphrase: string;
+  label: string;
+};
+
 export type OnboardingStep =
   | EulaStep
   | ConnectOrCreateStep
@@ -7,6 +16,8 @@ export type OnboardingStep =
   | RestoreSeedphraseStep
   | RestoreSecretKeyStep
   | VerifySeedphraseStep
+  | VerifySocialPassphraseStep
+  | SocialPassphraseStep
   | NameAccountStep
   | DerivationPathStep
   | RestoreLedgerStep
@@ -20,13 +31,33 @@ type NoticeStep = { type: "notice" };
 type ConnectOptionsStep = { type: "connectOptions" };
 export type ShowSeedphraseStep = {
   type: "showSeedphrase";
-  account: { type: "mnemonic"; mnemonic: string };
+  account: {
+    type: "mnemonic";
+    mnemonic: string;
+    social?: SocialOnboardingMeta;
+  };
 };
 type RestoreSeedphraseStep = { type: "restoreMnemonic" };
 type RestoreSecretKeyStep = { type: "restoreSecretKey" };
 export type VerifySeedphraseStep = {
   type: "verifySeedphrase";
-  account: { type: "mnemonic"; mnemonic: string };
+  account: {
+    type: "mnemonic";
+    mnemonic: string;
+    social?: SocialOnboardingMeta;
+  };
+};
+export type SocialPassphraseStep = {
+  type: "socialPassphrase";
+  provider: SocialProviderId;
+};
+export type VerifySocialPassphraseStep = {
+  type: "verifySocialPassphrase";
+  account: {
+    type: "mnemonic";
+    mnemonic: string;
+    social: SocialOnboardingMeta;
+  };
 };
 export type NameAccountStep = {
   type: "nameAccount";
@@ -55,7 +86,13 @@ type RestoreBackupStep = {
 export type MasterPasswordStep = {
   type: "masterPassword";
   account:
-  | { type: "mnemonic"; mnemonic: string; label: string; derivationPathTemplate: string }
+  | {
+    type: "mnemonic";
+    mnemonic: string;
+    label: string;
+    derivationPathTemplate: string;
+    social?: SocialOnboardingMeta;
+  }
   | { type: "secret_key"; secretKey: string; label: string };
 };
 type FakeAccountStep = { type: "fakeAccount" };

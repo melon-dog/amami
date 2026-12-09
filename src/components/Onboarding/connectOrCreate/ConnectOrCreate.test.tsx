@@ -3,7 +3,7 @@ import { act, render, screen, userEvent } from "../../../mocks/testUtils";
 
 const goToStepMock = vi.fn();
 
-const fixture = () => <ConnectOrCreate closeModal={vi.fn()} goToStep={goToStepMock} />;
+const fixture = () => <ConnectOrCreate goToStep={goToStepMock} />;
 
 describe("<ConnectOrCreate />", () => {
   test("Create new Account", async () => {
@@ -32,13 +32,19 @@ describe("<ConnectOrCreate />", () => {
     expect(goToStepMock).toHaveBeenCalledWith({ type: "connectOptions" });
   });
 
-  test("does not offer social login in 0.x.x", () => {
+  test("offers Google social login", async () => {
+    const user = userEvent.setup();
     render(fixture());
 
-    expect(screen.queryByText("Continue with social")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("login-button-google")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("login-button-facebook")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("login-button-twitter")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("login-button-reddit")).not.toBeInTheDocument();
+    expect(screen.getByText("Continue with social")).toBeInTheDocument();
+    await act(() => user.click(screen.getByTestId("login-button-google")));
+
+    expect(goToStepMock).toHaveBeenCalledWith({ type: "socialPassphrase", provider: "google" });
+  });
+
+  test("does not offer disabled providers yet", () => {
+    render(fixture());
+
+    expect(screen.queryByTestId("login-button-x")).not.toBeInTheDocument();
   });
 });

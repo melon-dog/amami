@@ -3,6 +3,7 @@ import {
   useIsPasswordSet,
   useRestoreFromMnemonic,
   useRestoreFromSecretKey,
+  useRestoreSocialAccount,
   useValidateMasterPassword,
 } from "@amami/state";
 import { CustomError } from "@amami/utils";
@@ -23,6 +24,7 @@ export const MasterPassword = ({
 }) => {
   const restoreFromMnemonic = useRestoreFromMnemonic();
   const restoreFromSecretKey = useRestoreFromSecretKey();
+  const restoreSocialAccount = useRestoreSocialAccount();
   const checkPassword = useValidateMasterPassword();
   const passwordHasBeenSet = useIsPasswordSet();
 
@@ -46,6 +48,18 @@ export const MasterPassword = ({
           await restoreFromSecretKey(account.secretKey, password, account.label);
           break;
         case "mnemonic":
+          if (account.social) {
+            const { provider, socialId, socialPassphrase } = account.social;
+            await restoreSocialAccount({
+              mnemonic: account.mnemonic,
+              password,
+              label: account.label,
+              provider,
+              socialId,
+              passphrase: socialPassphrase,
+            });
+            break;
+          }
           await restoreFromMnemonic({
             ...account,
             password,

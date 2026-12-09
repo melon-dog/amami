@@ -1,65 +1,85 @@
-import { Button } from "@amami/components";
-import { isSocialLoginEnabled } from "@amami/social-auth";
+import { type SocialProviderId, enabledSocialProviders } from "@amami/social-auth";
+import { IconButton } from "@amami/components";
+import { type ReactNode } from "react";
 
-import { OnboardWithFacebookButton } from "./OnboardWithFacebookButton";
-import { OnboardWithGoogleButton } from "./OnboardWithGoogleButton";
-import { OnboardWithRedditButton } from "./OnboardWithRedditButton";
-import { OnboardWithTwitterButton } from "./OnboardWithTwitterButton";
-import { WalletPlusIcon } from "../../../assets/icons";
-import { IS_DEV } from "../../../env";
-import { ModalContentWrapper } from "../ModalContentWrapper";
+import { GoogleIcon } from "../../../assets/icons";
 import { type OnboardingStep } from "../OnboardingStep";
+
+const SOCIAL_ICONS: Partial<Record<SocialProviderId, ReactNode>> = {
+  google: <GoogleIcon />,
+};
+
+export const SocialProviderButton = ({
+  provider,
+  label,
+  onClick,
+  disabled,
+}: {
+  provider: SocialProviderId;
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) => (
+  <IconButton
+    aria-label={`${label} SSO`}
+    data-testid={`login-button-${provider}`}
+    disabled={disabled}
+    onClick={onClick}
+    size="lg"
+    variant="socialLogin"
+  >
+    {SOCIAL_ICONS[provider] ?? label}
+  </IconButton>
+);
 
 export const ConnectOrCreate = ({
   goToStep,
-  closeModal,
 }: {
   goToStep: (step: OnboardingStep) => void;
-  closeModal: () => void;
-}) => (
-  <ModalContentWrapper icon={<WalletPlusIcon />} title="Connect or Create Account">
+}) => {
+  const providers = enabledSocialProviders();
+
+  return (
     <div className="flex flex-col gap-4 inline-full">
-      <Button className="inline-full" onClick={_ => goToStep({ type: "notice" })} size="lg">
-        Create a new Account
-      </Button>
-      <Button
-        className="inline-full"
-        onClick={_ => goToStep({ type: "connectOptions" })}
-        size="lg"
-        variant="tertiary"
-      >
-        I already have a wallet
-      </Button>
-      {IS_DEV && (
-        <Button
+      <div className="flex flex-col gap-4 inline-full">
+        <button
           className="inline-full"
-          onClick={_ => goToStep({ type: "fakeAccount" })}
-          size="lg"
-          variant="tertiary"
+          onClick={_ => goToStep({ type: "notice" })}
+          type="button"
         >
-          Add a Fake Account
-        </Button>
-      )}
-      {isSocialLoginEnabled() && (
-        <>
-          <div className="flex items-center pbs-3.5 pbe-1.5 inline-full">
-            <div className="flex-1 bg-white/10 block-px" />
-            <p className="
-              line-clamp-1 text-center text-sm text-gray-400 min-inline-40
-            ">
-              Continue with social
-            </p>
-            <div className="flex-1 bg-white/10 block-px" />
-          </div>
-          <div className="flex justify-center gap-3">
-            <OnboardWithGoogleButton onAuth={closeModal} />
-            <OnboardWithFacebookButton onAuth={closeModal} />
-            <OnboardWithTwitterButton onAuth={closeModal} />
-            {/* <OnboardWithEmailButton onAuth={closeModal} /> */}
-            <OnboardWithRedditButton onAuth={closeModal} />
-          </div>
-        </>
-      )}
+          Create a new Account
+        </button>
+        <button
+          className="inline-full"
+          onClick={_ => goToStep({ type: "connectOptions" })}
+          type="button"
+        >
+          I already have a wallet
+        </button>
+        {providers.length > 0 && (
+          <>
+            <div className="flex items-center pbs-3.5 pbe-1.5 inline-full">
+              <div className="flex-1 bg-white/10 block-px" />
+              <p className="
+                line-clamp-1 text-center text-sm text-gray-400 min-inline-40
+              ">
+                Continue with social
+              </p>
+              <div className="flex-1 bg-white/10 block-px" />
+            </div>
+            <div className="flex justify-center gap-3">
+              {providers.map(provider => (
+                <SocialProviderButton
+                  key={provider.id}
+                  label={provider.label}
+                  onClick={() => goToStep({ type: "socialPassphrase", provider: provider.id })}
+                  provider={provider.id}
+                />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
     </div>
-  </ModalContentWrapper>
-);
+  );
+};

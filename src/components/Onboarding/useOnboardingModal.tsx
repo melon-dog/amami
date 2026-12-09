@@ -16,7 +16,9 @@ import { RestoreLedger } from "./restoreLedger/RestoreLedger";
 import { RestoreMnemonic } from "./restoreMnemonic/RestoreMnemonic";
 import { RestoreSecretKey } from "./restoreSecretKey/RestoreSecretKey";
 import { ShowSeedphrase } from "./showSeedphrase/ShowSeedphrase";
+import { SocialPassphrase } from "./socialPassphrase/SocialPassphrase";
 import { VerifySeedphrase } from "./verifySeedphrase/VerifySeedphrase";
+import { VerifySocialPassphrase } from "./verifySocialPassphrase/VerifySocialPassphrase";
 
 export const useOnboardingModal = (onModalClose?: () => void) => {
   const { open, onOpen, onClose } = useDisclosure();
@@ -39,7 +41,7 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       case "eula":
         return <Eula goToStep={goToStep} />;
       case "connectOrCreate":
-        return <ConnectOrCreate closeModal={closeModal} goToStep={goToStep} />;
+        return <ConnectOrCreate goToStep={goToStep} />;
       case "connectOptions":
         return <ConnectOptions goToStep={goToStep} />;
       case "notice":
@@ -52,6 +54,10 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
         return <ShowSeedphrase goToStep={goToStep} {...currentStep} />;
       case "verifySeedphrase":
         return <VerifySeedphrase goToStep={goToStep} {...currentStep} />;
+      case "verifySocialPassphrase":
+        return <VerifySocialPassphrase goToStep={goToStep} {...currentStep} />;
+      case "socialPassphrase":
+        return <SocialPassphrase goToStep={goToStep} {...currentStep} />;
       case "nameAccount":
         return <NameAccount goToStep={goToStep} {...currentStep} />;
       case "derivationPath":
