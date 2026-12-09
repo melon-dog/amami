@@ -10,6 +10,7 @@ import { type FieldValues, FormProvider, useForm } from "react-hook-form";
 
 import { KeyIcon } from "../../../assets/icons";
 import { IS_DEV } from "../../../env";
+import { MnemonicWordIndex } from "../MnemonicWordIndex";
 import { ModalContentWrapper } from "../ModalContentWrapper";
 import { type OnboardingStep } from "../OnboardingStep";
 import { SpecialRecoveryPhraseNotice } from "./SpecialRecoveryPhraseNotice";
@@ -140,12 +141,7 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
                       "
                       key={index}
                     >
-                      <h2 className="
-                        me-1.5 shrink-0 pbs-1 text-end font-mono text-sm
-                        font-semibold text-gray-400 inline-4.75
-                      ">
-                        {index + 1}
-                      </h2>
+                      <MnemonicWordIndex className="pbs-1" index={index} />
 
                       <MnemonicAutocomplete
                         inputName={inputName}

@@ -2,6 +2,7 @@ import { Button, Popover, useDisclosure } from "@amami/components";
 import { useState } from "react";
 
 import { EyeIcon, EyeSlashIcon, FileCopyIcon, KeyIcon } from "../../../assets/icons";
+import { MnemonicWordIndex } from "../MnemonicWordIndex";
 import { ModalContentWrapper } from "../ModalContentWrapper";
 import { type OnboardingStep, type ShowSeedphraseStep } from "../OnboardingStep";
 
@@ -59,12 +60,7 @@ export const ShowSeedphrase = ({
               "
               key={index}
             >
-              <h2 className="
-                me-2.5 shrink-0 pbs-0.5 text-end text-sm font-semibold
-                text-gray-450 inline-4.5
-              ">
-                {index + 1}
-              </h2>
+              <MnemonicWordIndex index={index} />
               <p
                 className="font-mono text-sm whitespace-nowrap"
                 data-testid={`mnemonic-word-${index}`}

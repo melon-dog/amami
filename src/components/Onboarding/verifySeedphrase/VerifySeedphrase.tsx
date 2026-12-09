@@ -53,7 +53,9 @@ export const VerifySeedphrase = ({
               return (
                 <Field.Root className="mbe-3" key={index} invalid={!!error}>
                   <p
-                    className="absolute z-1 ms-1 mbs-3 text-end inline-6.5"
+                    className="
+                      absolute z-1 ms-1 mbs-3 text-end font-mono inline-6.5
+                    "
                     data-testid="mnemonic-index"
                   >
                     {item.index + 1}
