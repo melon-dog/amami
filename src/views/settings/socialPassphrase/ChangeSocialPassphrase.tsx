@@ -13,7 +13,7 @@ import { FormErrorMessage } from "../../../components/FormErrorMessage";
 import { PasswordInput } from "../../../components/PasswordInput";
 
 const WARNING =
-  "Changing the social passphrase derives new wallets for every social account. The current social accounts will be removed, their addresses will change, and any funds left on them will be inaccessible unless you have backed them up or moved them first. Download a backup before continuing and write down the seeds of the accounts you want to keep.";
+  "Changing the social passphrase derives new wallets for every social account. The current social accounts will be removed and their addresses will change; funds on the old addresses will not be moved. You can recover those funds only with the old seed phrase, the previous social passphrase by signing in with the same Google/X account, an Amami backup plus its master password, or by moving the funds before continuing. The seed phrase is the only backup that does not depend on Google/X. Download a backup and write down the seeds before continuing.";
 
 export const ChangeSocialPassphrase = () => {
   const { onClose } = useDynamicModalContext();
@@ -105,8 +105,9 @@ export const ChangeSocialPassphrase = () => {
                 </Checkbox.Control>
                 <Checkbox.Label>
                   <span className="text-sm text-gray-400">
-                    I understand that my current social accounts will be removed and their funds
-                    are only recoverable if I backed them up.
+                    I understand that the old accounts will be removed and that their funds will
+                    only be accessible with the old seed phrase, the previous social passphrase
+                    and the same Google/X account, an Amami backup, or by moving them first.
                   </span>
                 </Checkbox.Label>
               </Checkbox.Root>
