@@ -16,7 +16,7 @@ export const RestoreSecretKey = ({ goToStep }: { goToStep: (step: OnboardingStep
   const { handleAsyncAction } = useAsyncActionHandler();
 
   const form = useForm<{ secretKey: string; password: string }>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: { password: "" },
   });
 

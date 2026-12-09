@@ -39,7 +39,7 @@ export const FormPage = (props: FormPageProps<FormValues>) => {
   } = useHandleOnSubmitFormActions([openSignPage, addToBatch]);
 
   const form = useForm<FormValues>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: formDefaultValues(props),
   });
 

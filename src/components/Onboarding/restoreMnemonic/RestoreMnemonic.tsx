@@ -16,7 +16,7 @@ const mnemonicSizes = [12, 15, 18, 24];
 
 export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep) => void }) => {
   const form = useForm({
-    mode: "onBlur",
+    mode: "onTouched",
   });
 
   const {

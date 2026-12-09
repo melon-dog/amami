@@ -19,7 +19,7 @@ export const VerifySeedphrase = ({
 }) => {
   const seedphraseArray = account.mnemonic.split(" ");
   const form = useForm({
-    mode: "onBlur",
+    mode: "onTouched",
   });
   const {
     handleSubmit,

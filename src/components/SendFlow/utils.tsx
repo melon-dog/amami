@@ -125,7 +125,7 @@ export const useSignPageHelpers = (
     signer: string;
     executeParams: ExecuteParams[];
   }>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: {
       signer: operations.signer.address.pkh,
       sender: operations.sender.address.pkh,

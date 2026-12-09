@@ -28,7 +28,7 @@ export const PermissionRequestModal = ({ request }: { request: PermissionRequest
   const { handleAsyncAction, isLoading } = useAsyncActionHandler();
   const toast = useToast();
   const form = useForm<{ address: string }>({
-    mode: "onBlur",
+    mode: "onTouched",
   });
   const {
     getValues,

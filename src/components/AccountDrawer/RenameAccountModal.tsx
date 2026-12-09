@@ -25,7 +25,7 @@ export const RenameAccountModal: FC<{
     register,
     reset,
   } = useForm<{ name: string }>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: { name: account.label },
   });
   const onSubmit = ({ name }: { name: string }) => {

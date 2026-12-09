@@ -15,7 +15,7 @@ type FormFields = {
 
 export const RestoreBackupFile = () => {
   const form = useForm<FormFields>({
-    mode: "onBlur",
+    mode: "onTouched",
   });
   const {
     handleSubmit,

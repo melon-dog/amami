@@ -11,7 +11,7 @@ const CONFIRMATION_CODE = "wasabi";
 
 export const OffboardingForm = () => {
   const form = useForm<{ check: boolean; confirmationCode: string }>({
-    mode: "onBlur",
+    mode: "onTouched",
   });
   const {
     register,

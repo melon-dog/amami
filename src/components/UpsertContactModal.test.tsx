@@ -98,8 +98,7 @@ describe("<UpsertContactModal />", () => {
         const addressInput = screen.getByLabelText("Address");
         await act(() => user.clear(addressInput));
         await act(() => user.type(addressInput, mockImplicitAddress(5).pkh));
-        // Submit
-        await act(() => user.tab());
+        // The button must be enabled without blurring the fields
         await waitFor(() => expect(screen.getByTestId("confirmation-button")).toBeEnabled());
         await act(() => user.click(screen.getByTestId("confirmation-button")));
 

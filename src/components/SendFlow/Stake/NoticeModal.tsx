@@ -9,7 +9,7 @@ import { WarningIcon } from "../../../assets/icons";
 export const NoticeModal = ({ account }: { account: Account }) => {
   const { openWith } = useDynamicModalActions();
   const { control, setValue } = useForm<{ consent: boolean }>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: { consent: false },
   });
 

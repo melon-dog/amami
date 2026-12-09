@@ -65,7 +65,7 @@ export const UpsertContactModal: FC<{
     register,
     reset,
   } = useForm<Contact>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: contact,
   });
 

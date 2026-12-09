@@ -25,7 +25,7 @@ type FormValues = {
 
 export const NameMultisigFormPage = ({ name }: { name?: string }) => {
   const form = useForm<FormValues>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: { name: name || "" },
   });
   const {

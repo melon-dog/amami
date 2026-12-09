@@ -48,7 +48,7 @@ export const FakeAccount = ({ onClose }: { onClose: () => void }) => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<{ pkh: string; name: string; idp?: IDP }>({ mode: "onBlur" });
+  } = useForm<{ pkh: string; name: string; idp?: IDP }>({ mode: "onTouched" });
   const { handleAsyncAction, isLoading } = useAsyncActionHandler();
   const restoreLedger = useRestoreLedger();
   const restoreSocial = useRestoreSocial();

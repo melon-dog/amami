@@ -39,7 +39,7 @@ export const DerivationPath = ({
     setValue,
     formState: { isValid, errors },
   } = useForm({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: {
       derivationPathTemplate: defaultDerivationPathTemplate,
       derivationPath: getDefaultDerivationPath(0),

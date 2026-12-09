@@ -33,7 +33,7 @@ export const SignButton = ({
   text?: string; // TODO: after FillStep migration change to the header value from SignPage
   network?: Network;
 }) => {
-  const form = useForm<{ password: string }>({ mode: "onBlur", defaultValues: { password: "" } });
+  const form = useForm<{ password: string }>({ mode: "onTouched", defaultValues: { password: "" } });
   const {
     handleSubmit,
     formState: { errors, isValid: isPasswordValid },

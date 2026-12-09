@@ -37,7 +37,7 @@ export const CSVFileUploadForm = () => {
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
 
   const form = useForm<FormFields>({
-    mode: "onBlur",
+    mode: "onTouched",
   });
   const {
     handleSubmit,

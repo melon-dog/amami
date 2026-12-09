@@ -42,7 +42,7 @@ export const FormPage = (props: FormPagePropsWithSender<FormValues> & { nft: NFT
   } = useHandleOnSubmitFormActions([openSignPage, addToBatch]);
 
   const form = useForm<FormValues>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: { quantity: 1, ...formDefaultValues(props) },
   });
   const {

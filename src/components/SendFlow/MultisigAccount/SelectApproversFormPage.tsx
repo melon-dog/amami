@@ -38,7 +38,7 @@ export const SelectApproversFormPage = (
 ) => {
   const { goBack, sender, ...formValues } = props;
   const form = useForm<FormValues>({
-    mode: "onBlur",
+    mode: "onTouched",
     defaultValues: {
       sender: sender.address.pkh,
       signers: [{ val: "" }],
