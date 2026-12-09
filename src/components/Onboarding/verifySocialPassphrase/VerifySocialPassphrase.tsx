@@ -72,7 +72,7 @@ export const VerifySocialPassphrase = ({
   return (
     <ModalContentWrapper
       icon={<DoubleCheckmarkIcon />}
-      subtitle="Type your social passphrase again to confirm that you have saved it. It is required to recover your social accounts."
+      subtitle="Type your social passphrase again to confirm that you have saved it."
       title="Verify Social Passphrase"
     >
       <FormProvider {...form}>
