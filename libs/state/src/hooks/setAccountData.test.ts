@@ -296,6 +296,42 @@ describe.each(["ed25519", "secp256k1", "p256"] as const)(
           expect(vi.mocked(decrypt)).toHaveBeenCalledWith(MOCK_ENCRYPTED, PASSWORD);
         });
 
+        it("keeps the social provider metadata for derived accounts", async () => {
+          const existingAccount = {
+            ...(await mnemonicAccount(0, LABEL_BASE, curve)),
+            socialProvider: "google" as const,
+            socialId: "google-user-id",
+          };
+
+          store.dispatch(
+            accountsActions.addMnemonicAccounts({
+              seedFingerprint: MOCK_FINGERPRINT,
+              accounts: [existingAccount],
+              encryptedMnemonic: MOCK_ENCRYPTED,
+            })
+          );
+
+          const {
+            result: { current: deriveMnemonicAccount },
+          } = renderHook(() => useDeriveMnemonicAccount(), { store });
+          await act(() =>
+            deriveMnemonicAccount({
+              fingerPrint: MOCK_FINGERPRINT,
+              password: PASSWORD,
+              label: LABEL_BASE,
+            })
+          );
+
+          const [primary, derived] = store.getState().accounts.items;
+          expect(primary).toEqual(existingAccount);
+          expect(derived).toMatchObject({
+            type: "mnemonic",
+            seedFingerPrint: MOCK_FINGERPRINT,
+            socialProvider: "google",
+            socialId: "google-user-id",
+          });
+        });
+
         it("assigns unique label to derived account", async () => {
           const otherAccounts = [
             mockSocialAccount(0, LABEL_BASE),

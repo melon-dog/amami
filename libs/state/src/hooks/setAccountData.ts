@@ -147,6 +147,9 @@ export const useDeriveMnemonicAccount = () => {
     const { pk, pkh } = await derivePublicKeyPair(seedphrase, nextDerivationPath, nextCurve);
 
     const uniqueLabel = getNextAvailableAccountLabels(label, 1)[0];
+    const socialAccount = existingGroupAccounts.find(
+      account => account.socialProvider && account.socialId
+    );
     const account: MnemonicAccount = {
       type: "mnemonic",
       curve: nextCurve,
@@ -157,6 +160,9 @@ export const useDeriveMnemonicAccount = () => {
       derivationPathTemplate,
       label: uniqueLabel,
       isVerified: true,
+      ...(socialAccount
+        ? { socialProvider: socialAccount.socialProvider, socialId: socialAccount.socialId }
+        : {}),
     };
 
     dispatch(accountsActions.addAccount(account));
