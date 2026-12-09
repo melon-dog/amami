@@ -3,9 +3,7 @@ import {
   type LedgerAccount,
   type MnemonicAccount,
   type SecretKeyAccount,
-  type SocialAccount,
 } from "@amami/core";
-import * as Auth from "@amami/social-auth";
 import { useAsyncActionHandler, useGetSecretKey, useSelectedNetwork } from "@amami/state";
 import { type Network, makeToolkit } from "@amami/tezos";
 import { Button, Field } from "@amami/components";
@@ -65,14 +63,6 @@ export const SignButton = ({
       return onSubmit(await makeToolkit({ type: "secret_key", secretKey, network }));
     });
 
-  const onSocialSign = async () =>
-    handleAsyncAction(async () => {
-      Auth.assertSocialLoginEnabled();
-
-      const { secretKey } = await Auth.forIDP((signer as SocialAccount).idp).getCredentials();
-      return onSubmit(await makeToolkit({ type: "social", secretKey, network }));
-    });
-
   const onLedgerSign = async () =>
     handleAsyncAction(
       async () => {
@@ -123,15 +113,12 @@ export const SignButton = ({
 
     case "social":
       return (
-        <Button
-          className="inline-full"
-          disabled={isDisabled}
-          loading={isLoading}
-          onClick={onSocialSign}
-          size="lg"
-        >
-          {text || "Sign with social"}
-        </Button>
+        <div className="inline-full">
+          <p className="mbs-2 text-center text-sm text-orange">
+            Social wallets created by older versions of Amami are not supported anymore. Restore
+            this account with its seed phrase or a backup file.
+          </p>
+        </div>
       );
 
     case "ledger":

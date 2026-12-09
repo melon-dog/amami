@@ -35,9 +35,10 @@ export const SocialLoginWarningModal = () => {
         <Dialog.Body className="mbs-6">
           <div className="flex flex-col items-center gap-4 text-center">
             <p className="text-base text-gray-400">
-              Wallets created with social accounts depend on those accounts to function. Losing
-              access to this social account will result in loosing the wallet. Enable two-factor
-              authentication to protect your social accounts.
+              Social wallets created by older versions of Amami are no longer supported. If you
+              still have one, restore it from its seed phrase or a backup file; it can no longer
+              sign transactions through this App. Google social wallets created now use the new
+              social passphrase flow.
             </p>
             <Checkbox.Root
               className="mbs-4 text-gray-400"

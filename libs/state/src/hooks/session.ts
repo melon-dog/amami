@@ -1,16 +1,12 @@
-import { type ImplicitAccount, type SocialAccount, withTimeout } from "@amami/core";
+import { type ImplicitAccount } from "@amami/core";
 import { type EncryptedData, decrypt } from "@amami/crypto";
-import { type IDP, assertSocialLoginEnabled, forIDP } from "@amami/social-auth";
-import { type RawPkh, getPublicKeyPairFromSk } from "@amami/tezos";
-import { CustomError } from "@amami/utils";
+import { type RawPkh } from "@amami/tezos";
 
-import { type AccountsBackup } from "./backup";
 import { useAppSelector } from "./useAppSelector";
 import { useAsyncActionHandler } from "./useAsyncActionHandler";
 import { type AccountsState } from "../slices/accounts";
 
 const SESSION_TIMEOUT = 30 * 60 * 1000; // 30 minutes from login
-const LOGIN_TIMEOUT = 1000 * 60; // 1 minute;
 
 export const useHandleSession = () => {
   const isOnboarded = () => !!localStorage.getItem("user_requirements_nonce");
@@ -66,61 +62,13 @@ const useLoginWithPassword = (
   return { isLoading, login };
 };
 
-const useLoginWithSocial = (
-  defaultAccount: ImplicitAccount | null,
-  setupPersistence: (key: string) => void
-) => {
-  const { isLoading, handleAsyncAction } = useAsyncActionHandler();
-
-  const login = (idp: IDP) =>
-    handleAsyncAction(
-      async () => {
-        assertSocialLoginEnabled();
-
-        const { secretKey } = await withTimeout(() => forIDP(idp).getCredentials(), LOGIN_TIMEOUT);
-        const publicKey = await getPublicKeyPairFromSk(secretKey);
-
-        if (publicKey.pkh !== defaultAccount?.address.pkh) {
-          throw new CustomError(
-            "The selected social account doesn't match your default wallet account which was used in this backup. Please make sure you're using the same account."
-          );
-        }
-
-        setupPersistence(secretKey);
-      },
-      { title: "Social login failed" }
-    );
-
-  return { isLoading, login };
-};
-
-type LoginFn<T> = T extends SocialAccount
-  ? () => Promise<void>
-  : (accounts: AccountsBackup, data: { password: string }) => Promise<void>;
-
 export const useLoginToWallet = (
   defaultAccount: ImplicitAccount | null,
   setupPersistence: (key: string) => void
 ) => {
-  const { isLoading: isLoadingWithPassword, login: loginWithPassword } = useLoginWithPassword(
-    defaultAccount,
-    setupPersistence
-  );
-  const { isLoading: isLoadingWithSocial, login: loginWithSocial } = useLoginWithSocial(
-    defaultAccount,
-    setupPersistence
-  );
+  const { isLoading, login } = useLoginWithPassword(defaultAccount, setupPersistence);
 
-  const isSocialAccount = defaultAccount?.type === "social";
-
-  return {
-    isLoading: isSocialAccount ? isLoadingWithSocial : isLoadingWithPassword,
-    handleLogin: () =>
-      isSocialAccount ? () => loginWithSocial(defaultAccount.idp) : loginWithPassword,
-  } as {
-    isLoading: boolean;
-    handleLogin<T extends ImplicitAccount>(): LoginFn<T>;
-  };
+  return { isLoading, handleLogin: () => login };
 };
 
 export const clearStorage = () => {

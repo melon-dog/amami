@@ -1,10 +1,8 @@
 import { FormLabel } from "../FormLabel";
 /* istanbul ignore file */
-import { type IDP, isSocialLoginEnabled } from "@amami/social-auth";
 import {
   useAsyncActionHandler,
   useRestoreLedger,
-  useRestoreSocial,
   useSelectedNetwork,
 } from "@amami/state";
 import {
@@ -48,35 +46,25 @@ export const FakeAccount = ({ onClose }: { onClose: () => void }) => {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<{ pkh: string; name: string; idp?: IDP }>({ mode: "onTouched" });
+  } = useForm<{ pkh: string; name: string }>({ mode: "onTouched" });
   const { handleAsyncAction, isLoading } = useAsyncActionHandler();
   const restoreLedger = useRestoreLedger();
-  const restoreSocial = useRestoreSocial();
   const network = useSelectedNetwork();
 
-  const onSubmit = ({ pkh, name, idp }: { pkh: string; name: string; idp?: IDP }) =>
+  const onSubmit = ({ pkh, name }: { pkh: string; name: string }) =>
     handleAsyncAction(async () => {
       const address = parseImplicitPkh(pkh);
-      if (idp && idp.length > 0) {
-        if (!["google", "facebook", "twitter", "reddit", "email"].includes(idp)) {
-          throw new CustomError("Invalid IDP");
-        }
-      }
       const pk = await getPublicKey(pkh, network);
 
-      if (idp) {
-        restoreSocial(pk, pkh, name, idp);
-      } else {
-        restoreLedger({
-          type: "ledger",
-          derivationPathTemplate: defaultDerivationPathTemplate,
-          derivationPath: makeDerivationPath(defaultDerivationPathTemplate, 0),
-          pk,
-          address,
-          label: name,
-          curve: "ed25519",
-        });
-      }
+      restoreLedger({
+        type: "ledger",
+        derivationPathTemplate: defaultDerivationPathTemplate,
+        derivationPath: makeDerivationPath(defaultDerivationPathTemplate, 0),
+        pk,
+        address,
+        label: name,
+        curve: "ed25519",
+      });
       onClose();
     });
   return (
@@ -98,12 +86,6 @@ export const FakeAccount = ({ onClose }: { onClose: () => void }) => {
             placeholder="Please enter the account name"
           />
         </Field.Root>
-        {isSocialLoginEnabled() && (
-          <Field.Root className="mbs-3" invalid={!!errors.idp}>
-            <FormLabel>IDP (For a social account)</FormLabel>
-            <Input {...register("idp")} autoComplete="off" placeholder="Please enter the IDP" />
-          </Field.Root>
-        )}
         <Button className="mbs-3 inline-full" loading={isLoading} size="lg" type="submit">
           Add account
         </Button>

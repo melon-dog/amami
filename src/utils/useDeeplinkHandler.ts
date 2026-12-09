@@ -1,4 +1,3 @@
-import { parseTorusRedirectParams } from "@amami/social-auth";
 import { InvalidPairingRequestError, useAddPeer } from "@amami/state";
 import { useEffect, useEffectEvent } from "react";
 
@@ -37,14 +36,7 @@ export const useDeeplinkHandler = () => {
     // on Windows we have /// instead of // like on other platforms
     const url = _url.replace(":///", "://");
 
-    if (url.startsWith("amami://auth/")) {
-      // Deeplink handler for GoogleAuth
-      const params = parseTorusRedirectParams(url);
-      // we simulate the default toruslabs/CustomAuth flow
-      // that's how it works https://github.com/torusresearch/CustomAuth/blob/master/serviceworker/redirect.html
-      // so the deeplink is just a bridge between Google's redirect and the CustomAuth code
-      window.postMessage(params);
-    } else if (url.startsWith("amami://?type=tzip10&data=")) {
+    if (url.startsWith("amami://?type=tzip10&data=")) {
       // Deeplink handler for beacon
       const params: URLSearchParams = new URL(url).searchParams;
       const payload = params.get("data");

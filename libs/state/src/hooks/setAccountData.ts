@@ -6,11 +6,9 @@ import {
   type SocialAccount,
 } from "@amami/core";
 import { decrypt, encrypt } from "@amami/crypto";
-import { type IDP } from "@amami/social-auth";
 import { derivePublicKeyPair, getDerivationPathNextIndex, makeDerivationPath } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { type Curves } from "@taquito/signer";
-import { useCallback } from "react";
 import { useDispatch } from "react-redux";
 
 import {
@@ -184,24 +182,6 @@ export const useRestoreLedger = () => {
   const dispatch = useAppDispatch();
 
   return (account: LedgerAccount) => dispatch(addAccount(account));
-};
-
-export const useRestoreSocial = () => {
-  const dispatch = useAppDispatch();
-
-  return useCallback(
-    (pk: string, pkh: string, label: string, idp: IDP) => {
-      const account: SocialAccount = {
-        type: "social",
-        pk: pk,
-        address: { type: "implicit", pkh },
-        idp,
-        label,
-      };
-      dispatch(addAccount(account));
-    },
-    [dispatch]
-  );
 };
 
 /**
