@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 14;
+export const VERSION = 15;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -104,6 +104,7 @@ export const mainStoreMigrations = {
   12: identity,
   13: identity,
   14: identity,
+  15: identity,
 } as any;
 
 export const accountsMigrations = {
@@ -152,4 +153,28 @@ export const accountsMigrations = {
       draft.hiddenAccounts = draft.hiddenAccounts ?? [];
     }),
   14: identity,
+  15: (state: any) =>
+    produce(state, (draft: any) => {
+      const socialMetadata = new Map<string, { socialProvider: string; socialId: string }>();
+
+      draft.items.forEach((account: any) => {
+        if (account.type === "mnemonic" && account.socialProvider && account.socialId) {
+          socialMetadata.set(account.seedFingerPrint, {
+            socialProvider: account.socialProvider,
+            socialId: account.socialId,
+          });
+        }
+      });
+
+      draft.items.forEach((account: any) => {
+        if (account.type !== "mnemonic" || account.socialProvider) {
+          return;
+        }
+        const metadata = socialMetadata.get(account.seedFingerPrint);
+        if (metadata) {
+          account.socialProvider = metadata.socialProvider;
+          account.socialId = metadata.socialId;
+        }
+      });
+    }),
 } as any;

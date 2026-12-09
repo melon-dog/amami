@@ -279,6 +279,24 @@ describe("migrations", () => {
     expect(accountsMigrations[13]({ items: [] })).toEqual({ items: [], hiddenAccounts: [] });
   });
 
+  test("15 copies social metadata to derived accounts in the same group", () => {
+    const primary = mockMnemonicAccount(0, {
+      seedFingerPrint: "social-fp",
+      socialProvider: "google",
+      socialId: "google-user-id",
+    });
+    const derived = mockMnemonicAccount(1, { seedFingerPrint: "social-fp" });
+    const unrelated = mockMnemonicAccount(2, { seedFingerPrint: "normal-fp" });
+
+    expect(accountsMigrations[15]({ items: [primary, derived, unrelated] })).toEqual({
+      items: [
+        primary,
+        { ...derived, socialProvider: "google", socialId: "google-user-id" },
+        unrelated,
+      ],
+    });
+  });
+
   test("8", () => {
     expect(
       accountsMigrations[8]({
