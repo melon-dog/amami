@@ -114,8 +114,8 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
                       key={index}
                     >
                       <h2 className="
-                        me-1.5 shrink-0 pbs-1.5 text-end text-sm font-semibold
-                        text-gray-400 inline-4.75
+                        me-1.5 shrink-0 pbs-1 text-end text-sm font-semibold font-mono
+                        text-gray-400 inline-4.75 
                       ">
                         {index + 1}
                       </h2>
