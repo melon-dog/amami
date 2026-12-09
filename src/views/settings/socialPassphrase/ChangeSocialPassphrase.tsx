@@ -12,8 +12,11 @@ import { validateSocialPassphrase } from "../../../utils/validateSocialPassphras
 import { FormErrorMessage } from "../../../components/FormErrorMessage";
 import { PasswordInput } from "../../../components/PasswordInput";
 
-const WARNING =
-  "Changing the social passphrase derives new wallets for every social account. The current social accounts will be removed and their addresses will change; funds on the old addresses will not be moved. You can recover those funds only with the old seed phrase, the previous social passphrase by signing in with the same Google/X account, an Amami backup plus its master password, or by moving the funds before continuing. The seed phrase is the only backup that does not depend on Google/X. Download a backup and write down the seeds before continuing.";
+const WARNING_PARAGRAPHS = [
+  "Changing the social passphrase derives new wallets for every social account. The current social accounts will be removed and their addresses will change.",
+  "Funds on the old addresses will not be moved. You can recover them only with the old seed phrase, the previous social passphrase by signing in with the same Google/X account, an Amami backup plus its master password, or by moving the funds before continuing.",
+  "The seed phrase is the only backup that does not depend on Google/X. Download a backup and write down the seeds before continuing.",
+];
 
 export const ChangeSocialPassphrase = () => {
   const { onClose } = useDynamicModalContext();
@@ -55,7 +58,11 @@ export const ChangeSocialPassphrase = () => {
               <h2 className="font-semibold">Change Social Passphrase</h2>
             </Dialog.Header>
             <Dialog.Body>
-              <p className="mbe-4 text-sm text-orange">{WARNING}</p>
+              <div className="mbe-4 flex flex-col gap-2 text-sm text-orange">
+                {WARNING_PARAGRAPHS.map(paragraph => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </div>
 
               <Field.Root invalid={!!errors.password}>
                 <PasswordInput
