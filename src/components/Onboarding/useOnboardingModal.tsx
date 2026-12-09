@@ -29,8 +29,10 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
   });
   const { currentStep, goToStep } = history;
   const validatedMasterPassword = useRef<string | undefined>(undefined);
+  const sessionId = useRef(0);
 
   const closeModal = () => {
+    sessionId.current += 1;
     validatedMasterPassword.current = undefined;
     history.reset();
     if (onModalClose) {
@@ -39,32 +41,45 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
     onClose();
   };
 
+  const openModal = () => {
+    sessionId.current += 1;
+    history.reset();
+    onOpen();
+  };
+
   const onMasterPasswordValidated = (password: string) => {
     validatedMasterPassword.current = password;
   };
 
   const getStepPage = () => {
+    const currentSessionId = sessionId.current;
+    const safeGoToStep = (step: OnboardingStep) => {
+      if (sessionId.current === currentSessionId) {
+        goToStep(step);
+      }
+    };
+
     switch (currentStep.type) {
       case "eula":
-        return <Eula goToStep={goToStep} />;
+        return <Eula goToStep={safeGoToStep} />;
       case "connectOrCreate":
-        return <ConnectOrCreate goToStep={goToStep} />;
+        return <ConnectOrCreate goToStep={safeGoToStep} />;
       case "connectOptions":
-        return <ConnectOptions goToStep={goToStep} />;
+        return <ConnectOptions goToStep={safeGoToStep} />;
       case "notice":
-        return <Notice goToStep={goToStep} />;
+        return <Notice goToStep={safeGoToStep} />;
       case "restoreMnemonic":
-        return <RestoreMnemonic goToStep={goToStep} />;
+        return <RestoreMnemonic goToStep={safeGoToStep} />;
       case "restoreBackup":
         return <RestoreBackupFile />;
       case "showSeedphrase":
-        return <ShowSeedphrase goToStep={goToStep} {...currentStep} />;
+        return <ShowSeedphrase goToStep={safeGoToStep} {...currentStep} />;
       case "verifySeedphrase":
-        return <VerifySeedphrase goToStep={goToStep} {...currentStep} />;
+        return <VerifySeedphrase goToStep={safeGoToStep} {...currentStep} />;
       case "verifySocialPassphrase":
         return (
           <VerifySocialPassphrase
-            goToStep={goToStep}
+            goToStep={safeGoToStep}
             onClose={closeModal}
             validatedMasterPassword={validatedMasterPassword.current}
             {...currentStep}
@@ -73,15 +88,15 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       case "socialPassphrase":
         return (
           <SocialPassphrase
-            goToStep={goToStep}
+            goToStep={safeGoToStep}
             onMasterPasswordValidated={onMasterPasswordValidated}
             {...currentStep}
           />
         );
       case "nameAccount":
-        return <NameAccount goToStep={goToStep} {...currentStep} />;
+        return <NameAccount goToStep={safeGoToStep} {...currentStep} />;
       case "derivationPath":
-        return <DerivationPath goToStep={goToStep} {...currentStep} />;
+        return <DerivationPath goToStep={safeGoToStep} {...currentStep} />;
       case "restoreLedger":
         return <RestoreLedger closeModal={closeModal} {...currentStep} />;
       case "masterPassword":
@@ -89,7 +104,7 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       case "fakeAccount":
         return <FakeAccount onClose={onClose} />;
       case "restoreSecretKey":
-        return <RestoreSecretKey goToStep={goToStep} />;
+        return <RestoreSecretKey goToStep={safeGoToStep} />;
     }
   };
 
@@ -118,6 +133,6 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       </Dialog.Root>
     ),
 
-    onOpen,
+    onOpen: openModal,
   };
 };
