@@ -72,6 +72,7 @@ describe("NFTDrawerCard", () => {
       const badge = screen.getByTestId("nft-owned-count");
       expect(badge).toHaveTextContent("x123");
       expect(badge.parentElement).toHaveClass("relative");
+      expect(screen.getByTestId("nft-image").parentElement).toBe(badge.parentElement);
     });
   });
 

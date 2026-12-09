@@ -5,6 +5,7 @@ import { Card, Image, cn } from "@amami/components";
 import { memo } from "react";
 
 import { AddressPill } from "../../components/AddressPill/AddressPill";
+import { NFTOwnedCountBadge } from "../../components/NFTOwnedCountBadge";
 
 export const NFTCard = memo(function NFTCard({
   nft,
@@ -43,29 +44,23 @@ export const NFTCard = memo(function NFTCard({
         <div className="
           @container-size flex flex-1 items-center justify-center min-block-0
         ">
-          <Image
-            alt={name ?? ""}
-            className="
-              aspect-square rounded-sm object-cover block-[min(100cqw,100cqh)]
-              inline-[min(100cqw,100cqh)]
-            "
-            data-testid="nft-image"
-            fallbackSrc={fallbackUrl}
-            src={url}
-          />
+          <div className="relative">
+            <Image
+              alt={name ?? ""}
+              className="
+                aspect-square rounded-sm object-cover block-[min(100cqw,100cqh)]
+                inline-[min(100cqw,100cqh)]
+              "
+              data-testid="nft-image"
+              fallbackSrc={fallbackUrl}
+              src={url}
+            />
+            <NFTOwnedCountBadge
+              balance={nft.balance}
+              className="inset-s-2.5 inset-be-3 pbs-px text-[14px] block-6"
+            />
+          </div>
         </div>
-        {/* TODO: make a separate component to be shared between this and the drawer NFT card */}
-        {Number(nft.balance) > 1 && (
-          <p
-            className="
-              absolute z-3 ms-2.5 -mbs-9 inline rounded-lg
-              bg-[rgba(33,33,33,0.75)] px-2 pbs-px text-[14px] block-6
-            "
-            data-testid="nft-owned-count"
-          >
-            {"x" + nft.balance}
-          </p>
-        )}
         <div className="overflow-hidden" data-testid="nft-card-name">
           <h2 className="mbs-3.75 mbe-2 truncate text-sm font-semibold">
             {name}

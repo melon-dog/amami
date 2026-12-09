@@ -7,6 +7,7 @@ import { AttributesAccordionItem } from "./drawer/AttributesAccordionItem";
 import { PropertiesAccordionItem } from "./drawer/PropertiesAccordionItem";
 import { TagsSection } from "./drawer/TagsSection";
 import { JsValueWrap } from "../../components/AccountDrawer/JsValueWrap";
+import { NFTOwnedCountBadge } from "../../components/NFTOwnedCountBadge";
 import { FormPage as SendNFTForm } from "../../components/SendFlow/NFT/FormPage";
 
 export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
@@ -73,18 +74,11 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
                 />
               </>
             )}
+            <NFTOwnedCountBadge
+              balance={nft.balance}
+              className="inset-s-4 inset-be-3.5 block-6"
+            />
           </div>
-          {Number(nft.balance) > 1 && (
-            <p
-              className="
-                absolute z-3 ms-4 -mbs-9.5 inline rounded-lg
-                bg-[rgba(33,33,33,0.75)] px-2 block-6
-              "
-              data-testid="nft-owned-count"
-            >
-              {"x" + nft.balance}
-            </p>
-          )}
         </Card.Body>
       </Card.Root>
 

@@ -7,6 +7,7 @@ import { Link } from "react-router";
 
 import { ViewAllLink } from "./ViewAllLink";
 import { NoNFTs } from "../../NoItems";
+import { NFTOwnedCountBadge } from "../../NFTOwnedCountBadge";
 
 const MAX_NFTS_SIZE = 18;
 
@@ -54,27 +55,21 @@ export const NFTsGrid: FC<{ owner: RawPkh; nfts: NFTBalance[] } & ComponentProps
               ">
                 <Card.Body className="relative overflow-hidden rounded-md p-2">
                   {/* Same image treatment as {@link NFTCard} in the gallery */}
-                  <Image
-                    alt={nft.metadata.name ?? ""}
-                    className="
-                      aspect-square rounded-sm object-cover inline-full
-                    "
-                    data-testid="nft-image"
-                    fallbackSrc={fallbackUrl}
-                    src={url}
-                  />
-                  {/* TODO: make a separate component to be shared between this and the drawer NFT card */}
-                  {Number(nft.balance) > 1 && (
-                    <p
+                  <div className="relative">
+                    <Image
+                      alt={nft.metadata.name ?? ""}
                       className="
-                        absolute z-3 ms-1 -mbs-6 inline rounded-lg
-                        bg-[rgba(33,33,33,0.75)] px-2 text-xs block-5
+                        aspect-square rounded-sm object-cover inline-full
                       "
-                      data-testid="nft-owned-count"
-                    >
-                      {"x" + nft.balance}
-                    </p>
-                  )}
+                      data-testid="nft-image"
+                      fallbackSrc={fallbackUrl}
+                      src={url}
+                    />
+                    <NFTOwnedCountBadge
+                      balance={nft.balance}
+                      className="inset-s-1 inset-be-1 text-xs block-5"
+                    />
+                  </div>
                 </Card.Body>
               </Card.Root>
             </Link>
