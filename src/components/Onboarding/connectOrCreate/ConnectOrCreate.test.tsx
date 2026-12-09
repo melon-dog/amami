@@ -42,9 +42,12 @@ describe("<ConnectOrCreate />", () => {
     expect(goToStepMock).toHaveBeenCalledWith({ type: "socialPassphrase", provider: "google" });
   });
 
-  test("does not offer disabled providers yet", () => {
+  test("offers X social login", async () => {
+    const user = userEvent.setup();
     render(fixture());
 
-    expect(screen.queryByTestId("login-button-x")).not.toBeInTheDocument();
+    await act(() => user.click(screen.getByTestId("login-button-twitter")));
+
+    expect(goToStepMock).toHaveBeenCalledWith({ type: "socialPassphrase", provider: "twitter" });
   });
 });

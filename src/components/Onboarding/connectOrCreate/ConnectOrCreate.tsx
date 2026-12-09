@@ -2,11 +2,12 @@ import { type SocialProviderId, enabledSocialProviders } from "@amami/social-aut
 import { IconButton } from "@amami/components";
 import { type ReactNode } from "react";
 
-import { GoogleIcon } from "../../../assets/icons";
+import { GoogleIcon, TwitterIcon } from "../../../assets/icons";
 import { type OnboardingStep } from "../OnboardingStep";
 
 const SOCIAL_ICONS: Partial<Record<SocialProviderId, ReactNode>> = {
   google: <GoogleIcon />,
+  twitter: <TwitterIcon fill="currentColor" />,
 };
 
 export const SocialProviderButton = ({

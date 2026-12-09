@@ -50,6 +50,7 @@ export const PrivacyView = () => (
           "WalletConnect/Reown relay and Beacon network when you connect a dApp. The dApp and the relay receive your wallet address and session data.",
           "GitHub Releases for update checks and downloads. GitHub receives your IP address and update metadata.",
           "Google OAuth (accounts.google.com and oauth2.googleapis.com) when you choose to create or recover a social wallet. The sign-in happens in your system browser and Google receives your IP address, the App's OAuth client ID, and your Google account identity. The App stores only the Google account identifier and label locally; it does not send them to us.",
+          "X OAuth (x.com and api.x.com) when you choose to create or recover a social wallet with X. The sign-in happens in your system browser, X receives your IP address and the App's OAuth client ID, and the App stores only your numeric X account identifier and public profile label locally.",
           "Ledger devices over local USB. This communication stays on your device and does not use the network.",
         ]}
       />
@@ -66,8 +67,8 @@ export const PrivacyView = () => (
         Social wallets are created deterministically from the social account identifier and a
         social passphrase that you choose. The passphrase is stored encrypted with your master
         password on your device, is never sent to the identity provider or to us, and is required
-        to recover the social wallet. The Google sign-in flow runs in your system browser; the App
-        does not receive your Google password.
+        to recover the social wallet. Google and X sign-in flows run in your system browser; the
+        App does not receive your provider password or, for X, your email.
       </p>
     </LegalSection>
 

@@ -92,7 +92,7 @@ describe("social passphrase hooks", () => {
 
     expect(result.current("google", account.socialId)).toBe(true);
     expect(result.current("google", "another-id")).toBe(false);
-    expect(result.current("x", account.socialId)).toBe(false);
+    expect(result.current("twitter", account.socialId)).toBe(false);
   });
 
   it("creates a mnemonic account with the social identity and stores its seed", async () => {

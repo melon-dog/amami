@@ -8,10 +8,10 @@ export type IDP = "google" | "email" | "reddit" | "facebook" | "twitter" | "appl
 /**
  * Providers supported by the social onboarding.
  *
- * X is wired into the provider config from the start, but remains disabled
- * until its OAuth client and callback are configured.
+ * Internal ids use `twitter` because `x` is too generic; the user-facing label
+ * is still "X".
  */
-export type SocialProviderId = "google" | "x";
+export type SocialProviderId = "google" | "twitter";
 
 /**
  * The stable identity returned by a social provider.

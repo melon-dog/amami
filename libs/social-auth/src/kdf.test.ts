@@ -41,7 +41,7 @@ describe("deriveSocialMnemonic", () => {
       passphrase: PASSPHRASE,
     });
     const x = await deriveSocialMnemonic({
-      provider: "x",
+      provider: "twitter",
       userId: "12345",
       passphrase: PASSPHRASE,
     });
