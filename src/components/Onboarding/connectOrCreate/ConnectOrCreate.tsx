@@ -1,7 +1,9 @@
-import { type SocialProviderId, enabledSocialProviders } from "@amami/social-auth";
+import { type SocialProviderId, enabledSocialProviders, socialProviderLabel } from "@amami/social-auth";
 import { IconButton } from "@amami/components";
-import { type ReactNode } from "react";
+import { useSocialAccounts } from "@amami/state";
+import { type ReactNode, useCallback } from "react";
 
+import { useToast } from "../../../hooks/useToast";
 import { GoogleIcon, TwitterIcon } from "../../../assets/icons";
 import { type OnboardingStep } from "../OnboardingStep";
 
@@ -39,6 +41,24 @@ export const ConnectOrCreate = ({
   goToStep: (step: OnboardingStep) => void;
 }) => {
   const providers = enabledSocialProviders();
+  const socialAccounts = useSocialAccounts();
+  const toast = useToast();
+
+  const onSocialLogin = useCallback(
+    (provider: SocialProviderId) => {
+      if (socialAccounts.some(account => account.socialProvider === provider)) {
+        toast({
+          description: `You have already authenticated with ${socialProviderLabel(provider)}.`,
+          status: "error",
+          title: "Already authenticated",
+        });
+        return;
+      }
+
+      goToStep({ type: "socialPassphrase", provider });
+    },
+    [socialAccounts, toast, goToStep]
+  );
 
   return (
     <div className="flex flex-col gap-4 inline-full">
@@ -73,7 +93,7 @@ export const ConnectOrCreate = ({
                 <SocialProviderButton
                   key={provider.id}
                   label={provider.label}
-                  onClick={() => goToStep({ type: "socialPassphrase", provider: provider.id })}
+                  onClick={() => onSocialLogin(provider.id)}
                   provider={provider.id}
                 />
               ))}

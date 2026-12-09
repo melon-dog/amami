@@ -1,4 +1,9 @@
-import { type SocialProviderId, deriveSocialMnemonic, socialIdentityLabel } from "@amami/social-auth";
+import {
+  type SocialProviderId,
+  deriveSocialMnemonic,
+  socialIdentityLabel,
+  socialProviderLabel,
+} from "@amami/social-auth";
 import { useAsyncActionHandler, useSocialAccountExists } from "@amami/state";
 import { CustomError } from "@amami/utils";
 import { useCallback } from "react";
@@ -20,7 +25,7 @@ export const useSocialOnboarding = (
 
           if (socialAccountExists(identity.provider, identity.userId)) {
             throw new CustomError(
-              "This social account is already linked to a wallet in Amami. Log in to that wallet instead."
+              `You have already authenticated with ${socialProviderLabel(identity.provider)}.`
             );
           }
 
