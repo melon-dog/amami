@@ -7,6 +7,9 @@ const { autoUpdater } = require("electron-updater");
 const { Level } = require("level");
 const log = require("electron-log");
 const fs = require("fs");
+const http = require("http");
+const crypto = require("crypto");
+const socialProviders = require("./social-providers.json");
 
 const APP_PROTOCOL = "app";
 const APP_HOST = "assets";
@@ -49,6 +52,179 @@ ipcMain.handle("getBackupData", () => {
 
   return backupData;
 });
+
+const SOCIAL_OAUTH_TIMEOUT = 2 * 60 * 1000;
+
+const socialOauthResponse = (message, isError = false) => `<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Amami</title>
+    <style>
+      body { background: #0b0d12; color: #f3f4f6; font: 16px/1.5 system-ui, sans-serif;
+        display: grid; min-height: 100vh; margin: 0; place-items: center; text-align: center; }
+      p { max-width: 32rem; padding: 1rem; color: ${isError ? "#fca5a5" : "#d1d5db"}; }
+    </style>
+  </head>
+  <body><p>${message}</p></body>
+</html>`;
+
+const parseSocialUserInfo = (provider, userInfo) => {
+  if (provider.userInfoParser === "google") {
+    return {
+      userId: userInfo.sub,
+      name: userInfo.name,
+      email: userInfo.email,
+    };
+  }
+
+  if (provider.userInfoParser === "x") {
+    const data = userInfo.data || {};
+    return {
+      userId: data.id,
+      name: data.name,
+      username: data.username,
+    };
+  }
+
+  throw new Error(`Unsupported social provider parser: ${provider.userInfoParser}`);
+};
+
+const waitForSocialOauthCode = (server, redirectUri, expectedState) =>
+  new Promise((resolve, reject) => {
+    const expectedPath = new URL(redirectUri).pathname;
+    const timer = setTimeout(() => reject(new Error("Social login timed out")), SOCIAL_OAUTH_TIMEOUT);
+
+    server.on("request", (request, response) => {
+      const requestUrl = new URL(request.url, redirectUri);
+      if (requestUrl.pathname !== expectedPath) {
+        response.writeHead(404, { "Content-Type": "text/plain" });
+        response.end("Not found");
+        return;
+      }
+
+      const send = (status, message, isError = false) => {
+        response.writeHead(status, { "Content-Type": "text/html; charset=utf-8" });
+        response.end(socialOauthResponse(message, isError));
+      };
+
+      const fail = (message, statusMessage, isError = true) => {
+        clearTimeout(timer);
+        server.removeAllListeners("request");
+        send(isError ? 400 : 200, statusMessage, isError);
+        reject(new Error(message));
+      };
+
+      const error = requestUrl.searchParams.get("error");
+      if (error) {
+        fail(error, `Sign-in failed: ${error}. You can close this window.`);
+        return;
+      }
+
+      if (requestUrl.searchParams.get("state") !== expectedState) {
+        fail("Invalid OAuth state", "The sign-in response was invalid. Please try again.");
+        return;
+      }
+
+      const code = requestUrl.searchParams.get("code");
+      if (!code) {
+        fail("Missing OAuth code", "The sign-in response was missing a code. Please try again.");
+        return;
+      }
+
+      clearTimeout(timer);
+      server.removeAllListeners("request");
+      send(200, "Signed in. You can close this window now.");
+      resolve(code);
+    });
+  });
+
+async function socialSignIn(providerId) {
+  const provider = socialProviders[providerId];
+  if (!provider) {
+    throw new Error(`Unknown social provider: ${providerId}`);
+  }
+  if (!provider.enabled) {
+    throw new Error(`${provider.label} login is not enabled yet.`);
+  }
+  if (!provider.clientId || provider.clientId.startsWith("REPLACE_WITH_")) {
+    throw new Error(`${provider.label} OAuth client ID is not configured.`);
+  }
+
+  const verifier = crypto.randomBytes(48).toString("base64url");
+  const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
+  const state = crypto.randomBytes(24).toString("base64url");
+
+  const server = http.createServer();
+  await new Promise((resolve, reject) => {
+    server.once("error", reject);
+    server.listen(provider.redirectPort || 0, provider.redirectHost, resolve);
+  });
+
+  const port = server.address().port;
+  const redirectUri = `http://${provider.redirectHost}:${port}${provider.redirectPath}`;
+  const authorizeUrl = new URL(provider.authorizeUrl);
+  authorizeUrl.search = new URLSearchParams({
+    client_id: provider.clientId,
+    redirect_uri: redirectUri,
+    response_type: "code",
+    scope: provider.scopes.join(" "),
+    state,
+    code_challenge: challenge,
+    code_challenge_method: "S256",
+    ...(providerId === "google" ? { prompt: "select_account" } : {}),
+  }).toString();
+
+  try {
+    const codePromise = waitForSocialOauthCode(server, redirectUri, state);
+    await shell.openExternal(authorizeUrl.toString());
+    const code = await codePromise;
+
+    const tokenBody = new URLSearchParams({
+      client_id: provider.clientId,
+      code,
+      grant_type: "authorization_code",
+      redirect_uri: redirectUri,
+      code_verifier: verifier,
+    });
+    // Google's desktop client still requires its (non-confidential) client
+    // secret on the token exchange. Providers that do not use one omit it.
+    if (provider.clientSecret && !provider.clientSecret.startsWith("REPLACE_WITH_")) {
+      tokenBody.set("client_secret", provider.clientSecret);
+    }
+
+    const tokenResponse = await fetch(provider.tokenUrl, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: tokenBody,
+    });
+    const tokenData = await tokenResponse.json();
+    if (!tokenResponse.ok || !tokenData.access_token) {
+      log.error(`Social token exchange failed for ${providerId}`, tokenData);
+      throw new Error(`Could not complete ${provider.label} login.`);
+    }
+
+    const userInfoResponse = await fetch(provider.userInfoUrl, {
+      headers: { Authorization: `Bearer ${tokenData.access_token}` },
+    });
+    const userInfo = await userInfoResponse.json();
+    if (!userInfoResponse.ok) {
+      log.error(`Social user info failed for ${providerId}`, userInfo);
+      throw new Error(`Could not read the ${provider.label} account.`);
+    }
+
+    const identity = parseSocialUserInfo(provider, userInfo);
+    if (!identity.userId) {
+      throw new Error(`${provider.label} did not return a stable user ID.`);
+    }
+
+    return { provider: providerId, ...identity };
+  } finally {
+    server.close();
+  }
+}
+
+ipcMain.handle("social-sign-in", (_, providerId) => socialSignIn(providerId));
 
 async function createBackupFromPrevDB() {
   const dbPath = path.normalize(path.join(app.getPath("userData"), "Local Storage", "leveldb"));

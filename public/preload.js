@@ -22,4 +22,6 @@ contextBridge.exposeInMainWorld("electronAPI", {
   clipboardClear: () => ipcRenderer.send("clipboard-clear"),
 
   getBackupData: () => ipcRenderer.invoke("getBackupData"),
+
+  socialSignIn: provider => ipcRenderer.invoke("social-sign-in", provider),
 });
