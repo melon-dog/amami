@@ -1,21 +1,18 @@
-import { Accordion, Button, Card, Image, useDynamicModalActions } from "@amami/components";
-import { type NFTBalanceWithOwner, artifactUri, mimeType, tokenName } from "@amami/core";
+import { Accordion, Button, Card, useDynamicModalActions } from "@amami/components";
+import { type NFTBalanceWithOwner, tokenName } from "@amami/core";
 import { useGetOwnedAccount } from "@amami/state";
-import { getIPFSurl } from "@amami/tezos";
 
 import { AttributesAccordionItem } from "./drawer/AttributesAccordionItem";
 import { PropertiesAccordionItem } from "./drawer/PropertiesAccordionItem";
 import { TagsSection } from "./drawer/TagsSection";
+import { NFTDrawerMedia } from "./NFTDrawerMedia";
 import { JsValueWrap } from "../../components/AccountDrawer/JsValueWrap";
 import { NFTOwnedCountBadge } from "../../components/NFTOwnedCountBadge";
 import { FormPage as SendNFTForm } from "../../components/SendFlow/NFT/FormPage";
 
 export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
-  const url = getIPFSurl(artifactUri(nft));
-  const fallbackUrl = getIPFSurl(nft.displayUri);
   const getAccount = useGetOwnedAccount();
   const { openWith } = useDynamicModalActions();
-  const isVideo = mimeType(nft)?.startsWith("video/");
 
   const name = tokenName(nft);
 
@@ -28,57 +25,12 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
     <div>
       <Card.Root className="rounded-md! bg-gray-800 block-133.5 inline-133.5">
         <Card.Body className="relative p-6">
-          <div className="relative block-121.5 inline-121.5">
-            {isVideo ? (
-              <>
-                <div className="absolute z-1 block-121.5 inline-121.5">
-                  <video
-                    autoPlay
-                    className="object-contain block-full inline-full"
-                    loop
-                    muted
-                    playsInline
-                    src={url}
-                  />
-                </div>
-                <Image
-                  className="
-                    absolute inset-bs-0 z-0 object-contain blur-[20px]
-                    block-121.5 inline-121.5
-                  "
-
-                  // use the displayUri as the base for blurry effect
-                  alt={name}
-                  src={fallbackUrl}
-                />
-              </>
-            ) : (
-              <>
-                <Image
-                  className="
-                    absolute z-1 object-contain block-121.5 inline-121.5
-                  "
-                  alt={name}
-                  src={url}
-                />
-
-                <Image
-                  className="
-                    absolute inset-bs-0 z-0 object-contain blur-[20px]
-                    block-121.5 inline-121.5
-                  "
-                  alt={name}
-
-                  data-testid="nft-image"
-                  src={url}
-                />
-              </>
-            )}
+          <NFTDrawerMedia nft={nft}>
             <NFTOwnedCountBadge
               balance={nft.balance}
               className="inset-s-4 inset-be-3.5 block-6"
             />
-          </div>
+          </NFTDrawerMedia>
         </Card.Body>
       </Card.Root>
 

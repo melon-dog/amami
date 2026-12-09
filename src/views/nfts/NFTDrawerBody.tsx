@@ -1,4 +1,4 @@
-import { type NFTBalanceWithOwner } from "@amami/core";
+import { type NFTBalanceWithOwner, fullId } from "@amami/core";
 import { parsePkh } from "@amami/tezos";
 
 import { NFTDrawerCard } from "./NFTDrawerCard";
@@ -20,6 +20,6 @@ export const NFTDrawerBody = ({
       <AddressPill address={parsePkh(nft.owner)} />
       <CloseDrawerButton onClose={onCloseDrawer} />
     </div>
-    <NFTDrawerCard nft={nft} />
+    <NFTDrawerCard key={`${nft.owner}:${fullId(nft)}`} nft={nft} />
   </>
 );
