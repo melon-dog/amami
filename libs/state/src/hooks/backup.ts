@@ -33,20 +33,25 @@ export const restoreBackupFile = (backup: Backup) => {
   }
 };
 
-export const useDownloadBackupFile = () => () => {
-  const storage = {
-    "persist:accounts": localStorage.getItem("persist:accounts"),
-    "persist:root": localStorage.getItem("persist:root"),
-    user_requirements_nonce: localStorage.getItem("user_requirements_nonce"),
+export const useDownloadBackupFile =
+  (flush?: () => Promise<void>) => async () => {
+    // Redux-persist writes with throttling. Flush before reading localStorage so
+    // the backup always contains the latest accounts, including social ones.
+    await flush?.();
+
+    const storage = {
+      "persist:accounts": localStorage.getItem("persist:accounts"),
+      "persist:root": localStorage.getItem("persist:root"),
+      user_requirements_nonce: localStorage.getItem("user_requirements_nonce"),
+    };
+
+    const rawBackup = JSON.stringify(storage);
+
+    const link = document.createElement("a");
+
+    const currentDate = new Date().toISOString().slice(0, 10);
+    link.href = `data:text/json;charset=utf-8,${encodeURIComponent(rawBackup)}`;
+    link.download = `AmamiBackup_${currentDate}.json`;
+
+    link.click();
   };
-
-  const rawBackup = JSON.stringify(storage);
-
-  const link = document.createElement("a");
-
-  const currentDate = new Date().toISOString().slice(0, 10);
-  link.href = `data:text/json;charset=utf-8,${encodeURIComponent(rawBackup)}`;
-  link.download = `AmamiBackup_${currentDate}.json`;
-
-  link.click();
-};

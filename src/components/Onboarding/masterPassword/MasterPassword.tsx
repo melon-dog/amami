@@ -20,7 +20,7 @@ export const MasterPassword = ({
 }: {
   account?: MasterPasswordStep["account"];
   onClose?: () => void;
-  onVerify?: (password: string) => void;
+  onVerify?: (password: string) => void | Promise<void>;
 }) => {
   const restoreFromMnemonic = useRestoreFromMnemonic();
   const restoreFromSecretKey = useRestoreFromSecretKey();

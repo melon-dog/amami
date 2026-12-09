@@ -77,7 +77,7 @@ describe("useDownloadBackupFile", () => {
     addTestAccounts(store, mockAccounts);
   });
 
-  it("fetches an encrypted state backup", () => {
+  it("fetches an encrypted state backup", async () => {
     const linkMock: any = { click: vi.fn() };
 
     localStorage.setItem("persist:accounts", backup["persist:accounts"]);
@@ -92,7 +92,7 @@ describe("useDownloadBackupFile", () => {
 
     vi.spyOn(document, "createElement").mockReturnValueOnce(linkMock as any);
 
-    downloadBackupFile();
+    await act(() => downloadBackupFile());
 
     expect(linkMock.download).toEqual("AmamiBackup_2025-02-28.json");
     expect(linkMock.click).toHaveBeenCalledTimes(1);
@@ -102,5 +102,23 @@ describe("useDownloadBackupFile", () => {
     const data = JSON.parse(decodeURIComponent(href.replace("data:text/json;charset=utf-8,", "")));
 
     expect(data).toEqual(backup);
+  });
+
+  it("flushes persistence before reading the storage", async () => {
+    const flush = vi.fn().mockResolvedValue(undefined);
+    const linkMock: any = { click: vi.fn() };
+
+    const {
+      result: { current: downloadBackupFile },
+    } = renderHook(() => useDownloadBackupFile(flush), { store });
+
+    vi.spyOn(document, "createElement").mockReturnValueOnce(linkMock as any);
+
+    await act(() => downloadBackupFile());
+
+    expect(flush).toHaveBeenCalledTimes(1);
+    expect(flush.mock.invocationCallOrder[0]).toBeLessThan(
+      vi.mocked(localStorage.getItem).mock.invocationCallOrder[0]
+    );
   });
 });

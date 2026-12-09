@@ -1,11 +1,12 @@
 import { useDownloadBackupFile } from "@amami/state";
 import { Dialog, Portal, useDisclosure } from "@amami/components";
 
+import { persistor } from "./persistor";
 import { MasterPassword } from "../components/Onboarding/masterPassword/MasterPassword";
 
 export const useSaveBackup = () => {
   const { open, onClose, onOpen } = useDisclosure();
-  const downloadBackupFile = useDownloadBackupFile();
+  const downloadBackupFile = useDownloadBackupFile(() => persistor.flush());
 
   return {
     content: (
@@ -27,8 +28,8 @@ export const useSaveBackup = () => {
               </Dialog.Header>
               <MasterPassword
                 onClose={onClose}
-                onVerify={() => {
-                  downloadBackupFile();
+                onVerify={async () => {
+                  await downloadBackupFile();
                   onClose();
                 }}
               />
