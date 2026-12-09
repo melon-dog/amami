@@ -41,7 +41,7 @@ export const ShowSeedphrase = ({
       icon={<KeyIcon className="block-6 inline-6" />}
       subtitle={
         account.social
-          ? "These 24 words are the seed of your social wallet. Write them down and keep them safe: they are the only backup that does not depend on Google/X. If you lose this seed and the provider changes its user ID, you may not recover the wallet."
+          ? "These 24 words are the seed of your social wallet. Write them down and keep them safe: they are the only backup that does not depend on Google / X."
           : "Please record the following 24 words in sequence in order to restore it in the future."
       }
       title={account.social ? "Record Social Wallet Seed" : "Record Seed Phrase"}

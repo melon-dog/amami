@@ -52,7 +52,7 @@ export const SocialPassphraseSetup = ({
   return (
     <ModalContentWrapper
       icon={<KeyIcon className="block-6 inline-6" />}
-      subtitle="This passphrase protects all your social accounts. It is not your Google/X password, it is used to derive your social wallets, and it is required to recover them on another device. The app cannot reset it."
+      subtitle="This passphrase is used to derive your social wallets, and it is required to recover them on another device using social login."
       title="Configure Social Passphrase"
     >
       <FormProvider {...form}>
