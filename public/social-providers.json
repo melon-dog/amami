@@ -8,7 +8,7 @@
     "authorizeUrl": "https://accounts.google.com/o/oauth2/v2/auth",
     "tokenUrl": "https://oauth2.googleapis.com/token",
     "userInfoUrl": "https://openidconnect.googleapis.com/v1/userinfo",
-    "scopes": ["openid"],
+    "scopes": ["openid", "email"],
     "redirectHost": "127.0.0.1",
     "redirectPort": 0,
     "redirectPath": "",

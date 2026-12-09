@@ -68,7 +68,9 @@ export const PrivacyView = () => (
         social passphrase that you choose. The passphrase is stored encrypted with your master
         password on your device, is never sent to the identity provider or to us, and is required
         to recover the social wallet. Google and X sign-in flows run in your system browser; the
-        App does not receive your provider password or, for X, your email.
+        App does not receive your provider password or, for X, your email. For Google, the email
+        address returned by the requested email scope is stored only as the local account label;
+        it is not used to derive the wallet and is not sent to us.
       </p>
     </LegalSection>
 

@@ -54,8 +54,9 @@ still "X"). X login also requires an API plan that covers `GET /2/users/me`.
 
 The requested scopes are intentionally minimal:
 
-- Google: only `openid`, which returns the stable `sub`. Without `email` or
-  `profile`, accounts are labelled "Google" by default and can be renamed.
+- Google: `openid` and `email`. `openid` returns the stable `sub`, and `email`
+  provides the address used as the local account label. Without `email`,
+  accounts are labelled "Google" by default.
 - X: `tweet.read` and `users.read`, the minimum required by `GET /2/users/me`
   (X rejects the call if either is missing).
 
