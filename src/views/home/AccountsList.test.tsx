@@ -201,6 +201,24 @@ describe("<AccountsList />", () => {
     expect(multisigAccounts).toHaveTextContent(/multisig account 0/i);
     expect(multisigAccounts).toHaveTextContent(/multisig account 1/i);
   });
+
+  it("includes the social provider in mnemonic group labels", () => {
+    const google = mockMnemonicAccount(2, { socialProvider: "google", socialId: "google-id" });
+    const twitter = mockMnemonicAccount(3, { socialProvider: "twitter", socialId: "twitter-id" });
+    addTestAccount(store, google);
+    addTestAccount(store, twitter);
+    render(<AccountsList />, { store });
+
+    const googleGroup = screen.getByTestId(
+      `account-group-Google Seedphrase ${google.seedFingerPrint}`
+    );
+    expect(googleGroup).toHaveTextContent(`Google Seedphrase ${google.seedFingerPrint}`);
+
+    const twitterGroup = screen.getByTestId(
+      `account-group-X Seedphrase ${twitter.seedFingerPrint}`
+    );
+    expect(twitterGroup).toHaveTextContent(`X Seedphrase ${twitter.seedFingerPrint}`);
+  });
 });
 
 const restore = () => {
