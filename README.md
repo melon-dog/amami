@@ -19,13 +19,28 @@ Electron application with a Vite renderer.
 - HD wallet with multiple accounts
 - Multi-signature accounts
 - Ledger support
-- Social login (not available in 0.x.x)
+- Social login (Google + social passphrase; X prepared but disabled)
 - NFT gallery
 - FA2 and FA1.2 token support
 - DApp interaction (Beacon and WalletConnect)
 - Batch operations (Tez, FA2 and FA1.2 transfers)
 - Delegation to bakers
 - Address book
+
+## Social login
+
+Google social wallets are created from a deterministic mnemonic derived from
+your Google account ID and a **social passphrase** that you choose. The
+passphrase is stored encrypted with your master password, is never sent to
+Google, and is mandatory to recover the social wallet. The derived seed must be
+written down: it is the only backup that does not depend on the identity
+provider.
+
+OAuth uses a Google **Desktop app** client with a loopback redirect and PKCE. Set
+the permanent client ID (and its non-confidential desktop client secret) in
+`public/social-providers.json` before building. The same file already contains
+the X (OAuth 2.0 PKCE) provider, kept disabled until its client and callback are
+configured.
 
 ## Requirements
 
