@@ -15,7 +15,8 @@ import { PasswordInput } from "../../../components/PasswordInput";
 const WARNING_PARAGRAPHS = [
   "Changing the social passphrase derives new wallets for every social account. The current social accounts will be removed and their addresses will change.",
   "Funds on the old addresses will not be moved. You can recover them only with the old seed phrase, the previous social passphrase by signing in with the same Google/X account, an Amami backup plus its master password, or by moving the funds before continuing.",
-  "The seed phrase is the only backup that does not depend on Google/X. Download a backup and write down the seeds before continuing.",
+  "The seed phrase is the only backup that does not depend on Google/X.",
+  "A backup downloaded before this change will not contain the new passphrase.",
 ];
 
 export const ChangeSocialPassphrase = () => {
