@@ -8,6 +8,11 @@ export type AccountsState = {
   //TODO: Rename to encryptedMnemonics
   seedPhrases: Record<string, EncryptedData | undefined>;
   secretKeys: Record<RawPkh, EncryptedData | undefined>;
+  /**
+   * Global passphrase used to derive deterministic social wallet mnemonics.
+   * It is encrypted with the app master password.
+   */
+  socialPassphrase?: EncryptedData;
   current?: RawPkh;
   defaultAccount?: ImplicitAccount;
   password?: string;

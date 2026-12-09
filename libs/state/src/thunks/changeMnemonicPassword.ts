@@ -7,6 +7,7 @@ import { type AccountsState } from "../slices/accounts/State";
 export const changeMnemonicPassword = createAsyncThunk<
   {
     newEncryptedMnemonics: Record<string, EncryptedData | undefined>;
+    newEncryptedSocialPassphrase: EncryptedData | undefined;
   },
   {
     currentPassword: string;
@@ -18,7 +19,7 @@ export const changeMnemonicPassword = createAsyncThunk<
     throw new CustomError("New password must be different from the current password");
   }
 
-  const { items: accounts, seedPhrases } = getState().accounts;
+  const { items: accounts, seedPhrases, socialPassphrase } = getState().accounts;
 
   if (accounts.filter(account => account.type === "mnemonic").length === 0) {
     throw new CustomError("No mnemonic accounts found");
@@ -41,5 +42,18 @@ export const changeMnemonicPassword = createAsyncThunk<
     })
   );
 
-  return { newEncryptedMnemonics: fromPairs(newEncryptedMnemonics) };
+  let newEncryptedSocialPassphrase: EncryptedData | undefined;
+  if (socialPassphrase) {
+    try {
+      const passphrase = await decrypt(socialPassphrase, currentPassword);
+      newEncryptedSocialPassphrase = await encrypt(passphrase, newPassword);
+    } catch (err: any) {
+      throw new CustomError(err.message);
+    }
+  }
+
+  return {
+    newEncryptedMnemonics: fromPairs(newEncryptedMnemonics),
+    newEncryptedSocialPassphrase,
+  };
 });

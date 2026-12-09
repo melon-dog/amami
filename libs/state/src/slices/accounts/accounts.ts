@@ -19,6 +19,7 @@ export const accountsInitialState: AccountsState = {
   hiddenAccounts: [],
   seedPhrases: {},
   secretKeys: {},
+  socialPassphrase: undefined,
   password: "",
   alerts: {
     isSocialLoginWarningShown: false,
@@ -37,9 +38,12 @@ export const accountsSlice = createSlice({
   initialState: accountsInitialState,
   extraReducers: builder => {
     builder.addCase(changeMnemonicPassword.fulfilled, (state, action) => {
-      const { newEncryptedMnemonics } = action.payload;
+      const { newEncryptedMnemonics, newEncryptedSocialPassphrase } = action.payload;
       // Only update the mnemonic in the store if the password change was successful. The account remains unchanged.
       state.seedPhrases = newEncryptedMnemonics;
+      if (newEncryptedSocialPassphrase) {
+        state.socialPassphrase = newEncryptedSocialPassphrase;
+      }
     });
   },
   reducers: {
@@ -57,6 +61,12 @@ export const accountsSlice = createSlice({
         a => !(a.type === "mnemonic" && a.seedFingerPrint === fingerPrint)
       );
       state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, removedPkhs);
+      if (state.defaultAccount && removedPkhs.includes(state.defaultAccount.address.pkh)) {
+        state.defaultAccount = undefined;
+      }
+      if (state.current && removedPkhs.includes(state.current)) {
+        state.current = undefined;
+      }
       delete state.seedPhrases[fingerPrint];
     },
     // Do not call this directly, use useRemoveNonMnemonic from setAccountDataHooks
@@ -186,6 +196,12 @@ export const accountsSlice = createSlice({
     },
     setPassword: (state, { payload }: { payload: string }) => {
       state.password = payload;
+    },
+    setSocialPassphrase: (
+      state,
+      { payload }: { payload: { encrypted: EncryptedData | undefined } }
+    ) => {
+      state.socialPassphrase = payload.encrypted;
     },
     setAlerts: (
       state,

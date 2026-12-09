@@ -1,4 +1,4 @@
-import { type IDP } from "@amami/social-auth";
+import { type IDP, type SocialProviderId } from "@amami/social-auth";
 import { type BigmapId, type ContractAddress, type ImplicitAddress } from "@amami/tezos";
 import { type Curves } from "@taquito/signer";
 
@@ -20,6 +20,13 @@ export type MnemonicAccount = {
   address: ImplicitAddress;
   pk: string;
   isVerified: boolean;
+  /**
+   * Set when this mnemonic was created by a deterministic social login. It
+   * stores only the public provider identity; the social passphrase remains
+   * encrypted in the accounts settings and the seed in `seedPhrases`.
+   */
+  socialProvider?: SocialProviderId;
+  socialId?: string;
 };
 
 export type LedgerAccount = {

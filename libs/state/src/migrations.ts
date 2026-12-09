@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 13;
+export const VERSION = 14;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -103,6 +103,7 @@ export const mainStoreMigrations = {
     }),
   12: identity,
   13: identity,
+  14: identity,
 } as any;
 
 export const accountsMigrations = {
@@ -150,4 +151,5 @@ export const accountsMigrations = {
     produce(state, (draft: any) => {
       draft.hiddenAccounts = draft.hiddenAccounts ?? [];
     }),
+  14: identity,
 } as any;
