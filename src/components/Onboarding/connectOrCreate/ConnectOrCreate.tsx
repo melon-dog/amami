@@ -1,10 +1,10 @@
 import { type SocialProviderId, socialProviderLabel } from "@amami/social-auth";
-import { IconButton } from "@amami/components";
+import { Button, IconButton } from "@amami/components";
 import { useSocialAccounts } from "@amami/state";
 import { type ReactNode, useCallback } from "react";
 
 import { useToast } from "../../../hooks/useToast";
-import { GoogleIcon, TwitterIcon } from "../../../assets/icons";
+import { GoogleIcon, LinkIcon, TwitterIcon, WalletPlusIcon } from "../../../assets/icons";
 import { type OnboardingStep } from "../OnboardingStep";
 import { useAvailableSocialProviders } from "./useAvailableSocialProviders";
 
@@ -64,20 +64,24 @@ export const ConnectOrCreate = ({
   return (
     <div className="flex flex-col gap-4 inline-full">
       <div className="flex flex-col gap-4 inline-full">
-        <button
-          className="inline-full"
+        <Button
+          className="cursor-pointer inline-full"
+          leftIcon={<WalletPlusIcon className="block-4 inline-4" stroke="currentColor" />}
           onClick={_ => goToStep({ type: "notice" })}
-          type="button"
+          size="lg"
+          variant="primary"
         >
           Create a new Account
-        </button>
-        <button
-          className="inline-full"
+        </Button>
+        <Button
+          className="cursor-pointer inline-full"
+          leftIcon={<LinkIcon className="block-4 inline-4" stroke="currentColor" />}
           onClick={_ => goToStep({ type: "connectOptions" })}
-          type="button"
+          size="lg"
+          variant="tertiary"
         >
           I already have a wallet
-        </button>
+        </Button>
         {providers.length > 0 && (
           <>
             <div className="flex items-center pbs-3.5 pbe-1.5 inline-full">
