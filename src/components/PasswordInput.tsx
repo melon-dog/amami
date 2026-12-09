@@ -1,5 +1,5 @@
 import { Button, Input, InputGroup, usePasswordValidation } from "@amami/components";
-import { type ComponentProps, useState } from "react";
+import { type ComponentProps, useEffect, useState } from "react";
 import { type FieldValues, type Path, useFormContext } from "react-hook-form";
 
 import { EyeIcon, EyeSlashIcon } from "../assets/icons";
@@ -12,6 +12,7 @@ type PasswordInputProps<T extends FieldValues, U extends Path<T>> = {
   label?: string;
   placeholder?: string;
   isStrengthCheckEnabled?: boolean;
+  isVisibilityLocked?: boolean;
   required?: string | boolean;
   validate?: (val: string) => string | boolean;
 } & Omit<ComponentProps<typeof Input>, "required">;
@@ -23,6 +24,7 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
   placeholder = "Enter your password",
   required = "Password is required",
   isStrengthCheckEnabled = false,
+  isVisibilityLocked = false,
   validate,
   ...rest
 }: PasswordInputProps<T, U>) => {
@@ -32,6 +34,14 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
     color: "var(--color-gray-500)",
     inputName,
   });
+
+  useEffect(() => {
+    if (isVisibilityLocked) {
+      setShowPassword(false);
+    }
+  }, [isVisibilityLocked]);
+
+  const isPasswordVisible = showPassword && !isVisibilityLocked;
 
   const handleValidate = (val: string) => {
     if (validate) {
@@ -53,13 +63,15 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
       <InputGroup
         className="mbs-3"
         endElement={
-          <Button onClick={() => setShowPassword(val => !val)} tabIndex={-1} unstyled>
-            {showPassword ? (
-              <EyeSlashIcon data-testid="eye-slash-icon" />
-            ) : (
-              <EyeIcon data-testid="eye-icon" />
-            )}
-          </Button>
+          isVisibilityLocked ? undefined : (
+            <Button onClick={() => setShowPassword(val => !val)} tabIndex={-1} unstyled>
+              {showPassword ? (
+                <EyeSlashIcon data-testid="eye-slash-icon" />
+              ) : (
+                <EyeIcon data-testid="eye-icon" />
+              )}
+            </Button>
+          )
         }
       >
         <Input
@@ -67,7 +79,7 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
           autoComplete="off"
           id={inputName}
           placeholder={placeholder}
-          type={showPassword ? "text" : "password"}
+          type={isPasswordVisible ? "text" : "password"}
           {...register(inputName, {
             required,
             validate: handleValidate,

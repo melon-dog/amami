@@ -1,11 +1,18 @@
 import { SocialPassphraseUnlock } from "./SocialPassphraseUnlock";
 import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
 
-const { revealMock, validateMock, onboardMock, onMasterPasswordValidated } = vi.hoisted(() => ({
+const {
+  revealMock,
+  validateMock,
+  onboardMock,
+  onMasterPasswordValidated,
+  isWaitingMock,
+} = vi.hoisted(() => ({
   revealMock: vi.fn(),
   validateMock: vi.fn(),
   onboardMock: vi.fn(),
   onMasterPasswordValidated: vi.fn(),
+  isWaitingMock: { value: false },
 }));
 
 vi.mock("@amami/state", async importOriginal => {
@@ -14,7 +21,7 @@ vi.mock("@amami/state", async importOriginal => {
   return {
     ...actual,
     useAsyncActionHandler: () => ({
-      isLoading: false,
+      isLoading: isWaitingMock.value,
       handleAsyncAction: async (fn: () => Promise<void>) => {
         await fn();
       },
@@ -25,17 +32,35 @@ vi.mock("@amami/state", async importOriginal => {
 });
 
 vi.mock("../useSocialOnboarding", () => ({
-  useSocialOnboarding: () => ({ isLoading: false, onboard: onboardMock }),
+  useSocialOnboarding: () => ({ isLoading: isWaitingMock.value, onboard: onboardMock }),
 }));
 
 const goToStep = vi.fn();
 
 describe("<SocialPassphraseUnlock />", () => {
   beforeEach(() => {
+    isWaitingMock.value = false;
     revealMock.mockReset();
     validateMock.mockReset();
     onboardMock.mockReset();
     onMasterPasswordValidated.mockReset();
+  });
+
+  it("locks and hides the master password while the provider request is pending", () => {
+    isWaitingMock.value = true;
+    render(
+      <SocialPassphraseUnlock
+        goToStep={goToStep}
+        onMasterPasswordValidated={onMasterPasswordValidated}
+        provider="google"
+      />
+    );
+
+    const input = screen.getByPlaceholderText("Enter your master password");
+    expect(input).toHaveAttribute("type", "password");
+    expect(input).toHaveAttribute("readonly");
+    expect(screen.queryByTestId("eye-icon")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("eye-slash-icon")).not.toBeInTheDocument();
   });
 
   it("reports the validated master password before starting the social login", async () => {

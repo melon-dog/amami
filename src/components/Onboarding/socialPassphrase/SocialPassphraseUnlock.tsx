@@ -28,6 +28,7 @@ export const SocialPassphraseUnlock = ({
   const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const { isLoading: isOnboarding, onboard } = useSocialOnboarding(provider, goToStep);
+  const isWaiting = isLoading || isOnboarding;
   const {
     handleSubmit,
     formState: { errors },
@@ -57,14 +58,16 @@ export const SocialPassphraseUnlock = ({
             <PasswordInput
               data-testid="master-password"
               inputName="password"
+              isVisibilityLocked={isWaiting}
               label="Master Password"
               placeholder="Enter your master password"
+              readOnly={isWaiting}
             />
             {errors.password && <FormErrorMessage>{errors.password.message}</FormErrorMessage>}
           </Field.Root>
           <Button
             className="mbs-5 inline-full"
-            loading={isLoading || isOnboarding}
+            loading={isWaiting}
             loadingText="Unlock"
             size="lg"
             type="submit"
