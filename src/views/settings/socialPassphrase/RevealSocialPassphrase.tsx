@@ -1,5 +1,5 @@
 import { Button, Dialog, Field, useDynamicModalContext } from "@amami/components";
-import { useAsyncActionHandler, useRevealSocialPassphrase } from "@amami/state";
+import { useAsyncActionHandler, useRevealSocialPassphrase, useValidateMasterPassword } from "@amami/state";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
@@ -10,6 +10,7 @@ import { PasswordInput } from "../../../components/PasswordInput";
 export const RevealSocialPassphrase = () => {
   const { onClose } = useDynamicModalContext();
   const revealSocialPassphrase = useRevealSocialPassphrase();
+  const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const toast = useToast();
   const [passphrase, setPassphrase] = useState<string>();
@@ -20,7 +21,10 @@ export const RevealSocialPassphrase = () => {
   } = form;
 
   const onSubmit = ({ password }: { password: string }) =>
-    handleAsyncAction(async () => setPassphrase(await revealSocialPassphrase(password)));
+    handleAsyncAction(async () => {
+      await validateMasterPassword?.(password);
+      setPassphrase(await revealSocialPassphrase(password));
+    });
 
   const copy = () => {
     if (!passphrase) {
