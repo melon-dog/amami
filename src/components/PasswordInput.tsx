@@ -12,6 +12,7 @@ type PasswordInputProps<T extends FieldValues, U extends Path<T>> = {
   label?: string;
   placeholder?: string;
   isStrengthCheckEnabled?: boolean;
+  strengthMode?: "password" | "passphrase";
   isVisibilityLocked?: boolean;
   required?: string | boolean;
   validate?: (val: string) => string | boolean;
@@ -24,6 +25,7 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
   placeholder = "Enter your password",
   required = "Password is required",
   isStrengthCheckEnabled = false,
+  strengthMode = "password",
   isVisibilityLocked = false,
   validate,
   ...rest
@@ -33,6 +35,7 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
   const { validatePasswordStrength, PasswordStrengthBar } = usePasswordValidation({
     color: "var(--color-gray-500)",
     inputName,
+    mode: strengthMode,
   });
 
   useEffect(() => {

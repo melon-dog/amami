@@ -61,8 +61,10 @@ export const SocialPassphraseSetup = ({
             <PasswordInput
               data-testid="social-passphrase"
               inputName="passphrase"
+              isStrengthCheckEnabled
               label="Social Passphrase"
               placeholder="Write your social passphrase"
+              strengthMode="passphrase"
               validate={validateSocialPassphrase}
             />
             {errors.passphrase && <FormErrorMessage>{errors.passphrase.message}</FormErrorMessage>}

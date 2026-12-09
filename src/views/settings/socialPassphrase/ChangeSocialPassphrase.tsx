@@ -78,8 +78,10 @@ export const ChangeSocialPassphrase = () => {
                 <PasswordInput
                   data-testid="new-social-passphrase"
                   inputName="passphrase"
+                  isStrengthCheckEnabled
                   label="New Social Passphrase"
                   placeholder="Write your new social passphrase"
+                  strengthMode="passphrase"
                   validate={validateSocialPassphrase}
                 />
                 {errors.passphrase && (

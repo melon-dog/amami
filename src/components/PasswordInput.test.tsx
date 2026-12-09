@@ -1,7 +1,7 @@
 import { FormProvider, useForm } from "react-hook-form";
 
 import { PasswordInput } from "./PasswordInput";
-import { act, render, renderHook, screen, userEvent } from "../mocks/testUtils";
+import { act, render, renderHook, screen, userEvent, waitFor } from "../mocks/testUtils";
 
 type FormFields = { destination: string };
 
@@ -75,5 +75,36 @@ describe("<PasswordInput/>", () => {
     rerender(<LockedFixture isLocked={false} />);
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
     expect(screen.getByTestId("eye-icon")).toBeInTheDocument();
+  });
+
+  it("shows a strong-passphrase strength bar", async () => {
+    const user = userEvent.setup();
+
+    const PassphraseFixture = () => {
+      const form = useForm<FormFields>({ defaultValues: { destination: "" } });
+      return (
+        <FormProvider {...form}>
+          <PasswordInput
+            inputName="passphrase"
+            isStrengthCheckEnabled
+            strengthMode="passphrase"
+            validate={() => true}
+          />
+        </FormProvider>
+      );
+    };
+
+    render(<PassphraseFixture />);
+
+    await act(() =>
+      user.type(screen.getByLabelText("Password"), "correct horse battery staple 42")
+    );
+
+    expect(screen.getByTestId("password-strength-bar")).toBeInTheDocument();
+    await waitFor(() =>
+      expect(screen.getByTestId("password-strength-text")).toHaveTextContent(
+        "Your passphrase is strong"
+      )
+    );
   });
 });

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useFormContext, useFormState } from "react-hook-form";
+import { useFormContext, useFormState, useWatch } from "react-hook-form";
 import { z } from "zod";
 import zxcvbn from "zxcvbn";
 
@@ -15,15 +15,19 @@ const WEAK_COLOR = "#E53E3E";
 const MEDIUM_COLOR = "#D69E2E";
 const STRONG_COLOR = "#38A169";
 
+type PasswordValidationMode = "password" | "passphrase";
+
 type PasswordStrengthBarProps = {
   score: number;
   color: string;
   hasError: boolean;
+  mode: PasswordValidationMode;
 };
 
 type UsePasswordValidationProps = {
   color?: string;
   inputName?: string;
+  mode?: PasswordValidationMode;
 };
 
 const getPasswordSchema = () =>
@@ -52,7 +56,7 @@ const getSectionColor = (index: number, score: number, baseColor: string) => {
   }
 };
 
-const PasswordStrengthBar = ({ score, color, hasError }: PasswordStrengthBarProps) => {
+const PasswordStrengthBar = ({ score, color, hasError, mode }: PasswordStrengthBarProps) => {
   const showPasswordStrengthText = !hasError && score === 4;
 
   return (
@@ -68,7 +72,7 @@ const PasswordStrengthBar = ({ score, color, hasError }: PasswordStrengthBarProp
       </div>
       {showPasswordStrengthText && (
         <p className="text-sm/normal" data-testid="password-strength-text">
-          Your password is strong
+          {mode === "passphrase" ? "Your passphrase is strong" : "Your password is strong"}
         </p>
       )}
     </div>
@@ -78,9 +82,11 @@ const PasswordStrengthBar = ({ score, color, hasError }: PasswordStrengthBarProp
 export const usePasswordValidation = (props: UsePasswordValidationProps = {}) => {
   const color = props.color ?? DEFAULT_COLOR;
   const inputName = props.inputName ?? DEFAULT_PASSWORD_FIELD_NAME;
+  const mode = props.mode ?? "password";
   const [passwordScore, setPasswordScore] = useState(DEFAULT_SCORE);
   const { control } = useFormContext();
   const { errors, isDirty } = useFormState({ control });
+  const value = useWatch({ control, name: inputName });
 
   const passwordError = errors[inputName];
 
@@ -91,8 +97,34 @@ export const usePasswordValidation = (props: UsePasswordValidationProps = {}) =>
     }
   }, [isDirty, passwordError]);
 
+  useEffect(() => {
+    if (mode !== "passphrase") {
+      return;
+    }
+
+    const passphrase = typeof value === "string" ? value : "";
+    setPasswordScore(
+      passphrase.length >= PASSWORD_MIN_LENGTH ? zxcvbn(passphrase).score : DEFAULT_SCORE
+    );
+  }, [mode, value]);
+
   const validatePasswordStrength = (value: string) => {
     const result = zxcvbn(value);
+
+    if (mode === "passphrase") {
+      setPasswordScore(value.length >= PASSWORD_MIN_LENGTH ? result.score : DEFAULT_SCORE);
+
+      if (value.length < PASSWORD_MIN_LENGTH) {
+        return `Passphrase must be at least ${PASSWORD_MIN_LENGTH} characters long`;
+      }
+
+      if (result.score < 4) {
+        return result.feedback.suggestions.at(-1) ?? "Keep on, make the passphrase more complex!";
+      }
+
+      return true;
+    }
+
     let schemaErrors = 0;
 
     try {
@@ -118,7 +150,12 @@ export const usePasswordValidation = (props: UsePasswordValidationProps = {}) =>
   return {
     validatePasswordStrength,
     PasswordStrengthBar: (
-      <PasswordStrengthBar color={color} hasError={!!passwordError} score={passwordScore} />
+      <PasswordStrengthBar
+        color={color}
+        hasError={!!passwordError}
+        mode={mode}
+        score={passwordScore}
+      />
     ),
   };
 };
