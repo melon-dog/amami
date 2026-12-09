@@ -1,4 +1,4 @@
-import { Button, MnemonicAutocomplete, NativeSelect } from "@amami/components";
+import { Button, NativeSelect } from "@amami/components";
 import { useAsyncActionHandler } from "@amami/state";
 import { detectRecoveryPhraseFormat, getPublicKeyPairFromSk } from "@amami/tezos";
 import { mnemonic1 } from "@amami/test-utils";
@@ -10,7 +10,7 @@ import { type FieldValues, FormProvider, useForm } from "react-hook-form";
 
 import { KeyIcon } from "../../../assets/icons";
 import { IS_DEV } from "../../../env";
-import { MnemonicWordIndex } from "../MnemonicWordIndex";
+import { MnemonicWordsGrid } from "../../MnemonicWordsGrid/MnemonicWordsGrid";
 import { ModalContentWrapper } from "../ModalContentWrapper";
 import { type OnboardingStep } from "../OnboardingStep";
 import { SpecialRecoveryPhraseNotice } from "./SpecialRecoveryPhraseNotice";
@@ -126,44 +126,22 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
                 <NativeSelect.Indicator />
               </NativeSelect.Root>
 
-              <div
-                className="
-                  flex flex-wrap gap-3 overflow-y-auto pbe-5 max-block-[50vh]
-                "
-              >
-                {range(mnemonicSize).map(index => {
-                  const inputName = `word${index}`;
-                  return (
-                    <div
-                      className="
-                        flex flex-1 basis-29.5 rounded-sm border border-gray-500
-                        bg-gray-800 p-1 text-sm block-9.5 min-inline-max
-                      "
-                      key={index}
-                    >
-                      <MnemonicWordIndex className="pbs-1" index={index} />
-
-                      <MnemonicAutocomplete
-                        inputName={inputName}
-                        inputProps={{
-                          className: `
-                            block-full flex-auto border-0 text-sm
-                            field-sizing-content inline-auto ps-0.5 pe-1
-                            min-inline-0
-                          `,
-                          // eslint-disable-next-line @typescript-eslint/no-misused-promises
-                          onPaste: async e => {
-                            e.preventDefault();
-                            const mnemonic = await navigator.clipboard.readText();
-                            return pasteMnemonic(mnemonic);
-                          },
-                        }}
-                        listProps={{ className: "w-[126px] mt-[38px] -ml-[5px]" }}
-                      />
-                    </div>
-                  );
-                })}
-              </div>
+              <MnemonicWordsGrid
+                inputProps={{
+                  className: `
+                    block-full flex-auto border-0 text-sm field-sizing-content
+                    inline-auto ps-0.5 pe-1 min-inline-0
+                  `,
+                  // eslint-disable-next-line @typescript-eslint/no-misused-promises
+                  onPaste: async e => {
+                    e.preventDefault();
+                    const mnemonic = await navigator.clipboard.readText();
+                    return pasteMnemonic(mnemonic);
+                  },
+                }}
+                listProps={{ className: "w-[126px] mt-[38px] -ml-[5px]" }}
+                wordCount={mnemonicSize}
+              />
               <Button className="inline-full" disabled={!isValid} size="lg" type="submit">
                 Continue
               </Button>

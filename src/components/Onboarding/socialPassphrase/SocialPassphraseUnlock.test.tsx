@@ -2,7 +2,7 @@ import { mockMnemonicAccount } from "@amami/core";
 import { addTestAccount, makeStore } from "@amami/state";
 
 import { SocialPassphraseUnlock } from "./SocialPassphraseUnlock";
-import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
+import { act, render, screen, userEvent, waitFor, within } from "../../../mocks/testUtils";
 
 const {
   revealMock,
@@ -93,7 +93,7 @@ describe("<SocialPassphraseUnlock />", () => {
   });
 
   it("recovers with a different existing passphrase", async () => {
-    const passphrase = "one two three four five six seven eight nine ten";
+    const passphrase = "abandon ability able about above absent absorb abstract absurd abuse";
     validateMock.mockResolvedValue(undefined);
     onboardMock.mockResolvedValue(undefined);
     const user = userEvent.setup();
@@ -113,8 +113,16 @@ describe("<SocialPassphraseUnlock />", () => {
     await act(() =>
       user.type(screen.getByPlaceholderText("Enter your master password"), "master-password")
     );
-    await act(() =>
-      user.type(screen.getByPlaceholderText("Enter your 10-word social passphrase"), passphrase)
+    const inputs = within(screen.getByTestId("social-passphrase-words")).getAllByTestId(
+      "mnemonic-input"
+    );
+    const words = passphrase.split(" ");
+    for (const [index, word] of words.entries()) {
+      await act(() => user.type(inputs[index], word));
+    }
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Recover accounts" })).toBeEnabled()
     );
     await act(() => user.click(screen.getByRole("button", { name: "Recover accounts" })));
 

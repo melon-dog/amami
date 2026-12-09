@@ -3,7 +3,6 @@ import { wordlists } from "bip39";
 import {
   SOCIAL_PASSPHRASE_WORD_COUNT,
   generateSocialPassphrase,
-  isValidSocialPassphrase,
   normalizeSocialPassphrase,
 } from "./passphrase";
 
@@ -23,16 +22,5 @@ describe("generateSocialPassphrase", () => {
 describe("social passphrase helpers", () => {
   it("normalizes extra whitespace", () => {
     expect(normalizeSocialPassphrase("  one   two\nthree  ")).toBe("one two three");
-  });
-
-  it("accepts exactly ten words", () => {
-    expect(isValidSocialPassphrase("one two three four five six seven eight nine ten")).toBe(true);
-  });
-
-  it("rejects a different number of words", () => {
-    expect(isValidSocialPassphrase("one two three four five six seven eight nine")).toBe(false);
-    expect(isValidSocialPassphrase("one two three four five six seven eight nine ten eleven")).toBe(
-      false
-    );
   });
 });

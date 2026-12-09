@@ -1,5 +1,5 @@
 import { SocialPassphraseSetup } from "./SocialPassphraseSetup";
-import { act, render, screen, userEvent } from "../../../mocks/testUtils";
+import { act, render, screen, userEvent, waitFor, within } from "../../../mocks/testUtils";
 
 const { onboardMock } = vi.hoisted(() => ({ onboardMock: vi.fn() }));
 
@@ -30,7 +30,7 @@ describe("<SocialPassphraseSetup />", () => {
   });
 
   it("reuses the passphrase generated for the onboarding step", () => {
-    const passphrase = "one two three four five six seven eight nine ten";
+    const passphrase = "abandon ability able about above absent absorb abstract absurd abuse";
     render(<SocialPassphraseSetup goToStep={vi.fn()} passphrase={passphrase} provider="google" />);
 
     passphrase.split(" ").forEach((word, index) => {
@@ -39,7 +39,7 @@ describe("<SocialPassphraseSetup />", () => {
   });
 
   it("recovers accounts with an existing passphrase", async () => {
-    const passphrase = "one two three four five six seven eight nine ten";
+    const passphrase = "abandon ability able about above absent absorb abstract absurd abuse";
     const user = userEvent.setup();
     render(<SocialPassphraseSetup goToStep={vi.fn()} provider="google" />);
 
@@ -48,8 +48,16 @@ describe("<SocialPassphraseSetup />", () => {
     );
 
     expect(screen.getByText("Recover Social Accounts")).toBeInTheDocument();
-    await act(() =>
-      user.type(screen.getByPlaceholderText("Enter your 10-word social passphrase"), passphrase)
+    const inputs = within(screen.getByTestId("social-passphrase-words")).getAllByTestId(
+      "mnemonic-input"
+    );
+    const words = passphrase.split(" ");
+    for (const [index, word] of words.entries()) {
+      await act(() => user.type(inputs[index], word));
+    }
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Recover accounts" })).toBeEnabled()
     );
     await act(() => user.click(screen.getByRole("button", { name: "Recover accounts" })));
 
