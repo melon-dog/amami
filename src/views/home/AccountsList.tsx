@@ -20,7 +20,14 @@ export const AccountsList = ({
   const accountsByKind = groupBy(accounts, getAccountGroupLabel);
   const { openWith } = useDynamicModalActions();
 
-  const accountTiles = Object.entries(accountsByKind).map(([accountGroupLabel, accountsByType]) => {
+  const entries = Object.entries(accountsByKind);
+  const orderedEntries = [
+    ...entries.filter(([, group]) => !["ledger", "multisig"].includes(group[0].type)),
+    ...entries.filter(([, group]) => group[0].type === "ledger"),
+    ...entries.filter(([, group]) => group[0].type === "multisig"),
+  ];
+
+  const accountTiles = orderedEntries.map(([accountGroupLabel, accountsByType]) => {
     const groupSelectedAccountPkh = accountsByType.some(
       account => account.address.pkh === selectedAccountPkh
     )

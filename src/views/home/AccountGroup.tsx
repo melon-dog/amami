@@ -7,6 +7,7 @@ import { AccountGroupPopover } from "./AccountGroupPopover";
 import { DeriveMnemonicAccountModal } from "./DeriveMnemonicAccountModal";
 import { AccountTile } from "../../components/AccountTile/AccountTile";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
+import { GoogleIcon, TwitterIcon } from "../../assets/icons";
 
 export const AccountGroup = ({
   groupLabel,
@@ -22,6 +23,10 @@ export const AccountGroup = ({
   const first = accounts[0];
   const isMultisig = first.type === "multisig";
   const isMnemonic = first.type === "mnemonic";
+  const socialMnemonic = first.type === "mnemonic" && first.socialProvider ? first : undefined;
+  const displayLabel = socialMnemonic
+    ? `Seedphrase ${socialMnemonic.seedFingerPrint}`
+    : groupLabel;
   const { openWith, close: closeModal } = useDynamicModalActions();
   const removeMnemonic = useRemoveMnemonic();
   const removeNonMnemonic = useRemoveNonMnemonic();
@@ -73,9 +78,25 @@ export const AccountGroup = ({
   return (
     <div data-testid={`account-group-${groupLabel}`}>
       <div className="mbs-6 mbe-4 flex items-center justify-between">
-        <h2 className="text-base font-semibold" data-testid="group-title">
-          {groupLabel}
-        </h2>
+        <div className="flex items-center gap-2">
+          {socialMnemonic?.socialProvider === "google" && (
+            <GoogleIcon aria-hidden="true" className="shrink-0 block-4 inline-4" />
+          )}
+          {socialMnemonic?.socialProvider === "twitter" && (
+            <TwitterIcon
+              aria-hidden="true"
+              className="shrink-0 block-4 inline-4"
+              fill="currentColor"
+            />
+          )}
+          <h2
+            aria-label={groupLabel}
+            className="text-base font-semibold"
+            data-testid="group-title"
+          >
+            {displayLabel}
+          </h2>
+        </div>
 
         {!isMultisig && (
           <AccountGroupPopover onCreate={isMnemonic ? onDerive : undefined} onRemove={onRemove} />

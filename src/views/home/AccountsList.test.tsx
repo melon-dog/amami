@@ -2,7 +2,9 @@ import {
   type MnemonicAccount,
   mockAccountLabel,
   mockImplicitAccount,
+  mockLedgerAccount,
   mockMnemonicAccount,
+  mockSecretKeyAccount,
   mockSocialAccount,
 } from "@amami/core";
 import { mockMultisigWithOperations } from "@amami/multisig";
@@ -212,12 +214,38 @@ describe("<AccountsList />", () => {
     const googleGroup = screen.getByTestId(
       `account-group-Google Seedphrase ${google.seedFingerPrint}`
     );
-    expect(googleGroup).toHaveTextContent(`Google Seedphrase ${google.seedFingerPrint}`);
+    expect(within(googleGroup).getByTestId("google-icon")).toBeInTheDocument();
+    expect(within(googleGroup).getByTestId("group-title")).toHaveTextContent(
+      `Seedphrase ${google.seedFingerPrint}`
+    );
+    expect(within(googleGroup).getByTestId("group-title")).toHaveAttribute(
+      "aria-label",
+      `Google Seedphrase ${google.seedFingerPrint}`
+    );
 
     const twitterGroup = screen.getByTestId(
       `account-group-X Seedphrase ${twitter.seedFingerPrint}`
     );
-    expect(twitterGroup).toHaveTextContent(`X Seedphrase ${twitter.seedFingerPrint}`);
+    expect(within(twitterGroup).getByTestId("twitter-icon")).toBeInTheDocument();
+    expect(within(twitterGroup).getByTestId("group-title")).toHaveTextContent(
+      `Seedphrase ${twitter.seedFingerPrint}`
+    );
+    expect(within(twitterGroup).getByTestId("group-title")).toHaveAttribute(
+      "aria-label",
+      `X Seedphrase ${twitter.seedFingerPrint}`
+    );
+  });
+
+  it("shows ledger accounts just before multisig accounts", () => {
+    addTestAccount(store, mockMnemonicAccount(0));
+    addTestAccount(store, mockLedgerAccount(1));
+    addTestAccount(store, mockSecretKeyAccount(2));
+    addTestAccount(store, mockMultisigWithOperations(3));
+    render(<AccountsList />, { store });
+
+    const titles = screen.getAllByTestId("group-title").map(element => element.textContent);
+
+    expect(titles.slice(-2)).toEqual(["Ledger accounts", "Multisig accounts"]);
   });
 });
 
