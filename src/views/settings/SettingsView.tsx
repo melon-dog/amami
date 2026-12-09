@@ -1,5 +1,4 @@
 import { Button, useDynamicModalActions } from "@amami/components";
-import { useIsSocialPassphraseSet } from "@amami/state";
 
 import { type PropsWithChildren } from "react";
 
@@ -8,8 +7,7 @@ import { ErrorLogsDrawerCard } from "./ErrorLogsDrawerCard";
 import { HiddenAccountsDrawerCard } from "./HiddenAccountsDrawerCard";
 import { NetworkSettingsDrawerCard } from "./network/NetworkSettingsDrawerCard";
 import { PreferencesDrawerCard } from "./preferences/PreferencesDrawerCard";
-import { ChangeSocialPassphrase } from "./socialPassphrase/ChangeSocialPassphrase";
-import { RevealSocialPassphrase } from "./socialPassphrase/RevealSocialPassphrase";
+import { SocialPassphraseDrawerCard } from "./socialPassphrase/SocialPassphraseDrawerCard";
 import { DownloadIcon } from "../../assets/icons";
 import { ChangePasswordForm } from "../../components/ChangePassword/ChangePasswordForm";
 import { ClickableCard, SettingsCardWithDrawerIcon } from "../../components/ClickableCard";
@@ -22,7 +20,6 @@ export const SettingsView = () => (
       <div className="mbs-4">
         <GeneralSection />
       </div>
-      <SocialSection />
       <BackupSection />
       <AdvancedSection />
     </div>
@@ -37,30 +34,6 @@ const GeneralSection = () => (
     <ErrorLogsDrawerCard />
   </SectionContainer>
 );
-
-const SocialSection = () => {
-  const isSocialPassphraseSet = useIsSocialPassphraseSet();
-  const { openWith } = useDynamicModalActions();
-
-  if (!isSocialPassphraseSet) {
-    return null;
-  }
-
-  return (
-    <SectionContainer title="Social Accounts">
-      <SettingsCardWithDrawerIcon
-        left="Reveal Social Passphrase"
-        isSelected={false}
-        onClick={() => openWith(<RevealSocialPassphrase />)}
-      />
-      <SettingsCardWithDrawerIcon
-        left="Change Social Passphrase"
-        isSelected={false}
-        onClick={() => openWith(<ChangeSocialPassphrase />)}
-      />
-    </SectionContainer>
-  );
-};
 
 const BackupSection = () => {
   const { onOpen, content } = useSaveBackup();
@@ -92,6 +65,7 @@ const AdvancedSection = () => {
         isSelected={false}
         onClick={onOpenOffboardingModal}
       />
+      <SocialPassphraseDrawerCard />
       <SettingsCardWithDrawerIcon
         left="Change Password"
         isSelected={false}
