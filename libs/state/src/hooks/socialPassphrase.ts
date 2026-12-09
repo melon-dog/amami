@@ -11,6 +11,7 @@ import {
   useRestoreRevealedMnemonicAccounts,
 } from "./mnemonic";
 import { useSelectedNetwork } from "./network";
+import { useRemoveDependenciesAndMultisigs } from "./removeAccountDependencies";
 import { useAppDispatch } from "./useAppDispatch";
 import { useAppSelector } from "./useAppSelector";
 import { accountsActions } from "../slices";
@@ -149,6 +150,7 @@ export const useReconstructSocialAccounts = () => {
   const network = useSelectedNetwork();
   const getNextAvailableAccountLabels = useGetNextAvailableAccountLabels();
   const socialAccounts = useSocialAccounts();
+  const removeDependenciesAndMultisigs = useRemoveDependenciesAndMultisigs();
   const dispatch = useAppDispatch();
 
   return async ({
@@ -234,6 +236,9 @@ export const useReconstructSocialAccounts = () => {
         encryptedSocialPassphrase,
       })
     );
+
+    // Remove dependencies and multisigs tied to the old social addresses.
+    removeDependenciesAndMultisigs(socialAccounts);
 
     const newAccounts = newGroups.flatMap(group => group.accounts);
 

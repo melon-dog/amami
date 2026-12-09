@@ -166,7 +166,7 @@ describe("Multisig reducer", () => {
       );
     });
 
-    it("does not removes multisigs", () => {
+    it("removes obsolete multisigs", () => {
       store.dispatch(
         multisigsActions.removeMultisigsData([
           mockContractAddress(0).pkh,
@@ -174,11 +174,7 @@ describe("Multisig reducer", () => {
         ])
       );
 
-      expect(store.getState().multisigs.items).toEqual([
-        mockMultisigAccount(0),
-        mockMultisigAccount(1),
-        mockMultisigAccount(2),
-      ]);
+      expect(store.getState().multisigs.items).toEqual([mockMultisigAccount(1)]);
     });
 
     it("removes labels", () => {

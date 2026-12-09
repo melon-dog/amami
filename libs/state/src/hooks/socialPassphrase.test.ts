@@ -1,4 +1,4 @@
-import { mockMnemonicAccount } from "@amami/core";
+import { mockMnemonicAccount, mockMultisigAccount } from "@amami/core";
 import { decrypt, encrypt } from "@amami/crypto";
 import { deriveSocialMnemonic } from "@amami/social-auth";
 import { mnemonic1 } from "@amami/test-utils";
@@ -13,7 +13,9 @@ import {
   useSocialAccountExists,
   useSocialAccounts,
 } from "./socialPassphrase";
+import { WalletClient } from "../beacon/WalletClient";
 import { type AmamiStore, makeStore } from "../store";
+import { multisigsActions } from "../slices";
 import { act, addTestAccount, renderHook } from "../testUtils";
 
 vi.mock("@amami/crypto", () => ({
@@ -37,6 +39,7 @@ let store: AmamiStore;
 
 beforeEach(() => {
   store = makeStore();
+  vi.spyOn(WalletClient, "getPeers").mockResolvedValue([]);
   vi.mocked(isAccountRevealed).mockResolvedValue(false);
   vi.mocked(generateHash).mockReturnValue("mock-fingerprint");
   vi.mocked(encrypt).mockClear();
@@ -154,6 +157,65 @@ describe("social passphrase hooks", () => {
     });
     expect(seedPhrases["mock-fingerprint"]).toBe(`enc:master-password:${expectedMnemonic}`);
     expect(socialPassphrase).toBe("enc:master-password:new social passphrase");
+  });
+
+  it("removes the multisigs that depended on the old social accounts", async () => {
+    const old = socialAccount();
+    const multisig = mockMultisigAccount(0, [old.address]);
+    addTestAccount(store, old);
+    store.dispatch(multisigsActions.setMultisigs([multisig]));
+
+    const { result } = renderHook(() => useReconstructSocialAccounts(), { store });
+    await act(() =>
+      result.current({
+        newPassphrase: "new social passphrase",
+        masterPassword: "master-password",
+      })
+    );
+
+    expect(store.getState().multisigs.items).toEqual([]);
+  });
+
+  it("keeps the multisigs that still have a signer in the wallet", async () => {
+    const old = socialAccount();
+    const other = mockMnemonicAccount(1, { label: "Plain" });
+    const multisig = mockMultisigAccount(0, [old.address, other.address]);
+    addTestAccount(store, old);
+    addTestAccount(store, other);
+    store.dispatch(multisigsActions.setMultisigs([multisig]));
+
+    const { result } = renderHook(() => useReconstructSocialAccounts(), { store });
+    await act(() =>
+      result.current({
+        newPassphrase: "new social passphrase",
+        masterPassword: "master-password",
+      })
+    );
+
+    expect(store.getState().multisigs.items).toEqual([{ ...multisig, label: "Multisig Account 0" }]);
+  });
+
+  it("keeps the multisigs when rebuilding fails", async () => {
+    const old = socialAccount();
+    const multisig = mockMultisigAccount(0, [old.address]);
+    addTestAccount(store, old);
+    store.dispatch(multisigsActions.setMultisigs([multisig]));
+    vi.mocked(isAccountRevealed).mockRejectedValueOnce(new Error("rpc failed"));
+
+    const { result } = renderHook(() => useReconstructSocialAccounts(), { store });
+
+    await expect(
+      act(() =>
+        result.current({
+          newPassphrase: "new social passphrase",
+          masterPassword: "master-password",
+        })
+      )
+    ).rejects.toThrow("rpc failed");
+
+    expect(store.getState().multisigs.items).toEqual([
+      { ...multisig, label: "Multisig Account 0" },
+    ]);
   });
 
   it("keeps the old accounts and passphrase when rebuilding fails", async () => {

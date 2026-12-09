@@ -79,6 +79,9 @@ export const multisigsSlice = createSlice({
         .filter(multisig => addresses.includes(multisig.address.pkh))
         .map(multisig => String(multisig.pendingOperationsBigmapId));
 
+      state.items = state.items.filter(
+        multisig => !addresses.includes(multisig.address.pkh)
+      );
       state.pendingOperations = omit(state.pendingOperations, operationIdsToRemove);
       state.labelsMap = omit(state.labelsMap, addresses);
     },

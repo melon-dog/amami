@@ -184,14 +184,14 @@ describe("useRemoveDependenciesAndMultisigs", () => {
       )
     );
 
-    it("does not removes multisigs from the storage", () => {
+    it("removes obsolete multisigs from the storage", () => {
       const {
         result: { current: removeMultisigs },
       } = renderHook(() => useRemoveDependenciesAndMultisigs(), { store });
 
       act(() => removeMultisigs([account0, account1]));
 
-      expect(store.getState().multisigs.items).toEqual([multisig0, multisig1, multisig2]);
+      expect(store.getState().multisigs.items).toEqual([multisig1]);
     });
 
     it("removes multisig labels from the storage", () => {

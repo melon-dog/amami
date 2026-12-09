@@ -18,9 +18,7 @@ import {
  *
  * Removes
  *   - deleted accounts dependencies
- *   - obsolete multisigs' dependencies
- *
- * Multisigs themselves are not being removed here, but will be cleaned up on the next data refetch.
+ *   - obsolete multisigs and their dependencies
  */
 export const useRemoveDependenciesAndMultisigs = () => {
   const dispatch = useAppDispatch();
