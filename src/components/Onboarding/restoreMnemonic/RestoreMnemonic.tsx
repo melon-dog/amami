@@ -1,5 +1,6 @@
 import { Button, MnemonicAutocomplete, NativeSelect } from "@amami/components";
 import { useAsyncActionHandler } from "@amami/state";
+import { detectRecoveryPhraseFormat, getPublicKeyPairFromSk } from "@amami/tezos";
 import { mnemonic1 } from "@amami/test-utils";
 import { CustomError, range } from "@amami/utils";
 
@@ -11,6 +12,7 @@ import { KeyIcon } from "../../../assets/icons";
 import { IS_DEV } from "../../../env";
 import { ModalContentWrapper } from "../ModalContentWrapper";
 import { type OnboardingStep } from "../OnboardingStep";
+import { SpecialRecoveryPhraseNotice } from "./SpecialRecoveryPhraseNotice";
 
 const mnemonicSizes = [12, 15, 18, 24];
 
@@ -27,6 +29,10 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
   } = form;
   const { handleAsyncAction } = useAsyncActionHandler();
   const [mnemonicSize, setMnemonicSize] = useState(24);
+  const [detectedPhrase, setDetectedPhrase] = useState<{
+    secretKey: string;
+    pkh: string;
+  } | null>(null);
 
   const handleMnemonicSizeChange = (value: string) => {
     const size = Number(value);
@@ -63,7 +69,13 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
     handleAsyncAction(async () => {
       const mnemonic = Object.values(data).join(" ").trim();
       if (!validateMnemonic(mnemonic)) {
-        throw new CustomError("Invalid Mnemonic");
+        const detected = detectRecoveryPhraseFormat(mnemonic);
+        if (!detected) {
+          throw new CustomError("Invalid Mnemonic");
+        }
+        const { pkh } = await getPublicKeyPairFromSk(detected.secretKey);
+        setDetectedPhrase({ secretKey: detected.secretKey, pkh });
+        return;
       }
       goToStep({
         type: "nameAccount",
@@ -71,6 +83,21 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
       });
       return Promise.resolve();
     });
+
+  if (detectedPhrase) {
+    return (
+      <SpecialRecoveryPhraseNotice
+        onBack={() => setDetectedPhrase(null)}
+        onConfirm={() =>
+          goToStep({
+            type: "nameAccount",
+            account: { type: "secret_key", secretKey: detectedPhrase.secretKey },
+          })
+        }
+        pkh={detectedPhrase.pkh}
+      />
+    );
+  }
 
   return (
     <ModalContentWrapper
@@ -114,8 +141,8 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
                       key={index}
                     >
                       <h2 className="
-                        me-1.5 shrink-0 pbs-1 text-end text-sm font-semibold font-mono
-                        text-gray-400 inline-4.75 
+                        me-1.5 shrink-0 pbs-1 text-end font-mono text-sm
+                        font-semibold text-gray-400 inline-4.75
                       ">
                         {index + 1}
                       </h2>

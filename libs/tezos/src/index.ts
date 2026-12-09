@@ -6,5 +6,6 @@ export * from "./fetch";
 export * from "./format";
 export * from "./helpers";
 export * from "./Network";
+export * from "./recoveryPhraseFormat";
 export * from "./types";
 export * from "./testUtils";

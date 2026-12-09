@@ -1,6 +1,10 @@
 import { selectRandomElements } from "@amami/core";
 import { mockToast } from "@amami/state";
-import { mnemonic1 } from "@amami/test-utils";
+import {
+  mnemonic1,
+  shiftedChecksumMnemonic,
+  shiftedChecksumSecretKey,
+} from "@amami/test-utils";
 
 import { RestoreMnemonic } from "./RestoreMnemonic";
 import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
@@ -15,8 +19,18 @@ const selectRandomElementsMock = vi.mocked(selectRandomElements);
 
 const fixture = () => <RestoreMnemonic goToStep={goToStepMock} />;
 
+const typeMnemonic = async (user: ReturnType<typeof userEvent.setup>, mnemonic: string) => {
+  const words = mnemonic.split(" ");
+  const inputFields = screen.getAllByTestId("mnemonic-input");
+  for (const [index, input] of inputFields.entries()) {
+    await act(() => user.type(input, words[index]));
+  }
+  await act(() => user.tab());
+};
+
 describe("<RestoreMnemonic />", () => {
   beforeEach(() => {
+    vi.clearAllMocks();
     const splitted = mnemonic1.split(" ").map((value, index) => ({ index, value }));
     selectRandomElementsMock.mockReturnValue(splitted.slice(0, 5));
   });
@@ -96,6 +110,62 @@ describe("<RestoreMnemonic />", () => {
           mnemonic: mnemonic1,
         },
       });
+    });
+
+    it("shows a confirmation notice for a special recovery phrase", async () => {
+      const user = userEvent.setup();
+      render(fixture());
+
+      await typeMnemonic(user, shiftedChecksumMnemonic);
+
+      const confirmBtn = screen.getByRole("button", { name: "Continue" });
+      await waitFor(() => expect(confirmBtn).toBeEnabled());
+      await act(() => user.click(confirmBtn));
+
+      expect(await screen.findByText("Special Recovery Phrase Detected")).toBeInTheDocument();
+      expect(
+        screen.getByText("tz2XP1sHKe9YjpfQTt7oWcMgyxN8RkMURnHE")
+      ).toBeInTheDocument();
+      expect(goToStepMock).not.toHaveBeenCalled();
+    });
+
+    it("imports a key account after confirming a special recovery phrase", async () => {
+      const user = userEvent.setup();
+      render(fixture());
+
+      await typeMnemonic(user, shiftedChecksumMnemonic);
+
+      const confirmBtn = screen.getByRole("button", { name: "Continue" });
+      await waitFor(() => expect(confirmBtn).toBeEnabled());
+      await act(() => user.click(confirmBtn));
+
+      await act(() => user.click(screen.getByRole("button", { name: "Import key account" })));
+
+      expect(goToStepMock).toHaveBeenCalledWith({
+        type: "nameAccount",
+        account: { type: "secret_key", secretKey: shiftedChecksumSecretKey },
+      });
+    });
+
+    it("returns to the form when going back from the special recovery phrase notice", async () => {
+      const user = userEvent.setup();
+      render(fixture());
+
+      await typeMnemonic(user, shiftedChecksumMnemonic);
+
+      const confirmBtn = screen.getByRole("button", { name: "Continue" });
+      await waitFor(() => expect(confirmBtn).toBeEnabled());
+      await act(() => user.click(confirmBtn));
+
+      await act(() => user.click(screen.getByRole("button", { name: "Back" })));
+
+      expect(screen.queryByText("Special Recovery Phrase Detected")).not.toBeInTheDocument();
+      expect(screen.getAllByTestId("mnemonic-input")[0]).toHaveValue(
+        shiftedChecksumMnemonic.split(" ")[0]
+      );
+      expect(screen.getAllByTestId("mnemonic-input")[23]).toHaveValue(
+        shiftedChecksumMnemonic.split(" ")[23]
+      );
     });
   });
 });
