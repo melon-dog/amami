@@ -156,6 +156,31 @@ describe("social passphrase hooks", () => {
     expect(socialPassphrase).toBe("enc:master-password:new social passphrase");
   });
 
+  it("keeps the old accounts and passphrase when rebuilding fails", async () => {
+    const old = socialAccount();
+    addTestAccount(store, old);
+    store.dispatch({
+      type: "accounts/setSocialPassphrase",
+      payload: { encrypted: "enc:old-password:old passphrase" },
+    });
+    vi.mocked(isAccountRevealed).mockRejectedValueOnce(new Error("rpc failed"));
+
+    const { result } = renderHook(() => useReconstructSocialAccounts(), { store });
+
+    await expect(
+      act(() =>
+        result.current({
+          newPassphrase: "new social passphrase",
+          masterPassword: "master-password",
+        })
+      )
+    ).rejects.toThrow("rpc failed");
+
+    const { items, socialPassphrase } = store.getState().accounts;
+    expect(items).toEqual([old]);
+    expect(socialPassphrase).toBe("enc:old-password:old passphrase");
+  });
+
   it("lists only social mnemonic accounts", () => {
     addTestAccount(store, socialAccount());
     addTestAccount(store, mockMnemonicAccount(1, { label: "Plain" }));

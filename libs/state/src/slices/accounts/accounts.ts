@@ -14,6 +14,13 @@ import { createSlice } from "@reduxjs/toolkit";
 import { type AccountsState } from "./State";
 import { changeMnemonicPassword } from "../../thunks/changeMnemonicPassword";
 
+type SocialAccountReplacement = {
+  oldSeedFingerPrint: string;
+  seedFingerprint: string;
+  accounts: MnemonicAccount[];
+  encryptedMnemonic: EncryptedData;
+};
+
 export const accountsInitialState: AccountsState = {
   items: [],
   hiddenAccounts: [],
@@ -146,6 +153,61 @@ export const accountsSlice = createSlice({
     ) => {
       state.items = concatUnique(state.items, accounts);
       state.seedPhrases[seedFingerprint] = encryptedMnemonic;
+    },
+    /**
+     * Replaces all social mnemonic groups in one transaction.
+     *
+     * All heavy work (derivation, network lookup and encryption) must be done
+     * before dispatching this action, so a failure cannot leave the wallet
+     * without its old social accounts.
+     */
+    replaceSocialAccounts: (
+      state,
+      {
+        payload: { groups, encryptedSocialPassphrase },
+      }: {
+        payload: {
+          groups: SocialAccountReplacement[];
+          encryptedSocialPassphrase: EncryptedData;
+        };
+      }
+    ) => {
+      const oldFingerprints = new Set(groups.map(group => group.oldSeedFingerPrint));
+      const removedPkhs = state.items
+        .filter(
+          account =>
+            account.type === "mnemonic" && oldFingerprints.has(account.seedFingerPrint)
+        )
+        .map(account => account.address.pkh);
+      const remainingItems = state.items.filter(
+        account =>
+          !(account.type === "mnemonic" && oldFingerprints.has(account.seedFingerPrint))
+      );
+      const newAccounts = groups.flatMap(group => group.accounts);
+      const newPkhs = new Set<RawPkh>();
+
+      newAccounts.forEach(account => {
+        if (newPkhs.has(account.address.pkh)) {
+          throw new CustomError(
+            `Can't add account with address ${account.address.pkh} because it already exists.`
+          );
+        }
+        newPkhs.add(account.address.pkh);
+      });
+
+      state.items = concatUnique(remainingItems, newAccounts);
+      groups.forEach(group => {
+        delete state.seedPhrases[group.oldSeedFingerPrint];
+        state.seedPhrases[group.seedFingerprint] = group.encryptedMnemonic;
+      });
+      state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, removedPkhs);
+      if (state.defaultAccount && removedPkhs.includes(state.defaultAccount.address.pkh)) {
+        state.defaultAccount = undefined;
+      }
+      if (state.current && removedPkhs.includes(state.current)) {
+        state.current = undefined;
+      }
+      state.socialPassphrase = encryptedSocialPassphrase;
     },
     addSecretKey: (
       state,

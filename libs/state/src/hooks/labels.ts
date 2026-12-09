@@ -28,15 +28,27 @@ export const useValidateName = (oldName?: string | undefined) => {
   };
 };
 
+type NextAvailableLabelsOptions = {
+  ignoredLabels?: string[];
+  reservedLabels?: string[];
+};
+
 /** Hook for generating unique account labels. */
 export const useGetNextAvailableAccountLabels = () => {
   const isUniqueLabel = useIsUniqueLabel();
 
-  return (labelPrefix: string, count: number = 1) => {
+  return (
+    labelPrefix: string,
+    count: number = 1,
+    { ignoredLabels = [], reservedLabels = [] }: NextAvailableLabelsOptions = {}
+  ) => {
     const labels = [];
     for (let index = 1; labels.length < count; index++) {
       const nextLabel = index === 1 ? labelPrefix : `${labelPrefix} ${index}`;
-      if (isUniqueLabel(nextLabel)) {
+      if (reservedLabels.includes(nextLabel)) {
+        continue;
+      }
+      if (ignoredLabels.includes(nextLabel) || isUniqueLabel(nextLabel)) {
         labels.push(nextLabel);
       }
     }

@@ -1,11 +1,15 @@
 import { type MnemonicAccount } from "@amami/core";
 import { decrypt, encrypt } from "@amami/crypto";
 import { type SocialProviderId, deriveSocialMnemonic } from "@amami/social-auth";
-import { defaultDerivationPathTemplate } from "@amami/tezos";
+import { defaultDerivationPathTemplate, generateHash, makeDerivationPath } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { useCallback, useMemo } from "react";
 
-import { useRestoreRevealedMnemonicAccounts } from "./mnemonic";
+import { useGetNextAvailableAccountLabels } from "./labels";
+import {
+  restoreRevealedPublicKeyPairs,
+  useRestoreRevealedMnemonicAccounts,
+} from "./mnemonic";
 import { useSelectedNetwork } from "./network";
 import { useAppDispatch } from "./useAppDispatch";
 import { useAppSelector } from "./useAppSelector";
@@ -143,8 +147,7 @@ type SocialSeedGroup = {
  */
 export const useReconstructSocialAccounts = () => {
   const network = useSelectedNetwork();
-  const restoreRevealedMnemonicAccounts = useRestoreRevealedMnemonicAccounts();
-  const saveSocialPassphrase = useSaveSocialPassphrase();
+  const getNextAvailableAccountLabels = useGetNextAvailableAccountLabels();
   const socialAccounts = useSocialAccounts();
   const dispatch = useAppDispatch();
 
@@ -168,8 +171,9 @@ export const useReconstructSocialAccounts = () => {
       }
     }
 
-    // Derive every new mnemonic before touching the store, so a derivation
-    // failure cannot leave the wallet without its old social accounts.
+    const oldLabels = socialAccounts.map(account => account.label);
+    const reservedLabels: string[] = [];
+
     const derivedGroups = await Promise.all(
       Array.from(groups.values()).map(async group => ({
         group,
@@ -181,40 +185,57 @@ export const useReconstructSocialAccounts = () => {
       }))
     );
 
-    const newAccounts: MnemonicAccount[] = [];
-
-    await saveSocialPassphrase(newPassphrase, masterPassword);
-
-    // Remove the old groups before restoring, so the rebuilt accounts get
-    // their original labels (without " 2" suffixes).
-    for (const { group } of derivedGroups) {
-      dispatch(accountsActions.removeMnemonicAndAccounts({ fingerPrint: group.oldSeedFingerPrint }));
-    }
+    // Build and encrypt every replacement before touching the store. If any
+    // derivation, network lookup or encryption fails, nothing is removed.
+    const newGroups = [];
 
     for (const { group, mnemonic } of derivedGroups) {
-      const revealedAccounts = await restoreRevealedMnemonicAccounts({
+      const pubKeyPairs = await restoreRevealedPublicKeyPairs({
         mnemonic,
         network,
         derivationPathTemplate: defaultDerivationPathTemplate,
-        label: group.primary.label,
         curve: "ed25519",
       });
-      const socialSeedAccounts = revealedAccounts.map(account => ({
-        ...account,
+      const seedFingerPrint = generateHash();
+      const labels = getNextAvailableAccountLabels(group.primary.label, pubKeyPairs.length, {
+        ignoredLabels: oldLabels,
+        reservedLabels,
+      });
+      reservedLabels.push(...labels);
+
+      const accounts: MnemonicAccount[] = pubKeyPairs.map(({ pk, pkh }, accountIndex) => ({
+        type: "mnemonic",
+        curve: "ed25519",
+        pk,
+        address: { type: "implicit", pkh },
+        derivationPath: makeDerivationPath(defaultDerivationPathTemplate, accountIndex),
+        derivationPathTemplate: defaultDerivationPathTemplate,
+        seedFingerPrint,
+        label: labels[accountIndex],
+        isVerified: true,
         socialProvider: group.primary.socialProvider,
         socialId: group.primary.socialId,
       }));
       const encryptedMnemonic = await encrypt(mnemonic, masterPassword);
 
-      dispatch(
-        accountsActions.addMnemonicAccounts({
-          seedFingerprint: socialSeedAccounts[0].seedFingerPrint,
-          accounts: socialSeedAccounts,
-          encryptedMnemonic,
-        })
-      );
-      newAccounts.push(...socialSeedAccounts);
+      newGroups.push({
+        oldSeedFingerPrint: group.oldSeedFingerPrint,
+        seedFingerprint: seedFingerPrint,
+        accounts,
+        encryptedMnemonic,
+      });
     }
+
+    const encryptedSocialPassphrase = await encrypt(newPassphrase, masterPassword);
+
+    dispatch(
+      accountsActions.replaceSocialAccounts({
+        groups: newGroups,
+        encryptedSocialPassphrase,
+      })
+    );
+
+    const newAccounts = newGroups.flatMap(group => group.accounts);
 
     if (newAccounts.length > 0) {
       dispatch(accountsActions.setDefaultAccount());
