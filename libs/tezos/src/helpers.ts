@@ -10,11 +10,19 @@ import { TezosToolkit } from "@taquito/taquito";
 import { FakeSigner } from "./fakeSigner";
 import { type PublicKeyPair, type SignerConfig } from "./types";
 
+/**
+ * Generates a unique fingerprint for a seed phrase group.
+ *
+ * The full hash is stored in the state. The UI shortens it for display.
+ * The random nonce avoids collisions when two fingerprints are generated in
+ * the same millisecond.
+ */
 export const generateHash = (): string => {
-  const utf8 = new TextEncoder().encode(Date.now().toString());
+  const nonce = crypto.randomBytes(16).toString("hex");
+  const utf8 = new TextEncoder().encode(`${Date.now()}-${nonce}`);
   const hash = crypto.createHash("sha256").update(utf8).digest("hex");
 
-  return hash.slice(0, 8);
+  return hash;
 };
 
 export const curveToDerivationType = (curve: Curves): DerivationType => {

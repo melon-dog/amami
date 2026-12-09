@@ -6,6 +6,7 @@ import {
   mockMnemonicAccount,
   mockSecretKeyAccount,
   mockSocialAccount,
+  shortSeedFingerprint,
 } from "@amami/core";
 import { mockMultisigWithOperations } from "@amami/multisig";
 import {
@@ -49,7 +50,7 @@ describe("<AccountsList />", () => {
       await act(() => user.click(removeMnemonic));
 
       expect(screen.getByTestId("description")).toHaveTextContent(
-        "Are you sure you want to remove all accounts derived from Seedphrase mockPrint?"
+        "Are you sure you want to remove all accounts derived from Seedphrase mockPrin?"
       );
 
       fireEvent.click(socialPopover);
@@ -216,11 +217,11 @@ describe("<AccountsList />", () => {
     );
     expect(within(googleGroup).getByTestId("google-icon")).toBeInTheDocument();
     expect(within(googleGroup).getByTestId("group-title")).toHaveTextContent(
-      `Seedphrase ${google.seedFingerPrint}`
+      `Seedphrase ${shortSeedFingerprint(google.seedFingerPrint)}`
     );
     expect(within(googleGroup).getByTestId("group-title")).toHaveAttribute(
       "aria-label",
-      `Google Seedphrase ${google.seedFingerPrint}`
+      `Google Seedphrase ${shortSeedFingerprint(google.seedFingerPrint)}`
     );
 
     const twitterGroup = screen.getByTestId(
@@ -228,11 +229,11 @@ describe("<AccountsList />", () => {
     );
     expect(within(twitterGroup).getByTestId("twitter-icon")).toBeInTheDocument();
     expect(within(twitterGroup).getByTestId("group-title")).toHaveTextContent(
-      `Seedphrase ${twitter.seedFingerPrint}`
+      `Seedphrase ${shortSeedFingerprint(twitter.seedFingerPrint)}`
     );
     expect(within(twitterGroup).getByTestId("group-title")).toHaveAttribute(
       "aria-label",
-      `X Seedphrase ${twitter.seedFingerPrint}`
+      `X Seedphrase ${shortSeedFingerprint(twitter.seedFingerPrint)}`
     );
   });
 
@@ -259,8 +260,8 @@ describe("<AccountsList />", () => {
       .map(element => element.getAttribute("aria-label"));
 
     expect(labels).toEqual([
-      "Google Seedphrase social-fp",
-      "Seedphrase normal-fp",
+      "Google Seedphrase social-f",
+      "Seedphrase normal-f",
       "Secret key accounts",
       "Ledger accounts",
       "Multisig accounts",

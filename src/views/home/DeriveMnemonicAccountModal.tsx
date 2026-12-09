@@ -1,4 +1,4 @@
-import { DEFAULT_ACCOUNT_LABEL } from "@amami/core";
+import { DEFAULT_ACCOUNT_LABEL, shortSeedFingerprint } from "@amami/core";
 import { useAsyncActionHandler, useDeriveMnemonicAccount } from "@amami/state";
 import { Dialog } from "@amami/components";
 
@@ -31,7 +31,7 @@ export const DeriveMnemonicAccountModal = ({
         onDone();
 
         toast({
-          description: `New account created! Successfully derived account from ${fingerPrint}`,
+          description: `New account created! Successfully derived account from ${shortSeedFingerprint(fingerPrint)}`,
         });
       },
       { title: "Failed to derive new account" }
@@ -49,7 +49,7 @@ export const DeriveMnemonicAccountModal = ({
         ) : (
           <NameAccountDisplay
             onSubmit={p => setName(p.accountName)}
-            subtitle={`Name the new account derived from ${fingerPrint}`}
+            subtitle={`Name the new account derived from ${shortSeedFingerprint(fingerPrint)}`}
           />
         )}
       </Dialog.Content>

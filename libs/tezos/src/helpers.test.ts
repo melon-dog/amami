@@ -87,7 +87,13 @@ describe("helpers", () => {
 
   test("generateHash", () => {
     vi.setSystemTime(new Date("2022-12-27T14:15:49.760Z"));
-    expect(generateHash()).toEqual("a321a5e0");
+
+    const first = generateHash();
+    const second = generateHash();
+
+    expect(first).toMatch(/^[0-9a-f]{64}$/);
+    expect(second).toMatch(/^[0-9a-f]{64}$/);
+    expect(first).not.toEqual(second);
   });
 
   describe("curveToDerivationPath", () => {

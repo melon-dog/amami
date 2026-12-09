@@ -13,6 +13,9 @@ describe("<DeriveMnemonicAccountModal />", () => {
     });
 
     expect(screen.getByTestId("name")).toBeInTheDocument();
+    expect(
+      screen.getByText("Name the new account derived from mockFing")
+    ).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: "Continue" }));
 

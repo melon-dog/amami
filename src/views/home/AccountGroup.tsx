@@ -1,5 +1,5 @@
 import { useDynamicModalActions } from "@amami/components";
-import { type Account, getAccountGroupLabel } from "@amami/core";
+import { type Account, getAccountGroupDisplayLabel, shortSeedFingerprint } from "@amami/core";
 import { useImplicitAccounts, useRemoveMnemonic, useRemoveNonMnemonic } from "@amami/state";
 import { CustomError } from "@amami/utils";
 
@@ -25,8 +25,8 @@ export const AccountGroup = ({
   const isMnemonic = first.type === "mnemonic";
   const socialMnemonic = first.type === "mnemonic" && first.socialProvider ? first : undefined;
   const displayLabel = socialMnemonic
-    ? `Seedphrase ${socialMnemonic.seedFingerPrint}`
-    : groupLabel;
+    ? `Seedphrase ${shortSeedFingerprint(socialMnemonic.seedFingerPrint)}`
+    : getAccountGroupDisplayLabel(first);
   const { openWith, close: closeModal } = useDynamicModalActions();
   const removeMnemonic = useRemoveMnemonic();
   const removeNonMnemonic = useRemoveNonMnemonic();
@@ -36,7 +36,7 @@ export const AccountGroup = ({
   let description: string;
   let buttonLabel = "Remove All";
 
-  const label = getAccountGroupLabel(first);
+  const label = getAccountGroupDisplayLabel(first);
   if (isLastImplicitAccounts) {
     description =
       "Removing all your accounts will off-board you from Amami. " +
@@ -90,7 +90,7 @@ export const AccountGroup = ({
             />
           )}
           <h2
-            aria-label={groupLabel}
+            aria-label={label}
             className="text-base font-semibold"
             data-testid="group-title"
           >

@@ -20,9 +20,8 @@ beforeEach(() => {
 let fingerPrint1: string;
 let fingerPrint2: string;
 
-beforeAll(async () => {
+beforeAll(() => {
   fingerPrint1 = generateHash();
-  await new Promise(resolve => setTimeout(resolve, 1000)); // make sure the fingerprints are different
   fingerPrint2 = generateHash();
 });
 
