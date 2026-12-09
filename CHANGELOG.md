@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.5.0](https://github.com/melon-dog/amami/compare/v0.4.0...v0.5.0) (2026-12-09)
+
+
+### Features
+
+* **ui:** redraw icon set with a consistent vector style ([ca55694](https://github.com/melon-dog/amami/commit/ca556948ddd8800688085327afb028b80fc19cf7b4a328f377917ae9ed293d97))
+
+
+### Bug Fixes
+
+* **forms:** enable submit buttons while typing ([9b454e4](https://github.com/melon-dog/amami/commit/9b454e46e08f1e76cd20621f934aa2fd36e313ed9a496dd821e02cd33c7a8905))
+* **ui:** make the account drawer gradient fill the panel ([3c189a0](https://github.com/melon-dog/amami/commit/3c189a0e6a0c99b26bf363a4ff02059c833fdc16367a3504e3c5459e2452d55b))
+
 ## [0.4.0](https://github.com/melon-dog/amami/compare/v0.3.0...v0.4.0) (2026-12-08)
 
 
