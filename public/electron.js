@@ -55,6 +55,14 @@ ipcMain.handle("getBackupData", () => {
 
 const SOCIAL_OAUTH_TIMEOUT = 2 * 60 * 1000;
 
+const escapeHtml = value =>
+  String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+
 const socialOauthResponse = (message, isError = false) => `<!doctype html>
 <html>
   <head>
@@ -66,22 +74,22 @@ const socialOauthResponse = (message, isError = false) => `<!doctype html>
       p { max-width: 32rem; padding: 1rem; color: ${isError ? "#fca5a5" : "#d1d5db"}; }
     </style>
   </head>
-  <body><p>${message}</p></body>
+  <body><p>${escapeHtml(message)}</p></body>
 </html>`;
 
 const parseSocialUserInfo = (provider, userInfo) => {
   if (provider.userInfoParser === "google") {
     return {
-      userId: userInfo.sub,
+      userId: typeof userInfo.sub === "string" ? userInfo.sub : undefined,
       name: userInfo.name,
       email: userInfo.email,
     };
   }
 
-  if (provider.userInfoParser === "x") {
+  if (provider.userInfoParser === "twitter") {
     const data = userInfo.data || {};
     return {
-      userId: data.id,
+      userId: data.id === undefined || data.id === null ? undefined : String(data.id),
       name: data.name,
       username: data.username,
     };
@@ -96,7 +104,15 @@ const waitForSocialOauthCode = (server, redirectUri, expectedState) =>
     const timer = setTimeout(() => reject(new Error("Social login timed out")), SOCIAL_OAUTH_TIMEOUT);
 
     server.on("request", (request, response) => {
-      const requestUrl = new URL(request.url, redirectUri);
+      let requestUrl;
+      try {
+        requestUrl = new URL(request.url, redirectUri);
+      } catch {
+        response.writeHead(400, { "Content-Type": "text/plain" });
+        response.end("Invalid request");
+        return;
+      }
+
       if (requestUrl.pathname !== expectedPath) {
         response.writeHead(404, { "Content-Type": "text/plain" });
         response.end("Not found");
@@ -104,7 +120,13 @@ const waitForSocialOauthCode = (server, redirectUri, expectedState) =>
       }
 
       const send = (status, message, isError = false) => {
-        response.writeHead(status, { "Content-Type": "text/html; charset=utf-8" });
+        response.writeHead(status, {
+          "Content-Type": "text/html; charset=utf-8",
+          "Cache-Control": "no-store",
+          "Referrer-Policy": "no-referrer",
+          "X-Content-Type-Options": "nosniff",
+          "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+        });
         response.end(socialOauthResponse(message, isError));
       };
 
@@ -115,14 +137,17 @@ const waitForSocialOauthCode = (server, redirectUri, expectedState) =>
         reject(new Error(message));
       };
 
-      const error = requestUrl.searchParams.get("error");
-      if (error) {
-        fail(error, `Sign-in failed: ${error}. You can close this window.`);
+      // Validate the state before acting on the response. A request with a
+      // wrong state must not cancel the pending login, otherwise any local
+      // process could deny the sign-in by hitting the loopback port.
+      if (requestUrl.searchParams.get("state") !== expectedState) {
+        send(400, "The sign-in response was invalid. Please try again.");
         return;
       }
 
-      if (requestUrl.searchParams.get("state") !== expectedState) {
-        fail("Invalid OAuth state", "The sign-in response was invalid. Please try again.");
+      const error = requestUrl.searchParams.get("error");
+      if (error) {
+        fail(error, `Sign-in failed: ${error}. You can close this window.`);
         return;
       }
 
@@ -138,6 +163,99 @@ const waitForSocialOauthCode = (server, redirectUri, expectedState) =>
       resolve(code);
     });
   });
+
+const listenOnSocialRedirectPort = async provider => {
+  const redirectHost = provider.redirectHost || "127.0.0.1";
+  const ports = provider.redirectPorts ?? [provider.redirectPort ?? 0];
+  let lastError;
+
+  for (const port of ports) {
+    const server = http.createServer();
+
+    try {
+      await new Promise((resolve, reject) => {
+        const onError = error => {
+          server.removeListener("listening", onListening);
+          reject(error);
+        };
+        const onListening = () => {
+          server.removeListener("error", onError);
+          resolve();
+        };
+
+        server.once("error", onError);
+        server.once("listening", onListening);
+        server.listen(port, redirectHost);
+      });
+
+      return server;
+    } catch (error) {
+      server.close(() => {});
+      if (error.code !== "EADDRINUSE" && error.code !== "EACCES") {
+        throw error;
+      }
+      lastError = error;
+    }
+  }
+
+  log.error(`Could not start ${provider.label} OAuth server`, lastError);
+  throw new Error(
+    `${provider.label} login could not start a local server. Free one of these ports and try again: ${ports.join(", ")}.`
+  );
+};
+
+const exchangeSocialCode = async (providerId, provider, { code, verifier, redirectUri }) => {
+  const tokenBody = new URLSearchParams({
+    client_id: provider.clientId,
+    code,
+    grant_type: "authorization_code",
+    redirect_uri: redirectUri,
+    code_verifier: verifier,
+  });
+  // Google's desktop client requires its (non-confidential) client secret on
+  // the token exchange. Public clients such as X use tokenAuth "none".
+  if (
+    provider.tokenAuth === "body" &&
+    provider.clientSecret &&
+    !provider.clientSecret.startsWith("REPLACE_WITH_")
+  ) {
+    tokenBody.set("client_secret", provider.clientSecret);
+  }
+
+  const tokenResponse = await fetch(provider.tokenUrl, {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: tokenBody,
+  });
+  const tokenData = await tokenResponse.json();
+  if (!tokenResponse.ok || !tokenData.access_token) {
+    log.error(`Social token exchange failed for ${providerId}`, {
+      status: tokenResponse.status,
+      error: tokenData.error,
+      errorDescription: tokenData.error_description,
+    });
+    throw new Error(`Could not complete ${provider.label} login.`);
+  }
+
+  const userInfoResponse = await fetch(provider.userInfoUrl, {
+    headers: { Authorization: `Bearer ${tokenData.access_token}` },
+  });
+  const userInfo = await userInfoResponse.json();
+  if (!userInfoResponse.ok) {
+    log.error(`Social user info failed for ${providerId}`, {
+      status: userInfoResponse.status,
+      error: userInfo.error,
+    });
+    throw new Error(`Could not read the ${provider.label} account.`);
+  }
+
+  const identity = parseSocialUserInfo(provider, userInfo);
+  if (!identity.userId) {
+    throw new Error(`${provider.label} did not return a stable user ID.`);
+  }
+
+  return { provider: providerId, ...identity };
+};
 
 async function socialSignIn(providerId) {
   const provider = socialProviders[providerId];
@@ -155,14 +273,11 @@ async function socialSignIn(providerId) {
   const challenge = crypto.createHash("sha256").update(verifier).digest("base64url");
   const state = crypto.randomBytes(24).toString("base64url");
 
-  const server = http.createServer();
-  await new Promise((resolve, reject) => {
-    server.once("error", reject);
-    server.listen(provider.redirectPort || 0, provider.redirectHost, resolve);
-  });
-
+  const server = await listenOnSocialRedirectPort(provider);
+  const redirectHost = provider.redirectHost || "127.0.0.1";
   const port = server.address().port;
-  const redirectUri = `http://${provider.redirectHost}:${port}${provider.redirectPath}`;
+  const redirectUri = `http://${redirectHost}:${port}${provider.redirectPath ?? ""}`;
+
   const authorizeUrl = new URL(provider.authorizeUrl);
   authorizeUrl.search = new URLSearchParams({
     client_id: provider.clientId,
@@ -177,48 +292,13 @@ async function socialSignIn(providerId) {
 
   try {
     const codePromise = waitForSocialOauthCode(server, redirectUri, state);
+    // Avoid an unhandled rejection if opening the browser fails before the
+    // callback promise is awaited.
+    codePromise.catch(() => {});
     await shell.openExternal(authorizeUrl.toString());
     const code = await codePromise;
 
-    const tokenBody = new URLSearchParams({
-      client_id: provider.clientId,
-      code,
-      grant_type: "authorization_code",
-      redirect_uri: redirectUri,
-      code_verifier: verifier,
-    });
-    // Google's desktop client still requires its (non-confidential) client
-    // secret on the token exchange. Providers that do not use one omit it.
-    if (provider.clientSecret && !provider.clientSecret.startsWith("REPLACE_WITH_")) {
-      tokenBody.set("client_secret", provider.clientSecret);
-    }
-
-    const tokenResponse = await fetch(provider.tokenUrl, {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      body: tokenBody,
-    });
-    const tokenData = await tokenResponse.json();
-    if (!tokenResponse.ok || !tokenData.access_token) {
-      log.error(`Social token exchange failed for ${providerId}`, tokenData);
-      throw new Error(`Could not complete ${provider.label} login.`);
-    }
-
-    const userInfoResponse = await fetch(provider.userInfoUrl, {
-      headers: { Authorization: `Bearer ${tokenData.access_token}` },
-    });
-    const userInfo = await userInfoResponse.json();
-    if (!userInfoResponse.ok) {
-      log.error(`Social user info failed for ${providerId}`, userInfo);
-      throw new Error(`Could not read the ${provider.label} account.`);
-    }
-
-    const identity = parseSocialUserInfo(provider, userInfo);
-    if (!identity.userId) {
-      throw new Error(`${provider.label} did not return a stable user ID.`);
-    }
-
-    return { provider: providerId, ...identity };
+    return await exchangeSocialCode(providerId, provider, { code, verifier, redirectUri });
   } finally {
     server.close();
   }
