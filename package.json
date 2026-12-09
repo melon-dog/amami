@@ -54,7 +54,6 @@
     "@taquito/taquito": "^25.2.0",
     "@taquito/utils": "^25.2.0",
     "@tezos-x/octez.connect-wallet": "^5.0.5",
-    "@toruslabs/customauth": "^23.0.0",
     "@tzkt/sdk-api": "^2.2.1",
     "@walletconnect/core": "^2.26.1",
     "@walletconnect/jsonrpc-utils": "^1.0.8",
