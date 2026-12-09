@@ -27,15 +27,7 @@ export const VerifySeedphrase = ({
   } = form;
   const [randomElements] = useState(selectRandomElements(seedphraseArray, 5));
 
-  const onSubmit = () =>
-    goToStep(
-      account.social
-        ? {
-          type: "verifySocialPassphrase",
-          account: { ...account, social: account.social },
-        }
-        : { type: "nameAccount", account }
-    );
+  const onSubmit = () => goToStep({ type: "nameAccount", account });
 
   return (
     <ModalContentWrapper

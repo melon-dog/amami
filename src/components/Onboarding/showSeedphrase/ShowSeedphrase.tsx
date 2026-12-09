@@ -106,6 +106,14 @@ export const ShowSeedphrase = ({
         <Button
           className="mbs-2 inline-full"
           onClick={_ => {
+            if (account.social) {
+              goToStep({
+                type: "verifySocialPassphrase",
+                account: { ...account, social: account.social },
+              });
+              return;
+            }
+
             goToStep({ type: "verifySeedphrase", account });
           }}
           size="lg"

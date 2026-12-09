@@ -44,7 +44,6 @@ export type VerifySeedphraseStep = {
   account: {
     type: "mnemonic";
     mnemonic: string;
-    social?: SocialOnboardingMeta;
   };
 };
 export type SocialPassphraseStep = {
