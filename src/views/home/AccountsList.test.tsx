@@ -42,8 +42,8 @@ describe("<AccountsList />", () => {
       addTestAccount(store, social);
       render(<AccountsList />, { store });
 
-      const [mnemonicPopover, socialPopover] = screen.getAllByTestId("popover-cta");
-      const [removeMnemonic, removeSocial] = screen.getAllByTestId("popover-remove");
+      const [socialPopover, mnemonicPopover] = screen.getAllByTestId("popover-cta");
+      const [removeSocial, removeMnemonic] = screen.getAllByTestId("popover-remove");
 
       fireEvent.click(mnemonicPopover);
       await act(() => user.click(removeMnemonic));
@@ -234,6 +234,37 @@ describe("<AccountsList />", () => {
       "aria-label",
       `X Seedphrase ${twitter.seedFingerPrint}`
     );
+  });
+
+  it("orders social, normal, ledger and multisig groups", () => {
+    addTestAccount(
+      store,
+      mockMnemonicAccount(1, { seedFingerPrint: "normal-fp" })
+    );
+    addTestAccount(
+      store,
+      mockMnemonicAccount(0, {
+        seedFingerPrint: "social-fp",
+        socialProvider: "google",
+        socialId: "google-id",
+      })
+    );
+    addTestAccount(store, mockLedgerAccount(3));
+    addTestAccount(store, mockSecretKeyAccount(2));
+    addTestAccount(store, mockMultisigWithOperations(2));
+    render(<AccountsList />, { store });
+
+    const labels = screen
+      .getAllByTestId("group-title")
+      .map(element => element.getAttribute("aria-label"));
+
+    expect(labels).toEqual([
+      "Google Seedphrase social-fp",
+      "Seedphrase normal-fp",
+      "Secret key accounts",
+      "Ledger accounts",
+      "Multisig accounts",
+    ]);
   });
 
   it("shows ledger accounts just before multisig accounts", () => {

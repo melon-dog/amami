@@ -21,8 +21,19 @@ export const AccountsList = ({
   const { openWith } = useDynamicModalActions();
 
   const entries = Object.entries(accountsByKind);
+  const isSocialGroup = (group: Account[]) => {
+    const first = group[0];
+
+    return first.type === "social" || (first.type === "mnemonic" && !!first.socialProvider);
+  };
+  const isNormalGroup = (group: Account[]) => {
+    const first = group[0];
+
+    return !isSocialGroup(group) && first.type !== "ledger" && first.type !== "multisig";
+  };
   const orderedEntries = [
-    ...entries.filter(([, group]) => !["ledger", "multisig"].includes(group[0].type)),
+    ...entries.filter(([, group]) => isSocialGroup(group)),
+    ...entries.filter(([, group]) => isNormalGroup(group)),
     ...entries.filter(([, group]) => group[0].type === "ledger"),
     ...entries.filter(([, group]) => group[0].type === "multisig"),
   ];
