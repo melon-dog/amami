@@ -101,7 +101,7 @@ export const PrivacyView = () => (
     <LegalSection title="Security">
       <p>
         Wallet secrets are encrypted at rest and transactions are signed locally. No system is
-        completely secure. Protect your device, master password, and recovery phrase. We cannot recover
+        completely secure. Protect your device, password, and recovery phrase. We cannot recover
         lost keys or reverse blockchain transactions.
       </p>
     </LegalSection>

@@ -20,17 +20,17 @@ describe("ChangePassword Form", () => {
   describe("currentPassword", () => {
     it("is empty by default", () => {
       render(fixture());
-      expect(screen.getByLabelText("Current Master Password")).toHaveValue("");
+      expect(screen.getByLabelText("Current Password")).toHaveValue("");
     });
 
     it("is required", async () => {
       render(fixture());
 
-      fireEvent.blur(screen.getByLabelText("Current Master Password"));
+      fireEvent.blur(screen.getByLabelText("Current Password"));
 
       await waitFor(() => {
         expect(screen.getByTestId("current-password-error")).toHaveTextContent(
-          "Current master password is required"
+          "Current password is required"
         );
       });
     });
@@ -55,7 +55,7 @@ describe("ChangePassword Form", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("new-password-error")).toHaveTextContent(
-          "New master password is required"
+          "New password is required"
         );
       });
     });
@@ -69,7 +69,7 @@ describe("ChangePassword Form", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("new-password-error")).toHaveTextContent(
-          "Master password must be at least 12 characters long"
+          "Password must be at least 12 characters long"
         );
       });
     });
@@ -106,7 +106,7 @@ describe("ChangePassword Form", () => {
 
       await waitFor(() => {
         expect(screen.getByTestId("new-password-confirmation-error")).toHaveTextContent(
-          "Your new master passwords do not match"
+          "Your new passwords do not match"
         );
       });
     });
@@ -130,7 +130,7 @@ describe("ChangePassword Form", () => {
       });
 
       await waitFor(() => {
-        expect(screen.getByRole("button", { name: "Update Master Password" })).toBeEnabled();
+        expect(screen.getByRole("button", { name: "Update Password" })).toBeEnabled();
       });
     });
   });

@@ -37,7 +37,7 @@ export const AccountGroup = ({
     description =
       "Removing all your accounts will off-board you from Amami. " +
       "This will remove or reset all customized settings to their defaults. " +
-      "Personal data (including saved contacts, master password and accounts) won't be affected.";
+      "Personal data (including saved contacts, password and accounts) won't be affected.";
     buttonLabel = "Remove & Off-board";
   } else if (isMnemonic) {
     description = `Are you sure you want to remove all accounts derived from ${label}?`;

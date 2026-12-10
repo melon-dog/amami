@@ -43,7 +43,7 @@ export const TermsView = () => (
     <LegalSection title="Your responsibilities">
       <LegalList
         items={[
-          "You are responsible for your device, master password, secret keys, recovery phrase, and backups.",
+          "You are responsible for your device, password, secret keys, recovery phrase, and backups.",
           "Keep your recovery phrase offline and secure. If you lose it, you may permanently lose access to your funds; we cannot recover it.",
           "Review every transaction, address, amount, fee, and network before signing. Blockchain transactions are irreversible.",
           "Use the App only if you are legally able to do so and are not subject to sanctions or similar restrictions.",

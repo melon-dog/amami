@@ -18,7 +18,7 @@ describe("<PasswordInput/>", () => {
   it("hides password by default", () => {
     render(fixture());
 
-    expect(screen.getByLabelText("Master Password")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
     expect(screen.getByTestId("eye-icon")).toBeInTheDocument();
   });
 
@@ -28,7 +28,7 @@ describe("<PasswordInput/>", () => {
 
     await act(() => user.click(screen.getByTestId("eye-icon")));
 
-    expect(screen.getByLabelText("Master Password")).toHaveAttribute("type", "text");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
     expect(screen.getByTestId("eye-slash-icon")).toBeInTheDocument();
   });
 
@@ -38,10 +38,10 @@ describe("<PasswordInput/>", () => {
 
     await act(() => user.click(screen.getByTestId("eye-icon")));
 
-    expect(screen.getByLabelText("Master Password")).toHaveAttribute("type", "text");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
 
     await act(() => user.click(screen.getByTestId("eye-slash-icon")));
-    expect(screen.getByLabelText("Master Password")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
   });
 
   it("hides and locks the visibility toggle", async () => {
@@ -62,18 +62,18 @@ describe("<PasswordInput/>", () => {
 
     const { rerender } = render(<LockedFixture isLocked={false} />);
     await act(() => user.click(screen.getByTestId("eye-icon")));
-    expect(screen.getByLabelText("Master Password")).toHaveAttribute("type", "text");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
 
     rerender(<LockedFixture isLocked />);
 
-    const input = screen.getByLabelText("Master Password");
+    const input = screen.getByLabelText("Password");
     expect(input).toHaveAttribute("type", "password");
     expect(input).toHaveAttribute("readonly");
     expect(screen.queryByTestId("eye-icon")).not.toBeInTheDocument();
     expect(screen.queryByTestId("eye-slash-icon")).not.toBeInTheDocument();
 
     rerender(<LockedFixture isLocked={false} />);
-    expect(screen.getByLabelText("Master Password")).toHaveAttribute("type", "password");
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
     expect(screen.getByTestId("eye-icon")).toBeInTheDocument();
   });
 
@@ -97,7 +97,7 @@ describe("<PasswordInput/>", () => {
     render(<PassphraseFixture />);
 
     await act(() =>
-      user.type(screen.getByLabelText("Master Password"), "correct horse battery staple 42")
+      user.type(screen.getByLabelText("Password"), "correct horse battery staple 42")
     );
 
     expect(screen.getByTestId("password-strength-bar")).toBeInTheDocument();

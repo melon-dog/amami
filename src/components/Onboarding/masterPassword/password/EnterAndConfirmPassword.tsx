@@ -33,8 +33,8 @@ export const EnterAndConfirmPassword = ({
   return (
     <ModalContentWrapper
       icon={<LockIcon />}
-      subtitle="Please choose a master password for Amami. You will need to use this master password in order to perform any operations within Amami."
-      title="Amami Master Password"
+      subtitle="Please choose a password for Amami. You will need to use this password in order to perform any operations within Amami."
+      title="Amami Password"
     >
       <FormProvider {...form}>
         <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
@@ -43,7 +43,7 @@ export const EnterAndConfirmPassword = ({
               data-testid="password"
               inputName="password"
               isStrengthCheckEnabled
-              placeholder="Enter your master password"
+              placeholder="Enter your password"
             />
             {errors.password && <FormErrorMessage>{errors.password.message}</FormErrorMessage>}
           </Field.Root>
@@ -52,11 +52,11 @@ export const EnterAndConfirmPassword = ({
             <PasswordInput
               data-testid="confirmation"
               inputName="confirm"
-              label="Confirm Master Password"
-              placeholder="Confirm your master password"
+              label="Confirm Password"
+              placeholder="Confirm your password"
               required="Confirmation is required"
               validate={(val: string) =>
-                getValues("password") === val || "Your master passwords do not match"
+                getValues("password") === val || "Your passwords do not match"
               }
             />
             {errors.confirm && <FormErrorMessage>{errors.confirm.message}</FormErrorMessage>}

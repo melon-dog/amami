@@ -66,7 +66,7 @@ describe("<TezSignPage />", () => {
     expect(screen.getByText("Shadownet")).toBeVisible();
     expect(screen.queryByText("Mainnet")).not.toBeInTheDocument();
 
-    const pw = screen.getByLabelText("Master Password");
+    const pw = screen.getByLabelText("Password");
     fireEvent.change(pw, { target: { value: "Password" } });
     fireEvent.blur(pw);
 

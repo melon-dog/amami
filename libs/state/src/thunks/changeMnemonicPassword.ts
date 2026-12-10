@@ -18,7 +18,7 @@ export const changeMnemonicPassword = createAsyncThunk<
 >("accounts/changeMnemonicPassword", async ({ currentPassword, newPassword }, { getState }) => {
   if (currentPassword === newPassword) {
     throw new CustomError(
-      "New master password must be different from the current master password"
+      "New password must be different from the current password"
     );
   }
 

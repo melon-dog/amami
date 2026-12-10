@@ -31,8 +31,8 @@ export const EnterPassword = ({
   return (
     <ModalContentWrapper
       icon={<LockIcon />}
-      subtitle="Enter your master password for Amami."
-      title="Amami Master Password"
+      subtitle="Enter your password for Amami."
+      title="Amami Password"
     >
       <FormProvider {...form}>
         <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>

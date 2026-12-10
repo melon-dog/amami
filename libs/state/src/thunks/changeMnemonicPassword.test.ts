@@ -67,7 +67,7 @@ describe("changeMnemonicPassword", () => {
     expect(decryptedMnemonic2).toEqual(mnemonic2);
   });
 
-  it("re-encrypts secret keys with the new master password", async () => {
+  it("re-encrypts secret keys with the new password", async () => {
     const secretKey = "secret-key-content";
     const secretAccount = mockSecretKeyAccount(3);
 

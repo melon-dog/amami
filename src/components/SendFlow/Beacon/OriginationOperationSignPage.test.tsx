@@ -68,7 +68,7 @@ describe("<OriginationOperationSignPage />", () => {
 
     render(<OriginationOperationSignPage message={message} operation={operation} />);
 
-    await act(() => user.type(screen.getByLabelText("Master Password"), "Password"));
+    await act(() => user.type(screen.getByLabelText("Password"), "Password"));
 
     const signButton = screen.getByRole("button", {
       name: "Confirm Transaction",

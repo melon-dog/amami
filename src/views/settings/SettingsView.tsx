@@ -65,7 +65,7 @@ const AdvancedSection = () => {
         onClick={onOpenOffboardingModal}
       />
       <SettingsCardWithDrawerIcon
-        left="Change Master Password"
+        left="Change Password"
         isSelected={false}
         onClick={() => openWith(<ChangePasswordForm />)}
       />
