@@ -1,4 +1,8 @@
-import { type ExtendedPeerInfo, NetworkType } from "@tezos-x/octez.connect-wallet";
+import {
+  type ExtendedPeerInfo,
+  NetworkType,
+  PermissionScope,
+} from "@tezos-x/octez.connect-wallet";
 import { mockMnemonicAccount } from "@amami/core";
 import {
   type AmamiStore,
@@ -12,6 +16,24 @@ import { formatPkh } from "@amami/tezos";
 
 import { BeaconPeers } from "./BeaconPeers";
 import { act, render, screen, userEvent, waitFor, within } from "../../mocks/testUtils";
+
+const SCOPES = [PermissionScope.SIGN, PermissionScope.OPERATION_REQUEST];
+
+const connectionInfo = (accountPkh: string, networkType: NetworkType) => ({
+  accountPkh,
+  networkType,
+  networkName: networkType,
+  scopes: SCOPES,
+});
+
+const connection = (
+  dAppId: string,
+  accountPkh: string,
+  networkType: NetworkType
+) => ({
+  dAppId,
+  ...connectionInfo(accountPkh, networkType),
+});
 
 const peersData: ExtendedPeerInfo[] = [
   {
@@ -99,11 +121,13 @@ describe("<BeaconPeers />", () => {
     describe("for saved connections", () => {
       it("displays address pill with acc label if connected acc is present", async () => {
         store.dispatch(
-          beaconActions.addConnection({
-            dAppId: peersData[1].senderId,
-            accountPkh: mockMnemonicAccount(1).address.pkh,
-            networkType: NetworkType.MAINNET,
-          })
+          beaconActions.addConnection(
+            connection(
+              peersData[1].senderId,
+              mockMnemonicAccount(1).address.pkh,
+              NetworkType.MAINNET
+            )
+          )
         );
 
         const peerRows = await getPeerRows();
@@ -114,11 +138,13 @@ describe("<BeaconPeers />", () => {
 
       it("displays address pill with acc pkh if connected acc was removed", async () => {
         store.dispatch(
-          beaconActions.addConnection({
-            dAppId: peersData[1].senderId,
-            accountPkh: mockMnemonicAccount(5).address.pkh,
-            networkType: NetworkType.MAINNET,
-          })
+          beaconActions.addConnection(
+            connection(
+              peersData[1].senderId,
+              mockMnemonicAccount(5).address.pkh,
+              NetworkType.MAINNET
+            )
+          )
         );
 
         const peerRows = await getPeerRows();
@@ -129,11 +155,13 @@ describe("<BeaconPeers />", () => {
 
       it("displays network type from beacon connection request", async () => {
         store.dispatch(
-          beaconActions.addConnection({
-            dAppId: peersData[2].senderId,
-            accountPkh: mockMnemonicAccount(1).address.pkh,
-            networkType: NetworkType.USHUAIANET,
-          })
+          beaconActions.addConnection(
+            connection(
+              peersData[2].senderId,
+              mockMnemonicAccount(1).address.pkh,
+              NetworkType.USHUAIANET
+            )
+          )
         );
 
         const peerRows = await getPeerRows();
@@ -208,21 +236,21 @@ describe("<BeaconPeers />", () => {
     it("removes connection from beaconSlice after confirmation", async () => {
       const user = userEvent.setup();
       [
-        {
-          dAppId: peersData[0].senderId,
-          accountPkh: mockMnemonicAccount(1).address.pkh,
-          networkType: NetworkType.MAINNET,
-        },
-        {
-          dAppId: peersData[1].senderId,
-          accountPkh: mockMnemonicAccount(1).address.pkh,
-          networkType: NetworkType.SHADOWNET,
-        },
-        {
-          dAppId: peersData[2].senderId,
-          accountPkh: mockMnemonicAccount(2).address.pkh,
-          networkType: NetworkType.CUSTOM,
-        },
+        connection(
+          peersData[0].senderId,
+          mockMnemonicAccount(1).address.pkh,
+          NetworkType.MAINNET
+        ),
+        connection(
+          peersData[1].senderId,
+          mockMnemonicAccount(1).address.pkh,
+          NetworkType.SHADOWNET
+        ),
+        connection(
+          peersData[2].senderId,
+          mockMnemonicAccount(2).address.pkh,
+          NetworkType.CUSTOM
+        ),
       ].forEach(connection => {
         store.dispatch(beaconActions.addConnection(connection));
       });
@@ -232,14 +260,14 @@ describe("<BeaconPeers />", () => {
       await confirmRemove(user);
 
       expect(store.getState().beacon).toEqual({
-        [peersData[0].senderId]: {
-          accountPkh: mockMnemonicAccount(1).address.pkh,
-          networkType: NetworkType.MAINNET,
-        },
-        [peersData[2].senderId]: {
-          accountPkh: mockMnemonicAccount(2).address.pkh,
-          networkType: NetworkType.CUSTOM,
-        },
+        [peersData[0].senderId]: connectionInfo(
+          mockMnemonicAccount(1).address.pkh,
+          NetworkType.MAINNET
+        ),
+        [peersData[2].senderId]: connectionInfo(
+          mockMnemonicAccount(2).address.pkh,
+          NetworkType.CUSTOM
+        ),
       });
     });
 

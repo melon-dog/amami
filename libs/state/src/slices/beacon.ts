@@ -1,4 +1,7 @@
-import { type NetworkType } from "@tezos-x/octez.connect-wallet";
+import {
+  type NetworkType,
+  type PermissionScope,
+} from "@tezos-x/octez.connect-wallet";
 import { type RawPkh } from "@amami/tezos";
 import { createSlice } from "@reduxjs/toolkit";
 import { fromPairs } from "@amami/utils";
@@ -6,6 +9,8 @@ import { fromPairs } from "@amami/utils";
 export type DAppBeaconConnectionInfo = {
   accountPkh: RawPkh;
   networkType: NetworkType;
+  networkName: string;
+  scopes: PermissionScope[];
 };
 
 type State = Record<string, DAppBeaconConnectionInfo>;
@@ -25,9 +30,24 @@ export const beaconSlice = createSlice({
 
     addConnection: (
       state,
-      { payload }: { payload: { dAppId: string; accountPkh: RawPkh; networkType: NetworkType } }
+      {
+        payload,
+      }: {
+        payload: {
+          dAppId: string;
+          accountPkh: RawPkh;
+          networkType: NetworkType;
+          networkName: string;
+          scopes: PermissionScope[];
+        };
+      }
     ) => {
-      state[payload.dAppId] = { accountPkh: payload.accountPkh, networkType: payload.networkType };
+      state[payload.dAppId] = {
+        accountPkh: payload.accountPkh,
+        networkType: payload.networkType,
+        networkName: payload.networkName,
+        scopes: payload.scopes,
+      };
     },
 
     removeConnection: (state, { payload: dAppId }: { payload: string }) => {

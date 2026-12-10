@@ -2,6 +2,7 @@ import {
   type ExtendedP2PPairingResponse,
   type ExtendedPeerInfo,
   type NetworkType,
+  type PermissionScope,
 } from "@tezos-x/octez.connect-wallet";
 import { type RawPkh } from "@amami/tezos";
 import { uniq } from "@amami/utils";
@@ -48,8 +49,22 @@ export const useResetBeaconConnections = () => {
  */
 export const useAddBeaconConnection = () => {
   const dispatch = useDispatch();
-  return (dAppId: string, accountPkh: RawPkh, networkType: NetworkType) =>
-    dispatch(beaconActions.addConnection({ dAppId, accountPkh, networkType }));
+  return (
+    dAppId: string,
+    accountPkh: RawPkh,
+    networkType: NetworkType,
+    networkName: string,
+    scopes: PermissionScope[]
+  ) =>
+    dispatch(
+      beaconActions.addConnection({
+        dAppId,
+        accountPkh,
+        networkType,
+        networkName,
+        scopes,
+      })
+    );
 };
 
 /**

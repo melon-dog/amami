@@ -1,4 +1,8 @@
-import { type ExtendedPeerInfo, NetworkType } from "@tezos-x/octez.connect-wallet";
+import {
+  type ExtendedPeerInfo,
+  NetworkType,
+  PermissionScope,
+} from "@tezos-x/octez.connect-wallet";
 import {
   makeAccountOperations,
   mockImplicitAccount,
@@ -85,16 +89,22 @@ describe("useRemoveDependenciesAndMultisigs", () => {
           dAppId: peersData[0].senderId,
           accountPkh: account0.address.pkh,
           networkType: NetworkType.MAINNET,
+          networkName: NetworkType.MAINNET,
+          scopes: [PermissionScope.SIGN, PermissionScope.OPERATION_REQUEST],
         },
         {
           dAppId: peersData[1].senderId,
           accountPkh: account1.address.pkh,
           networkType: NetworkType.SHADOWNET,
+          networkName: NetworkType.SHADOWNET,
+          scopes: [PermissionScope.SIGN, PermissionScope.OPERATION_REQUEST],
         },
         {
           dAppId: peersData[2].senderId,
           accountPkh: account2.address.pkh,
           networkType: NetworkType.CUSTOM,
+          networkName: NetworkType.CUSTOM,
+          scopes: [PermissionScope.SIGN, PermissionScope.OPERATION_REQUEST],
         },
       ];
 
@@ -115,6 +125,8 @@ describe("useRemoveDependenciesAndMultisigs", () => {
           [connections[1].dAppId]: {
             accountPkh: connections[1].accountPkh,
             networkType: connections[1].networkType,
+            networkName: connections[1].networkName,
+            scopes: connections[1].scopes,
           },
         });
       });

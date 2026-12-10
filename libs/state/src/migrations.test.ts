@@ -1,5 +1,6 @@
 import { mockLedgerAccount, mockMnemonicAccount, mockSecretKeyAccount } from "@amami/core";
 import { SHADOWNET, mockImplicitAddress } from "@amami/tezos";
+import { NetworkType } from "@tezos-x/octez.connect-wallet";
 import { produce } from "immer";
 
 import { accountsMigrations, mainStoreMigrations } from "./migrations";
@@ -209,6 +210,28 @@ describe("migrations", () => {
           { name: "mainnet", rpcUrl: "https://rpc.tzbeta.net" },
           SHADOWNET,
         ]);
+      });
+    });
+
+    test("17 resets legacy beacon permissions", () => {
+      const state = {
+        beacon: {
+          dAppId: {
+            accountPkh: mockImplicitAddress(0).pkh,
+            networkType: NetworkType.MAINNET,
+          },
+        },
+      };
+
+      expect(mainStoreMigrations[17](state)).toEqual({
+        beacon: {
+          dAppId: {
+            accountPkh: mockImplicitAddress(0).pkh,
+            networkType: NetworkType.MAINNET,
+            networkName: NetworkType.MAINNET,
+            scopes: [],
+          },
+        },
       });
     });
   });

@@ -1,4 +1,7 @@
-import { NetworkType } from "@tezos-x/octez.connect-wallet";
+import {
+  NetworkType,
+  PermissionScope,
+} from "@tezos-x/octez.connect-wallet";
 import { mockMnemonicAccount } from "@amami/core";
 import { type RawPkh } from "@amami/tezos";
 
@@ -23,12 +26,24 @@ beforeEach(() => {
   store = makeStore();
 });
 
+const SCOPES = [PermissionScope.SIGN, PermissionScope.OPERATION_REQUEST];
+
 const addConnection = (dAppId: string, accountPkh: RawPkh, networkType: NetworkType) =>
-  store.dispatch(beaconActions.addConnection({ dAppId, accountPkh, networkType }));
+  store.dispatch(
+    beaconActions.addConnection({
+      dAppId,
+      accountPkh,
+      networkType,
+      networkName: networkType,
+      scopes: SCOPES,
+    })
+  );
 
 const connectionInfo = (accountPkh: RawPkh, networkType: NetworkType) => ({
   accountPkh,
   networkType,
+  networkName: networkType,
+  scopes: SCOPES,
 });
 
 describe("useGetConnectedAccount", () => {
@@ -69,7 +84,13 @@ describe("useAddConnection", () => {
     const {
       result: { current: addConnectionHook },
     } = renderHook(() => useAddBeaconConnection(), { store });
-    addConnectionHook(dAppId2, pkh2, NetworkType.MAINNET);
+    addConnectionHook(
+      dAppId2,
+      pkh2,
+      NetworkType.MAINNET,
+      NetworkType.MAINNET,
+      SCOPES
+    );
 
     expect(store.getState().beacon).toEqual({
       [dAppId1]: connectionInfo(pkh1, NetworkType.SHADOWNET),
@@ -83,7 +104,13 @@ describe("useAddConnection", () => {
     const {
       result: { current: addConnectionHook },
     } = renderHook(() => useAddBeaconConnection(), { store });
-    addConnectionHook(dAppId1, pkh2, NetworkType.MAINNET);
+    addConnectionHook(
+      dAppId1,
+      pkh2,
+      NetworkType.MAINNET,
+      NetworkType.MAINNET,
+      SCOPES
+    );
 
     expect(store.getState().beacon).toEqual({
       [dAppId1]: connectionInfo(pkh2, NetworkType.MAINNET),

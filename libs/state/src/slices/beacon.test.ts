@@ -1,9 +1,14 @@
-import { NetworkType } from "@tezos-x/octez.connect-wallet";
+import {
+  NetworkType,
+  PermissionScope,
+} from "@tezos-x/octez.connect-wallet";
 import { mockMnemonicAccount, mockSecretKeyAccount } from "@amami/core";
 import { type RawPkh } from "@amami/tezos";
 
 import { beaconActions } from "./beacon";
 import { type AmamiStore, makeStore } from "../store";
+
+const SCOPES = [PermissionScope.SIGN, PermissionScope.OPERATION_REQUEST];
 
 let store: AmamiStore;
 beforeEach(() => {
@@ -18,12 +23,26 @@ describe("Beacon slice", () => {
   const pkh2 = mockMnemonicAccount(1).address.pkh;
   const pkh3 = mockSecretKeyAccount(2).address.pkh;
 
-  const addConnection = (dAppId: string, accountPkh: RawPkh, networkType: NetworkType) =>
-    store.dispatch(beaconActions.addConnection({ dAppId, accountPkh, networkType }));
+  const addConnection = (
+    dAppId: string,
+    accountPkh: RawPkh,
+    networkType: NetworkType
+  ) =>
+    store.dispatch(
+      beaconActions.addConnection({
+        dAppId,
+        accountPkh,
+        networkType,
+        networkName: networkType,
+        scopes: SCOPES,
+      })
+    );
 
   const connectionInfo = (accountPkh: RawPkh, networkType: NetworkType) => ({
     accountPkh,
     networkType,
+    networkName: networkType,
+    scopes: SCOPES,
   });
 
   it("is initialized with empty state by default", () => {
@@ -36,6 +55,8 @@ describe("Beacon slice", () => {
         dAppId: dAppId1,
         accountPkh: pkh1,
         networkType: NetworkType.MAINNET,
+        networkName: NetworkType.MAINNET,
+        scopes: SCOPES,
       })
     );
     store.dispatch(
@@ -43,6 +64,8 @@ describe("Beacon slice", () => {
         dAppId: dAppId2,
         accountPkh: pkh2,
         networkType: NetworkType.SHADOWNET,
+        networkName: NetworkType.SHADOWNET,
+        scopes: SCOPES,
       })
     );
 
@@ -84,6 +107,8 @@ describe("Beacon slice", () => {
         dAppId: dAppId1,
         accountPkh: pkh3,
         networkType: NetworkType.CUSTOM,
+        networkName: NetworkType.CUSTOM,
+        scopes: SCOPES,
       })
     );
 

@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 16;
+export const VERSION = 17;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -106,6 +106,15 @@ export const mainStoreMigrations = {
   14: identity,
   15: identity,
   16: identity,
+  17: (state: any) =>
+    produce(state, (draft: any) => {
+      draft.beacon ??= {};
+
+      Object.values(draft.beacon).forEach((connection: any) => {
+        connection.scopes = [];
+        connection.networkName = connection.networkType;
+      });
+    }),
 } as any;
 
 export const accountsMigrations = {
@@ -159,4 +168,5 @@ export const accountsMigrations = {
     produce(state, (draft: any) => {
       delete draft.defaultAccount;
     }),
+  17: identity,
 } as any;

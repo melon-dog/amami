@@ -21,7 +21,13 @@ import { PermissionRequestDetails } from "./PermissionRequestDetails";
 import { PermissionScopeList } from "./PermissionScopeList";
 import { beaconNetworkName } from "./beacon-network";
 
-export const PermissionRequestModal = ({ request }: { request: PermissionRequestOutput }) => {
+export const PermissionRequestModal = ({
+  request,
+  networkName,
+}: {
+  request: PermissionRequestOutput;
+  networkName: string;
+}) => {
   const addConnectionToBeaconSlice = useAddBeaconConnection();
   const getAccount = useGetImplicitAccount();
   const { close, goBack } = useDynamicModalActions();
@@ -50,7 +56,13 @@ export const PermissionRequestModal = ({ request }: { request: PermissionRequest
 
       await WalletClient.respond(response);
 
-      addConnectionToBeaconSlice(request.senderId, account.address.pkh, request.network.type);
+      addConnectionToBeaconSlice(
+        request.senderId,
+        account.address.pkh,
+        request.network.type,
+        networkName,
+        request.scopes
+      );
       toast({
         description: `${request.appMetadata.name} can now request signatures.`,
         status: "success",

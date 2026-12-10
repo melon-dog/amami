@@ -22,7 +22,7 @@ const TestComponent = ({ request }: { request: PermissionRequestOutput }) => (
     open={true}
   >
     <Portal>
-      <PermissionRequestModal request={request} />
+      <PermissionRequestModal networkName="mainnet" request={request} />
     </Portal>
   </Dialog.Root>
 );
@@ -131,6 +131,8 @@ describe("<PermissionRequestModal />", () => {
       [SENDER_ID]: {
         accountPkh: mockMnemonicAccount(1).address.pkh,
         networkType: NetworkType.MAINNET,
+        networkName: "mainnet",
+        scopes: SCOPES,
       },
     });
   });

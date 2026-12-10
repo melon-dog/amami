@@ -2,11 +2,14 @@ import {
   BeaconErrorType,
   BeaconMessageType,
   type BeaconRequestOutputMessage,
+  PermissionScope,
 } from "@tezos-x/octez.connect-wallet";
 import { useDynamicModalActions } from "@amami/components";
 import { type ImplicitAccount, estimate, toAccountOperations } from "@amami/core";
 import {
+  type DAppBeaconConnectionInfo,
   WalletClient,
+  useAppSelector,
   useAsyncActionHandler,
   useFindNetwork,
   useGetOwnedAccountSafe,
@@ -35,6 +38,61 @@ export const useHandleBeaconMessage = () => {
   const findNetwork = useFindNetwork();
   const removePeer = useRemoveBeaconPeerBySenderId();
   const toast = useToast();
+  const beaconConnections = useAppSelector(state => state.beacon);
+
+  const deny = async (
+    message: BeaconRequestOutputMessage,
+    reason: string
+  ): Promise<never> => {
+    await WalletClient.respond({
+      id: message.id,
+      type: BeaconMessageType.Error,
+      errorType: BeaconErrorType.NOT_GRANTED_ERROR,
+    }).catch(() => { });
+
+    throw new CustomError(reason);
+  };
+
+  const getConnection = async (
+    message: BeaconRequestOutputMessage
+  ): Promise<DAppBeaconConnectionInfo> => {
+    const connection = beaconConnections[message.senderId] as
+      | DAppBeaconConnectionInfo
+      | undefined;
+
+    if (!connection) {
+      return deny(
+        message,
+        "This dApp is not connected to the wallet. Reconnect it and try again."
+      );
+    }
+
+    return connection;
+  };
+
+  const requireScope = async (
+    message: BeaconRequestOutputMessage,
+    connection: DAppBeaconConnectionInfo,
+    scope: PermissionScope
+  ) => {
+    if (!connection.scopes.includes(scope)) {
+      return deny(
+        message,
+        connection.scopes.length
+          ? "This dApp does not have permission to request this operation."
+          : "This dApp needs to reconnect to update its permissions."
+      );
+    }
+  };
+
+  const requireAccount = async (
+    message: BeaconRequestOutputMessage,
+    connection: DAppBeaconConnectionInfo
+  ) => {
+    if ("sourceAddress" in message && message.sourceAddress !== connection.accountPkh) {
+      return deny(message, "This dApp is not allowed to use the selected account.");
+    }
+  };
 
   // we should confirm that we support the network that the beacon request is coming from
   const checkNetwork = ({
@@ -71,8 +129,10 @@ export const useHandleBeaconMessage = () => {
         // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
         switch (message.type) {
           case BeaconMessageType.PermissionRequest: {
-            checkNetwork(message);
-            modal = <PermissionRequestModal request={message} />;
+            const network = checkNetwork(message);
+            modal = (
+              <PermissionRequestModal request={message} networkName={network.name} />
+            );
             onClose = async () => {
               await WalletClient.respond({
                 id: message.id,
@@ -89,6 +149,20 @@ export const useHandleBeaconMessage = () => {
             break;
           }
           case BeaconMessageType.SignPayloadRequest: {
+            const connection = await getConnection(message);
+            await requireScope(message, connection, PermissionScope.SIGN);
+            await requireAccount(message, connection);
+
+            const signer = getAccount(message.sourceAddress);
+            if (!signer) {
+              void WalletClient.respond({
+                id: message.id,
+                type: BeaconMessageType.Error,
+                errorType: BeaconErrorType.NO_PRIVATE_KEY_FOUND_ERROR,
+              });
+              throw new CustomError(`Unknown account: ${message.sourceAddress}`);
+            }
+
             modal = <SignPayloadRequestModal request={message} />;
             onClose = async () => {
               await WalletClient.respond({
@@ -102,6 +176,17 @@ export const useHandleBeaconMessage = () => {
           }
           case BeaconMessageType.OperationRequest: {
             const network = checkNetwork(message);
+            const connection = await getConnection(message);
+            await requireScope(message, connection, PermissionScope.OPERATION_REQUEST);
+            await requireAccount(message, connection);
+
+            if (network.name !== connection.networkName) {
+              await deny(
+                message,
+                "This dApp is not allowed to use the selected network."
+              );
+            }
+
             const signer = getAccount(message.sourceAddress);
             if (!signer) {
               void WalletClient.respond({

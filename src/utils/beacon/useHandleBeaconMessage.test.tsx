@@ -9,7 +9,14 @@ import {
   TezosOperationType,
 } from "@tezos-x/octez.connect-wallet";
 import { estimate, makeAccountOperations, mockImplicitAccount } from "@amami/core";
-import { type AmamiStore, WalletClient, addTestAccount, makeStore, mockToast } from "@amami/state";
+import {
+  type AmamiStore,
+  WalletClient,
+  addTestAccount,
+  beaconActions,
+  makeStore,
+  mockToast,
+} from "@amami/state";
 import { executeParams } from "@amami/test-utils";
 import { mockImplicitAddress } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
@@ -25,6 +32,7 @@ vi.mock("@amami/core", async () => ({
 }));
 
 const SENDER_ID = "mockSenderId";
+const SCOPES = [PermissionScope.SIGN, PermissionScope.OPERATION_REQUEST];
 
 const account = mockImplicitAccount(1);
 
@@ -40,9 +48,29 @@ const permissionRequestMessage: PermissionRequestOutput = {
 
 let store: AmamiStore;
 
+const addConnection = ({
+  accountPkh = account.address.pkh,
+  networkName = NetworkType.MAINNET,
+  scopes = SCOPES,
+}: {
+  accountPkh?: string;
+  networkName?: string;
+  scopes?: PermissionScope[];
+} = {}) =>
+  store.dispatch(
+    beaconActions.addConnection({
+      dAppId: SENDER_ID,
+      accountPkh,
+      networkType: NetworkType.MAINNET,
+      networkName,
+      scopes,
+    })
+  );
+
 beforeEach(() => {
   store = makeStore();
   addTestAccount(store, account);
+  addConnection();
   vi.spyOn(WalletClient, "respond").mockResolvedValue(undefined);
 });
 
@@ -157,6 +185,131 @@ describe("<useHandleBeaconMessage />", () => {
         type: "error",
       });
     });
+
+    it("denies a payload from an account that was not granted", async () => {
+      const message: SignPayloadRequestOutput = {
+        payload: "mockPayload",
+        sourceAddress: mockImplicitAddress(2).pkh,
+        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
+        id: "mockMessageId",
+        signingType: SigningType.RAW,
+        senderId: SENDER_ID,
+        type: BeaconMessageType.SignPayloadRequest,
+        version: "2",
+      };
+
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(message));
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith({
+          description:
+            "Error while processing Beacon request: This dApp is not allowed to use the selected account.",
+          status: "error",
+          isClosable: true,
+        })
+      );
+      expect(WalletClient.respond).toHaveBeenCalledWith({
+        errorType: "NOT_GRANTED_ERROR",
+        id: "mockMessageId",
+        type: "error",
+      });
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
+
+    it("denies a payload when the connection lacks the sign scope", async () => {
+      addConnection({ scopes: [PermissionScope.OPERATION_REQUEST] });
+
+      const message: SignPayloadRequestOutput = {
+        payload: "mockPayload",
+        sourceAddress: account.address.pkh,
+        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
+        id: "mockMessageId",
+        signingType: SigningType.RAW,
+        senderId: SENDER_ID,
+        type: BeaconMessageType.SignPayloadRequest,
+        version: "2",
+      };
+
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(message));
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith({
+          description:
+            "Error while processing Beacon request: This dApp does not have permission to request this operation.",
+          status: "error",
+          isClosable: true,
+        })
+      );
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
+
+    it("asks the dApp to reconnect when the connection has no scopes", async () => {
+      addConnection({ scopes: [] });
+
+      const message: SignPayloadRequestOutput = {
+        payload: "mockPayload",
+        sourceAddress: account.address.pkh,
+        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
+        id: "mockMessageId",
+        signingType: SigningType.RAW,
+        senderId: SENDER_ID,
+        type: BeaconMessageType.SignPayloadRequest,
+        version: "2",
+      };
+
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(message));
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith({
+          description:
+            "Error while processing Beacon request: This dApp needs to reconnect to update its permissions.",
+          status: "error",
+          isClosable: true,
+        })
+      );
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
+
+    it("denies a payload when the dApp is not connected", async () => {
+      const message: SignPayloadRequestOutput = {
+        payload: "mockPayload",
+        sourceAddress: account.address.pkh,
+        appMetadata: { name: "mockDappName", senderId: "otherSenderId" },
+        id: "mockMessageId",
+        signingType: SigningType.RAW,
+        senderId: "otherSenderId",
+        type: BeaconMessageType.SignPayloadRequest,
+        version: "2",
+      };
+
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(message));
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith({
+          description:
+            "Error while processing Beacon request: This dApp is not connected to the wallet. Reconnect it and try again.",
+          status: "error",
+          isClosable: true,
+        })
+      );
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
   });
 
   it("displays an error on an unknown Beacon request", async () => {
@@ -188,6 +341,8 @@ describe("<useHandleBeaconMessage />", () => {
         operationDetails: [],
         sourceAddress: account.address.pkh,
         network: { type: NetworkType.MAINNET },
+        senderId: SENDER_ID,
+        id: "mockMessageId",
       } as unknown as BeaconRequestOutputMessage;
 
       const {
@@ -212,6 +367,8 @@ describe("<useHandleBeaconMessage />", () => {
         operationDetails: [{ kind: TezosOperationType.ACTIVATE_ACCOUNT }],
         sourceAddress: account.address.pkh,
         network: { type: NetworkType.MAINNET },
+        senderId: SENDER_ID,
+        id: "mockMessageId",
       } as unknown as BeaconRequestOutputMessage;
 
       const {
@@ -232,6 +389,9 @@ describe("<useHandleBeaconMessage />", () => {
     });
 
     it("doesn't open a modal when account is not owned", async () => {
+      const notOwnedPkh = mockImplicitAddress(3).pkh;
+      addConnection({ accountPkh: notOwnedPkh });
+
       const message: BeaconRequestOutputMessage = {
         type: BeaconMessageType.OperationRequest,
         operationDetails: [
@@ -246,7 +406,45 @@ describe("<useHandleBeaconMessage />", () => {
         id: "mockMessageId",
         network: { type: NetworkType.MAINNET },
         appMetadata: { name: "mockDappName", senderId: "mockSenderId" },
-        sourceAddress: mockImplicitAddress(3).pkh,
+        sourceAddress: notOwnedPkh,
+      };
+
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(message));
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith({
+          description: `Error while processing Beacon request: Unknown account: ${notOwnedPkh}`,
+          status: "error",
+          isClosable: true,
+        })
+      );
+      expect(WalletClient.respond).toHaveBeenCalledWith({
+        errorType: "NO_PRIVATE_KEY_FOUND_ERROR",
+        id: "mockMessageId",
+        type: "error",
+      });
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
+
+    it("denies an operation from an account that was not granted", async () => {
+      const message: BeaconRequestOutputMessage = {
+        type: BeaconMessageType.OperationRequest,
+        operationDetails: [
+          {
+            kind: TezosOperationType.TRANSACTION,
+            amount: "1",
+            destination: mockImplicitAddress(2).pkh,
+          },
+        ],
+        senderId: SENDER_ID,
+        id: "mockMessageId",
+        network: { type: NetworkType.MAINNET },
+        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
+        sourceAddress: mockImplicitAddress(2).pkh,
       };
 
       const {
@@ -258,16 +456,88 @@ describe("<useHandleBeaconMessage />", () => {
       await waitFor(() =>
         expect(mockToast).toHaveBeenCalledWith({
           description:
-            "Error while processing Beacon request: Unknown account: tz1g7Vk9dxDALJUp4w1UTnC41ssvRa7Q4XyS",
+            "Error while processing Beacon request: This dApp is not allowed to use the selected account.",
           status: "error",
           isClosable: true,
         })
       );
       expect(WalletClient.respond).toHaveBeenCalledWith({
-        errorType: "NO_PRIVATE_KEY_FOUND_ERROR",
+        errorType: "NOT_GRANTED_ERROR",
         id: "mockMessageId",
         type: "error",
       });
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
+
+    it("denies an operation when the connection lacks the operation scope", async () => {
+      addConnection({ scopes: [PermissionScope.SIGN] });
+
+      const message: BeaconRequestOutputMessage = {
+        type: BeaconMessageType.OperationRequest,
+        operationDetails: [
+          {
+            kind: TezosOperationType.TRANSACTION,
+            amount: "1",
+            destination: mockImplicitAddress(2).pkh,
+          },
+        ],
+        senderId: SENDER_ID,
+        id: "mockMessageId",
+        network: { type: NetworkType.MAINNET },
+        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
+        sourceAddress: account.address.pkh,
+      };
+
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(message));
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith({
+          description:
+            "Error while processing Beacon request: This dApp does not have permission to request this operation.",
+          status: "error",
+          isClosable: true,
+        })
+      );
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
+
+    it("denies an operation on a network that was not granted", async () => {
+      addConnection({ networkName: NetworkType.SHADOWNET });
+
+      const message: BeaconRequestOutputMessage = {
+        type: BeaconMessageType.OperationRequest,
+        operationDetails: [
+          {
+            kind: TezosOperationType.TRANSACTION,
+            amount: "1",
+            destination: mockImplicitAddress(2).pkh,
+          },
+        ],
+        senderId: SENDER_ID,
+        id: "mockMessageId",
+        network: { type: NetworkType.MAINNET },
+        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
+        sourceAddress: account.address.pkh,
+      };
+
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(message));
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith({
+          description:
+            "Error while processing Beacon request: This dApp is not allowed to use the selected network.",
+          status: "error",
+          isClosable: true,
+        })
+      );
       expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
     });
 
