@@ -13,6 +13,7 @@ import { PendingUnstakeRequests } from "./PendingUnstakeRequests/PendingUnstakeR
 import { ExternalLinkIcon, PenIcon, XMarkIcon } from "../../../assets/icons";
 import { AddressPill } from "../../AddressPill/AddressPill";
 import { ExternalLink } from "../../ExternalLink";
+import { RoundStatusDot } from "../../RoundStatusDot";
 import { NoticeModal as DelegateNoticeModal } from "../../SendFlow/Delegation/NoticeModal";
 import { NoticeModal as StakeNoticeModal } from "../../SendFlow/Stake/NoticeModal";
 import { FormPage as UndelegationFormPage } from "../../SendFlow/Undelegation/FormPage";
@@ -37,13 +38,6 @@ const Row = ({
     </div>
     <div className="flex-1">{value}</div>
   </div>
-);
-
-const RoundStatusDot = ({ className }: { className?: string }) => (
-  <div className={`
-    me-1.25 inline-block rounded-[100%] block-2 inline-2
-    ${className ?? ""}
-  `} />
 );
 
 export const EarnTab = ({ account }: { account: Account }) => {

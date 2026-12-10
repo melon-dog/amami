@@ -14,6 +14,7 @@ import { PendingTab } from "./PendingTab";
 import { TokensTab } from "./TokensTab";
 import { ExternalLinkIcon } from "../../../assets/icons";
 import { ExternalLink } from "../../ExternalLink";
+import { RoundStatusDot } from "../../RoundStatusDot";
 import { SmallTab } from "../../SmallTab";
 
 /**
@@ -47,11 +48,8 @@ export const AssetsPanel = ({
         <div className="flex">
           {showPendingTab && (
             <SmallTab data-testid="account-card-pending-tab" value="pending">
+              <RoundStatusDot className="bg-orange-light" />
               <p>Pending</p>
-              <div className="
-                ms-0.75 -me-0.75 -mbs-1.75 rounded-[100%] bg-orange-light
-                block-1.5 inline-1.5
-              " />
             </SmallTab>
           )}
           <SmallTab data-testid="account-card-operations-tab" value="operations">
