@@ -39,11 +39,21 @@ export const LegalList = ({ items }: { items: ReactNode[] }) => (
   </ul>
 );
 
+export const CodeSample = ({ children }: PropsWithChildren) => (
+  <pre className="
+    overflow-x-auto rounded-lg border border-gray-700 bg-gray-900 p-4 font-mono
+    text-xs/5
+  ">
+    <code>{children}</code>
+  </pre>
+);
+
 export const LegalPage = ({
   children,
+  showLastUpdated = true,
   subtitle,
   title,
-}: PropsWithChildren<{ subtitle: string; title: string }>) => {
+}: PropsWithChildren<{ subtitle: string; title: string; showLastUpdated?: boolean }>) => {
   usePageTitle(`${title} — Amami`);
 
   return (
@@ -70,7 +80,9 @@ export const LegalPage = ({
           />
           <h1 className="mbs-6 text-3xl font-semibold">{title}</h1>
           <p className="mbs-3 text-sm text-gray-400">{subtitle}</p>
-          <p className="mbs-2 text-xs text-gray-450">Last updated: {LEGAL_LAST_UPDATED}</p>
+          {showLastUpdated && (
+            <p className="mbs-2 text-xs text-gray-450">Last updated: {LEGAL_LAST_UPDATED}</p>
+          )}
           <Separator className="mbs-6 mbe-8" />
 
           <div className="space-y-8 text-sm/6 text-gray-300">{children}</div>

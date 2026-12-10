@@ -1,8 +1,10 @@
+import { cn } from "@amami/components";
 import { type ComponentProps, type PropsWithChildren } from "react";
 
 export const ExternalLink = ({
   href,
   children,
+  className,
   ...props
 }: PropsWithChildren<{ href: string } & ComponentProps<"a">>) => (
   <a
@@ -11,10 +13,7 @@ export const ExternalLink = ({
     role="link"
     target="_blank"
     {...props}
-    className="
-      flex items-center
-      hover:no-underline
-    "
+    className={cn("flex items-center hover:no-underline", className)}
   >
     {children}
   </a>

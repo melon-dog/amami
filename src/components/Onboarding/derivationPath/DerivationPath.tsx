@@ -11,6 +11,7 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 import { SlashIcon } from "../../../assets/icons";
+import { DERIVATION_PATH_URL } from "../../../views/guides/constants";
 import { Tooltip } from "../../ui/tooltip";
 import { ExternalLink } from "../../ExternalLink";
 import { FormErrorMessage } from "../../FormErrorMessage";
@@ -158,10 +159,7 @@ export const DerivationPath = ({
           Continue
         </Button>
 
-        <ExternalLink
-          className="mbs-8 block text-center inline-full"
-          href="https://github.com/bitcoin/bips/blob/master/bip-0044.mediawiki"
-        >
+        <ExternalLink className="mbs-8 justify-center" href={DERIVATION_PATH_URL}>
           <Tooltip
             content="Derivation path is a set of directions that helps create different secret keys; it starts from a master key or seed."
             defaultOpen={false}

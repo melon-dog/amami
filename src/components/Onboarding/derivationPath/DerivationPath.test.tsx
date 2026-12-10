@@ -6,6 +6,20 @@ import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtil
 const goToStepMock = vi.fn();
 
 describe("<DerivationPath />", () => {
+  it("links to the derivation path guide", () => {
+    render(
+      <DerivationPath
+        account={{ type: "ledger", label: "ledger account" }}
+        goToStep={goToStepMock}
+      />
+    );
+
+    const link = screen.getByRole("link", { name: "What's a Derivation Path?" });
+
+    expect(link).toHaveAttribute("href", "https://amami.jtez.xyz/derivation-path");
+    expect(link).toHaveAttribute("target", "_blank");
+  });
+
   describe.each([
     {
       account: { type: "ledger" as const, label: "ledger account" },
