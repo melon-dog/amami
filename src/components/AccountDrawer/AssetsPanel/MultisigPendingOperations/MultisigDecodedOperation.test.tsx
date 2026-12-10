@@ -9,7 +9,7 @@ import { MAINNET, mockContractAddress, mockImplicitAddress } from "@amami/tezos"
 import { type RawTzktTokenBalance } from "@amami/tzkt";
 
 import { MultisigDecodedOperation } from "./MultisigDecodedOperation";
-import { render, screen } from "../../../../mocks/testUtils";
+import { render, screen, within } from "../../../../mocks/testUtils";
 
 const { updateTokenBalance } = assetsActions;
 
@@ -107,6 +107,33 @@ describe("<MultisigDecodedOperation />", () => {
     );
 
     expect(screen.getByTestId("decoded-fa-amount")).toHaveTextContent("-3 mockSymbol");
+  });
+
+  it("unknown token renders its amount, contract and tokenId", () => {
+    const mockContract = mockContractAddress(0);
+
+    render(
+      <MultisigDecodedOperation
+        operation={{
+          type: "fa2",
+          recipient: mockImplicitAddress(0),
+          amount: "300",
+          sender: mockImplicitAddress(0),
+          contract: mockContract,
+          tokenId: "3",
+        }}
+      />,
+      { store }
+    );
+
+    expect(screen.getByTestId("decoded-fa-amount")).toHaveTextContent("-300 Unknown Token");
+
+    const tokenInfo = screen.getByTestId("decoded-fa-token");
+    expect(tokenInfo).toHaveTextContent("Token:");
+    expect(tokenInfo).toHaveTextContent("#3");
+    expect(within(tokenInfo).getByTestId("address-pill-raw-address")).toHaveTextContent(
+      mockContract.pkh
+    );
   });
 
   it("NFT amount renders correctly", () => {

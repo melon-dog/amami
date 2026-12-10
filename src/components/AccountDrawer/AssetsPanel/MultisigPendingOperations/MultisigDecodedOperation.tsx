@@ -3,6 +3,7 @@ import { useGetToken } from "@amami/state";
 import { prettyTezAmount } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 
+import { tokenTitle } from "../../../OperationDetails/tokenTitle";
 import { OutgoingArrow } from "../../../../assets/icons";
 import { AddressPill } from "../../../AddressPill/AddressPill";
 
@@ -64,7 +65,23 @@ const MultisigOperationAmount = ({ operation }: { operation: Operation }) => {
       const asset = getToken(operation.contract.pkh, operation.tokenId);
 
       if (!asset) {
-        return null;
+        return (
+          <div>
+            <div className="flex items-center" data-testid="decoded-fa-amount">
+              <OutgoingArrow />
+              <p className="
+                ms-2 text-center text-[14px] font-semibold text-orange
+              ">
+                -{tokenTitle(undefined, operation.amount)}
+              </p>
+            </div>
+            <div className="mbs-2 flex items-center" data-testid="decoded-fa-token">
+              <p className="me-0.75 text-[14px] text-gray-450">Token:</p>
+              <AddressPill address={operation.contract} />
+              <p className="ms-1 text-[14px] text-gray-450">#{operation.tokenId}</p>
+            </div>
+          </div>
+        );
       }
       const name = tokenNameSafe(asset);
       const isNFT = asset.type === "nft";
