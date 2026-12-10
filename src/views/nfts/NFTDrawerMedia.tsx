@@ -81,7 +81,7 @@ export const NFTDrawerMedia = ({
   );
 
   return (
-    <div className="relative block-121.5 inline-121.5">
+    <div className="relative block-121.5 inline-121.5 overflow-hidden rounded-sm">
       <Image
         alt=""
         aria-hidden="true"

@@ -16,6 +16,7 @@ describe("NFTCard", () => {
       "https://ipfs.fileship.xyz/zdj7Wk92xWxpzGqT6sE4cx7umUyWaX2Ck8MrSEmPAR31sNWG0"
     );
     expect(image).toHaveClass("aspect-square", "object-cover");
+    expect(screen.getByTestId("nft-preview")).toHaveClass("rounded-sm");
     expect(screen.getAllByRole("img")).toHaveLength(1);
   });
 

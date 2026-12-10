@@ -17,7 +17,10 @@ export const NFTPreview = ({
   isSelected?: boolean;
   nft: NFTBalance;
 }) => (
-  <div className={cn("relative overflow-hidden", className)} data-testid="nft-preview">
+  <div
+    className={cn("relative overflow-hidden rounded-sm", className)}
+    data-testid="nft-preview"
+  >
     <Image
       alt={nft.metadata.name ?? ""}
       className={cn("aspect-square object-cover", imageClassName)}
