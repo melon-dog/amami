@@ -127,37 +127,41 @@ export const SelectApproversFormPage = (
                 const ordinal = `${number}${suffix}`;
                 const label = `${index === 0 ? "Select " : ""}${ordinal} approver`;
                 const inputSize = signersCount > 1 ? "short" : "default";
-                const inputWidth = inputSize === "short" ? "368px" : "100%";
                 return (
                   <Field.Root
-                    className="relative mbe-2 inline-block"
+                    className="mbe-2"
                     key={field.id}
                     data-testid={`signer-input-${index}`}
                     invalid={!!errorMessage}
-                    style={{ width: inputWidth }}
                   >
-                    <OwnedImplicitAccountsAutocomplete
-                      allowUnknown
-                      inputName={`signers.${index}.val` as const}
-                      label={label}
-                      size={inputSize}
-                      suggestionsPlacement="auto"
-                      style={{ width: inputWidth }}
-                      validate={signer =>
-                        isValidImplicitPkh(signer) ? undefined : "Signer must be valid TZ address"
-                      }
-                    />
-                    {signersCount > 1 && (
-                      <IconButton
-                        className="absolute ms-93.5 -mbs-12 block-12 inline-6"
-                        aria-label="Remove"
-                        data-testid={`remove-signer-${index}`}
-                        onClick={() => signersArray.remove(index)}
-                        variant="unstyled"
-                      >
-                        <TrashIcon className="stroke-gray-300 block-6 inline-6" />
-                      </IconButton>
-                    )}
+                    <div className="flex items-end gap-3">
+                      <div className="min-inline-0 flex-1">
+                        <OwnedImplicitAccountsAutocomplete
+                          allowUnknown
+                          inputName={`signers.${index}.val` as const}
+                          label={label}
+                          size={inputSize}
+                          suggestionsPlacement="auto"
+                          style={{ width: "100%" }}
+                          validate={signer =>
+                            isValidImplicitPkh(signer)
+                              ? undefined
+                              : "Signer must be valid TZ address"
+                          }
+                        />
+                      </div>
+                      {signersCount > 1 && (
+                        <IconButton
+                          className="mbs-6 block-12 inline-6 shrink-0"
+                          aria-label="Remove"
+                          data-testid={`remove-signer-${index}`}
+                          onClick={() => signersArray.remove(index)}
+                          variant="unstyled"
+                        >
+                          <TrashIcon className="stroke-gray-300 block-6 inline-6" />
+                        </IconButton>
+                      )}
+                    </div>
                     {errorMessage && (
                       <FormErrorMessage data-testid={`signer-${index}-error`}>
                         {errorMessage}
@@ -167,7 +171,7 @@ export const SelectApproversFormPage = (
                 );
               })}
               <Button
-                className="ps-0"
+                className="block ps-0"
                 onClick={() => signersArray.append({ val: "" })}
                 variant="specialCTA"
               >

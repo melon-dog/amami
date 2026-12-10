@@ -68,12 +68,14 @@ export const useOpenSignPageFormAction = <
             <FormPage
               {...defaultFormPageProps}
               form={formValues} // whatever user selects on the form should override the default values
-            />
+            />,
+            { size: "xl" }
           )
         }
         mode="single"
         operations={estimatedOperations}
-      />
+      />,
+      { size: "xl" }
     );
   };
 };

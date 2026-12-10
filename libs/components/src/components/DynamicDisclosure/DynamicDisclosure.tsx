@@ -1,4 +1,4 @@
-import { Dialog, Drawer, Portal } from "../../ui";
+import { Dialog, type DialogSize, Drawer, Portal } from "../../ui";
 import { cloneDeep, merge } from "@amami/utils";
 import {
   type PropsWithChildren,
@@ -14,7 +14,7 @@ import {
 
 type DisclosureProps = {
   onClose?: () => void | Promise<void>;
-  size?: "xs" | "sm" | "md" | "lg" | "xl" | "full";
+  size?: DialogSize;
   closeOnEsc?: boolean;
   closeOnOverlayClick?: boolean;
   canBeOverridden?: boolean;

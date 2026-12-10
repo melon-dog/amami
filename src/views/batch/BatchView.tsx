@@ -161,7 +161,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
           operationsAtStart.map(_ => SUCCESSFUL_ESTIMATION_RESULT)
         );
 
-        return openWith(<SignPage initialOperations={estimatedOperations} />);
+        return openWith(<SignPage initialOperations={estimatedOperations} />, { size: "xl" });
       } catch (error: any) {
         if (!isMounted.current || latestOperations.current !== operationsAtStart) {
           throw new CustomError(BATCH_CHANGED_ERROR);

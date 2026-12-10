@@ -1,4 +1,5 @@
 import { useDynamicDrawer, useDynamicModal, useDynamicModalContext } from "./DynamicDisclosure";
+import { Dialog } from "../../ui";
 import { act, fireEvent, render, renderHook, screen } from "../../testUtils";
 
 describe("DynamicDisclosure", () => {
@@ -14,6 +15,23 @@ describe("DynamicDisclosure", () => {
       expect(view.result.current.isOpen).toBe(true);
       render(view.result.current.content);
       expect(screen.getByText("test data")).toBeInTheDocument();
+    });
+
+    it("applies the requested size to the shared modal frame", async () => {
+      const view = renderHook(() => useDynamicModal());
+      await act(() =>
+        view.result.current.openWith(
+          <Dialog.Positioner>
+            <Dialog.Content data-testid="dynamic-modal-content">test data</Dialog.Content>
+          </Dialog.Positioner>,
+          { size: "xl" }
+        )
+      );
+
+      render(view.result.current.content);
+
+      expect(screen.getByTestId("dynamic-modal-content")).toHaveAttribute("data-size", "xl");
+      expect(screen.getByTestId("dynamic-modal-content")).toHaveClass("max-inline-256");
     });
 
     it("replaces the current content with the new one", async () => {

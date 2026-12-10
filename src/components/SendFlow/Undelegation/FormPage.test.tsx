@@ -157,7 +157,8 @@ describe("<Form />", () => {
           goBack={expect.any(Function)}
           mode="single"
           operations={operations}
-        />
+        />,
+        { size: "xl" }
       );
       expect(mockToast).not.toHaveBeenCalled();
     });

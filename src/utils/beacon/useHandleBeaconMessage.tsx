@@ -4,7 +4,7 @@ import {
   type BeaconRequestOutputMessage,
   PermissionScope,
 } from "@tezos-x/octez.connect-wallet";
-import { useDynamicModalActions } from "@amami/components";
+import { type DialogSize, useDynamicModalActions } from "@amami/components";
 import { type ImplicitAccount, estimate, toAccountOperations } from "@amami/core";
 import {
   type DAppBeaconConnectionInfo,
@@ -125,6 +125,7 @@ export const useHandleBeaconMessage = () => {
       async () => {
         let modal;
         let onClose;
+        let modalSize: DialogSize = "md";
 
         // eslint-disable-next-line @typescript-eslint/switch-exhaustiveness-check
         switch (message.type) {
@@ -175,6 +176,7 @@ export const useHandleBeaconMessage = () => {
             break;
           }
           case BeaconMessageType.OperationRequest: {
+            modalSize = "xl";
             const network = checkNetwork(message);
             const connection = await getConnection(message);
             await requireScope(message, connection, PermissionScope.OPERATION_REQUEST);
@@ -229,7 +231,7 @@ export const useHandleBeaconMessage = () => {
           }
         }
 
-        return openWith(modal, { onClose });
+        return openWith(modal, { onClose, size: modalSize });
       },
       (error: { message: any }) => ({
         description: `Error while processing Beacon request: ${error.message}`,

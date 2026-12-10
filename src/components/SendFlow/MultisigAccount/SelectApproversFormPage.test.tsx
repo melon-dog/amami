@@ -357,7 +357,8 @@ describe("SelectApproversFormPage", () => {
           goBack={expect.any(Function)}
           mode="single"
           operations={operations}
-        />
+        />,
+        { size: "xl" }
       );
     });
   });
@@ -417,7 +418,8 @@ describe("SelectApproversFormPage", () => {
             goBack={expect.any(Function)}
             mode="single"
             operations={operations}
-          />
+          />,
+          { size: "xl" }
         )
       );
     });

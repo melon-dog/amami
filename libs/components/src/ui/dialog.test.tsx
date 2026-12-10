@@ -47,6 +47,29 @@ const renderDrawer = (onOpenChange: OpenChangeHandler, closeOnInteractOutside?: 
   );
 
 describe("Dialog", () => {
+  it("uses the requested width while keeping the panel within the viewport", () => {
+    render(
+      <Dialog.Root open size="xl">
+        <Portal>
+          <Dialog.Positioner data-testid="viewport-bounded-positioner">
+            <Dialog.Content data-testid="wide-dialog-content">dialog content</Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+    );
+
+    const dialog = document.querySelector("dialog");
+    const positioner = screen.getByTestId("viewport-bounded-positioner");
+    const content = screen.getByTestId("wide-dialog-content");
+
+    expect(content).toHaveAttribute("data-size", "xl");
+    expect(content).toHaveClass("max-inline-256");
+    expect(content).toHaveClass("max-block-[calc(100dvh-2rem)]");
+    expect(positioner).toHaveClass("overflow-y-auto");
+    expect(dialog).toHaveClass("max-block-[calc(100dvh-2rem)]");
+    expect(dialog).toHaveClass("max-inline-[calc(100dvw-2rem)]");
+  });
+
   it("closes when clicking outside its content", () => {
     const onOpenChange = vi.fn();
     renderDialog(onOpenChange);
