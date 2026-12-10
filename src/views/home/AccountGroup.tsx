@@ -1,5 +1,5 @@
 import { useDynamicModalActions } from "@amami/components";
-import { type Account, getAccountGroupDisplayLabel } from "@amami/core";
+import { type Account, type ImplicitAccount, getAccountGroupDisplayLabel } from "@amami/core";
 import { useImplicitAccounts, useRemoveMnemonic, useRemoveNonMnemonic } from "@amami/state";
 import { CustomError } from "@amami/utils";
 
@@ -7,6 +7,10 @@ import { AccountGroupPopover } from "./AccountGroupPopover";
 import { DeriveMnemonicAccountModal } from "./DeriveMnemonicAccountModal";
 import { AccountTile } from "../../components/AccountTile/AccountTile";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
+import { getOffboardingRemovalDescription } from "../../utils/accountRemovalDescription";
+
+const isImplicitAccount = (account: Account): account is ImplicitAccount =>
+  account.type !== "multisig";
 
 export const AccountGroup = ({
   groupLabel,
@@ -34,10 +38,9 @@ export const AccountGroup = ({
 
   const label = getAccountGroupDisplayLabel(first);
   if (isLastImplicitAccounts) {
-    description =
-      "Removing all your accounts will off-board you from Amami. " +
-      "This will remove or reset all customized settings to their defaults. " +
-      "Personal data (including saved contacts, password and accounts) won't be affected.";
+    description = isImplicitAccount(first)
+      ? getOffboardingRemovalDescription(first.type, "all")
+      : `Are you sure you want to remove all of your ${label}?`;
     buttonLabel = "Remove & Off-board";
   } else if (isMnemonic) {
     description = `Are you sure you want to remove all accounts derived from ${label}?`;

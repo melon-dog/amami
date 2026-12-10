@@ -13,6 +13,7 @@ import { RenameAccountModal } from "./RenameAccountModal";
 import { ConfirmationModal } from "../ConfirmationModal";
 import { RenameRemoveMenu } from "../RenameRemoveMenu";
 import { useToast } from "../../hooks/useToast";
+import { getOffboardingRemovalDescription } from "../../utils/accountRemovalDescription";
 
 export const RenameRemoveMenuSwitch = ({
   account,
@@ -73,11 +74,11 @@ export const RenameRemoveMenuSwitch = ({
   let description = "Are you sure you want to remove this account?";
   let buttonLabel = "Remove Account";
 
-  if (isLastImplicitAccount) {
-    description =
-      "Removing your last account will off-board you from Amami. " +
-      "This will remove or reset all customized settings to their defaults. " +
-      "Personal data (including saved contacts, password and accounts) won't be affected.";
+  if (
+    isLastImplicitAccount &&
+    (account.type === "secret_key" || account.type === "ledger")
+  ) {
+    description = getOffboardingRemovalDescription(account.type, "single");
     buttonLabel = "Remove & Off-board";
   }
 

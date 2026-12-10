@@ -96,8 +96,25 @@ describe("<AccountsList />", () => {
 
       expect(screen.getByTestId("description")).toHaveTextContent(
         "Removing all your accounts will off-board you from Amami. " +
-        "This will remove or reset all customized settings to their defaults. " +
-        "Personal data (including saved contacts, password and accounts) won't be affected."
+        "Your accounts and the recovery phrase stored on this computer will be removed. " +
+        "Your contacts and settings will be kept. " +
+        "Make sure you have your recovery phrase saved."
+      );
+    });
+
+    it("shows the Ledger offboarding message for the last Ledger group", async () => {
+      const user = userEvent.setup();
+      addTestAccount(store, mockLedgerAccount(0));
+
+      render(<AccountsList />, { store });
+
+      fireEvent.click(screen.getByTestId("popover-cta"));
+      await act(() => user.click(screen.getByTestId("popover-remove")));
+
+      expect(screen.getByTestId("description")).toHaveTextContent(
+        "Removing all your accounts will off-board you from Amami. " +
+        "Your accounts will be removed, but the private keys stay on your Ledger device. " +
+        "Your contacts and settings will be kept."
       );
     });
   });
