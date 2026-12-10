@@ -9,20 +9,22 @@ import {
 import { TEZ } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 
-import { nanoid } from "@reduxjs/toolkit";
 import type { OperationContentsAndResult } from "@taquito/rpc";
 import { TezosOperationError } from "@taquito/taquito";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { AccountSmallTile } from "./AccountSmallTile";
 import { OperationEstimationStatus } from "./OperationEstimationStatus";
-import { OperationRecipient } from "./OperationRecipient";
-import { OperationView } from "./OperationView";
+import { OperationRecipient } from "../../components/OperationDetails/OperationRecipient";
+import { OperationView } from "../../components/OperationDetails/OperationView";
 import { TrashIcon } from "../../assets/icons";
 import { accountIconGradient } from "../../components/AccountTile/AccountTile";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
 import { SignPage } from "../../components/SendFlow/Batch/SignPage";
 import { headerText } from "../../components/SendFlow/SignPageHeader";
+
+const BATCH_CHANGED_ERROR =
+  "The batch changed while it was being estimated. Please review it and try again.";
 
 const RightHeader = ({
   operations: accountOperations,
@@ -48,6 +50,7 @@ const RightHeader = ({
         className="ms-4 rounded-sm"
         aria-label="remove-batch"
         data-testid="remove-batch"
+        disabled={isLoading}
         onClick={() =>
           openWith(<ClearBatchConfirmationModal sender={sender} />, {
             size: "sm",
@@ -121,19 +124,43 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
 
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
 
+  const latestOperations = useRef(operations);
+  latestOperations.current = operations;
+
+  const isMounted = useRef(true);
+  useEffect(() => {
+    isMounted.current = true;
+
+    return () => {
+      isMounted.current = false;
+    };
+  }, []);
+
   const openBatchSignPage = () =>
     handleAsyncAction(async () => {
+      const operationsAtStart = operations;
+
       // clean statuses until we have actual estimation results
       setOperationsEstimationResults([]);
 
       try {
         const estimatedOperations = await estimate(accountOperations, network);
 
+        if (!isMounted.current || latestOperations.current !== operationsAtStart) {
+          throw new CustomError(BATCH_CHANGED_ERROR);
+        }
+
         // if the estimation succeeds we set all operations' statuses to successful
-        setOperationsEstimationResults(operations.map(_ => SUCCESSFUL_ESTIMATION_RESULT));
+        setOperationsEstimationResults(
+          operationsAtStart.map(_ => SUCCESSFUL_ESTIMATION_RESULT)
+        );
 
         return openWith(<SignPage initialOperations={estimatedOperations} />);
       } catch (error: any) {
+        if (!isMounted.current || latestOperations.current !== operationsAtStart) {
+          throw new CustomError(BATCH_CHANGED_ERROR);
+        }
+
         // This exception contains per-operation info on its estimation status and errors if any
         // It's thrown if there were any errors during the estimation
         if (error instanceof TezosOperationError) {
@@ -143,7 +170,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
           // a reveal operation to the beginning of the batch
           // to keep the mapping correct we need to
           // remove it from the statuses array
-          if (operationStatuses.length > operations.length) {
+          if (operationStatuses.length > operationsAtStart.length) {
             operationStatuses.shift();
           }
           setOperationsEstimationResults(operationStatuses);
@@ -192,7 +219,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
           const estimationResult = operationsEstimationResults.at(index);
 
           return (
-            <div key={nanoid()} data-testid="operation">
+            <div key={index} data-testid="operation">
               <div className="flex flex-col" style={{ height: estimationResult ? "80px" : "50px" }}>
                 <div className="flex">
                   <OperationView operation={operation} />
@@ -215,6 +242,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
                     <IconButton
                       className="ms-3 rounded-full inline-6"
                       aria-label="Remove"
+                      disabled={isLoading}
                       onClick={() => removeItem(sender, index)}
                       size="xs"
                       variant="circle"

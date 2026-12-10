@@ -1,4 +1,5 @@
 import {
+  type EstimatedAccountOperations,
   type Operation,
   estimate,
   makeAccountOperations,
@@ -12,7 +13,15 @@ import { OpKind, type OperationContentsAndResult } from "@taquito/rpc";
 import { TezosOperationError } from "@taquito/taquito";
 
 import { BatchView } from "./BatchView";
-import { act, render, screen, userEvent, within } from "../../mocks/testUtils";
+import {
+  act,
+  dynamicModalContextMock,
+  render,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "../../mocks/testUtils";
 
 vi.mock("@amami/core", async () => ({
   ...(await vi.importActual("@amami/core")),
@@ -20,6 +29,15 @@ vi.mock("@amami/core", async () => ({
 }));
 
 let store: AmamiStore;
+
+const deferred = <T,>() => {
+  let resolve!: (value: T) => void;
+  const promise = new Promise<T>(res => {
+    resolve = res;
+  });
+
+  return { promise, resolve };
+};
 
 beforeEach(() => {
   store = makeStore();
@@ -162,6 +180,75 @@ describe("<BatchView />", () => {
       expect(estimationStatuses[0]).toHaveTextContent(/^Estimated$/);
       expect(estimationStatuses[1]).toHaveTextContent(/^Estimated$/);
       expect(estimationStatuses[2]).toHaveTextContent(/^Estimated$/);
+    });
+  });
+
+  describe("estimation race", () => {
+    const initial = makeAccountOperations(mockImplicitAccount(0), mockImplicitAccount(0), [
+      mockTezOperation(0),
+      mockTezOperation(1),
+    ]);
+    const changed = makeAccountOperations(mockImplicitAccount(0), mockImplicitAccount(0), [
+      mockTezOperation(0),
+    ]);
+    const error =
+      "The batch changed while it was being estimated. Please review it and try again.";
+
+    it("disables batch editing while the estimation is in progress", async () => {
+      const user = userEvent.setup();
+      vi.mocked(estimate).mockReturnValue(
+        new Promise<EstimatedAccountOperations>(() => { })
+      );
+
+      render(<BatchView operations={initial} />, { store });
+      await act(() => user.click(screen.getByRole("button", { name: "Submit Batch" })));
+
+      expect(screen.getByTestId("remove-batch")).toBeDisabled();
+      screen.getAllByRole("button", { name: "Remove" }).forEach(button => {
+        expect(button).toBeDisabled();
+      });
+    });
+
+    it("does not open the sign page if the batch changed during estimation", async () => {
+      const user = userEvent.setup();
+      const pending = deferred<EstimatedAccountOperations>();
+      vi.mocked(estimate).mockReturnValue(pending.promise);
+
+      const { rerender } = render(<BatchView operations={initial} />, { store });
+      await act(() => user.click(screen.getByRole("button", { name: "Submit Batch" })));
+
+      rerender(<BatchView operations={changed} />);
+      await act(async () => {
+        pending.resolve({ ...initial, estimates: [executeParams()] });
+      });
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({ description: error })
+        )
+      );
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
+
+    it("does not open the sign page if the batch is removed during estimation", async () => {
+      const user = userEvent.setup();
+      const pending = deferred<EstimatedAccountOperations>();
+      vi.mocked(estimate).mockReturnValue(pending.promise);
+
+      const { unmount } = render(<BatchView operations={initial} />, { store });
+      await act(() => user.click(screen.getByRole("button", { name: "Submit Batch" })));
+      unmount();
+
+      await act(async () => {
+        pending.resolve({ ...initial, estimates: [executeParams()] });
+      });
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({ description: error })
+        )
+      );
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
     });
   });
 });

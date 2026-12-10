@@ -6,7 +6,7 @@ import { AspectRatio, Image } from "@amami/components";
 
 import { tokenTitle } from "./tokenTitle";
 import { BakerIcon, OutgoingArrow } from "../../assets/icons";
-import { Tooltip } from "../../components/ui/tooltip";
+import { Tooltip } from "../ui/tooltip";
 
 export const OperationView = ({ operation }: { operation: Operation }) => {
   const getToken = useGetToken();

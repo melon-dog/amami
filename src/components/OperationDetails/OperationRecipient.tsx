@@ -1,7 +1,7 @@
 import { type Operation } from "@amami/core";
 import { useAccountDelegate } from "@amami/state";
 
-import { AddressPill } from "../../components/AddressPill/AddressPill";
+import { AddressPill } from "../AddressPill/AddressPill";
 
 export const OperationRecipient = ({ operation }: { operation: Operation }) => {
   let address;

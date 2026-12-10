@@ -26,6 +26,7 @@ export const SignPage = ({
               operation={operations}
               title={title}
               transactionCount={operations.operations.length}
+              displayOperations={operations.operations}
             />
 
             <OperationSignerSelector
