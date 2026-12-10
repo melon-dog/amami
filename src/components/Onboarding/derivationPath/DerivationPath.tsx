@@ -80,7 +80,11 @@ export const DerivationPath = ({
            * so we simply convert a mnemonic account to a secret key one
            * when a custom path is used
            */
-          const secretKey = await deriveSecretKey(account.mnemonic, derivationPath, "ed25519");
+          const secretKey = await deriveSecretKey(
+            account.mnemonic,
+            normalizeDerivationPath(derivationPath),
+            "ed25519"
+          );
           return goToStep({
             type: "masterPassword",
             account: { type: "secret_key", secretKey, label: account.label },

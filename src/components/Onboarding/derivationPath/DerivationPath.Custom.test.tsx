@@ -55,6 +55,34 @@ describe("<DerivationPath />", () => {
       );
     });
 
+    it("normalizes the custom path before deriving the secret key", async () => {
+      render(<DerivationPath account={mnemonicAccount} goToStep={goToStepMock} />);
+
+      await userEvent.click(screen.getByTestId("custom-path-switch"));
+
+      const customPathInput = screen.getByTestId("custom-path-input");
+      fireEvent.change(customPathInput, { target: { value: "M/44'/1729'/0'/0'" } });
+      fireEvent.blur(customPathInput);
+
+      const confirmBtn = screen.getByRole("button", { name: "Continue" });
+
+      await waitFor(() => expect(confirmBtn).toBeEnabled());
+
+      fireEvent.click(confirmBtn);
+
+      await waitFor(() =>
+        expect(goToStepMock).toHaveBeenCalledWith({
+          type: "masterPassword",
+          account: {
+            type: "secret_key",
+            label: "account label",
+            secretKey:
+              "edskRicpWcBughiZrP7jDEXse7gMSwa1HG6CEEHZa9y6eBYfpoAii3BqFdemgfpehhbGjxgkPpECxqcCQReGNLsAsh46TwGDEA",
+          },
+        })
+      );
+    });
+
     it("sets a hardcoded derivation path for a ledger account", async () => {
       const derivationPath = "44'/1729'/0'/0'";
       render(<DerivationPath account={ledgerAccount} goToStep={goToStepMock} />);
