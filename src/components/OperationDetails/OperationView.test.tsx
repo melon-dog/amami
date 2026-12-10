@@ -68,6 +68,7 @@ describe("Batch <OperationView />", () => {
         "href",
         "https://tzkt.io/KT1G1cCRNBgQ48mVDjopHjEmTN5Sbtar8nn9/tokens/0"
       );
+      expect(screen.getByTestId("link")).toHaveAttribute("target", "_blank");
     });
 
     it("displays fa2 operation", () => {

@@ -14,6 +14,57 @@ const APP_HOST = "assets";
 // region height in src/components/WindowDragRegion.tsx.
 const TITLE_BAR_HEIGHT = 30;
 
+// Keep a global reference of the window object, if you don't, the window will
+// be closed automatically when the JavaScript object is garbage collected.
+let mainWindow;
+let deeplinkURL;
+
+const isTrustedURL = value => {
+  try {
+    const { protocol, hostname, port } = new URL(value);
+
+    if (protocol === `${APP_PROTOCOL}:` && hostname === APP_HOST) {
+      return true;
+    }
+
+    return (
+      !app.isPackaged && protocol === "http:" && hostname === "localhost" && port === "3000"
+    );
+  } catch {
+    return false;
+  }
+};
+
+const openExternalURL = value => {
+  let protocol;
+
+  try {
+    ({ protocol } = new URL(value));
+  } catch {
+    return;
+  }
+
+  if (protocol !== "https:" && protocol !== "mailto:") {
+    return;
+  }
+
+  shell.openExternal(value).catch(error => log.error("Unable to open external URL", error));
+};
+
+const isTrustedSender = event => {
+  try {
+    const frameURL = event.senderFrame?.url;
+
+    return (
+      Boolean(frameURL) &&
+      isTrustedURL(frameURL) &&
+      event.sender === mainWindow?.webContents
+    );
+  } catch {
+    return false;
+  }
+};
+
 const appURL = app.isPackaged
   ? url.format({
     pathname: `${APP_HOST}/index.html`,
@@ -36,7 +87,11 @@ protocol.registerSchemesAsPrivileged([
 // Configure electron-log
 log.transports.file.resolvePathFn = () => path.join(app.getPath("userData"), "amami-desktop.log");
 
-ipcMain.handle("getBackupData", () => {
+ipcMain.handle("getBackupData", event => {
+  if (!isTrustedSender(event)) {
+    throw new Error("Untrusted IPC sender");
+  }
+
   const backupPath = path.normalize(
     path.join(app.getPath("userData"), "Local Storage", "backup_leveldb.json")
   );
@@ -187,11 +242,6 @@ async function createBackupFromPrevDB() {
   }
 }
 
-// Keep a global reference of the window object, if you don't, the window will
-// be closed automatically when the JavaScript object is garbage collected.
-let mainWindow;
-let deeplinkURL;
-
 // Create the native browser window.
 function createWindow() {
   mainWindow = new BrowserWindow({
@@ -250,28 +300,41 @@ function createWindow() {
     });
   });
 
-  mainWindow.webContents.session.setPermissionCheckHandler((_, permission) => {
-    switch (permission) {
-      case "usb":
-      case "clipboard-sanitized-write":
-      case "background-sync":
-      case "accessibility-events":
-        return true;
-      default:
+  mainWindow.webContents.session.setPermissionCheckHandler(
+    (_, permission, requestingOrigin) => {
+      if (!isTrustedURL(requestingOrigin)) {
         return false;
-    }
-  });
+      }
 
-  mainWindow.webContents.session.setPermissionRequestHandler((_, permission, callback) => {
-    switch (permission) {
-      case "clipboard-sanitized-write":
-      case "clipboard-read":
-        callback(true);
-        break;
-      default:
-        callback(false);
+      switch (permission) {
+        case "usb":
+        case "clipboard-sanitized-write":
+        case "background-sync":
+        case "accessibility-events":
+          return true;
+        default:
+          return false;
+      }
     }
-  });
+  );
+
+  mainWindow.webContents.session.setPermissionRequestHandler(
+    (_, permission, callback, details) => {
+      if (!isTrustedURL(details.requestingUrl)) {
+        callback(false);
+        return;
+      }
+
+      switch (permission) {
+        case "clipboard-sanitized-write":
+        case "clipboard-read":
+          callback(true);
+          break;
+        default:
+          callback(false);
+      }
+    }
+  );
 
   mainWindow.webContents.session.webRequest.onBeforeRequest((details, callback) => {
     // Allow the Vite dev server while keeping all other plain HTTP traffic blocked.
@@ -326,13 +389,22 @@ function createWindow() {
     }
   });
 
-  mainWindow.webContents.setWindowOpenHandler(details => {
-    if (details.url.startsWith("https://") || details.url.startsWith("mailto:")) {
-      shell.openExternal(details.url);
-      return { action: "deny" };
-    } else {
-      return { action: "allow" };
+  const handleWindowNavigation = (event, targetURL) => {
+    if (isTrustedURL(targetURL)) {
+      return;
     }
+
+    event.preventDefault();
+    openExternalURL(targetURL);
+  };
+
+  mainWindow.webContents.on("will-navigate", handleWindowNavigation);
+  mainWindow.webContents.on("will-redirect", handleWindowNavigation);
+
+  mainWindow.webContents.setWindowOpenHandler(({ url: targetURL }) => {
+    openExternalURL(targetURL);
+
+    return { action: "deny" };
   });
 
   // Emitted when the window is closed.
@@ -436,13 +508,27 @@ function start() {
   });
 
   // Listen to install-app-update event from UI, start update on getting the event.
-  ipcMain.on("install-app-update", () => autoUpdater.quitAndInstall());
+  ipcMain.on("install-app-update", event => {
+    if (!isTrustedSender(event)) {
+      return;
+    }
 
-  ipcMain.on("clipboard-write", (_, text) => {
+    autoUpdater.quitAndInstall();
+  });
+
+  ipcMain.on("clipboard-write", (event, text) => {
+    if (!isTrustedSender(event)) {
+      return;
+    }
+
     clipboard.writeText(text);
   });
 
-  ipcMain.on("clipboard-clear", () => {
+  ipcMain.on("clipboard-clear", event => {
+    if (!isTrustedSender(event)) {
+      return;
+    }
+
     clipboard.clear();
   });
 }

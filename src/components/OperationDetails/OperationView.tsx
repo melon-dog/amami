@@ -50,7 +50,12 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
                 }}
                 openDelay={300}
               >
-                <a data-testid="link" href={tokenUri(token, network)}>
+                <a
+                  data-testid="link"
+                  href={tokenUri(token, network)}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
                   {tokenNameSafe(token)}
                 </a>
               </Tooltip>
@@ -63,7 +68,12 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
         <div className="flex gap-2">
           <OutgoingArrow />
           <h2 className="text-sm font-semibold">
-            <a data-testid="link" href={token ? tokenUri(token, network) : undefined}>
+            <a
+              data-testid="link"
+              href={token ? tokenUri(token, network) : undefined}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
               {tokenTitle(token, operation.amount)}
             </a>
           </h2>
