@@ -1,0 +1,100 @@
+import { type OperationProgressState } from "./useOperationProgress";
+
+export const operationProgressMessages: Record<OperationProgressState, string> = {
+  waiting: "Waiting for the operation to be included in a block…",
+  included: "Included in a block. Waiting for confirmation…",
+  confirmed: "Confirmed on the Tezos network.",
+  failed: "The operation was not applied to the chain.",
+  unavailable: "Unable to refresh the operation status. Retrying…",
+};
+
+const getProgressValue = (state: OperationProgressState) => {
+  switch (state) {
+    case "waiting":
+    case "unavailable":
+      return 0;
+    case "included":
+    case "failed":
+      return 1;
+    case "confirmed":
+      return 2;
+  }
+};
+
+const getProgressWidth = (state: OperationProgressState) => {
+  switch (state) {
+    case "waiting":
+    case "unavailable":
+      return "w-0 bg-green";
+    case "included":
+      return "w-1/2 bg-green";
+    case "failed":
+      return "w-1/2 bg-orange";
+    case "confirmed":
+      return "w-full bg-green";
+  }
+};
+
+const isComplete = (index: number, state: OperationProgressState) =>
+  index === 0 || state === "confirmed" || (state === "included" && index === 1);
+
+const isActive = (index: number, state: OperationProgressState) =>
+  (index === 1 && (state === "waiting" || state === "unavailable" || state === "failed")) ||
+  (index === 2 && state === "included");
+
+export const OperationProgress = ({ state }: { state: OperationProgressState }) => (
+  <div aria-live="polite" className="mbs-4 relative">
+    <div
+      aria-label="Operation progress"
+      aria-valuemax={2}
+      aria-valuemin={0}
+      aria-valuenow={getProgressValue(state)}
+      aria-valuetext={operationProgressMessages[state]}
+      className="absolute inset-x-2 top-[7px] h-0.5 overflow-hidden rounded-full bg-gray-700"
+      role="progressbar"
+    >
+      <div
+        className={`h-full transition-[width] duration-500 ease-out ${getProgressWidth(state)}`}
+      />
+      {(state === "waiting" || state === "included" || state === "unavailable") && (
+        <div className={`
+          absolute inset-y-0 w-1/4 origin-left rounded-full bg-green
+          motion-safe:animate-operation-progress
+          ${state === "included" ? "start-1/2" : "start-0"}
+        `} />
+      )}
+    </div>
+    <ol className="relative flex">
+      {["Submitted", "Included", "Confirmed"].map((label, index) => {
+        const complete = isComplete(index, state);
+        const active = isActive(index, state);
+        const failed = index === 1 && state === "failed";
+        const alignment =
+          index === 0 ? "items-start text-start" : index === 2 ? "items-end text-end" : "items-center text-center";
+
+        return (
+          <li
+            className={`
+              flex flex-1 flex-col gap-1 text-xs
+              ${alignment}
+              ${complete ? "text-green" : failed ? "text-orange" : active ? "text-gray-200" : "text-gray-450"}
+            `}
+            key={label}
+          >
+            <span
+              aria-hidden="true"
+              className={`
+                relative z-10 size-4 rounded-full border-2 bg-gray-900
+                ${complete ? "border-green bg-green" : failed ? "border-orange" : active ? "border-green" : "border-gray-600"}
+              `}
+            />
+            {label}
+          </li>
+        );
+      })}
+    </ol>
+    <p className="mbs-3 text-center text-xs text-gray-450">
+      You can close this window at any time. Closing it won't cancel the operation.
+    </p>
+  </div>
+);

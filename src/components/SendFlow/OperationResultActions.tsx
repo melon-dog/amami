@@ -1,7 +1,7 @@
-import { Button, Dialog, useDynamicModalContext } from "@amami/components";
+import { Button, ButtonLink, Dialog, useDynamicModalContext } from "@amami/components";
 import { type Network } from "@amami/tezos";
 
-import { Link, useNavigate } from "react-router";
+import { useNavigate } from "react-router";
 
 import { WindowLinkIcon } from "../../assets/icons/WindowLink";
 
@@ -17,7 +17,7 @@ export const OperationResultActions = ({
   const tzktUrl = `${network.tzktExplorerUrl}/${hash}`;
 
   return (
-    <Dialog.Footer className="flex-col justify-center inline-full">
+    <Dialog.Footer className="flex flex-col gap-2 pbs-4 inline-full">
       <Button
         className="inline-full"
         onClick={() => {
@@ -28,14 +28,17 @@ export const OperationResultActions = ({
       >
         See all Operations
       </Button>
-      <Link rel="noopener noreferrer" target="_blank" to={tzktUrl}>
-        <div className="mbs-6 flex items-center">
-          <Button variant="CTAWithIcon">
-            <p className="me-1">View in TzKT</p>
-            <WindowLinkIcon stroke="currentcolor" />
-          </Button>
-        </div>
-      </Link>
+      <ButtonLink
+        className="inline-full"
+        href={tzktUrl}
+        rel="noopener noreferrer"
+        rightIcon={<WindowLinkIcon stroke="currentcolor" />}
+        size="lg"
+        target="_blank"
+        variant="tertiary"
+      >
+        View in TzKT
+      </ButtonLink>
     </Dialog.Footer>
   );
 };

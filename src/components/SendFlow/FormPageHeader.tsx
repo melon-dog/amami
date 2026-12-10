@@ -1,7 +1,7 @@
 import { Dialog } from "@amami/components";
 import { useSelectedNetwork } from "@amami/state";
 import { type Network } from "@amami/tezos";
-import { type PropsWithChildren } from "react";
+import { type PropsWithChildren, type ReactNode } from "react";
 
 import { capitalize } from "@amami/utils";
 
@@ -22,18 +22,23 @@ export const FlowPageHeading = ({
   title,
   subTitle,
   network,
+  icon = <OutgoingArrow aria-hidden="true" />,
+  iconClassName,
 }: {
   title: string;
   subTitle?: string;
   network?: Network;
+  icon?: ReactNode;
+  iconClassName?: string;
 }) => (
   <>
     <div className="flex items-center gap-3 text-start">
-      <div className="
+      <div className={`
         flex shrink-0 items-center justify-center rounded-lg bg-gray-800
         block-11 inline-11
-      ">
-        <OutgoingArrow aria-hidden="true" />
+        ${iconClassName ?? ""}
+      `}>
+        {icon}
       </div>
       <div className="flex-1 min-inline-0 pe-8">
         <h2 className="text-2xl font-semibold">{title}</h2>

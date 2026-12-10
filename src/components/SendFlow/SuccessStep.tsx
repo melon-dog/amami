@@ -1,24 +1,34 @@
 import { Dialog } from "@amami/components";
 import { type Network } from "@amami/tezos";
 
+import { CheckmarkIcon } from "../../assets/icons";
+import { FlowPageHeading, HeaderWrapper } from "./FormPageHeader";
+import { OperationProgress, operationProgressMessages } from "./OperationProgress";
 import { OperationResultActions } from "./OperationResultActions";
+import { useOperationProgress } from "./useOperationProgress";
 
-export const SuccessStep = ({ hash, network }: { hash: string; network: Network }) => (
-  <Dialog.Positioner>
-    <Dialog.Content className="py-5">
-      <Dialog.CloseTrigger aria-label="Close" />
-      <Dialog.Header className="text-center">
-        <h2 className="font-semibold">Operation Submitted</h2>
-      </Dialog.Header>
-      <Dialog.Body>
-        <div className="mbs-2.5 flex justify-center">
-          <p className="text-center text-sm" color="text.dark">
-            You can follow this operation's progress in the Operations section. It may take up to
-            30 seconds to appear.
-          </p>
-        </div>
-      </Dialog.Body>
-      <OperationResultActions hash={hash} network={network} />
-    </Dialog.Content>
-  </Dialog.Positioner>
-);
+export const SuccessStep = ({ hash, network }: { hash: string; network: Network }) => {
+  const { state } = useOperationProgress(hash, network);
+
+  return (
+    <Dialog.Positioner>
+      <Dialog.Content className="py-5">
+        <Dialog.CloseTrigger aria-label="Close" />
+        <Dialog.Header>
+          <HeaderWrapper compact={true}>
+            <FlowPageHeading
+              icon={<CheckmarkIcon aria-hidden="true" />}
+              iconClassName="text-green"
+              subTitle={operationProgressMessages[state]}
+              title="Operation Submitted"
+            />
+          </HeaderWrapper>
+        </Dialog.Header>
+        <Dialog.Body>
+          <OperationProgress state={state} />
+        </Dialog.Body>
+        <OperationResultActions hash={hash} network={network} />
+      </Dialog.Content>
+    </Dialog.Positioner>
+  );
+};
