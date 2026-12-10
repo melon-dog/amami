@@ -4,6 +4,7 @@ import {
   estimate,
   makeAccountOperations,
   mockImplicitAccount,
+  mockMultisigAccount,
   mockTezOperation,
 } from "@amami/core";
 import { type AmamiStore, addTestAccount, makeStore, mockToast } from "@amami/state";
@@ -159,6 +160,37 @@ describe("<BatchView />", () => {
         expect(estimationStatuses[2]).toHaveTextContent("Not Estimated");
       }
     );
+
+    it("maps the reveal status correctly for multisig proposals", async () => {
+      const user = userEvent.setup();
+      const multisigOperations = makeAccountOperations(
+        mockMultisigAccount(0),
+        mockImplicitAccount(0),
+        [mockTezOperation(0), mockTezOperation(1)]
+      );
+      const operationEstimationResults = [
+        {
+          kind: OpKind.REVEAL,
+          metadata: { operation_result: { status: "backtracked" } },
+        } as OperationContentsAndResult,
+        {
+          kind: OpKind.TRANSACTION,
+          metadata: { operation_result: { status: "failed" } },
+        } as OperationContentsAndResult,
+      ];
+
+      vi.mocked(estimate).mockRejectedValue(
+        new TezosOperationError([{ kind: "error", id: "id" }], "", operationEstimationResults)
+      );
+
+      render(<BatchView operations={multisigOperations} />, { store });
+
+      await act(() => user.click(screen.getByRole("button", { name: "Propose Batch" })));
+
+      const estimationStatuses = screen.getAllByTestId("estimation-status");
+      expect(estimationStatuses).toHaveLength(1);
+      expect(estimationStatuses[0]).toHaveTextContent("Failed");
+    });
 
     it("renders successful estimation statuses on a successful batch estimation", async () => {
       const user = userEvent.setup();

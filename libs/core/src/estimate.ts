@@ -20,12 +20,13 @@ export const estimate = async (
     signer: operations.signer,
     network,
   });
-  const estimates = await tezosToolkit.estimate.batch(operationsToBatchParams(operations));
+  const batchParams = operationsToBatchParams(operations);
+  const estimates = await tezosToolkit.estimate.batch(batchParams);
 
   let revealEstimate = undefined;
   // taquito automatically adds a reveal operation (sometimes)
   // if an account is not revealed yet
-  if (estimates.length > operations.operations.length) {
+  if (estimates.length > batchParams.length) {
     revealEstimate = estimateToEstimation(estimates.shift()!);
   }
 

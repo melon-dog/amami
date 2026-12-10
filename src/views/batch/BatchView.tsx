@@ -1,5 +1,11 @@
 import { Button, IconButton, Separator, useDynamicModalActions } from "@amami/components";
-import { type Account, type AccountOperations, type Operation, estimate } from "@amami/core";
+import {
+  type Account,
+  type AccountOperations,
+  type Operation,
+  estimate,
+  operationsToBatchParams,
+} from "@amami/core";
 import {
   useAsyncActionHandler,
   useClearBatch,
@@ -170,7 +176,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
           // a reveal operation to the beginning of the batch
           // to keep the mapping correct we need to
           // remove it from the statuses array
-          if (operationStatuses.length > operationsAtStart.length) {
+          if (operationStatuses.length > operationsToBatchParams(accountOperations).length) {
             operationStatuses.shift();
           }
           setOperationsEstimationResults(operationStatuses);
