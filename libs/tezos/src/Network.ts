@@ -32,3 +32,6 @@ export const GHOSTNET: Network = {
 export const isDefault = (network: Network) => !!DefaultNetworks.find(n => n.name === network.name);
 
 export const DefaultNetworks: Network[] = [MAINNET, SHADOWNET];
+
+export const getObjktUrl = (network: Network) =>
+  network.name === "shadownet" ? "https://shadownet.objkt.com/" : "https://objkt.com";

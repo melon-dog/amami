@@ -1,4 +1,6 @@
 import { Button } from "@amami/components";
+import { useSelectedNetwork } from "@amami/state";
+import { getObjktUrl } from "@amami/tezos";
 import { type PropsWithChildren } from "react";
 
 import { ExternalLink } from "../ExternalLink";
@@ -54,17 +56,21 @@ export const NoOperations = ({ size }: { size: AvailableSizes }) => (
   />
 );
 
-export const NoNFTs = ({ size }: { size: AvailableSizes }) => (
-  <NoItems
-    description="Your NFT collection will appear here..."
-    size={size}
-    title="No NFTs to show"
-  >
-    <ExternalLink data-testid="buy-nft-button" href="https://objkt.com">
-      <Button size={SIZES[size].button}>Buy your first NFT</Button>
-    </ExternalLink>
-  </NoItems>
-);
+export const NoNFTs = ({ size }: { size: AvailableSizes }) => {
+  const network = useSelectedNetwork();
+
+  return (
+    <NoItems
+      description="Your NFT collection will appear here..."
+      size={size}
+      title="No NFTs to show"
+    >
+      <ExternalLink data-testid="buy-nft-button" href={getObjktUrl(network)}>
+        <Button size={SIZES[size].button}>Buy your first NFT</Button>
+      </ExternalLink>
+    </NoItems>
+  );
+};
 
 export const NoTokens = ({ size }: { size: AvailableSizes }) => (
   <NoItems
