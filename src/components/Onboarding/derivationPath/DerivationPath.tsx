@@ -12,7 +12,6 @@ import { useForm } from "react-hook-form";
 
 import { SlashIcon } from "../../../assets/icons";
 import { DERIVATION_PATH_URL } from "../../../views/guides/constants";
-import { Tooltip } from "../../ui/tooltip";
 import { ExternalLink } from "../../ExternalLink";
 import { FormErrorMessage } from "../../FormErrorMessage";
 import { Select } from "../../Select";
@@ -160,18 +159,9 @@ export const DerivationPath = ({
         </Button>
 
         <ExternalLink className="mbs-8 justify-center" href={DERIVATION_PATH_URL}>
-          <Tooltip
-            content="Derivation path is a set of directions that helps create different secret keys; it starts from a master key or seed."
-            defaultOpen={false}
-            showArrow
-          >
-            <p className="
-              text-sm font-semibold text-blue underline
-              hover:underline
-            ">
-              What's a Derivation Path?
-            </p>
-          </Tooltip>
+          <p className="text-sm font-semibold text-blue underline hover:underline">
+            What's a Derivation Path?
+          </p>
         </ExternalLink>
       </form>
     </ModalContentWrapper>
