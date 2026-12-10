@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.1](https://github.com/melon-dog/amami/compare/v0.6.0...v0.6.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **deps:** update @testing-library/user-event, @types/node, jsdom, and bcp-47 dependencies ([9a8c4d7](https://github.com/melon-dog/amami/commit/9a8c4d780ddb0080ae9ebc651909c3d845f27d550b637fd74c680cb312e0fa10))
+* **modal:** improve dialog sizing and approver layout ([3daeaf1](https://github.com/melon-dog/amami/commit/3daeaf1db4bed71fd811f69977e3e555caac56b2e9a50b70d99977327a831a11))
+* Objktshadownet button ([c6f860b](https://github.com/melon-dog/amami/commit/c6f860b797b3c44e3b6d8dfac8497ae71100fc68a4e12041d64cd8365e02e178))
+* **signing:** bind transactions to estimated network ([2d005e8](https://github.com/melon-dog/amami/commit/2d005e885ce63239e08117696fecc1c5157271835de35560ca28411780ad6286))
+
 ## [0.6.0](https://github.com/melon-dog/amami/compare/v0.5.0...v0.6.0) (2026-12-10)
 
 
