@@ -57,6 +57,17 @@ describe("<NFTsGrid />", () => {
       expect(screen.getAllByRole("img")).toHaveLength(1);
     });
 
+    it("reveals the NFT name over its image", () => {
+      const nft = mockNFTBalance(mockContractAddress(0).pkh, "some-nft", 1);
+
+      render(<NFTsGrid nfts={[nft]} owner={OWNER} />);
+
+      const nameOverlay = screen.getByTestId("nft-card-name");
+      expect(nameOverlay).toHaveTextContent("some-nft");
+      expect(nameOverlay).toHaveClass("translate-y-full", "group-hover:translate-y-0");
+      expect(nameOverlay).toHaveClass("bg-[rgba(0,0,0,0.65)]");
+    });
+
     it("renders the owned count anchored to the card", () => {
       const nft = {
         ...mockNFTBalance(mockContractAddress(0).pkh, "some-nft", 1),

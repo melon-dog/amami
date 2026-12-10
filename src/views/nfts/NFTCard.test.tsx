@@ -19,6 +19,18 @@ describe("NFTCard", () => {
     expect(screen.getAllByRole("img")).toHaveLength(1);
   });
 
+  it("reveals the NFT name with a hover overlay and no card frame", () => {
+    render(<NFTCard nft={nft} />);
+
+    expect(screen.getByTestId("nft-card-name")).toHaveClass(
+      "translate-y-full",
+      "group-hover:translate-y-0"
+    );
+    const card = screen.getByTestId("nft-card");
+    expect(card).not.toHaveClass("border");
+    expect(card).not.toHaveClass("bg-gray-900");
+  });
+
   describe("owned counter", () => {
     it("doesn't render if I own only one nft", () => {
       render(<NFTCard nft={nft} />);

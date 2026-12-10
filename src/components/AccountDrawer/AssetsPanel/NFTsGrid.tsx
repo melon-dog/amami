@@ -1,13 +1,12 @@
-import { type NFTBalance, fullId, sortedByLastUpdate, thumbnailUri } from "@amami/core";
-import { type RawPkh, getIPFSurl } from "@amami/tezos";
-import { Card, Image } from "@amami/components";
+import { type NFTBalance, fullId, sortedByLastUpdate } from "@amami/core";
+import { type RawPkh } from "@amami/tezos";
 
 import { type ComponentProps, type FC } from "react";
 import { Link } from "react-router";
 
 import { ViewAllLink } from "./ViewAllLink";
 import { NoNFTs } from "../../NoItems";
-import { NFTOwnedCountBadge } from "../../NFTOwnedCountBadge";
+import { NFTPreview } from "../../NFTPreview";
 
 const MAX_NFTS_SIZE = 18;
 
@@ -39,42 +38,21 @@ export const NFTsGrid: FC<{ owner: RawPkh; nfts: NFTBalance[] } & ComponentProps
         mbe-8.75 grid gap-3
         ${className ?? ""}
       `}>
-        {displayedNFTs.map(nft => {
-          const url = getIPFSurl(thumbnailUri(nft));
-          const fallbackUrl = getIPFSurl(nft.displayUri);
-
-          return (
-            <Link
-              key={`${owner}:${fullId(nft)}`}
-              data-testid="nft-link"
-              to={`/home/${owner}/${fullId(nft)}`}
-            >
-              <Card.Root className="
-                border border-transparent bg-gray-800
-                hover:border-gray-500 hover:bg-gray-700
-              ">
-                <Card.Body className="relative overflow-hidden rounded-md p-2">
-                  {/* Same image treatment as {@link NFTCard} in the gallery */}
-                  <div className="relative">
-                    <Image
-                      alt={nft.metadata.name ?? ""}
-                      className="
-                        aspect-square rounded-sm object-cover inline-full
-                      "
-                      data-testid="nft-image"
-                      fallbackSrc={fallbackUrl}
-                      src={url}
-                    />
-                    <NFTOwnedCountBadge
-                      balance={nft.balance}
-                      className="inset-s-1 inset-be-1 text-xs block-5"
-                    />
-                  </div>
-                </Card.Body>
-              </Card.Root>
-            </Link>
-          );
-        })}
+        {displayedNFTs.map(nft => (
+          <Link
+            className="group block focus-visible:outline-2 focus-visible:outline-green"
+            key={`${owner}:${fullId(nft)}`}
+            data-testid="nft-link"
+            to={`/home/${owner}/${fullId(nft)}`}
+          >
+            <NFTPreview
+              badgeClassName="inset-s-1 inset-bs-1 block-5 text-xs"
+              className="aspect-square inline-full"
+              imageClassName="block-full inline-full"
+              nft={nft}
+            />
+          </Link>
+        ))}
       </div>
       {nfts.length > MAX_NFTS_SIZE && <ViewAllLink className="mbe-10" owner={owner} to="/nfts" />}
     </>
