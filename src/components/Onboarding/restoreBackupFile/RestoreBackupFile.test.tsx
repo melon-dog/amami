@@ -1,22 +1,64 @@
+import { mockMnemonicAccount } from "@amami/core";
+import {
+  type Backup,
+  addTestAccount,
+  makeStore,
+  mockToast,
+  parseBackupFile,
+  restoreBackupFile,
+} from "@amami/state";
+import { CustomError } from "@amami/utils";
+
 import { RestoreBackupFile } from "./RestoreBackupFile";
-import { fireEvent, render, screen, waitFor } from "../../../mocks/testUtils";
+import { act, fireEvent, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
+import { persistor } from "../../../utils/persistor";
+import { reloadApp } from "../../../utils/reloadApp";
 
 vi.mock("@amami/state", async () => ({
   ...(await vi.importActual("@amami/state")),
-  useRestoreBackup: vi.fn(),
+  parseBackupFile: vi.fn(),
+  restoreBackupFile: vi.fn(),
 }));
 
+vi.mock("../../../utils/persistor", () => ({
+  persistor: {
+    pause: vi.fn(),
+    flush: vi.fn(),
+    persist: vi.fn(),
+  },
+}));
+
+vi.mock("../../../utils/reloadApp", () => ({
+  reloadApp: vi.fn(),
+}));
+
+const preparedBackup: Backup = {
+  "persist:accounts": JSON.stringify({ items: "[]" }),
+  "persist:root": "{}",
+  user_requirements_nonce: null,
+};
+
+const submitBackup = async () => {
+  const content = JSON.stringify({});
+  const file = new File([content], "backup.json", { type: "application/json" });
+  Object.defineProperty(file, "text", { value: () => Promise.resolve(content) });
+
+  const user = userEvent.setup();
+  await act(async () => {
+    await user.upload(screen.getByTestId("file-input"), file);
+  });
+
+  const form = screen.getByTestId("file-input").closest("form");
+  if (!form) {
+    throw new Error("Form not found");
+  }
+
+  await act(async () => {
+    fireEvent.submit(form);
+  });
+};
+
 describe("<RestoreBackupFile />", () => {
-  // const uploadBackupFile = async (json: any, user: UserEvent, password?: string) => {
-  //   const file = fileUploadMock(json);
-
-  //   await act(() => user.upload(screen.getByLabelText("Upload File"), file));
-  //   if (password) {
-  //     await act(async () => await user.type(screen.getByTestId("password-input"), password));
-  //   }
-  //   await act(() => user.click(screen.getByRole("button", { name: "Import Wallet" })));
-  // };
-
   it("requires a backup file", async () => {
     render(<RestoreBackupFile />);
 
@@ -27,35 +69,78 @@ describe("<RestoreBackupFile />", () => {
     );
   });
 
-  // TODO: add tests for the desktop backup implementation
-  // it("shows error for wrong backup file format", async () => {
-  //   jest
-  //     .mocked(useRestoreBackup)
-  //     .mockImplementation(() =>
-  //       vi.fn(() => Promise.reject(new CustomError("Invalid backup file.")))
-  //     );
-  //   const user = userEvent.setup();
+  it("does not ask for a password", () => {
+    render(<RestoreBackupFile />);
 
-  //   render(<RestoreBackupFile />);
+    expect(screen.queryByLabelText(/password/i)).not.toBeInTheDocument();
+  });
 
-  //   await uploadBackupFile({ foo: "bar" }, user);
+  it("applies the backup, shows success and reloads the app", async () => {
+    vi.mocked(parseBackupFile).mockReturnValue(preparedBackup);
 
-  //   expect(mockToast).toHaveBeenCalledWith({
-  //     description: "Invalid backup file.",
-  //     status: "error",
-  //     isClosable: true,
-  //   });
-  // });
+    render(<RestoreBackupFile />);
+    await submitBackup();
 
-  // it("calls useRestoreBackup hook", async () => {
-  //   const mockRestoreBackupFile = vi.fn();
-  //   vi.mocked(useRestoreBackup).mockImplementation(() => mockRestoreBackupFile);
-  //   const user = userEvent.setup();
+    await waitFor(() => expect(restoreBackupFile).toHaveBeenCalledWith(preparedBackup));
+    expect(await screen.findByText("Wallet restored")).toBeInTheDocument();
 
-  //   render(<RestoreBackupFile />);
+    const pauseOrder = vi.mocked(persistor.pause).mock.invocationCallOrder[0];
+    const flushOrder = vi.mocked(persistor.flush).mock.invocationCallOrder[0];
+    expect(pauseOrder).toBeLessThan(flushOrder);
 
-  //   await uploadBackupFile(amamiBackup, user, "password");
+    fireEvent.click(screen.getByRole("button", { name: "Open wallet" }));
 
-  //   expect(mockRestoreBackupFile).toHaveBeenCalledWith(amamiBackup, "password", expect.any(Object));
-  // });
+    expect(reloadApp).toHaveBeenCalledTimes(1);
+  });
+
+  it("resumes persistence and shows an error when the backup cannot be applied", async () => {
+    vi.mocked(parseBackupFile).mockReturnValue(preparedBackup);
+    vi.mocked(restoreBackupFile).mockImplementation(() => {
+      throw new Error("restore failed");
+    });
+
+    render(<RestoreBackupFile />);
+    await submitBackup();
+
+    await waitFor(() => expect(persistor.persist).toHaveBeenCalled());
+    expect(screen.queryByText("Wallet restored")).not.toBeInTheDocument();
+    expect(mockToast).toHaveBeenCalled();
+    expect(reloadApp).not.toHaveBeenCalled();
+  });
+
+  it("does not pause persistence when the backup is invalid", async () => {
+    vi.mocked(parseBackupFile).mockImplementation(() => {
+      throw new CustomError("This backup was created by an older version and is no longer supported.");
+    });
+
+    render(<RestoreBackupFile />);
+    await submitBackup();
+
+    await waitFor(() => expect(mockToast).toHaveBeenCalled());
+    expect(persistor.pause).not.toHaveBeenCalled();
+    expect(reloadApp).not.toHaveBeenCalled();
+  });
+
+  it("asks for confirmation before replacing an existing wallet", async () => {
+    const store = makeStore();
+    addTestAccount(store, mockMnemonicAccount(0));
+    vi.mocked(parseBackupFile).mockReturnValue(preparedBackup);
+
+    render(<RestoreBackupFile />, { store });
+    await submitBackup();
+
+    expect(await screen.findByText("Replace current wallet?")).toBeInTheDocument();
+    expect(restoreBackupFile).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(await screen.findByRole("button", { name: "Import Wallet" })).toBeInTheDocument();
+    expect(restoreBackupFile).not.toHaveBeenCalled();
+
+    await submitBackup();
+    expect(await screen.findByText("Replace current wallet?")).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Replace wallet" }));
+
+    await waitFor(() => expect(restoreBackupFile).toHaveBeenCalledWith(preparedBackup));
+  });
 });

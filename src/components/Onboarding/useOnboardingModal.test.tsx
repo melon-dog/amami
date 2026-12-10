@@ -12,12 +12,31 @@ const { capturedGoToStep } = vi.hoisted(() => ({
 
 vi.mock("./connectOrCreate/ConnectOrCreate", () => ({
   ConnectOrCreate: ({ goToStep }: { goToStep: (step: unknown) => void }) => (
-    <button
-      onClick={() => goToStep({ type: "notice" })}
-      type="button"
-    >
-      Add account
-    </button>
+    <>
+      <button
+        onClick={() => goToStep({ type: "notice" })}
+        type="button"
+      >
+        Add account
+      </button>
+      <button
+        onClick={() => goToStep({ type: "restoreBackup" })}
+        type="button"
+      >
+        Restore backup
+      </button>
+    </>
+  ),
+}));
+
+vi.mock("./restoreBackupFile/RestoreBackupFile", () => ({
+  RestoreBackupFile: ({ onRestoreComplete }: { onRestoreComplete?: () => void }) => (
+    <div>
+      <span>Restore step</span>
+      <button onClick={onRestoreComplete} type="button">
+        Complete restore
+      </button>
+    </div>
   ),
 }));
 
@@ -78,5 +97,22 @@ describe("useOnboardingModal", () => {
 
     expect(screen.getByRole("button", { name: "Add account" })).toBeInTheDocument();
     expect(screen.queryByText("Seed step")).not.toBeInTheDocument();
+  });
+
+  it("keeps the modal open after a backup restore completes", async () => {
+    const user = userEvent.setup();
+    render(<Harness />, { store });
+
+    await act(() => user.click(screen.getByRole("button", { name: "Open onboarding" })));
+    await act(() => user.click(screen.getByRole("button", { name: "Restore backup" })));
+
+    expect(screen.getByText("Restore step")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
+
+    await act(() => user.click(screen.getByRole("button", { name: "Complete restore" })));
+
+    expect(screen.getByText("Restore step")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Close" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Back" })).not.toBeInTheDocument();
   });
 });

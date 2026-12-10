@@ -1,6 +1,11 @@
 import { mockLedgerAccount, mockMnemonicAccount } from "@amami/core";
 
-import { useDownloadBackupFile, useRestoreBackup } from "./backup";
+import {
+  parseBackupFile,
+  prepareBackup,
+  restoreBackupFile,
+  useDownloadBackupFile,
+} from "./backup";
 import { type AmamiStore, makeStore } from "../store";
 import { act, addTestAccounts, renderHook } from "../testUtils";
 
@@ -8,16 +13,6 @@ const invalidBackup = {
   invalid: "backup",
   "persist:accounts": "{}",
 };
-
-const originalWindowLocation = window.location;
-
-beforeAll(() => {
-  delete (window as any).location;
-  window.location = { reload: vi.fn() } as any;
-});
-afterAll(() => {
-  (window as any).location = originalWindowLocation;
-});
 
 const backup = {
   "persist:accounts":
@@ -43,81 +38,138 @@ const ledgerOnlyBackup = (() => {
   };
 })();
 
-let store: AmamiStore;
-beforeEach(() => {
-  store = makeStore();
+const getAccountsState = () => JSON.parse(backup["persist:accounts"]) as Record<string, any>;
+
+const withAccounts = (accounts: Record<string, unknown>) => ({
+  ...backup,
+  "persist:accounts": JSON.stringify(accounts),
 });
 
-describe("<RestoreBackupFile />", () => {
-  it("shows error for wrong backup file format", () => {
-    const {
-      result: { current: restoreBackup },
-    } = renderHook(() => useRestoreBackup(), { store });
+const socialAccount = {
+  type: "social",
+  label: "Google",
+  address: { type: "implicit", pkh: "tz1SocialSocialSocialSocialSocial" },
+};
 
-    expect(() => restoreBackup(invalidBackup as any)).toThrow("Invalid backup file.");
+describe("prepareBackup", () => {
+  it("rejects a backup with missing keys", () => {
+    expect(() => prepareBackup(invalidBackup)).toThrow("Invalid backup file.");
   });
 
-  describe("correctly restores backup", () => {
-    it("restores from a backup file", () => {
-      const {
-        result: { current: restoreBackup },
-      } = renderHook(() => useRestoreBackup(), { store });
-
-      act(() => restoreBackup(backup));
-
-      expect(localStorage.setItem).toHaveBeenCalledWith(
-        "persist:accounts",
-        backup["persist:accounts"]
-      );
-      expect(localStorage.setItem).toHaveBeenCalledWith("persist:root", backup["persist:root"]);
-      expect(localStorage.setItem).toHaveBeenCalledWith(
-        "user_requirements_nonce",
-        backup["user_requirements_nonce"]
-      );
-    });
-
-    it("restores a mnemonic-only backup without defaultAccount", () => {
-      const {
-        result: { current: restoreBackup },
-      } = renderHook(() => useRestoreBackup(), { store });
-
-      expect(() => restoreBackup(mnemonicOnlyBackup)).not.toThrow();
-
-      expect(localStorage.setItem).toHaveBeenCalledWith(
-        "persist:accounts",
-        mnemonicOnlyBackup["persist:accounts"]
-      );
-    });
-
-    it("restores a ledger-only backup", () => {
-      const {
-        result: { current: restoreBackup },
-      } = renderHook(() => useRestoreBackup(), { store });
-
-      expect(() => restoreBackup(ledgerOnlyBackup)).not.toThrow();
-    });
-  });
-
-  it("shows error when the accounts state is not valid JSON", () => {
-    const {
-      result: { current: restoreBackup },
-    } = renderHook(() => useRestoreBackup(), { store });
-
+  it("rejects an accounts state that is not valid JSON", () => {
     expect(() =>
-      restoreBackup({ ...backup, "persist:accounts": "not-json" })
+      prepareBackup({ ...backup, "persist:accounts": "not-json" })
     ).toThrow("Invalid backup file.");
   });
 
-  it("shows error when the accounts state has no items", () => {
-    const accounts = JSON.parse(backup["persist:accounts"]);
+  it("rejects an accounts state without items", () => {
+    const accounts = getAccountsState();
     delete accounts.items;
-    const noItemsBackup = { ...backup, "persist:accounts": JSON.stringify(accounts) };
 
-    const {
-      result: { current: restoreBackup },
-    } = renderHook(() => useRestoreBackup(), { store });
+    expect(() => prepareBackup(withAccounts(accounts))).toThrow("Invalid backup file.");
+  });
 
-    expect(() => restoreBackup(noItemsBackup)).toThrow("Invalid backup file.");
+  it("rejects an items value that is not an array", () => {
+    const accounts = getAccountsState();
+    accounts.items = JSON.stringify({ not: "an array" });
+
+    expect(() => prepareBackup(withAccounts(accounts))).toThrow("Invalid backup file.");
+  });
+
+  it("rejects backups created by the old encrypted format", () => {
+    const accounts = getAccountsState();
+
+    expect(() =>
+      prepareBackup(withAccounts({ ...accounts, items: "U2FsdGVkX1encrypted" }))
+    ).toThrow("This backup was created by an older version and is no longer supported.");
+  });
+
+  it("rejects an encrypted root state", () => {
+    expect(() =>
+      prepareBackup({
+        ...backup,
+        "persist:root": JSON.stringify({ contacts: "U2FsdGVkX1encrypted" }),
+      })
+    ).toThrow("This backup was created by an older version and is no longer supported.");
+  });
+
+  it("accepts a mnemonic-only backup without defaultAccount", () => {
+    const prepared = prepareBackup(mnemonicOnlyBackup);
+
+    expect(JSON.parse(prepared["persist:accounts"]).defaultAccount).toBeUndefined();
+  });
+
+  it("accepts a ledger-only backup", () => {
+    expect(() => prepareBackup(ledgerOnlyBackup)).not.toThrow();
+  });
+
+  it("strips defaultAccount", () => {
+    const prepared = prepareBackup(backup);
+
+    expect(JSON.parse(prepared["persist:accounts"]).defaultAccount).toBeUndefined();
+  });
+
+  it("drops social accounts and their hidden pkhs", () => {
+    const accounts = getAccountsState();
+    const items = [...JSON.parse(accounts.items), socialAccount];
+    const prepared = prepareBackup(
+      withAccounts({
+        ...accounts,
+        items: JSON.stringify(items),
+        hiddenAccounts: JSON.stringify([socialAccount.address.pkh, "tz1Visible"]),
+      })
+    );
+
+    const preparedAccounts = JSON.parse(prepared["persist:accounts"]);
+
+    expect(JSON.parse(preparedAccounts.items)).toHaveLength(items.length - 1);
+    expect(JSON.parse(preparedAccounts.hiddenAccounts)).toEqual(["tz1Visible"]);
+  });
+
+  it("rejects backups without supported accounts", () => {
+    const accounts = getAccountsState();
+
+    expect(() =>
+      prepareBackup(withAccounts({ ...accounts, items: JSON.stringify([socialAccount]) }))
+    ).toThrow("The backup does not contain any supported accounts.");
+  });
+});
+
+describe("parseBackupFile", () => {
+  it("rejects invalid JSON", () => {
+    expect(() => parseBackupFile("not-json")).toThrow("Invalid backup file.");
+  });
+
+  it("parses and prepares a valid backup", () => {
+    const prepared = parseBackupFile(JSON.stringify(backup));
+
+    expect(prepared["persist:accounts"]).toEqual(
+      prepareBackup(backup)["persist:accounts"]
+    );
+  });
+});
+
+describe("restoreBackupFile", () => {
+  it("writes only the backup keys", () => {
+    restoreBackupFile(prepareBackup({ ...backup, extra: "ignored" }));
+
+    expect(vi.mocked(localStorage.setItem).mock.calls.map(([key]) => key)).toEqual([
+      "persist:accounts",
+      "persist:root",
+      "user_requirements_nonce",
+    ]);
+  });
+
+  it("removes the nonce when it is null", () => {
+    restoreBackupFile(
+      prepareBackup({ ...backup, user_requirements_nonce: null })
+    );
+
+    expect(localStorage.removeItem).toHaveBeenCalledWith("user_requirements_nonce");
+    expect(localStorage.setItem).not.toHaveBeenCalledWith(
+      "user_requirements_nonce",
+      expect.anything()
+    );
   });
 });
 

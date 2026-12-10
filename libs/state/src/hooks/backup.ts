@@ -2,10 +2,17 @@ import { CustomError } from "@amami/utils";
 
 import { type AccountsState } from "../slices";
 
+const INVALID_BACKUP_ERROR = "Invalid backup file.";
+const UNSUPPORTED_BACKUP_ERROR =
+  "This backup was created by an older version and is no longer supported.";
+const NO_SUPPORTED_ACCOUNTS_ERROR = "The backup does not contain any supported accounts.";
+
+const ENCRYPTED_BACKUP_PREFIX = "U2FsdGVkX1";
+
 export type Backup = {
   "persist:accounts": string;
   "persist:root": string;
-  user_requirements_nonce: string;
+  user_requirements_nonce: string | null;
 };
 
 export type AccountsBackup = Record<keyof AccountsState, string>;
@@ -13,51 +20,153 @@ export type AccountsBackup = Record<keyof AccountsState, string>;
 const isObject = (value: unknown): value is Record<string, unknown> =>
   typeof value === "object" && value !== null;
 
-const hasAccountsItems = (accounts: Record<string, unknown>) => {
-  if (Array.isArray(accounts.items)) {
-    return true;
-  }
+const invalidBackup = (): never => {
+  throw new CustomError(INVALID_BACKUP_ERROR);
+};
 
-  if (typeof accounts.items !== "string") {
-    return false;
+const parseObject = (value: unknown): Record<string, unknown> => {
+  if (typeof value !== "string") {
+    return invalidBackup();
   }
 
   try {
-    return Array.isArray(JSON.parse(accounts.items));
+    const parsed: unknown = JSON.parse(value);
+
+    return isObject(parsed) ? parsed : invalidBackup();
   } catch {
-    return false;
+    return invalidBackup();
   }
 };
 
-const isBackupValid = (backup: any) => {
-  const hasRequiredKeys = ["persist:accounts", "persist:root", "user_requirements_nonce"].every(
-    key => key in backup
-  );
-  if (!hasRequiredKeys) {
-    return false;
+const looksEncrypted = (value: unknown) =>
+  typeof value === "string" && value.startsWith(ENCRYPTED_BACKUP_PREFIX);
+
+const parseItems = (value: unknown): Record<string, unknown>[] => {
+  if (looksEncrypted(value)) {
+    throw new CustomError(UNSUPPORTED_BACKUP_ERROR);
   }
 
+  let parsed: unknown = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return invalidBackup();
+    }
+  }
+
+  if (!Array.isArray(parsed) || !parsed.every(isObject)) {
+    return invalidBackup();
+  }
+
+  return parsed;
+};
+
+const parseHiddenAccounts = (
+  value: unknown,
+  removedPkhs: string[]
+): string[] | undefined => {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  let parsed: unknown = value;
+  if (typeof value === "string") {
+    try {
+      parsed = JSON.parse(value);
+    } catch {
+      return invalidBackup();
+    }
+  }
+
+  if (!Array.isArray(parsed) || !parsed.every(pkh => typeof pkh === "string")) {
+    return invalidBackup();
+  }
+
+  return parsed.filter(pkh => !removedPkhs.includes(pkh));
+};
+
+/**
+ * Validates a backup and normalizes it to the current plain persistence format.
+ *
+ * Social accounts are dropped because the feature is no longer supported.
+ */
+export const prepareBackup = (backup: unknown): Backup => {
+  if (!isObject(backup)) {
+    return invalidBackup();
+  }
+
+  const nonce = backup.user_requirements_nonce;
+  if (
+    !("user_requirements_nonce" in backup) ||
+    (nonce !== null && typeof nonce !== "string")
+  ) {
+    return invalidBackup();
+  }
+
+  const accounts = parseObject(backup["persist:accounts"]);
+  const root = parseObject(backup["persist:root"]);
+
+  if (
+    Object.values(accounts).some(looksEncrypted) ||
+    Object.values(root).some(looksEncrypted)
+  ) {
+    throw new CustomError(UNSUPPORTED_BACKUP_ERROR);
+  }
+
+  const items = parseItems(accounts.items);
+  const supportedItems = items.filter(item => item.type !== "social");
+  if (supportedItems.length === 0) {
+    throw new CustomError(NO_SUPPORTED_ACCOUNTS_ERROR);
+  }
+
+  const socialPkhs = items.flatMap(item => {
+    if (item.type !== "social") {
+      return [];
+    }
+
+    const address = item.address;
+
+    return isObject(address) && typeof address.pkh === "string" ? [address.pkh] : [];
+  });
+  const hiddenAccounts = parseHiddenAccounts(accounts.hiddenAccounts, socialPkhs);
+
+  const normalizedAccounts: Record<string, unknown> = {
+    ...accounts,
+    items: JSON.stringify(supportedItems),
+  };
+  delete normalizedAccounts.defaultAccount;
+
+  if (hiddenAccounts !== undefined) {
+    normalizedAccounts.hiddenAccounts = JSON.stringify(hiddenAccounts);
+  }
+
+  return {
+    "persist:accounts": JSON.stringify(normalizedAccounts),
+    "persist:root": JSON.stringify(root),
+    user_requirements_nonce: nonce,
+  };
+};
+
+export const parseBackupFile = (content: string): Backup => {
+  let parsed: unknown;
   try {
-    const accounts = JSON.parse(backup["persist:accounts"]);
-    const root = JSON.parse(backup["persist:root"]);
-
-    return isObject(accounts) && hasAccountsItems(accounts) && isObject(root);
+    parsed = JSON.parse(content);
   } catch {
-    return false;
-  }
-};
-
-export const useRestoreBackup = () => (backup: Backup) => {
-  if (isBackupValid(backup)) {
-    return restoreBackupFile(backup);
+    return invalidBackup();
   }
 
-  throw new CustomError("Invalid backup file.");
+  return prepareBackup(parsed);
 };
 
 export const restoreBackupFile = (backup: Backup) => {
-  for (const key in backup) {
-    localStorage.setItem(key, backup[key as keyof Backup]);
+  localStorage.setItem("persist:accounts", backup["persist:accounts"]);
+  localStorage.setItem("persist:root", backup["persist:root"]);
+
+  if (backup.user_requirements_nonce === null) {
+    localStorage.removeItem("user_requirements_nonce");
+  } else {
+    localStorage.setItem("user_requirements_nonce", backup.user_requirements_nonce);
   }
 };
 

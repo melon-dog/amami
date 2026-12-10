@@ -1,6 +1,6 @@
 import { Dialog, Portal, useDisclosure, useStepHistory } from "@amami/components";
 import { useImplicitAccounts } from "@amami/state";
-import { useRef } from "react";
+import { useRef, useState } from "react";
 
 import { ModalBackButton } from "../ModalBackButton";
 import { ConnectOptions } from "./connectOptions/ConnectOptions";
@@ -27,9 +27,11 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
   });
   const { currentStep, goToStep } = history;
   const sessionId = useRef(0);
+  const [restoreCompleted, setRestoreCompleted] = useState(false);
 
   const closeModal = () => {
     sessionId.current += 1;
+    setRestoreCompleted(false);
     history.reset();
     if (onModalClose) {
       onModalClose();
@@ -39,6 +41,7 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
 
   const openModal = () => {
     sessionId.current += 1;
+    setRestoreCompleted(false);
     history.reset();
     onOpen();
   };
@@ -63,7 +66,7 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       case "restoreMnemonic":
         return <RestoreMnemonic goToStep={safeGoToStep} />;
       case "restoreBackup":
-        return <RestoreBackupFile />;
+        return <RestoreBackupFile onRestoreComplete={() => setRestoreCompleted(true)} />;
       case "showSeedphrase":
         return <ShowSeedphrase goToStep={safeGoToStep} {...currentStep} />;
       case "verifySeedphrase":
@@ -86,9 +89,10 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
   return {
     modalElement: (
       <Dialog.Root
+        closeOnEscape={!restoreCompleted}
         closeOnInteractOutside={false}
         onOpenChange={e => {
-          if (!e.open) {
+          if (!e.open && !restoreCompleted) {
             closeModal();
           }
         }}
@@ -99,8 +103,12 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
           {hasAccounts && <Dialog.Backdrop />}
           <Dialog.Positioner>
             <Dialog.Content>
-              {!history.atInitialStep && <ModalBackButton onClick={history.goBack} />}
-              <Dialog.CloseTrigger aria-label="Close" onClick={closeModal} />
+              {!restoreCompleted && !history.atInitialStep && (
+                <ModalBackButton onClick={history.goBack} />
+              )}
+              {!restoreCompleted && (
+                <Dialog.CloseTrigger aria-label="Close" onClick={closeModal} />
+              )}
               {getStepPage()}
             </Dialog.Content>
           </Dialog.Positioner>

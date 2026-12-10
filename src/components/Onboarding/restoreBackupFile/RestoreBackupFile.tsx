@@ -1,19 +1,34 @@
-import { FormLabel } from "../../FormLabel";
-import { useAsyncActionHandler, useRestoreBackup } from "@amami/state";
+import {
+  type Backup,
+  parseBackupFile,
+  restoreBackupFile,
+  useAsyncActionHandler,
+  useImplicitAccounts,
+} from "@amami/state";
 import { Button, Dialog, Field, Input } from "@amami/components";
 
+import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { RotateIcon } from "../../../assets/icons";
-import { PasswordInput } from "../../PasswordInput";
+import { persistor } from "../../../utils/persistor";
+import { reloadApp } from "../../../utils/reloadApp";
+import { FormLabel } from "../../FormLabel";
 import { ModalContentWrapper } from "../ModalContentWrapper";
+import { RestoreBackupConfirm } from "./RestoreBackupConfirm";
+import { RestoreBackupSuccess } from "./RestoreBackupSuccess";
 
 type FormFields = {
-  password: string;
   file: FileList;
 };
 
-export const RestoreBackupFile = () => {
+type RestoreStep = "form" | "confirm" | "success";
+
+export const RestoreBackupFile = ({
+  onRestoreComplete,
+}: {
+  onRestoreComplete?: () => void;
+}) => {
   const form = useForm<FormFields>({
     mode: "onTouched",
   });
@@ -22,20 +37,68 @@ export const RestoreBackupFile = () => {
     register,
     formState: { errors, isValid },
   } = form;
-  const { handleAsyncAction } = useAsyncActionHandler();
-  const restoreBackup = useRestoreBackup();
+  const { isLoading, handleAsyncAction } = useAsyncActionHandler();
+  const accountsExist = useImplicitAccounts().length > 0;
+  const [step, setStep] = useState<RestoreStep>("form");
+  const [preparedBackup, setPreparedBackup] = useState<Backup>();
+
+  const applyBackup = async (backup: Backup) => {
+    persistor.pause();
+
+    try {
+      await persistor.flush();
+      restoreBackupFile(backup);
+    } catch (error) {
+      persistor.persist();
+      throw error;
+    }
+
+    setStep("success");
+    onRestoreComplete?.();
+  };
 
   const onSubmit = ({ file }: FormFields) =>
     handleAsyncAction(async () => {
-      const fileContent = await file[0].text();
-      const backup = JSON.parse(fileContent);
-      restoreBackup(backup);
+      const prepared = parseBackupFile(await file[0].text());
+
+      if (accountsExist) {
+        setPreparedBackup(prepared);
+        setStep("confirm");
+        return;
+      }
+
+      await applyBackup(prepared);
     });
+
+  const onConfirm = () => {
+    if (!preparedBackup) {
+      return;
+    }
+
+    void handleAsyncAction(() => applyBackup(preparedBackup));
+  };
+
+  if (step === "success") {
+    return <RestoreBackupSuccess onOpenWallet={reloadApp} />;
+  }
+
+  if (step === "confirm" && preparedBackup) {
+    return (
+      <RestoreBackupConfirm
+        isLoading={isLoading}
+        onCancel={() => {
+          setPreparedBackup(undefined);
+          setStep("form");
+        }}
+        onConfirm={onConfirm}
+      />
+    );
+  }
 
   return (
     <ModalContentWrapper
       icon={<RotateIcon />}
-      subtitle="Select a JSON backup file and enter the password you used to encrypt it."
+      subtitle="Select a JSON backup file."
       title="Restore from Backup"
     >
       <FormProvider {...form}>
@@ -58,15 +121,13 @@ export const RestoreBackupFile = () => {
                 <Field.ErrorText data-testid="file-errors">{errors.file.message}</Field.ErrorText>
               )}
             </Field.Root>
-            <Field.Root className="mbs-6">
-              <PasswordInput
-                data-testid="password-input"
-                inputName="password"
-                label="Your password (if you have one)"
-                required={false}
-              />
-            </Field.Root>
-            <Button className="mbs-8 inline-full" disabled={!isValid} size="lg" type="submit">
+            <Button
+              className="mbs-8 inline-full"
+              disabled={!isValid || isLoading}
+              loading={isLoading}
+              size="lg"
+              type="submit"
+            >
               Import Wallet
             </Button>
           </Dialog.Body>
