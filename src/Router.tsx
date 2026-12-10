@@ -32,8 +32,7 @@ import { WelcomeScreen } from "./WelcomeScreen";
 
 const APP_ROUTES = (
   <Route element={<AppLayout />}>
-    <Route element={<HomeView />} path="/home" />
-    <Route element={<HomeView />} path="/home/:ownerPkh/:nftId" />
+    <Route element={<HomeView />} path="/home/:ownerPkh?/:nftId?" />
     <Route element={<NFTsView />} path="/nfts" />
     <Route element={<OperationsView />} path="/operations" />
     <Route element={<TokensPage />} path="/tokens" />
