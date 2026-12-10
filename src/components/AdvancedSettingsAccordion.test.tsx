@@ -29,6 +29,24 @@ describe("<AdvancedSettingsAccordion />", () => {
     expect(screen.getByText("Advanced")).toBeVisible();
   });
 
+  it("uses compact styling aligned with the transaction fields", () => {
+    render(<TestComponent />);
+
+    expect(screen.getByText("Advanced")).toHaveClass("font-mono", "text-xs");
+    expect(screen.getByRole("button", { name: "Advanced" })).toHaveClass("px-0", "py-2");
+  });
+
+  it("uses shorter inputs for advanced limits", async () => {
+    const user = userEvent.setup();
+    render(<TestComponent />);
+
+    await act(() => user.click(screen.getByRole("button", { name: "Advanced" })));
+
+    expect(screen.getByLabelText("Fee")).toHaveClass("h-10!");
+    expect(screen.getByLabelText("Gas Limit")).toHaveClass("h-10!");
+    expect(screen.getByLabelText("Storage Limit")).toHaveClass("h-10!");
+  });
+
   it("renders fee input with correct value", () => {
     render(<TestComponent />);
     const feeInput = screen.getByLabelText("Fee");

@@ -81,12 +81,12 @@ export const AddressTile = ({
             >
               <h2
                 className={cn(
-                  "text-sm font-semibold",
+                  "font-semibold",
                   showFullAddress
-                    ? "max-inline-35 shrink-0 truncate"
+                    ? "max-inline-28 shrink-0 truncate text-xs"
                     : expand
-                      ? "whitespace-nowrap"
-                      : "truncate"
+                      ? "whitespace-nowrap text-sm"
+                      : "truncate text-sm"
                 )}
                 title={
                   showFullAddress || labelMaxLength !== undefined

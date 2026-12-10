@@ -22,6 +22,12 @@ describe("<SignPage />", () => {
     expect(glyph).toHaveAttribute("d");
   });
 
+  it("supports a compact unboxed layout", () => {
+    render(<TezTile compact={true} mutezAmount="1234567" />);
+
+    expect(screen.getByTestId("tez-icon").parentElement).not.toHaveClass("bg-gray-800");
+  });
+
   describe("amount", () => {
     it("displays tez amount", () => {
       render(fixture("1234567"));

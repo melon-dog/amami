@@ -32,6 +32,7 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
               {...props}
               network={network}
               operationsType={operations.type}
+              showFlowHeader={true}
               signer={operations.signer}
             />
             <Dialog.Body>

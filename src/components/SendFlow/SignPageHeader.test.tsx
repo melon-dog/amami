@@ -4,6 +4,7 @@ import {
   mockSecretKeyAccount,
 } from "@amami/core";
 import { Dialog, Portal } from "@amami/components";
+import { SHADOWNET } from "@amami/tezos";
 
 import { SignPageHeader, headerText, subTitle } from "./SignPageHeader";
 import { render, screen } from "../../mocks/testUtils";
@@ -34,6 +35,46 @@ describe("<SignPageHeader />", () => {
 
     expect(screen.getByRole("heading", { name: "Confirm Transaction" })).toBeVisible();
     expect(screen.getByTestId("sign-page-header").parentElement).toHaveClass("pbe-4");
+  });
+
+  it("uses the Send-style heading for transaction review", () => {
+    render(
+      fixture({
+        goBack: vi.fn(),
+        mode: "single",
+        network: SHADOWNET,
+        operationsType: "implicit",
+        showFlowHeader: true,
+        signer: mockMnemonicAccount(0),
+      })
+    );
+
+    expect(screen.getByRole("heading", { name: "Confirm Transaction" })).toBeVisible();
+    expect(screen.getByTestId("outgoing-arrow-icon")).toBeVisible();
+    expect(screen.getByTestId("network")).toHaveTextContent("Shadownet");
+    expect(screen.getByTestId("outgoing-arrow-icon").parentElement?.parentElement).not.toHaveClass(
+      "ps-10"
+    );
+    expect(screen.getByTestId("back-button")).toHaveClass(
+      "size-8",
+      "p-0",
+      "rounded-full",
+      "inset-s-2.5",
+      "inset-bs-2.5",
+      "hover:bg-gray-700",
+      "hover:text-white"
+    );
+    expect(screen.getByTestId("back-button").querySelector("svg")).toHaveClass(
+      "block-6",
+      "inline-6"
+    );
+    expect(screen.getByLabelText("Close")).toHaveClass(
+      "block-8",
+      "inline-8",
+      "rounded-full",
+      "inset-e-2.5",
+      "inset-bs-2.5"
+    );
   });
 
   describe("goBack", () => {

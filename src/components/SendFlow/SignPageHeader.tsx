@@ -5,7 +5,7 @@ import { capitalize } from "@amami/utils";
 
 import { type PropsWithChildren } from "react";
 
-import { HeaderWrapper } from "./FormPageHeader";
+import { FlowPageHeading, HeaderWrapper } from "./FormPageHeader";
 import { type SignPageMode } from "./utils";
 import { ModalBackButton } from "../ModalBackButton";
 
@@ -48,6 +48,7 @@ export const SignPageHeader = ({
   network,
   title,
   description,
+  showFlowHeader = false,
   children,
 }: PropsWithChildren<{
   goBack?: () => void;
@@ -57,24 +58,36 @@ export const SignPageHeader = ({
   network?: Network;
   title?: string;
   description?: string;
+  showFlowHeader?: boolean;
 }>) => {
   const closeBlocked = useDialogCloseBlocked();
+  const resolvedTitle = title || headerText(operationsType, mode);
+  const resolvedDescription = description || subTitle(signer);
+  const showBackButton = goBack && !closeBlocked;
 
   return (
     <HeaderWrapper compact={true}>
-      {goBack && !closeBlocked && <ModalBackButton onClick={goBack} />}
-      <h2 className="text-2xl font-semibold" data-testid="sign-page-header">
-        {title || headerText(operationsType, mode)}
-      </h2>
-      {(description || subTitle(signer)) && (
-        <p className="mbs-1.5 text-center text-sm text-gray-400">
-          {description || subTitle(signer)}
-        </p>
-      )}
-      {network && (
-        <p className="mbs-1 text-center text-xs text-gray-400" data-testid="network">
-          Network: {capitalize(network.name)}
-        </p>
+      {showBackButton && <ModalBackButton onClick={goBack} />}
+      {showFlowHeader ? (
+        <FlowPageHeading
+          network={network}
+          subTitle={resolvedDescription}
+          title={resolvedTitle}
+        />
+      ) : (
+        <>
+          <h2 className="text-2xl font-semibold" data-testid="sign-page-header">
+            {resolvedTitle}
+          </h2>
+          {resolvedDescription && (
+            <p className="mbs-1.5 text-center text-sm text-gray-400">{resolvedDescription}</p>
+          )}
+          {network && (
+            <p className="mbs-1 text-center text-xs text-gray-400" data-testid="network">
+              Network: {capitalize(network.name)}
+            </p>
+          )}
+        </>
       )}
       <Dialog.CloseTrigger aria-label="Close" />
       {children}

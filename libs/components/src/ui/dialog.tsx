@@ -523,7 +523,7 @@ const DialogCloseTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRe
 
     return (
       <CloseButton
-        className={cn("absolute inset-e-2.5 inset-bs-2.5", className)}
+        className={cn("absolute inset-e-2.5 inset-bs-2.5 block-8 inline-8", className)}
         disabled={closeBlocked || disabled}
         onClick={close}
         ref={ref}

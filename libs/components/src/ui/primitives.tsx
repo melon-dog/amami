@@ -100,7 +100,7 @@ export const CloseButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRe
         className={cn(
           `
             inline-flex items-center justify-center rounded-full text-gray-400
-            transition-colors block-6 inline-6
+            transition-colors block-8 inline-8
             hover:bg-gray-700 hover:text-white
             focus-visible:ring-2 focus-visible:ring-gray-400
             focus-visible:outline-none

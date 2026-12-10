@@ -39,18 +39,18 @@ export const AdvancedSettingsAccordion = ({ index = 0 }: AdvancedSettingsAccordi
 
   return (
     <Accordion.Root className="mbs-4" collapsible>
-      <Accordion.Item className="rounded-lg border-0 bg-gray-800" value="item-0">
-        <Accordion.ItemTrigger className="px-4 py-2">
-          <h2 className="my-2.5 flex-1 text-start text-base font-semibold">Advanced</h2>
+      <Accordion.Item className="border-t border-gray-700" value="item-0">
+        <Accordion.ItemTrigger className="px-0 py-2">
+          <span className="flex-1 font-mono text-xs font-medium text-gray-400">Advanced</span>
           <Accordion.ItemIndicator />
         </Accordion.ItemTrigger>
         <Accordion.ItemContent>
-          <Accordion.ItemBody className="flex gap-4 px-4 pbs-2 pbe-5">
+          <Accordion.ItemBody className="grid grid-cols-3 gap-3 pbs-1 pbe-3">
             <Field.Root className="flex-1">
-              <FormLabel className="text-[14px]">Fee</FormLabel>
+              <FormLabel size="sm">Fee</FormLabel>
               <InputGroup endElement={TEZ}>
                 <Input
-                  className="pe-7! text-[14px]"
+                  className="h-10! pe-7! text-sm"
                   onBlur={() =>
                     setTezFee(mutezToTez(getValues().executeParams[index].fee).toFixed())
                   }
@@ -63,8 +63,9 @@ export const AdvancedSettingsAccordion = ({ index = 0 }: AdvancedSettingsAccordi
               </InputGroup>
             </Field.Root>
             <Field.Root className="flex-1" invalid={!!errors.executeParams?.[index]?.gasLimit}>
-              <FormLabel className="text-[14px]">Gas Limit</FormLabel>
+              <FormLabel size="sm">Gas Limit</FormLabel>
               <Input
+                className="h-10! text-sm"
                 {...register(`executeParams.${index}.gasLimit`, {
                   valueAsNumber: true,
                   required: true,
@@ -77,8 +78,9 @@ export const AdvancedSettingsAccordion = ({ index = 0 }: AdvancedSettingsAccordi
               className="flex-1"
               invalid={!!errors.executeParams?.[index]?.storageLimit}
             >
-              <FormLabel className="text-[14px]">Storage Limit</FormLabel>
+              <FormLabel size="sm">Storage Limit</FormLabel>
               <Input
+                className="h-10! text-sm"
                 {...register(`executeParams.${index}.storageLimit`, {
                   valueAsNumber: true,
                   required: true,
