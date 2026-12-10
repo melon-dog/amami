@@ -22,11 +22,14 @@ export const changeMnemonicPassword = createAsyncThunk<
     );
   }
 
-  const { items: accounts, seedPhrases, secretKeys } = getState().accounts;
+  const { seedPhrases, secretKeys } = getState().accounts;
 
-  if (accounts.filter(account => account.type === "mnemonic").length === 0) {
-    throw new CustomError("No mnemonic accounts found");
+  if (Object.keys(seedPhrases).length === 0 && Object.keys(secretKeys).length === 0) {
+    throw new CustomError("No local keys to update.");
   }
+
+  const initialSeedPhrases = { ...seedPhrases };
+  const initialSecretKeys = { ...secretKeys };
 
   const newEncryptedMnemonics = await Promise.all(
     Object.entries(seedPhrases).map(async ([fingerprint, currentEncryptedMnemonic]) => {
@@ -60,6 +63,29 @@ export const changeMnemonicPassword = createAsyncThunk<
       }
     })
   );
+
+  const currentAccounts = getState().accounts;
+  const areMapsUnchanged = (
+    before: Record<string, unknown>,
+    after: Record<string, unknown>
+  ) => {
+    const beforeKeys = Object.keys(before);
+    const afterKeys = Object.keys(after);
+
+    return (
+      beforeKeys.length === afterKeys.length &&
+      beforeKeys.every(key => before[key] === after[key])
+    );
+  };
+
+  if (
+    !areMapsUnchanged(initialSeedPhrases, currentAccounts.seedPhrases) ||
+    !areMapsUnchanged(initialSecretKeys, currentAccounts.secretKeys)
+  ) {
+    throw new CustomError(
+      "Accounts changed while the password was being updated. Please try again."
+    );
+  }
 
   return {
     newEncryptedMnemonics: fromPairs(newEncryptedMnemonics),

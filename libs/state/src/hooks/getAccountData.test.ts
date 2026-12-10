@@ -26,6 +26,7 @@ import {
   useGetBestSignerForAccount,
   useGetSecretKey,
   useIsOwnedAddress,
+  useIsPasswordSet,
   useValidateMasterPassword,
 } from "./getAccountData";
 import { accountsActions, assetsActions, multisigsActions } from "../slices";
@@ -208,6 +209,53 @@ describe("getAccountDataHooks", () => {
       await expect(result!("wrong password")).rejects.toThrow(
         "Error decrypting data: Invalid password"
       );
+    });
+  });
+
+  describe("useIsPasswordSet", () => {
+    it("returns false when there are no local keys", () => {
+      const { result } = renderHook(() => useIsPasswordSet(), { store });
+
+      expect(result.current).toBe(false);
+    });
+
+    it("returns false for a Ledger-only wallet", () => {
+      addTestAccount(store, mockLedgerAccount(0));
+
+      const { result } = renderHook(() => useIsPasswordSet(), { store });
+
+      expect(result.current).toBe(false);
+    });
+
+    it("returns true for a secret key wallet", () => {
+      store.dispatch(
+        accountsActions.addSecretKey({
+          pkh: "pkh",
+          encryptedSecretKey: {
+            iv: "iv",
+            salt: "salt",
+            data: "data",
+          },
+        })
+      );
+
+      const { result } = renderHook(() => useIsPasswordSet(), { store });
+
+      expect(result.current).toBe(true);
+    });
+
+    it("returns true for a mnemonic wallet", () => {
+      store.dispatch(
+        accountsActions.addMnemonicAccounts({
+          seedFingerprint: "fingerprint",
+          accounts: [],
+          encryptedMnemonic: encryptedMnemonic1,
+        })
+      );
+
+      const { result } = renderHook(() => useIsPasswordSet(), { store });
+
+      expect(result.current).toBe(true);
     });
   });
 

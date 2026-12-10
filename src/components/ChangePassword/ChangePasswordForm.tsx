@@ -4,6 +4,7 @@ import { changeMnemonicPassword, useAppDispatch, useAsyncActionHandler } from "@
 import { FormProvider, useForm } from "react-hook-form";
 
 import { useToast } from "../../hooks/useToast";
+import { persistor } from "../../utils/persistor";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { PasswordInput } from "../PasswordInput";
 
@@ -36,6 +37,7 @@ export const ChangePasswordForm = () => {
 
     return handleAsyncAction(async () => {
       await dispatch(changeMnemonicPassword({ currentPassword, newPassword })).unwrap();
+      await persistor.flush();
       toast({ description: "Password updated", status: "success" });
       onClose();
     });

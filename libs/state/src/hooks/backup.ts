@@ -12,7 +12,6 @@ const ENCRYPTED_BACKUP_PREFIX = "U2FsdGVkX1";
 export type Backup = {
   "persist:accounts": string;
   "persist:root": string;
-  user_requirements_nonce: string | null;
 };
 
 export type AccountsBackup = Record<keyof AccountsState, string>;
@@ -96,14 +95,6 @@ export const prepareBackup = (backup: unknown): Backup => {
     return invalidBackup();
   }
 
-  const nonce = backup.user_requirements_nonce;
-  if (
-    !("user_requirements_nonce" in backup) ||
-    (nonce !== null && typeof nonce !== "string")
-  ) {
-    return invalidBackup();
-  }
-
   const accounts = parseObject(backup["persist:accounts"]);
   const root = parseObject(backup["persist:root"]);
 
@@ -144,7 +135,6 @@ export const prepareBackup = (backup: unknown): Backup => {
   return {
     "persist:accounts": JSON.stringify(normalizedAccounts),
     "persist:root": JSON.stringify(root),
-    user_requirements_nonce: nonce,
   };
 };
 
@@ -162,12 +152,7 @@ export const parseBackupFile = (content: string): Backup => {
 export const restoreBackupFile = (backup: Backup) => {
   localStorage.setItem("persist:accounts", backup["persist:accounts"]);
   localStorage.setItem("persist:root", backup["persist:root"]);
-
-  if (backup.user_requirements_nonce === null) {
-    localStorage.removeItem("user_requirements_nonce");
-  } else {
-    localStorage.setItem("user_requirements_nonce", backup.user_requirements_nonce);
-  }
+  localStorage.removeItem("user_requirements_nonce");
 };
 
 export const useDownloadBackupFile =
@@ -179,7 +164,6 @@ export const useDownloadBackupFile =
     const storage = {
       "persist:accounts": localStorage.getItem("persist:accounts"),
       "persist:root": localStorage.getItem("persist:root"),
-      user_requirements_nonce: localStorage.getItem("user_requirements_nonce"),
     };
 
     const rawBackup = JSON.stringify(storage);

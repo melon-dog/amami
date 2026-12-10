@@ -1,7 +1,22 @@
 import { Dialog, Portal } from "@amami/components";
+import {
+  type AmamiStore,
+  accountsActions,
+  makeStore,
+  mockToast,
+} from "@amami/state";
+import { mockMnemonicAccount } from "@amami/core";
+import { encrypt } from "@amami/crypto";
+import { mnemonic1 } from "@amami/test-utils";
 
 import { ChangePasswordForm } from "./ChangePasswordForm";
+import { persistor } from "../../utils/persistor";
 import { fireEvent, render, screen, waitFor } from "../../mocks/testUtils";
+
+vi.mock("../../utils/persistor", () => ({
+  persistor: { flush: vi.fn() },
+}));
+
 const fixture = () => (
   <Dialog.Root
     onOpenChange={e => {
@@ -132,6 +147,45 @@ describe("ChangePassword Form", () => {
       await waitFor(() => {
         expect(screen.getByRole("button", { name: "Update Password" })).toBeEnabled();
       });
+    });
+
+    it("flushes persistence before showing the success message", async () => {
+      const store: AmamiStore = makeStore();
+      const account = mockMnemonicAccount(0, { seedFingerPrint: "fingerprint" });
+
+      store.dispatch(
+        accountsActions.addMnemonicAccounts({
+          seedFingerprint: "fingerprint",
+          accounts: [account],
+          encryptedMnemonic: await encrypt(mnemonic1, "currentPassword"),
+        })
+      );
+      vi.mocked(persistor.flush).mockResolvedValue(undefined);
+
+      render(fixture(), { store });
+
+      fireEvent.change(screen.getByTestId("current-password"), {
+        target: { value: "currentPassword" },
+      });
+      fireEvent.change(screen.getByTestId("new-password"), {
+        target: { value: "myNewPassword123L!" },
+      });
+      fireEvent.change(screen.getByTestId("new-password-confirmation"), {
+        target: { value: "myNewPassword123L!" },
+      });
+
+      const updateButton = screen.getByRole("button", { name: "Update Password" });
+      await waitFor(() => expect(updateButton).toBeEnabled());
+
+      fireEvent.click(updateButton);
+
+      await waitFor(() => expect(persistor.flush).toHaveBeenCalled());
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({ description: "Password updated" })
+      );
+      expect(vi.mocked(persistor.flush).mock.invocationCallOrder[0]).toBeLessThan(
+        mockToast.mock.invocationCallOrder[0]
+      );
     });
   });
 });

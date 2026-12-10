@@ -1,4 +1,9 @@
-import { type MnemonicAccount, mockImplicitAccount, mockSecretKeyAccount } from "@amami/core";
+import {
+  type MnemonicAccount,
+  mockImplicitAccount,
+  mockLedgerAccount,
+  mockSecretKeyAccount,
+} from "@amami/core";
 import { type EncryptedData, decrypt, encrypt } from "@amami/crypto";
 import { mnemonic1, mnemonic2 } from "@amami/test-utils";
 import { generateHash } from "@amami/tezos";
@@ -157,5 +162,96 @@ describe("changeMnemonicPassword", () => {
     await expect(decrypt(encryptedMnemonic2, currentPassword)).rejects.toThrow(
       "Error decrypting data"
     );
+  });
+
+  it("changes the password for a secret-key-only wallet", async () => {
+    store.dispatch(accountsActions.reset());
+
+    const secretKey = "secret-key-content";
+    const secretAccount = mockSecretKeyAccount(3);
+    addTestAccount(store, secretAccount);
+    store.dispatch(
+      accountsActions.addSecretKey({
+        pkh: secretAccount.address.pkh,
+        encryptedSecretKey: await encrypt(secretKey, currentPassword),
+      })
+    );
+
+    const action = await store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/fulfilled");
+
+    const encryptedSecretKey = store.getState().accounts.secretKeys[secretAccount.address.pkh];
+    await expect(decrypt(encryptedSecretKey as EncryptedData, newPassword)).resolves.toEqual(
+      secretKey
+    );
+  });
+
+  it("rejects when there are no local keys", async () => {
+    store.dispatch(accountsActions.reset());
+    addTestAccount(store, mockLedgerAccount(3));
+
+    const action = await store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/rejected");
+    expect(action.error.message).toContain("No local keys to update.");
+  });
+
+  it("rejects when a credential is added while updating", async () => {
+    const secretAccount = mockSecretKeyAccount(3);
+    const encryptedSecretKey = await encrypt("secret-key-content", currentPassword);
+
+    const actionPromise = store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    addTestAccount(store, secretAccount);
+    store.dispatch(
+      accountsActions.addSecretKey({
+        pkh: secretAccount.address.pkh,
+        encryptedSecretKey,
+      })
+    );
+
+    const action = await actionPromise;
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/rejected");
+    expect(action.error.message).toContain(
+      "Accounts changed while the password was being updated."
+    );
+    expect(store.getState().accounts.secretKeys[secretAccount.address.pkh]).toEqual(
+      encryptedSecretKey
+    );
+  });
+
+  it("rejects when a credential is removed while updating", async () => {
+    const secretAccount = mockSecretKeyAccount(3);
+    const encryptedSecretKey = await encrypt("secret-key-content", currentPassword);
+
+    addTestAccount(store, secretAccount);
+    store.dispatch(
+      accountsActions.addSecretKey({
+        pkh: secretAccount.address.pkh,
+        encryptedSecretKey,
+      })
+    );
+
+    const actionPromise = store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    store.dispatch(accountsActions.removeAccount(secretAccount));
+
+    const action = await actionPromise;
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/rejected");
+    expect(action.error.message).toContain(
+      "Accounts changed while the password was being updated."
+    );
+    expect(store.getState().accounts.secretKeys[secretAccount.address.pkh]).toBeUndefined();
   });
 });

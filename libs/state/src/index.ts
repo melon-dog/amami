@@ -14,4 +14,3 @@ export * from "./migrations";
 export * from "./slices";
 export * from "./thunks";
 export * from "./walletConnect";
-export * from "./utils";

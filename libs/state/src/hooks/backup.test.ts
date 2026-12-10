@@ -156,14 +156,12 @@ describe("restoreBackupFile", () => {
     expect(vi.mocked(localStorage.setItem).mock.calls.map(([key]) => key)).toEqual([
       "persist:accounts",
       "persist:root",
-      "user_requirements_nonce",
     ]);
+    expect(localStorage.removeItem).toHaveBeenCalledWith("user_requirements_nonce");
   });
 
-  it("removes the nonce when it is null", () => {
-    restoreBackupFile(
-      prepareBackup({ ...backup, user_requirements_nonce: null })
-    );
+  it("removes the legacy nonce", () => {
+    restoreBackupFile(prepareBackup(backup));
 
     expect(localStorage.removeItem).toHaveBeenCalledWith("user_requirements_nonce");
     expect(localStorage.setItem).not.toHaveBeenCalledWith(
@@ -212,7 +210,10 @@ describe("useDownloadBackupFile", () => {
     expect(href.startsWith("data:text/json;charset=utf-8,")).toBe(true);
     const data = JSON.parse(decodeURIComponent(href.replace("data:text/json;charset=utf-8,", "")));
 
-    expect(data).toEqual(backup);
+    expect(data).toEqual({
+      "persist:accounts": backup["persist:accounts"],
+      "persist:root": backup["persist:root"],
+    });
   });
 
   it("flushes persistence before reading the storage", async () => {

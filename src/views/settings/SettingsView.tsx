@@ -1,4 +1,5 @@
 import { Button, useDynamicModalActions } from "@amami/components";
+import { useIsPasswordSet } from "@amami/state";
 
 import { type PropsWithChildren } from "react";
 
@@ -55,6 +56,7 @@ const BackupSection = () => {
 const AdvancedSection = () => {
   const { modalElement: OffboardingModal, onOpen: onOpenOffboardingModal } = useOffboardingModal();
   const { openWith } = useDynamicModalActions();
+  const isPasswordSet = useIsPasswordSet();
 
   return (
     <SectionContainer title="Advanced Settings">
@@ -64,11 +66,13 @@ const AdvancedSection = () => {
         isSelected={false}
         onClick={onOpenOffboardingModal}
       />
-      <SettingsCardWithDrawerIcon
-        left="Change Password"
-        isSelected={false}
-        onClick={() => openWith(<ChangePasswordForm />)}
-      />
+      {isPasswordSet && (
+        <SettingsCardWithDrawerIcon
+          left="Change Password"
+          isSelected={false}
+          onClick={() => openWith(<ChangePasswordForm />)}
+        />
+      )}
       {OffboardingModal}
     </SectionContainer>
   );

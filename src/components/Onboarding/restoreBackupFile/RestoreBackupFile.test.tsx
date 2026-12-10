@@ -35,7 +35,6 @@ vi.mock("../../../utils/reloadApp", () => ({
 const preparedBackup: Backup = {
   "persist:accounts": JSON.stringify({ items: "[]" }),
   "persist:root": "{}",
-  user_requirements_nonce: null,
 };
 
 const submitBackup = async () => {
