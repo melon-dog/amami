@@ -50,7 +50,7 @@ const PREVIEW_ACCOUNTS: Array<{
     ),
     label: "Main Account",
     selected: true,
-    status: "Staked: 400.000000 ꜩ",
+    status: "Staked: 400 ꜩ",
   },
   {
     address: "tz1aSk...9Kp2",

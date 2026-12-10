@@ -257,8 +257,8 @@ describe("<AccountTile />", () => {
 
       render(<AccountTile account={account} />, { store });
 
-      expect(screen.getByTestId("balance")).toHaveTextContent("1.000000 ꜩ");
-      expect(screen.getByTestId("staked-balance")).toHaveTextContent("Staked: 1.234000 ꜩ");
+      expect(screen.getByTestId("balance")).toHaveTextContent("1 ꜩ");
+      expect(screen.getByTestId("staked-balance")).toHaveTextContent("Staked: 1.234 ꜩ");
       expect(screen.queryByTestId("is-delegated")).not.toBeInTheDocument();
     });
 

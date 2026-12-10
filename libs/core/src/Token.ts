@@ -136,7 +136,7 @@ export const formatTokenAmount = (amount: string, decimals = DEFAULT_TOKEN_DECIM
   const realAmount = BigNumber(amount).dividedBy(BigNumber(10).pow(decimals));
   try {
     const formatter = new Intl.NumberFormat("en-US", {
-      minimumFractionDigits: Number(decimals),
+      minimumFractionDigits: 0,
       maximumFractionDigits: Number(decimals),
     });
     return formatter.format(realAmount.toNumber());

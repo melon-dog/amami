@@ -29,10 +29,9 @@ describe("<SignPage />", () => {
       expect(screen.getByText(`.234567 ${TEZ}`)).toBeInTheDocument();
     });
 
-    it("displays decimals for whole number", () => {
+    it("does not display a decimal part for whole numbers", () => {
       render(fixture("2000000"));
-      expect(screen.getByText("2")).toBeInTheDocument();
-      expect(screen.getByText(`.000000 ${TEZ}`)).toBeInTheDocument();
+      expect(screen.getByText(`2 ${TEZ}`)).toBeInTheDocument();
     });
   });
 });

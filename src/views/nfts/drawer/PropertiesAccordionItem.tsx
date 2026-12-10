@@ -9,6 +9,10 @@ import { AddressPill } from "../../../components/AddressPill/AddressPill";
 import { TruncatedTextWithTooltip } from "../../../components/TruncatedTextWithTooltip";
 import { TzktLink } from "../../../components/TzktLink";
 
+const royaltiesFormatter = new Intl.NumberFormat("en-US", {
+  maximumFractionDigits: 2,
+});
+
 const CreatorElement = ({ nft }: { nft: NFTBalance }) => {
   if (!nft.metadata.creators || nft.metadata.creators.length === 0) {
     return <>-</>;
@@ -30,7 +34,8 @@ export const PropertiesAccordionItem = ({
   unmountOnClose?: boolean;
 }) => {
   const royaltyShares = royalties(nft);
-  const totalRoyalties = royaltyShares.reduce((acc, royalty) => acc + royalty.share, 0).toFixed(2);
+  const totalRoyalties = royaltyShares.reduce((acc, royalty) => acc + royalty.share, 0);
+  const formattedRoyalties = royaltiesFormatter.format(totalRoyalties);
 
   const network = useSelectedNetwork();
 
@@ -90,7 +95,7 @@ export const PropertiesAccordionItem = ({
                     className="border-e border-gray-700 p-[16px_0_16px_5px]"
                     data-testid="nft-royalty-value"
                   >
-                    {royaltyShares.length > 0 ? totalRoyalties + "%" : "-"}
+                    {royaltyShares.length > 0 ? formattedRoyalties + "%" : "-"}
                   </Table.Cell>
                   <Table.Cell className="p-[16px_0_16px_15px] text-gray-400" data-testid="nft-mime">
                     MIME type:

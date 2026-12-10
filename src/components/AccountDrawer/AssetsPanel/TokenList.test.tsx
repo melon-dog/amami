@@ -67,7 +67,7 @@ describe("<TokenList />", () => {
       expect(tokenTiles[1]).toHaveTextContent("123,456");
 
       expect(tokenTiles[2]).toHaveTextContent("Hedgehoge");
-      expect(tokenTiles[2]).toHaveTextContent("10,000.000000");
+      expect(tokenTiles[2]).toHaveTextContent("10,000");
     });
 
     it("renders 'verified' icons for verified tokens", () => {

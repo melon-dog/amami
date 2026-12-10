@@ -32,9 +32,9 @@ export const formatTezAmount = (
   minimumFractionDigits?: number
 ): string => {
   const tezAmount = BigNumber(mutezToTez(mutez)).toNumber();
-  // make sure we always show 6 digits after the decimal point
+  // show up to 6 digits after the decimal point, without trailing zeros
   const formatter = new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: minimumFractionDigits ?? TEZ_DECIMALS,
+    minimumFractionDigits: minimumFractionDigits ?? 0,
     maximumFractionDigits: TEZ_DECIMALS,
   });
 
@@ -47,7 +47,7 @@ export const formatTezAmountTruncated = (
 ): string => {
   const tezAmount = BigNumber(mutezToTez(mutez)).decimalPlaces(decimals, BigNumber.ROUND_DOWN);
   const formatter = new Intl.NumberFormat("en-US", {
-    minimumFractionDigits: decimals,
+    minimumFractionDigits: 0,
     maximumFractionDigits: decimals,
   });
 
@@ -79,6 +79,8 @@ export const formatUsdAmount = (usd: BigNumber | string | number): string => {
   const formatter = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2,
   });
 
   return formatter.format(BigNumber(usd).toNumber());

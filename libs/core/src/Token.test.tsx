@@ -389,12 +389,12 @@ describe("formatTokenAmount", () => {
     expect(formatTokenAmount("1000", "0")).toEqual("1,000");
   });
 
-  it("returns pretty amount if decimals field is present", () => {
-    expect(formatTokenAmount("1000", "5")).toEqual("0.01000");
+  it("trims trailing zeros when decimals are present", () => {
+    expect(formatTokenAmount("1000", "5")).toEqual("0.01");
   });
 
-  it("shows all decimals even if amount is integer", () => {
-    expect(formatTokenAmount("100000", "3")).toEqual("100.000");
+  it("does not show trailing zeros when amount is integer", () => {
+    expect(formatTokenAmount("100000", "3")).toEqual("100");
   });
 });
 

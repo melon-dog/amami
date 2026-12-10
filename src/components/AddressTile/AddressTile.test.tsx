@@ -76,8 +76,7 @@ describe("<AddressTileIcon />", () => {
       render(<AddressTile address={account.address} />, { store });
 
       expect(screen.getByTestId("pretty-number")).toBeVisible();
-      expect(screen.getByText("5")).toBeVisible();
-      expect(screen.getByText(".000000 ꜩ")).toBeVisible();
+      expect(screen.getByText("5 ꜩ")).toBeVisible();
       expect(screen.getByTestId("address-tile")).toHaveClass("gap-2.5");
       expect(screen.getByTestId("account-balance")).toHaveClass("shrink-0");
       expect(screen.getByTestId("pretty-number")).toHaveClass("max-inline-21.25");
@@ -105,7 +104,7 @@ describe("<AddressTileIcon />", () => {
       );
       expect(screen.getByTestId("account-balance")).toHaveClass("shrink-0");
       expect(screen.getByText("1,103")).toBeVisible();
-      expect(screen.getByText(".800800 ꜩ")).toBeVisible();
+      expect(screen.getByText(".8008 ꜩ")).toBeVisible();
     });
 
     it("shows a custom right element instead of the balance", () => {

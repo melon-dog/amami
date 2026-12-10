@@ -153,8 +153,8 @@ describe("<AccountDrawerDisplay />", () => {
 
       const operations = await screen.findAllByTestId(/^operation-tile/);
       expect(operations).toHaveLength(2);
-      expect(operations[0]).toHaveTextContent("- 1.000000 ꜩ");
-      expect(operations[1]).toHaveTextContent("+ 2.000000 ꜩ");
+      expect(operations[0]).toHaveTextContent("- 1 ꜩ");
+      expect(operations[1]).toHaveTextContent("+ 2 ꜩ");
     });
   });
 
@@ -238,7 +238,7 @@ describe("<AccountDrawerDisplay />", () => {
     ];
 
     const expectedTokensAttributes = [
-      { name: "Hedgehoge", balance: "10,000.000000" },
+      { name: "Hedgehoge", balance: "10,000" },
       { name: "tzBTC", balance: "0.00002205" },
       { name: "FA1.2 token", balance: "123" },
       { name: "youves uUSD", balance: "0.01921875" },
@@ -334,7 +334,7 @@ describe("<AccountDrawerDisplay />", () => {
       const { getAllByTestId } = within(screen.getByTestId("account-card-pending-tab-panel"));
       const pendingOps = getAllByTestId(/multisig-pending-operation/i);
       expect(pendingOps).toHaveLength(1);
-      expect(pendingOps[0]).toHaveTextContent(/-0.100000 ꜩ/i);
+      expect(pendingOps[0]).toHaveTextContent(/-0.1 ꜩ/i);
       expect(pendingOps[0]).toHaveTextContent(/Send to:tz1UN...oBUB3/i);
     });
 
@@ -357,8 +357,8 @@ describe("<AccountDrawerDisplay />", () => {
       expect(screen.getByTestId("account-card-operations-tab")).toBeVisible();
       const operations = await screen.findAllByTestId(/^operation-tile/);
       expect(operations).toHaveLength(2);
-      expect(operations[0]).toHaveTextContent("- 1.000000 ꜩ");
-      expect(operations[1]).toHaveTextContent("- 2.000000 ꜩ");
+      expect(operations[0]).toHaveTextContent("- 1 ꜩ");
+      expect(operations[1]).toHaveTextContent("- 2 ꜩ");
     });
   });
 });

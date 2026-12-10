@@ -28,19 +28,22 @@ describe("truncateMiddle", () => {
   });
 });
 
-test("prettyTezAmount displays 6 digits after the decimal point", () => {
-  expect(prettyTezAmount("1000000")).toBe("1.000000 ꜩ");
+test("prettyTezAmount trims trailing zeros and keeps up to 6 decimals", () => {
+  expect(prettyTezAmount("1000000")).toBe("1 ꜩ");
+  expect(prettyTezAmount("1500000")).toBe("1.5 ꜩ");
+  expect(prettyTezAmount("0")).toBe("0 ꜩ");
   expect(prettyTezAmount("123")).toBe("0.000123 ꜩ");
   expect(prettyTezAmount("10000123")).toBe("10.000123 ꜩ");
   expect(prettyTezAmount("1000000123")).toBe("1,000.000123 ꜩ");
 });
 
-test("prettyTezAmountTruncated displays 2 decimals without rounding", () => {
-  expect(prettyTezAmountTruncated("1000000")).toBe("1.00 ꜩ");
+test("prettyTezAmountTruncated trims trailing zeros and displays up to 2 decimals", () => {
+  expect(prettyTezAmountTruncated("1000000")).toBe("1 ꜩ");
   expect(prettyTezAmountTruncated("1234567")).toBe("1.23 ꜩ");
   expect(prettyTezAmountTruncated("1999999")).toBe("1.99 ꜩ");
-  expect(prettyTezAmountTruncated("123")).toBe("0.00 ꜩ");
-  expect(prettyTezAmountTruncated("1103800800")).toBe("1,103.80 ꜩ");
+  expect(prettyTezAmountTruncated("123")).toBe("0 ꜩ");
+  expect(prettyTezAmountTruncated("1103800800")).toBe("1,103.8 ꜩ");
+  expect(prettyTezAmountTruncated("1100000000")).toBe("1,100 ꜩ");
 });
 
 test("formatTezAmountMin0Decimals displays 0 decimals", () => {
@@ -50,9 +53,10 @@ test("formatTezAmountMin0Decimals displays 0 decimals", () => {
   expect(formatTezAmountMin0Decimals("1000012300")).toBe("1,000.0123 ꜩ");
 });
 
-test("formatUsdAmount displays USD currency", () => {
-  expect(formatUsdAmount("1000000")).toBe("$1,000,000.00");
-  expect(formatUsdAmount("12.3")).toBe("$12.30");
-  expect(formatUsdAmount("100012.30")).toBe("$100,012.30");
-  expect(formatUsdAmount("1000012.300")).toBe("$1,000,012.30");
+test("formatUsdAmount displays USD currency without trailing zeros", () => {
+  expect(formatUsdAmount("1000000")).toBe("$1,000,000");
+  expect(formatUsdAmount("12.3")).toBe("$12.3");
+  expect(formatUsdAmount("100012.30")).toBe("$100,012.3");
+  expect(formatUsdAmount("1000012.300")).toBe("$1,000,012.3");
+  expect(formatUsdAmount("1")).toBe("$1");
 });
