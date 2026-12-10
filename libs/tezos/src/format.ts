@@ -2,6 +2,8 @@ import { format } from "@taquito/utils";
 import { BigNumber } from "bignumber.js";
 
 import { TEZ, TEZ_DECIMALS } from "./constants";
+const ELLIPSIS = "…";
+
 export const truncate = (name: string, len: number) =>
   name.length > len ? name.slice(0, len - 3) + "..." : name;
 
@@ -10,15 +12,15 @@ export const truncateMiddle = (text: string, len: number): string => {
     return text;
   }
 
-  if (len <= 3) {
+  if (len <= 1) {
     return text.slice(0, len);
   }
 
-  const visibleCharacters = len - 3;
+  const visibleCharacters = len - 1;
   const start = Math.ceil(visibleCharacters / 2);
   const end = Math.floor(visibleCharacters / 2);
 
-  return `${text.slice(0, start)}...${text.slice(-end)}`;
+  return `${text.slice(0, start)}${ELLIPSIS}${end ? text.slice(-end) : ""}`;
 };
 
 export const tezToMutez = (tez: string): BigNumber =>
@@ -87,4 +89,4 @@ export const formatUsdAmount = (usd: BigNumber | string | number): string => {
 };
 
 // Generates displayed account address string from public key hash
-export const formatPkh = (pkh: string) => `${pkh.slice(0, 5)}...${pkh.slice(-5)}`;
+export const formatPkh = (pkh: string) => `${pkh.slice(0, 5)}${ELLIPSIS}${pkh.slice(-5)}`;

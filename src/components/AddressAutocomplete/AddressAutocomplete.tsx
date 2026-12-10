@@ -35,7 +35,9 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   keepValid,
   style,
   size,
+  labelSize,
   hideBalance = false,
+  showFullAddress = false,
 }: BaseProps<T, U> & { contacts: Contact[] }) => {
   const {
     register,
@@ -106,17 +108,20 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
     setHideSuggestions(false);
   };
 
-  const tileWidth = size === "short" ? "inline-84.5" : "inline-91.25";
+  const tileWidth = size === "short" ? "inline-84.5" : "min-inline-0 flex-1";
 
   return (
     <div data-testid={`address-autocomplete-${inputName}`}>
-      <FormLabel htmlFor={inputId}>{label}</FormLabel>
+      <FormLabel htmlFor={inputId} size={labelSize}>
+        {label}
+      </FormLabel>
       <div className="relative" ref={inputContainerRef}>
         {state === "disabled_tile" && (
           <AddressTile
             balanceDecimals={ACCOUNT_SELECTOR_BALANCE_DECIMALS}
             labelMaxLength={ACCOUNT_NAME_MAX_LENGTH}
             address={parsePkh(currentRealValue)}
+            showFullAddress={showFullAddress}
           />
         )}
         {state === "selected_tile" && (
@@ -128,15 +133,16 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
             onClick={clearInput}
           >
             <div
-              className="flex cursor-pointer items-center justify-between"
+              className="flex cursor-pointer items-center justify-between min-inline-0"
               data-testid="clear-selected-button"
             >
-              <div className={tileWidth}>
+              <div className={tileWidth} data-testid="selected-address-content">
                 <AddressTile
                   balanceDecimals={ACCOUNT_SELECTOR_BALANCE_DECIMALS}
                   labelMaxLength={ACCOUNT_NAME_MAX_LENGTH}
                   className="bg-transparent pbs-2"
                   address={parsePkh(currentRealValue)}
+                  showFullAddress={showFullAddress}
                 />
               </div>
               {keepValid ? (

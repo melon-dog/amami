@@ -6,6 +6,7 @@ import { Dialog, Field, Input, InputGroup } from "@amami/components";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { SignPage } from "./SignPage";
+import { ArrowDownIcon } from "../../../assets/icons";
 import { KnownAccountsAutocomplete, OwnedAccountsAutocomplete } from "../../AddressAutocomplete";
 import { FormErrorMessage } from "../../FormErrorMessage";
 import { FormPageHeader } from "../FormPageHeader";
@@ -62,10 +63,10 @@ export const FormPage = ({
       <Dialog.Positioner>
         <Dialog.Content>
           <form>
-            <FormPageHeader />
+            <FormPageHeader showNetwork={true} />
             <Dialog.Body>
               <Field.Root invalid={!!errors.prettyAmount}>
-                <FormLabel>Amount</FormLabel>
+                <FormLabel size="sm">Amount</FormLabel>
 
                 <InputGroup endElement={TEZ}>
                   <Input
@@ -86,12 +87,14 @@ export const FormPage = ({
                 )}
               </Field.Root>
 
-              <Field.Root className="mbs-6" invalid={!!errors.sender}>
+              <Field.Root className="mbs-4" invalid={!!errors.sender}>
                 <OwnedAccountsAutocomplete
                   allowUnknown={false}
                   inputName="sender"
                   isDisabled={!!props.sender}
                   label="From"
+                  labelSize="sm"
+                  showFullAddress={true}
                 />
                 {errors.sender && (
                   <FormErrorMessage data-testid="from-error">
@@ -99,8 +102,17 @@ export const FormPage = ({
                   </FormErrorMessage>
                 )}
               </Field.Root>
-              <Field.Root className="mbs-6" invalid={!!errors.recipient}>
-                <KnownAccountsAutocomplete allowUnknown inputName="recipient" label="To" />
+              <div aria-hidden="true" className="flex justify-center py-1">
+                <ArrowDownIcon className="text-gray-450 block-4 inline-4" />
+              </div>
+              <Field.Root className="mbs-2" invalid={!!errors.recipient}>
+                <KnownAccountsAutocomplete
+                  allowUnknown
+                  inputName="recipient"
+                  labelSize="sm"
+                  label="To"
+                  showFullAddress={true}
+                />
                 {errors.recipient && (
                   <FormErrorMessage data-testid="recipient-error">
                     {errors.recipient.message}

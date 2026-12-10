@@ -1,4 +1,5 @@
 import {
+  formatPkh,
   formatTezAmountMin0Decimals,
   formatUsdAmount,
   prettyTezAmount,
@@ -23,9 +24,17 @@ describe("truncateMiddle", () => {
   });
 
   it("should keep the start and end of the text", () => {
-    expect(truncateMiddle("LongAccountName", 13)).toEqual("LongA...tName");
-    expect(truncateMiddle("AnotherLongName", 13)).toEqual("Anoth...gName");
+    expect(truncateMiddle("LongAccountName", 13)).toEqual("LongAc…ntName");
+    expect(truncateMiddle("AnotherLongName", 13)).toEqual("Anothe…ngName");
   });
+
+  it("uses a single ellipsis character even at short lengths", () => {
+    expect(truncateMiddle("some text", 3)).toEqual("s…t");
+  });
+});
+
+test("formatPkh uses a single ellipsis between the address ends", () => {
+  expect(formatPkh("tz123456789012345")).toBe("tz123…12345");
 });
 
 test("prettyTezAmount trims trailing zeros and keeps up to 6 decimals", () => {

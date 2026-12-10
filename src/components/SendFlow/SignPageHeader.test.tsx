@@ -23,6 +23,19 @@ const fixture = (props: Parameters<typeof SignPageHeader>[0]) => (
 );
 
 describe("<SignPageHeader />", () => {
+  it("uses compact spacing while retaining the shared transaction title", () => {
+    render(
+      fixture({
+        mode: "single",
+        operationsType: "implicit",
+        signer: mockMnemonicAccount(0),
+      })
+    );
+
+    expect(screen.getByRole("heading", { name: "Confirm Transaction" })).toBeVisible();
+    expect(screen.getByTestId("sign-page-header").parentElement).toHaveClass("pbe-4");
+  });
+
   describe("goBack", () => {
     it("is hidden if goBack is not provided", () => {
       render(

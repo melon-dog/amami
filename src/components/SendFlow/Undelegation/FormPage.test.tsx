@@ -158,7 +158,7 @@ describe("<Form />", () => {
           mode="single"
           operations={operations}
         />,
-        { size: "xl" }
+        { size: "sm" }
       );
       expect(mockToast).not.toHaveBeenCalled();
     });

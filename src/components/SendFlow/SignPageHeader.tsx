@@ -61,14 +61,18 @@ export const SignPageHeader = ({
   const closeBlocked = useDialogCloseBlocked();
 
   return (
-    <HeaderWrapper>
+    <HeaderWrapper compact={true}>
       {goBack && !closeBlocked && <ModalBackButton onClick={goBack} />}
       <h2 className="text-2xl font-semibold" data-testid="sign-page-header">
         {title || headerText(operationsType, mode)}
       </h2>
-      <p className="mbs-2.5 text-center text-sm text-gray-400">{description || subTitle(signer)}</p>
+      {(description || subTitle(signer)) && (
+        <p className="mbs-1.5 text-center text-sm text-gray-400">
+          {description || subTitle(signer)}
+        </p>
+      )}
       {network && (
-        <p className="text-center text-sm text-gray-400" data-testid="network">
+        <p className="mbs-1 text-center text-xs text-gray-400" data-testid="network">
           Network: {capitalize(network.name)}
         </p>
       )}

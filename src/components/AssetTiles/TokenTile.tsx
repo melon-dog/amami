@@ -13,8 +13,13 @@ import { PrettyNumber } from "../PrettyNumber";
 export const TokenTile = ({
   token,
   amount,
+  compact = false,
   ...flexProps
-}: { token: FA12TokenBalance | FA2TokenBalance; amount: string } & ComponentProps<"div">) => {
+}: {
+  token: FA12TokenBalance | FA2TokenBalance;
+  amount: string;
+  compact?: boolean;
+} & ComponentProps<"div">) => {
   const { contract } = token;
 
   const prettyAmount = tokenPrettyAmount(amount, token);
@@ -23,9 +28,10 @@ export const TokenTile = ({
     <div
       data-testid="token-tile"
       {...flexProps}
-      className="
-        flex items-center justify-start rounded-sm bg-gray-800 p-3.75 inline-100
-      "
+      className={`
+        flex items-center justify-start rounded-sm bg-gray-800 p-3.75
+        ${compact ? "inline-full" : "inline-100"}
+      `}
     >
       <div className="flex items-center">
         <AspectRatio className="me-3 block-7.5 inline-7.5" ratio={1}>

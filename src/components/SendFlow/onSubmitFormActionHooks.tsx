@@ -75,7 +75,7 @@ export const useOpenSignPageFormAction = <
         mode="single"
         operations={estimatedOperations}
       />,
-      { size: "xl" }
+      { size: "sm" }
     );
   };
 };

@@ -5,8 +5,15 @@ import {
   mockMnemonicAccount,
   mockMultisigAccount,
 } from "@amami/core";
-import { type AmamiStore, addTestAccount, makeStore, mockToast } from "@amami/state";
+import {
+  type AmamiStore,
+  addTestAccount,
+  makeStore,
+  mockToast,
+  networksActions,
+} from "@amami/state";
 import { executeParams } from "@amami/test-utils";
+import { SHADOWNET } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { Dialog, Portal } from "@amami/components";
 
@@ -229,6 +236,19 @@ describe("<Form />", () => {
     });
   });
 
+  it("shows the selected network and transfer flow in the Send header", () => {
+    store.dispatch(networksActions.setCurrent(SHADOWNET));
+
+    render(fixture(), { store });
+
+    expect(screen.getByTestId("network")).toHaveTextContent("Shadownet");
+    expect(screen.getByTestId("outgoing-arrow-icon")).toBeVisible();
+    expect(screen.getByTestId("arrow-down-icon")).toBeInTheDocument();
+    expect(screen.getByText("Amount")).toHaveClass("font-mono", "text-xs");
+    expect(screen.getByText("From")).toHaveClass("font-mono", "text-xs");
+    expect(screen.getByText("To")).toHaveClass("font-mono", "text-xs");
+  });
+
   describe("single transaction", () => {
     beforeEach(() => {
       addTestAccount(store, mockMnemonicAccount(0));
@@ -300,7 +320,7 @@ describe("<Form />", () => {
             mode="single"
             operations={operations}
           />,
-          { size: "xl" }
+          { size: "sm" }
         );
         expect(mockToast).not.toHaveBeenCalled();
       }

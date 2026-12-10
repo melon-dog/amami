@@ -67,7 +67,7 @@ describe("<AddressPillText />", () => {
       { store }
     );
 
-    expect(screen.getByText("LongA...tName")).toHaveAttribute("title", "LongAccountName");
+    expect(screen.getByText("LongAc…ntName")).toHaveAttribute("title", "LongAccountName");
   });
 
   it("fallbacks to formatted pkh without fallback text", () => {

@@ -1,7 +1,7 @@
 import { ACCOUNT_NAME_MAX_LENGTH } from "@amami/components";
 import { mockMnemonicAccount, mockMultisigAccount, rawAccountFixture } from "@amami/core";
 import { type AmamiStore, addTestAccount, assetsActions, makeStore } from "@amami/state";
-import { formatPkh } from "@amami/tezos";
+import { formatPkh, truncateMiddle } from "@amami/tezos";
 
 import { AddressTile } from "./AddressTile";
 import { render, screen } from "../../mocks/testUtils";
@@ -30,7 +30,7 @@ describe("<AddressTileIcon />", () => {
       store,
     });
 
-    expect(screen.getByText("LongA...tName")).toHaveAttribute("title", "LongAccountName");
+    expect(screen.getByText("LongAc…ntName")).toHaveAttribute("title", "LongAccountName");
   });
 
   describe("address", () => {
@@ -41,6 +41,41 @@ describe("<AddressTileIcon />", () => {
       render(<AddressTile address={account.address} />, { store });
 
       expect(screen.getByText(formatPkh(account.address.pkh))).toBeVisible();
+    });
+
+    it("shows the full address when requested", () => {
+      const account = mockMnemonicAccount(0);
+      addTestAccount(store, account);
+
+      render(<AddressTile address={account.address} showFullAddress={true} />, { store });
+
+      expect(screen.getByTestId("address-tile-visible-address")).toHaveTextContent(
+        account.address.pkh
+      );
+      expect(screen.getByTestId("address-tile-full-address")).toHaveAttribute(
+        "title",
+        account.address.pkh
+      );
+    });
+
+    it("truncates the middle of the address only when the tile is too narrow", () => {
+      vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return this.dataset.testid === "address-tile-full-address" ? 100 : 0;
+      });
+      vi.spyOn(HTMLElement.prototype, "scrollWidth", "get").mockImplementation(function (this: HTMLElement) {
+        return this.dataset.testid === "address-tile-address-measurement"
+          ? this.textContent.length * 8
+          : 0;
+      });
+
+      const account = mockMnemonicAccount(0);
+      addTestAccount(store, account);
+
+      render(<AddressTile address={account.address} showFullAddress={true} />, { store });
+
+      expect(screen.getByTestId("address-tile-visible-address")).toHaveTextContent(
+        truncateMiddle(account.address.pkh, 12)
+      );
     });
 
     it("is not formatted when unknown", () => {

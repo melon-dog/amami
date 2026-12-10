@@ -53,13 +53,22 @@ const FieldRoot = forwardRef<HTMLDivElement, FieldRootProps>(function FieldRoot(
   );
 });
 
-const FieldLabel = forwardRef<HTMLLabelElement, LabelHTMLAttributes<HTMLLabelElement>>(
-  function FieldLabel({ className, htmlFor, ...props }, ref) {
+type FieldLabelProps = LabelHTMLAttributes<HTMLLabelElement> & {
+  size?: "default" | "sm";
+};
+
+const FieldLabel = forwardRef<HTMLLabelElement, FieldLabelProps>(
+  function FieldLabel({ className, htmlFor, size = "default", ...props }, ref) {
     const field = useFieldContext();
 
     return (
       <label
-        className={cn("mbe-3 block text-base font-semibold text-white", className)}
+        className={cn(
+          size === "sm"
+            ? "mbe-1 block font-mono text-xs font-medium text-gray-400"
+            : "mbe-3 block text-base font-semibold text-white",
+          className
+        )}
         htmlFor={htmlFor ?? field?.controlId}
         ref={ref}
         {...props}

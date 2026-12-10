@@ -1,15 +1,14 @@
-import { FormLabel } from "../../FormLabel";
 import { type TezTransfer } from "@amami/core";
 import { Dialog } from "@amami/components";
 
 import { FormProvider } from "react-hook-form";
 
-import { AddressTile } from "../../AddressTile/AddressTile";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
 import { TezTile } from "../../AssetTiles/TezTile";
 import { OperationSignerSelector } from "../OperationSignerSelector";
 import { SignButton } from "../SignButton";
 import { SignPageFee } from "../SignPageFee";
+import { TransactionAddresses } from "../TransactionAddresses";
 import { SignPageHeader, headerText } from "../SignPageHeader";
 import { type SignPageProps, useSignPageHelpers } from "../utils";
 
@@ -32,17 +31,11 @@ export const SignPage = (props: SignPageProps) => {
               signer={operations.signer}
             />
             <Dialog.Body>
-              <TezTile mutezAmount={mutezAmount} />
-
-              <div className="mbs-3 flex items-center justify-end">
+              <div className="flex items-center justify-between gap-3">
+                <TezTile mutezAmount={mutezAmount} />
                 <SignPageFee fee={fee} />
               </div>
-
-              <FormLabel className="mbs-6">From </FormLabel>
-              <AddressTile address={operations.sender.address} />
-
-              <FormLabel className="mbs-6">To </FormLabel>
-              <AddressTile address={recipient} />
+              <TransactionAddresses recipient={recipient} sender={operations.sender.address} />
 
               <OperationSignerSelector
                 isLoading={isLoading}
@@ -53,7 +46,7 @@ export const SignPage = (props: SignPageProps) => {
 
               <AdvancedSettingsAccordion />
             </Dialog.Body>
-            <Dialog.Footer>
+            <Dialog.Footer className="pbs-4!">
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}

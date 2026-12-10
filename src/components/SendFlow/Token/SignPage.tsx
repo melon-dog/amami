@@ -1,15 +1,14 @@
-import { FormLabel } from "../../FormLabel";
 import { type FA12TokenBalance, type FA2TokenBalance, type TokenTransfer } from "@amami/core";
 import { Dialog } from "@amami/components";
 
 import { FormProvider } from "react-hook-form";
 
-import { AddressTile } from "../../AddressTile/AddressTile";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
 import { TokenTile } from "../../AssetTiles/TokenTile";
 import { OperationSignerSelector } from "../OperationSignerSelector";
 import { SignButton } from "../SignButton";
 import { SignPageFee } from "../SignPageFee";
+import { TransactionAddresses } from "../TransactionAddresses";
 import { SignPageHeader, headerText } from "../SignPageHeader";
 import { type SignPageProps, useSignPageHelpers } from "../utils";
 
@@ -36,18 +35,15 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
               signer={operations.signer}
             />
             <Dialog.Body>
-              <TokenTile amount={amount} token={token} />
+              <TokenTile amount={amount} compact={true} token={token} />
 
-              <div className="mbs-3 mbe-6 flex items-center justify-end px-1">
+              <div className="mbs-1 flex items-center justify-end px-1">
                 <div className="flex">
                   <SignPageFee fee={fee} />
                 </div>
               </div>
 
-              <FormLabel>From</FormLabel>
-              <AddressTile className="mbe-6" address={operations.sender.address} />
-              <FormLabel>To</FormLabel>
-              <AddressTile address={recipient} />
+              <TransactionAddresses recipient={recipient} sender={operations.sender.address} />
 
               <OperationSignerSelector
                 isLoading={isLoading}
@@ -58,7 +54,7 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
 
               <AdvancedSettingsAccordion />
             </Dialog.Body>
-            <Dialog.Footer>
+            <Dialog.Footer className="pbs-4!">
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}

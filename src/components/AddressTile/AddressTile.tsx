@@ -4,6 +4,7 @@ import { type Address, formatPkh, truncateMiddle } from "@amami/tezos";
 
 import { AddressTileIcon } from "./AddressTileIcon";
 import { AccountBalance } from "../AccountBalance";
+import { AddressTileAddress } from "./AddressTileAddress";
 
 /**
  * Tile component for displaying account (owned / unknown) / contact / baker.
@@ -23,6 +24,7 @@ export const AddressTile = ({
   hideBalance = false,
   labelMaxLength,
   rightElement,
+  showFullAddress = false,
   className,
   ...flexProps
 }: {
@@ -32,6 +34,7 @@ export const AddressTile = ({
   hideBalance?: boolean;
   labelMaxLength?: number;
   rightElement?: ReactNode;
+  showFullAddress?: boolean;
 } & ComponentProps<"div">) => {
   const addressKind = useAddressKind(address);
 
@@ -52,39 +55,63 @@ export const AddressTile = ({
         <AddressTileIcon addressKind={addressKind} size="sm" />
 
         {addressKind.type === "unknown" ? (
-          <p className="ms-2.5 text-sm text-gray-300">{address.pkh}</p>
+          <p
+            className={cn(
+              "ms-2.5 text-sm text-gray-300",
+              showFullAddress && "min-inline-0 flex-1"
+            )}
+          >
+            {showFullAddress ? (
+              <AddressTileAddress address={address.pkh} />
+            ) : (
+              address.pkh
+            )}
+          </p>
         ) : (
           <>
             <div
               className={cn(
                 "ms-2.5",
-                expand
-                  ? "whitespace-nowrap"
-                  : "flex-1 overflow-hidden min-inline-0"
+                showFullAddress
+                  ? "flex flex-1 items-center gap-2 min-inline-0"
+                  : expand
+                    ? "whitespace-nowrap"
+                    : "flex-1 overflow-hidden min-inline-0"
               )}
             >
               <h2
                 className={cn(
                   "text-sm font-semibold",
-                  expand ? "whitespace-nowrap" : "truncate"
+                  showFullAddress
+                    ? "max-inline-35 shrink-0 truncate"
+                    : expand
+                      ? "whitespace-nowrap"
+                      : "truncate"
                 )}
-                title={labelMaxLength === undefined ? undefined : (addressKind.label ?? undefined)}
+                title={
+                  showFullAddress || labelMaxLength !== undefined
+                    ? (addressKind.label ?? undefined)
+                    : undefined
+                }
               >
                 {labelMaxLength === undefined
                   ? addressKind.label
                   : truncateMiddle(addressKind.label ?? "", labelMaxLength)}
               </h2>
-            </div>
-            <p
-              className={cn(
-                "text-xs text-gray-300",
-                expand
-                  ? "ms-3 whitespace-nowrap"
-                  : "ms-2.5 shrink-0 whitespace-nowrap"
+              {showFullAddress && (
+                <AddressTileAddress address={addressKind.pkh} />
               )}
-            >
-              {formatPkh(addressKind.pkh)}
-            </p>
+            </div>
+            {!showFullAddress && (
+              <p
+                className={cn(
+                  "text-xs text-gray-300",
+                  expand ? "ms-3 whitespace-nowrap" : "ms-2.5 shrink-0 whitespace-nowrap"
+                )}
+              >
+                {formatPkh(addressKind.pkh)}
+              </p>
+            )}
           </>
         )}
       </div>

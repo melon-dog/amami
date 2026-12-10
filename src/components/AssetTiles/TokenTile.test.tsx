@@ -15,6 +15,12 @@ const fixture = (amount: string, token: FA12TokenBalance | FA2TokenBalance) => (
 );
 
 describe("<TokenTile />", () => {
+  it("fills the available width in compact mode", () => {
+    render(<TokenTile amount="1" compact={true} token={mockFAToken} />);
+
+    expect(screen.getByTestId("token-tile")).toHaveClass("inline-full");
+  });
+
   describe("amount", () => {
     it("displays pretty token amount with 0 decimals", () => {
       const token = {
