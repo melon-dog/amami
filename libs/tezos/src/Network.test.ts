@@ -1,4 +1,4 @@
-import { GHOSTNET, MAINNET, SHADOWNET, isDefault } from "./Network";
+import { GHOSTNET, MAINNET, SHADOWNET, getObjktUrl, isDefault } from "./Network";
 
 describe("Network", () => {
   describe("isDefault", () => {
@@ -13,6 +13,16 @@ describe("Network", () => {
 
     it("returns false for custom networks", () => {
       expect(isDefault({ ...MAINNET, name: "custom" })).toEqual(false);
+    });
+  });
+
+  describe("getObjktUrl", () => {
+    it("returns the Shadownet marketplace on Shadownet", () => {
+      expect(getObjktUrl(SHADOWNET)).toBe("https://shadownet.objkt.com/");
+    });
+
+    it("returns the main marketplace on other networks", () => {
+      expect(getObjktUrl(MAINNET)).toBe("https://objkt.com");
     });
   });
 });

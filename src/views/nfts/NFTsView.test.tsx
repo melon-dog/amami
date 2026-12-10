@@ -8,7 +8,7 @@ import {
   networksActions,
   tokensActions,
 } from "@amami/state";
-import { MAINNET, mockImplicitAddress } from "@amami/tezos";
+import { MAINNET, SHADOWNET, mockImplicitAddress } from "@amami/tezos";
 
 import { NFTsView } from "./NftsView";
 import { PageSubtitleProvider, PageTopBar } from "../../components/TopBar";
@@ -46,6 +46,17 @@ describe("NFTsView", () => {
       expect(buyNftButton).toBeVisible();
       expect(buyNftButton).toHaveTextContent("Buy your first NFT");
       expect(buyNftButton).toHaveAttribute("href", "https://objkt.com");
+    });
+
+    it("links to the Shadownet marketplace", () => {
+      store.dispatch(networksActions.setCurrent(SHADOWNET));
+
+      render(<NFTsView />, { store });
+
+      expect(screen.getByTestId("buy-nft-button")).toHaveAttribute(
+        "href",
+        "https://shadownet.objkt.com/"
+      );
     });
   });
 
