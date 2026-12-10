@@ -5,6 +5,7 @@ import {
   type SyntheticEvent,
   createContext,
   forwardRef,
+  useCallback,
   useContext,
   useEffect,
   useLayoutEffect,
@@ -21,6 +22,7 @@ type DisclosureVariant = "dialog" | "drawer";
 export type DialogSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
 
 const DIALOG_EXIT_DURATION = 140;
+const DIALOG_RESIZE_DURATION = 200;
 const DRAWER_EXIT_DURATION = 180;
 
 const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
@@ -375,6 +377,104 @@ const DialogContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
     const dialogContext = useContext(DialogContext);
     const isClosing = dialogContext?.isClosing ?? false;
     const size = dialogContext?.size ?? "md";
+    const contentRef = useRef<HTMLDivElement>(null);
+    const setContentRef = useCallback(
+      (node: HTMLDivElement | null) => {
+        contentRef.current = node;
+
+        if (typeof ref === "function") {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref]
+    );
+
+    useLayoutEffect(() => {
+      const content = contentRef.current;
+
+      if (
+        !content ||
+        typeof ResizeObserver === "undefined" ||
+        typeof content.animate !== "function"
+      ) {
+        return;
+      }
+
+      let previousSize: { width: number; height: number } | undefined;
+      let activeAnimation: Animation | undefined;
+      let previousOverflowY: string | undefined;
+      const restoreOverflowY = () => {
+        if (previousOverflowY === undefined) {
+          return;
+        }
+
+        content.style.overflowY = previousOverflowY;
+        previousOverflowY = undefined;
+      };
+
+      const resizeObserver = new ResizeObserver(() => {
+        const { width, height } = content.getBoundingClientRect();
+
+        if (previousSize === undefined) {
+          previousSize = { width, height };
+          return;
+        }
+
+        if (activeAnimation) {
+          return;
+        }
+
+        const previous = previousSize;
+        previousSize = { width, height };
+
+        if (
+          !isMotionEnabled() ||
+          (previous.width === width && previous.height === height)
+        ) {
+          return;
+        }
+
+        previousOverflowY = content.style.overflowY;
+        content.style.overflowY = "hidden";
+
+        const animation = content.animate(
+          [
+            { width: `${previous.width}px`, height: `${previous.height}px` },
+            { width: `${width}px`, height: `${height}px` },
+          ],
+          { duration: DIALOG_RESIZE_DURATION, easing: "ease-out" }
+        );
+        activeAnimation = animation;
+        animation.onfinish = () => {
+          restoreOverflowY();
+
+          if (activeAnimation !== animation) {
+            return;
+          }
+
+          activeAnimation = undefined;
+          const finalRect = content.getBoundingClientRect();
+          previousSize = { width: finalRect.width, height: finalRect.height };
+        };
+        animation.oncancel = () => {
+          restoreOverflowY();
+
+          if (activeAnimation === animation) {
+            activeAnimation = undefined;
+          }
+        };
+      });
+
+      resizeObserver.observe(content);
+
+      return () => {
+        resizeObserver.disconnect();
+        activeAnimation?.cancel();
+        restoreOverflowY();
+      };
+    }, []);
 
     return (
       <div
@@ -390,7 +490,7 @@ const DialogContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
           className
         )}
         data-size={size}
-        ref={ref}
+        ref={setContentRef}
         role={dialogContext ? undefined : "dialog"}
         {...props}
       />

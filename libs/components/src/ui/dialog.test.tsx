@@ -153,6 +153,124 @@ describe("Dialog", () => {
   });
 });
 
+describe("Dialog resize animation", () => {
+  const originalAnimateDescriptor = Object.getOwnPropertyDescriptor(
+    HTMLElement.prototype,
+    "animate"
+  );
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    delete document.documentElement.dataset.motion;
+
+    if (originalAnimateDescriptor) {
+      Object.defineProperty(HTMLElement.prototype, "animate", originalAnimateDescriptor);
+    } else {
+      Reflect.deleteProperty(HTMLElement.prototype, "animate");
+    }
+  });
+
+  const setupResizableDialog = () => {
+    let notifyResize: (() => void) | undefined;
+
+    class MockResizeObserver implements ResizeObserver {
+      constructor(callback: ResizeObserverCallback) {
+        notifyResize = () => callback([], this);
+      }
+
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    }
+
+    vi.stubGlobal("ResizeObserver", MockResizeObserver);
+    const animation = {
+      cancel: vi.fn(),
+      oncancel: null,
+      onfinish: null,
+    } as unknown as Animation;
+    const animate = vi.fn().mockReturnValue(animation);
+    Object.defineProperty(HTMLElement.prototype, "animate", {
+      configurable: true,
+      value: animate,
+    });
+
+    render(
+      <Dialog.Root open>
+        <Portal>
+          <Dialog.Positioner>
+            <Dialog.Content data-testid="resizable-dialog-content">
+              content
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+    );
+    const content = screen.getByTestId("resizable-dialog-content");
+    let size = { width: 300, height: 200 };
+    Object.defineProperty(content, "getBoundingClientRect", {
+      configurable: true,
+      value: () => ({
+        bottom: size.height,
+        height: size.height,
+        left: 0,
+        right: size.width,
+        top: 0,
+        width: size.width,
+        x: 0,
+        y: 0,
+        toJSON: () => ({}),
+      }),
+    });
+
+    return {
+      animate,
+      animation,
+      content,
+      resize: () => notifyResize?.(),
+      setSize: (nextSize: typeof size) => {
+        size = nextSize;
+      },
+    };
+  };
+
+  it("animates content size changes when motion is enabled", () => {
+    document.documentElement.dataset.motion = "full";
+    const { animate, animation, content, resize, setSize } = setupResizableDialog();
+
+    act(resize);
+    setSize({ width: 220, height: 140 });
+    act(resize);
+
+    expect(animate).toHaveBeenCalledWith(
+      [
+        { width: "300px", height: "200px" },
+        { width: "220px", height: "140px" },
+      ],
+      { duration: 200, easing: "ease-out" }
+    );
+    expect(content.style.overflowY).toBe("hidden");
+
+    act(() => animation.onfinish?.(new Event("finish") as AnimationPlaybackEvent));
+
+    expect(content.style.overflowY).toBe("");
+  });
+
+  it("does not animate content size changes when motion is reduced", () => {
+    document.documentElement.dataset.motion = "reduced";
+    const { animate, resize, setSize } = setupResizableDialog();
+
+    act(resize);
+    setSize({ width: 220, height: 140 });
+    act(resize);
+
+    expect(animate).not.toHaveBeenCalled();
+  });
+});
+
 const ControlledDialog = () => {
   const [open, setOpen] = useState(true);
 

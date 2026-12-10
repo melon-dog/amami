@@ -69,7 +69,7 @@ export const useOpenSignPageFormAction = <
               {...defaultFormPageProps}
               form={formValues} // whatever user selects on the form should override the default values
             />,
-            { size: "xl" }
+            { size: "md" }
           )
         }
         mode="single"

@@ -322,6 +322,18 @@ describe("<Form />", () => {
           />,
           { size: "sm" }
         );
+
+        const signPage = dynamicModalContextMock.openWith.mock.calls.at(-1)?.[0];
+        if (!signPage) {
+          throw new Error("Expected the sign page to open");
+        }
+
+        await act(async () => signPage.props.goBack());
+
+        expect(dynamicModalContextMock.openWith).toHaveBeenLastCalledWith(
+          expect.anything(),
+          { size: "md" }
+        );
         expect(mockToast).not.toHaveBeenCalled();
       }
     );
