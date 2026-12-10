@@ -11,7 +11,7 @@ export const DappInfoCard = memo(function DappInfoCard({
 }: {
   icon?: string;
   name: string;
-  networkName: string;
+  networkName?: string;
 }) {
   const [isIconBroken, setIsIconBroken] = useState(false);
   const showFallback = !icon || isIconBroken;
@@ -39,15 +39,17 @@ export const DappInfoCard = memo(function DappInfoCard({
         <h2 className="truncate text-base font-semibold" title={name}>
           {name}
         </h2>
-        <span className="
-          flex shrink-0 items-center gap-1.5 rounded-full bg-gray-700 px-2.5
-          py-1 text-xs text-gray-400
-        ">
-          <span aria-hidden="true" className="
-            rounded-full bg-gray-450 block-1.5 inline-1.5
-          " />
-          {networkName}
-        </span>
+        {networkName && (
+          <span className="
+            flex shrink-0 items-center gap-1.5 rounded-full bg-gray-700 px-2.5
+            py-1 text-xs text-gray-400
+          ">
+            <span aria-hidden="true" className="
+              rounded-full bg-gray-450 block-1.5 inline-1.5
+            " />
+            {networkName}
+          </span>
+        )}
       </div>
     </div>
   );

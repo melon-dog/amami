@@ -61,15 +61,23 @@ describe("<SignPayloadRequestModal />", () => {
   it("renders the dapp name", async () => {
     render(<SignPayloadRequestModal request={request} signer={account} />, { store });
 
-    await waitFor(() =>
-      expect(screen.getByText("mockDappName/dApp Pairing Request")).toBeVisible()
-    );
+    expect(screen.getByRole("heading", { name: "Signature request" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "mockDappName" })).toBeVisible();
   });
 
   it("renders the payload to sign", async () => {
     render(<SignPayloadRequestModal request={request} signer={account} />, { store });
 
     await waitFor(() => expect(screen.getByText(new RegExp(decodedPayload))).toBeVisible());
+  });
+
+  it("lets the user switch between the decoded message and raw payload", async () => {
+    const user = userEvent.setup();
+    render(<SignPayloadRequestModal request={request} signer={account} />, { store });
+
+    await act(() => user.click(screen.getByRole("switch", { name: "Show raw payload" })));
+
+    expect(screen.getByText(request.payload)).toBeVisible();
   });
 
   it("highlights a JSON payload", async () => {
