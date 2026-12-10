@@ -53,9 +53,6 @@ export const accountsSlice = createSlice({
         a => !(a.type === "mnemonic" && a.seedFingerPrint === fingerPrint)
       );
       state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, removedPkhs);
-      if (state.defaultAccount && removedPkhs.includes(state.defaultAccount.address.pkh)) {
-        state.defaultAccount = undefined;
-      }
       if (state.current && removedPkhs.includes(state.current)) {
         state.current = undefined;
       }
@@ -108,9 +105,6 @@ export const accountsSlice = createSlice({
       );
       if (accountToRename) {
         accountToRename.label = newName;
-        if (state.defaultAccount?.address.pkh === accountToRename.address.pkh) {
-          state.defaultAccount.label = newName;
-        }
       }
     },
     /**
@@ -173,11 +167,6 @@ export const accountsSlice = createSlice({
     removeHiddenAccounts: (state, { payload }: { payload: RawPkh[] }) => {
       state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, payload);
     },
-    setDefaultAccount: state => {
-      if (!state.defaultAccount) {
-        state.defaultAccount = hideConfidentialData(state.items[0]);
-      }
-    },
     setIsVerified: (
       state,
       { payload: { pkh, isVerified } }: { payload: { pkh: RawPkh; isVerified: boolean } }
@@ -210,12 +199,5 @@ const concatUnique = (existingAccounts: ImplicitAccount[], newAccounts: Implicit
 
   return [...existingAccounts, ...newAccounts];
 };
-
-function hideConfidentialData(acct: ImplicitAccount): ImplicitAccount {
-  const account = { ...acct } as ImplicitAccount;
-  account.pk = "********";
-
-  return account;
-}
 
 export const accountsActions = accountsSlice.actions;

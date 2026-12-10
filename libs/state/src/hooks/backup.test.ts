@@ -26,6 +26,23 @@ const backup = {
   user_requirements_nonce: "123123123",
 };
 
+const mnemonicOnlyBackup = (() => {
+  const accounts = JSON.parse(backup["persist:accounts"]);
+  delete accounts.defaultAccount;
+
+  return { ...backup, "persist:accounts": JSON.stringify(accounts) };
+})();
+
+const ledgerOnlyBackup = (() => {
+  const accounts = JSON.parse(backup["persist:accounts"]);
+  const items = JSON.parse(accounts.items).filter((account: any) => account.type === "ledger");
+
+  return {
+    ...backup,
+    "persist:accounts": JSON.stringify({ ...accounts, items: JSON.stringify(items) }),
+  };
+})();
+
 let store: AmamiStore;
 beforeEach(() => {
   store = makeStore();
@@ -58,6 +75,49 @@ describe("<RestoreBackupFile />", () => {
         backup["user_requirements_nonce"]
       );
     });
+
+    it("restores a mnemonic-only backup without defaultAccount", () => {
+      const {
+        result: { current: restoreBackup },
+      } = renderHook(() => useRestoreBackup(), { store });
+
+      expect(() => restoreBackup(mnemonicOnlyBackup)).not.toThrow();
+
+      expect(localStorage.setItem).toHaveBeenCalledWith(
+        "persist:accounts",
+        mnemonicOnlyBackup["persist:accounts"]
+      );
+    });
+
+    it("restores a ledger-only backup", () => {
+      const {
+        result: { current: restoreBackup },
+      } = renderHook(() => useRestoreBackup(), { store });
+
+      expect(() => restoreBackup(ledgerOnlyBackup)).not.toThrow();
+    });
+  });
+
+  it("shows error when the accounts state is not valid JSON", () => {
+    const {
+      result: { current: restoreBackup },
+    } = renderHook(() => useRestoreBackup(), { store });
+
+    expect(() =>
+      restoreBackup({ ...backup, "persist:accounts": "not-json" })
+    ).toThrow("Invalid backup file.");
+  });
+
+  it("shows error when the accounts state has no items", () => {
+    const accounts = JSON.parse(backup["persist:accounts"]);
+    delete accounts.items;
+    const noItemsBackup = { ...backup, "persist:accounts": JSON.stringify(accounts) };
+
+    const {
+      result: { current: restoreBackup },
+    } = renderHook(() => useRestoreBackup(), { store });
+
+    expect(() => restoreBackup(noItemsBackup)).toThrow("Invalid backup file.");
   });
 });
 
