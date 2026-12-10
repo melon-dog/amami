@@ -115,7 +115,8 @@ export const useSignPageHelpers = (
   const [estimationFailed, setEstimationFailed] = useState(false);
   const getSigner = useGetImplicitAccount();
   const [operations, setOperations] = useState<EstimatedAccountOperations>(initialOperations);
-  const network = useSelectedNetwork();
+  const selectedNetwork = useSelectedNetwork();
+  const network = operations.network ?? selectedNetwork;
   const clearBatch = useClearBatch();
   const { isLoading, handleAsyncAction, handleAsyncActionUnsafe } = useAsyncActionHandler();
   const { openWith } = useDynamicModalActions();
@@ -166,9 +167,9 @@ export const useSignPageHelpers = (
         tezosToolkit
       );
       if (mode === "batch") {
-        clearBatch(operations.sender);
+        clearBatch(operations.sender, network);
       }
-      await openWith(<SuccessStep hash={operation.opHash} />);
+      await openWith(<SuccessStep hash={operation.opHash} network={network} />);
       return operation;
     });
 
@@ -176,6 +177,7 @@ export const useSignPageHelpers = (
     fee: totalFee(executeParams, operations.revealEstimate),
     estimationFailed,
     operations,
+    network,
     isLoading,
     form,
     signer: getSigner(signer),

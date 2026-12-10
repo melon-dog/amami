@@ -20,6 +20,7 @@ export const estimate = async (
     signer: operations.signer,
     network,
   });
+  const chainId = await tezosToolkit.rpc.getChainId();
   const batchParams = operationsToBatchParams(operations);
   const estimates = await tezosToolkit.estimate.batch(batchParams);
 
@@ -32,6 +33,8 @@ export const estimate = async (
 
   return {
     ...operations,
+    network,
+    chainId,
     estimates: estimates.map(estimateToEstimation),
     revealEstimate,
   };

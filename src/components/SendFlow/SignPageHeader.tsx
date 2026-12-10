@@ -1,5 +1,7 @@
 import { type AccountOperations, type ImplicitAccount } from "@amami/core";
 import { Dialog, useDialogCloseBlocked } from "@amami/components";
+import { type Network } from "@amami/tezos";
+import { capitalize } from "@amami/utils";
 
 import { type PropsWithChildren } from "react";
 
@@ -43,6 +45,7 @@ export const SignPageHeader = ({
   mode,
   operationsType,
   signer,
+  network,
   title,
   description,
   children,
@@ -51,6 +54,7 @@ export const SignPageHeader = ({
   mode: SignPageMode;
   operationsType: AccountOperations["type"];
   signer: ImplicitAccount;
+  network?: Network;
   title?: string;
   description?: string;
 }>) => {
@@ -63,6 +67,11 @@ export const SignPageHeader = ({
         {title || headerText(operationsType, mode)}
       </h2>
       <p className="mbs-2.5 text-center text-sm text-gray-400">{description || subTitle(signer)}</p>
+      {network && (
+        <p className="text-center text-sm text-gray-400" data-testid="network">
+          Network: {capitalize(network.name)}
+        </p>
+      )}
       <Dialog.CloseTrigger aria-label="Close" />
       {children}
     </HeaderWrapper>

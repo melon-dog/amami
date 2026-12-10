@@ -19,7 +19,7 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
     operations: initialOperations,
     data: { token },
   } = props;
-  const { fee, operations, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
+  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
     useSignPageHelpers(initialOperations, mode);
 
   const { amount, recipient } = operations.operations[0] as TokenTransfer;
@@ -31,6 +31,7 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
           <form>
             <SignPageHeader
               {...props}
+              network={network}
               operationsType={operations.type}
               signer={operations.signer}
             />
@@ -61,6 +62,7 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text={headerText(operations.type, mode)}

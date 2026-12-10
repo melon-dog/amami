@@ -44,6 +44,7 @@ describe("estimate", () => {
       vi.mocked(makeToolkit).mockImplementation(
         () =>
           ({
+            rpc: { getChainId: vi.fn().mockResolvedValue("NetX") },
             estimate: {
               batch: vi.fn().mockRejectedValue(new Error("Batch estimation failed")),
             },
@@ -59,12 +60,15 @@ describe("estimate", () => {
   it("returns estimated operations", async () => {
     const processedEstimateResult = {
       ...accountOperations,
+      network: GHOSTNET,
+      chainId: "NetX",
       estimates: [executeParams({ fee: 289, gasLimit: 169 })],
     };
 
     vi.mocked(makeToolkit).mockImplementation(
       () =>
         ({
+          rpc: { getChainId: vi.fn().mockResolvedValue("NetX") },
           estimate: {
             batch: vi.fn().mockResolvedValue([transactionEstimateResult]),
           },
@@ -79,6 +83,8 @@ describe("estimate", () => {
   it("can deal with the reveal estimation", async () => {
     const processedEstimateResult = {
       ...accountOperations,
+      network: GHOSTNET,
+      chainId: "NetX",
       estimates: [executeParams({ fee: 289, gasLimit: 169 })],
       revealEstimate: executeParams({ fee: 7, gasLimit: 2, storageLimit: 5 }),
     };
@@ -86,6 +92,7 @@ describe("estimate", () => {
     vi.mocked(makeToolkit).mockImplementation(
       () =>
         ({
+          rpc: { getChainId: vi.fn().mockResolvedValue("NetX") },
           estimate: {
             batch: vi
               .fn()
@@ -109,6 +116,7 @@ describe("estimate", () => {
     vi.mocked(makeToolkit).mockImplementation(
       () =>
         ({
+          rpc: { getChainId: vi.fn().mockResolvedValue("NetX") },
           estimate: {
             batch: vi
               .fn()
@@ -121,6 +129,8 @@ describe("estimate", () => {
 
     expect(result).toEqual({
       ...multisigOperations,
+      network: GHOSTNET,
+      chainId: "NetX",
       estimates: [executeParams({ fee: 289, gasLimit: 169 })],
       revealEstimate: executeParams({ fee: 7, gasLimit: 2, storageLimit: 5 }),
     });

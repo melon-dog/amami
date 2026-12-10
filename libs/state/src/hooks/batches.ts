@@ -15,8 +15,8 @@ export const useClearBatch = () => {
   const dispatch = useAppDispatch();
   const network = useSelectedNetwork();
 
-  return (account: Account) =>
-    dispatch(batchesActions.clear({ pkh: account.address.pkh, network }));
+  return (account: Account, networkOverride = network) =>
+    dispatch(batchesActions.clear({ pkh: account.address.pkh, network: networkOverride }));
 };
 
 export const useRemoveBatchItem = () => {

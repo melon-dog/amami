@@ -14,7 +14,7 @@ export const SignPage = ({
 }: {
   initialOperations: EstimatedAccountOperations;
 }) => {
-  const { operations, estimationFailed, isLoading, signer, form, reEstimate, onSign } =
+  const { operations, network, estimationFailed, isLoading, signer, form, reEstimate, onSign } =
     useSignPageHelpers(initialOperations, "batch");
   const title = headerText(operations.type, "batch");
   return (
@@ -40,6 +40,7 @@ export const SignPage = ({
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text={title}

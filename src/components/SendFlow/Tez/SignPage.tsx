@@ -15,7 +15,7 @@ import { type SignPageProps, useSignPageHelpers } from "../utils";
 
 export const SignPage = (props: SignPageProps) => {
   const { mode, operations: initialOperations } = props;
-  const { fee, operations, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
+  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
     useSignPageHelpers(initialOperations, mode);
 
   const { amount: mutezAmount, recipient } = operations.operations[0] as TezTransfer;
@@ -27,6 +27,7 @@ export const SignPage = (props: SignPageProps) => {
           <form>
             <SignPageHeader
               {...props}
+              network={network}
               operationsType={operations.type}
               signer={operations.signer}
             />
@@ -56,6 +57,7 @@ export const SignPage = (props: SignPageProps) => {
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text={headerText(operations.type, mode)}

@@ -24,7 +24,8 @@ export const useSignWithBeacon = (
   const { openWith } = useDynamicModalActions();
   const findNetwork = useFindNetwork();
   const selectedNetwork = useSelectedNetwork();
-  const network = findNetwork(beaconNetworkName(message.network)) ?? selectedNetwork;
+  const network =
+    operation.network ?? findNetwork(beaconNetworkName(message.network)) ?? selectedNetwork;
 
   const form = useForm({ defaultValues: { executeParams: operation.estimates } });
   const executeParams = useWatch({ control: form.control, name: "executeParams" });

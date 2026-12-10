@@ -30,7 +30,8 @@ export const MultisigApproveOrExecuteModalBody = ({
   transactionCount: number;
   title: string;
 }>) => {
-  const network = useSelectedNetwork();
+  const selectedNetwork = useSelectedNetwork();
+  const network = operation.network ?? selectedNetwork;
 
   return (
     <>

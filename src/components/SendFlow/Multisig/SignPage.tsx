@@ -9,7 +9,7 @@ import { Dialog, useDynamicModalActions } from "@amami/components";
 import { useAsyncActionHandler } from "@amami/state";
 
 import { type TezosToolkit } from "@taquito/taquito";
-import { capitalize } from "@amami/utils";
+import { CustomError, capitalize } from "@amami/utils";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
@@ -48,9 +48,13 @@ export const SignPage = ({
   const approveOrExecute = (tezosToolkit: TezosToolkit) =>
     handleAsyncAction(
       async () => {
+        if (!operation.network) {
+          throw new CustomError("Missing network details for this estimate.");
+        }
+
         const { opHash } = await executeOperations(estimatedOperations, tezosToolkit);
 
-        return openWith(<SuccessStep hash={opHash} />);
+        return openWith(<SuccessStep hash={opHash} network={operation.network} />);
       },
       { title: `Failed ${actionType}` }
     );
@@ -75,7 +79,12 @@ export const SignPage = ({
             </MultisigApproveOrExecuteModalBody>
 
             <Dialog.Footer className="shrink-0">
-              <SignButton onSubmit={approveOrExecute} signer={signer} text={title} />
+              <SignButton
+                network={operation.network}
+                onSubmit={approveOrExecute}
+                signer={signer}
+                text={title}
+              />
             </Dialog.Footer>
           </form>
         </Dialog.Content>

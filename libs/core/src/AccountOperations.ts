@@ -1,4 +1,4 @@
-import { type Estimation } from "@amami/tezos";
+import { type Estimation, type Network } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { BigNumber } from "bignumber.js";
 
@@ -22,6 +22,8 @@ export type ImplicitOperations = {
 export type AccountOperations = ProposalOperations | ImplicitOperations;
 export type EstimatedAccountOperations = AccountOperations & {
   estimates: Estimation[];
+  network?: Network;
+  chainId?: string;
   // for some operations taquito automatically adds a reveal operation
   // and returns it as the first estimate
   revealEstimate?: Estimation;

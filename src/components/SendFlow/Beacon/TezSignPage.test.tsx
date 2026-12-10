@@ -54,6 +54,8 @@ describe("<TezSignPage />", () => {
       signer: mockImplicitAccount(0),
       operations: [mockTezOperation(0)],
       estimates: [executeParams({ fee: 123 })],
+      network: SHADOWNET,
+      chainId: "NetX",
     };
     store.dispatch(networksActions.setCurrent(MAINNET));
     vi.mocked(useGetSecretKey).mockImplementation(() => () => Promise.resolve("secretKey"));

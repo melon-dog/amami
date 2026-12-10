@@ -1,7 +1,7 @@
 import { makeAccountOperations, mockImplicitAccount, mockMnemonicAccount } from "@amami/core";
-import { addTestAccount, makeStore } from "@amami/state";
+import { addTestAccount, makeStore, networksActions } from "@amami/state";
 import { executeParams } from "@amami/test-utils";
-import { TEZ, mockImplicitAddress } from "@amami/tezos";
+import { MAINNET, SHADOWNET, TEZ, mockImplicitAddress } from "@amami/tezos";
 import { Dialog, Portal } from "@amami/components";
 
 import { SignPage } from "./SignPage";
@@ -37,13 +37,17 @@ describe("<SignPage />", () => {
             },
           ]),
           estimates: [executeParams({ fee: 1234567 })],
+          network: SHADOWNET,
+          chainId: "NetX",
         },
         mode: "single",
         data: undefined,
       };
+      store.dispatch(networksActions.setCurrent(MAINNET));
       render(fixture(props), { store });
 
       await waitFor(() => expect(screen.getByTestId("fee")).toHaveTextContent(`1.234567 ${TEZ}`));
+      expect(screen.getByTestId("network")).toHaveTextContent("Network: Shadownet");
     });
   });
 });

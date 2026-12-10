@@ -1,7 +1,6 @@
 import { FormLabel } from "../../FormLabel";
 import { type Delegation } from "@amami/core";
 import { Dialog } from "@amami/components";
-import { useSelectedNetwork } from "@amami/state";
 import { capitalize } from "@amami/utils";
 
 import { FormProvider } from "react-hook-form";
@@ -16,10 +15,9 @@ import { type SignPageProps, useSignPageHelpers } from "../utils";
 
 export const SignPage = (props: SignPageProps) => {
   const { mode, operations: initialOperations } = props;
-  const { fee, operations, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
+  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
     useSignPageHelpers(initialOperations, mode);
   const baker = (operations.operations[0] as Delegation).recipient;
-  const network = useSelectedNetwork();
   return (
     <FormProvider {...form}>
       <Dialog.Positioner>
@@ -69,6 +67,7 @@ export const SignPage = (props: SignPageProps) => {
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text={headerText(operations.type, mode)}

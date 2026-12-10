@@ -30,6 +30,7 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
   const {
     fee,
     operations,
+    network,
     estimationFailed,
     isLoading: contractCreationIsLoading,
     form,
@@ -72,6 +73,7 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
               <SignPageHeader
                 {...props}
                 description="Please review the details and then continue to submit contract."
+                network={network}
                 operationsType={operations.type}
                 signer={signer}
                 title="Review & Submit"
@@ -125,6 +127,7 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text="Submit Contract"

@@ -20,7 +20,7 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
     data: { nft },
   } = props;
 
-  const { fee, operations, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
+  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign } =
     useSignPageHelpers(initialOperations, mode);
 
   const { recipient } = operations.operations[0] as FA2Transfer;
@@ -32,6 +32,7 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
           <form>
             <SignPageHeader
               {...props}
+              network={network}
               operationsType={operations.type}
               signer={operations.signer}
             />
@@ -81,6 +82,7 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text={headerText(operations.type, mode)}

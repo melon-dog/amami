@@ -5,7 +5,7 @@ import {
   mockToast,
   useGetSecretKey,
 } from "@amami/state";
-import { SIGNER_MISMATCH_ERROR, makeToolkit } from "@amami/tezos";
+import { SHADOWNET, SIGNER_MISMATCH_ERROR, makeToolkit } from "@amami/tezos";
 
 import { type PropsWithChildren, useEffect } from "react";
 import { Dialog, Portal } from "@amami/components";
@@ -76,6 +76,28 @@ describe("<SignButton />", () => {
     await sign();
 
     await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+  });
+
+  it("uses the network captured when the operation was estimated", async () => {
+    const onSubmit = vi.fn();
+    vi.mocked(makeToolkit).mockResolvedValue({
+      signer: {
+        publicKeyHash: vi.fn().mockResolvedValue(account.address.pkh),
+      },
+    } as any);
+
+    render(
+      <OuterForm>
+        <SignButton network={SHADOWNET} signer={account} onSubmit={onSubmit} />
+      </OuterForm>,
+      { store }
+    );
+
+    await sign();
+
+    expect(makeToolkit).toHaveBeenCalledWith(
+      expect.objectContaining({ network: SHADOWNET, type: "mnemonic" })
+    );
   });
 
   it("does not sign when the toolkit signer belongs to another account", async () => {

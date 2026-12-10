@@ -18,7 +18,7 @@ export const SignPage = (props: SignPageProps<{ stakedBalance: number }>) => {
     operations,
     data: { stakedBalance },
   } = props;
-  const { isLoading, form, signer, onSign, fee } = useSignPageHelpers(operations, mode);
+  const { isLoading, form, signer, onSign, fee, network } = useSignPageHelpers(operations, mode);
   const { amount: mutezAmount } = operations.operations[0] as Unstake;
 
   return (
@@ -28,6 +28,7 @@ export const SignPage = (props: SignPageProps<{ stakedBalance: number }>) => {
           <form>
             <SignPageHeader
               {...props}
+              network={network}
               operationsType={operations.type}
               signer={operations.signer}
             />
@@ -50,6 +51,7 @@ export const SignPage = (props: SignPageProps<{ stakedBalance: number }>) => {
             <Dialog.Footer>
               <SignButton
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text={headerText(operations.type, mode)}

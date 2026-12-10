@@ -1,5 +1,6 @@
 import { FormLabel } from "../../FormLabel";
 import { Dialog } from "@amami/components";
+import { capitalize } from "@amami/utils";
 
 import { type BigNumber } from "bignumber.js";
 import { FormProvider } from "react-hook-form";
@@ -19,7 +20,7 @@ export const SignPage = (props: SignPageProps<{ finalizableAmount: BigNumber }>)
     operations,
     data: { finalizableAmount },
   } = props;
-  const { isLoading, form, signer, onSign, fee } = useSignPageHelpers(operations, mode);
+  const { isLoading, form, signer, onSign, fee, network } = useSignPageHelpers(operations, mode);
 
   return (
     <FormProvider {...form}>
@@ -30,6 +31,9 @@ export const SignPage = (props: SignPageProps<{ finalizableAmount: BigNumber }>)
               <div className="flex items-center justify-center">
                 <h2 className="font-semibold">Finalize</h2>
               </div>
+              <p className="text-center text-sm text-gray-400" data-testid="network">
+                Network: {capitalize(network.name)}
+              </p>
               <Dialog.CloseTrigger aria-label="Close" />
             </Dialog.Header>
             <Dialog.Body>
@@ -48,6 +52,7 @@ export const SignPage = (props: SignPageProps<{ finalizableAmount: BigNumber }>)
             <Dialog.Footer>
               <SignButton
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text={headerText(operations.type, mode)}

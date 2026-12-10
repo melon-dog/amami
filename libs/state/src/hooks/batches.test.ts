@@ -1,5 +1,5 @@
 import { makeAccountOperations, mockImplicitAccount, mockTezOperation } from "@amami/core";
-import { MAINNET } from "@amami/tezos";
+import { MAINNET, SHADOWNET } from "@amami/tezos";
 
 import { useBatches, useClearBatch, useRemoveBatchItem } from "./batches";
 import { batchesActions } from "../slices";
@@ -56,6 +56,23 @@ describe("useClearBatch", () => {
     store.dispatch(clearBatch(account));
 
     expect(store.getState().batches[MAINNET.name]).toEqual([]);
+  });
+
+  it("can clear the batch on the network captured for signing", () => {
+    store.dispatch(
+      batchesActions.add({
+        operations: makeAccountOperations(account, account, [mockTezOperation(0)]),
+        network: SHADOWNET,
+      })
+    );
+
+    const {
+      result: { current: clearBatch },
+    } = renderHook(() => useClearBatch(), { store });
+
+    store.dispatch(clearBatch(account, SHADOWNET));
+
+    expect(store.getState().batches[SHADOWNET.name]).toEqual([]);
   });
 });
 

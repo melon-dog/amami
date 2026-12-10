@@ -15,7 +15,7 @@ import { type SignPageProps, useSignPageHelpers } from "../utils";
 // TODO: test
 export const SignPage = (props: SignPageProps) => {
   const { mode, operations } = props;
-  const { isLoading, form, signer, onSign, fee } = useSignPageHelpers(operations, mode);
+  const { isLoading, form, signer, onSign, fee, network } = useSignPageHelpers(operations, mode);
 
   const { amount: mutezAmount } = operations.operations[0] as Stake;
 
@@ -26,6 +26,7 @@ export const SignPage = (props: SignPageProps) => {
           <form>
             <SignPageHeader
               {...props}
+              network={network}
               operationsType={operations.type}
               signer={operations.signer}
             />
@@ -45,6 +46,7 @@ export const SignPage = (props: SignPageProps) => {
             <Dialog.Footer>
               <SignButton
                 isLoading={isLoading}
+                network={network}
                 onSubmit={onSign}
                 signer={signer}
                 text={headerText(operations.type, mode)}
