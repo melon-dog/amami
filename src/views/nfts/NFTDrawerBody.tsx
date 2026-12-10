@@ -8,9 +8,11 @@ import { CloseDrawerButton } from "../../components/CloseDrawerButton";
 export const NFTDrawerBody = ({
   nft,
   onCloseDrawer,
+  closeLabel,
 }: {
   nft: NFTBalanceWithOwner;
   onCloseDrawer: () => void;
+  closeLabel?: string;
 }) => (
   <>
     <div
@@ -18,7 +20,7 @@ export const NFTDrawerBody = ({
       data-testid="nft-drawer-body"
     >
       <AddressPill address={parsePkh(nft.owner)} />
-      <CloseDrawerButton onClose={onCloseDrawer} />
+      <CloseDrawerButton ariaLabel={closeLabel} onClose={onCloseDrawer} />
     </div>
     <NFTDrawerCard key={`${nft.owner}:${fullId(nft)}`} nft={nft} />
   </>

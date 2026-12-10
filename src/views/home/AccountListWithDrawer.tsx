@@ -23,9 +23,9 @@ export const AccountListWithDrawer = () => {
   const navigate = useNavigate();
   const closeDrawer = useCallback(() => {
     if (ownerPkh) {
-      void navigate("/home", { replace: true });
+      void navigate(isNFT ? `/home/${ownerPkh}` : "/home", { replace: true });
     }
-  }, [navigate, ownerPkh]);
+  }, [isNFT, navigate, ownerPkh]);
 
   // For some reason the drawer doesn't close on esc for this particular component
   // Until we figure out why, we'll have this crutch
@@ -96,6 +96,7 @@ export const AccountListWithDrawer = () => {
                     <div className="absolute inset-0 flex min-block-0 flex-col animate-content-in">
                       <Drawer.Body>
                         <NFTDrawerBody
+                          closeLabel="Back to account"
                           nft={{ ...drawerNFT, owner: selectedAccount.address.pkh }}
                           onCloseDrawer={closeDrawer}
                         />
