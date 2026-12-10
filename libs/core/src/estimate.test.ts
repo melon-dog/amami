@@ -1,4 +1,4 @@
-import { GHOSTNET, isAccountRevealed, makeToolkit } from "@amami/tezos";
+import { GHOSTNET, makeToolkit } from "@amami/tezos";
 
 import { makeAccountOperations } from "./AccountOperations";
 import { estimate } from "./estimate";
@@ -8,7 +8,6 @@ import { executeParams } from "../../test-utils/src/executeParams";
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
   makeToolkit: vi.fn(),
-  isAccountRevealed: vi.fn(),
 }));
 
 const accountOperations = makeAccountOperations(mockImplicitAccount(1), mockImplicitAccount(1), [
@@ -17,9 +16,7 @@ const accountOperations = makeAccountOperations(mockImplicitAccount(1), mockImpl
 
 describe("estimate", () => {
   describe("Error handling", () => {
-    it("Catches unrevealed account", async () => {
-      vi.mocked(isAccountRevealed).mockResolvedValue(false);
-
+    it("propagates the estimation error", async () => {
       vi.mocked(makeToolkit).mockImplementation(
         () =>
           ({
@@ -30,7 +27,7 @@ describe("estimate", () => {
       );
 
       await expect(() => estimate(accountOperations, GHOSTNET)).rejects.toThrow(
-        "Signer address is not revealed on the ghostnet."
+        "Batch estimation failed"
       );
     });
   });

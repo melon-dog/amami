@@ -1572,6 +1572,7 @@ export const makeStorageJSON = (owner: string, signers: string[], threshold: str
   signers,
   threshold,
   last_op_id: "0",
-  pending_ops: [],
-  metadata: [],
+  // Taquito only accepts objects (or MichelsonMap) for big_map storage
+  pending_ops: {},
+  metadata: {},
 });

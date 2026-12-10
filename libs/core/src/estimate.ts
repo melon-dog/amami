@@ -1,9 +1,8 @@
-import { type Estimation, type Network, isAccountRevealed, makeToolkit } from "@amami/tezos";
+import { type Estimation, type Network, makeToolkit } from "@amami/tezos";
 import { type Estimate } from "@taquito/taquito";
 
 import { type AccountOperations, type EstimatedAccountOperations } from "./AccountOperations";
 import { operationsToBatchParams } from "./helpers";
-import { CustomError } from "../../utils/src/ErrorContext";
 
 /**
  * Estimates (and simulates the execution of) the operations.
@@ -21,30 +20,20 @@ export const estimate = async (
     signer: operations.signer,
     network,
   });
-  try {
-    const estimates = await tezosToolkit.estimate.batch(operationsToBatchParams(operations));
+  const estimates = await tezosToolkit.estimate.batch(operationsToBatchParams(operations));
 
-    let revealEstimate = undefined;
-    // taquito automatically adds a reveal operation (sometimes)
-    // if an account is not revealed yet
-    if (estimates.length > operations.operations.length) {
-      revealEstimate = estimateToEstimation(estimates.shift()!);
-    }
-
-    return {
-      ...operations,
-      estimates: estimates.map(estimateToEstimation),
-      revealEstimate,
-    };
-  } catch (err: any) {
-    const isRevealed = await isAccountRevealed(operations.signer.address.pkh, network);
-
-    if (!isRevealed) {
-      throw new CustomError(`Signer address is not revealed on the ${network.name}.`);
-    }
-
-    throw err;
+  let revealEstimate = undefined;
+  // taquito automatically adds a reveal operation (sometimes)
+  // if an account is not revealed yet
+  if (estimates.length > operations.operations.length) {
+    revealEstimate = estimateToEstimation(estimates.shift()!);
   }
+
+  return {
+    ...operations,
+    estimates: estimates.map(estimateToEstimation),
+    revealEstimate,
+  };
 };
 
 const estimateToEstimation = (estimate: Estimate): Estimation => ({
