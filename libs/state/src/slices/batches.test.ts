@@ -4,6 +4,7 @@ import {
   makeAccountOperations,
   mockDelegationOperation,
   mockImplicitAccount,
+  mockMultisigAccount,
   mockNftOperation,
   mockTezOperation,
 } from "@amami/core";
@@ -222,6 +223,17 @@ describe("batchesSlice", () => {
         );
 
         expect(store.getState().batches[network.name]).toEqual([accountOperations1]);
+      });
+
+      it("removes a proposal batch when its signer is deleted", () => {
+        const signer = mockImplicitAccount(0);
+        const multisig = mockMultisigAccount(1, [signer.address, mockImplicitAccount(1).address]);
+        const accountOperations = makeAccountOperations(multisig, signer, [mockTezOperation(0)]);
+        store.dispatch(add({ operations: accountOperations, network }));
+
+        store.dispatch(removeByAccounts([signer.address.pkh]));
+
+        expect(store.getState().batches[network.name]).toEqual([]);
       });
 
       it("removes batches from all networks", () => {

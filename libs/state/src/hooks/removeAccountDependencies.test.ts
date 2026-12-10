@@ -260,7 +260,7 @@ describe("useRemoveDependenciesAndMultisigs", () => {
       });
     });
 
-    it("removes batches related to the obsolete multisig accounts", () => {
+    it("removes batches related to deleted accounts and obsolete multisigs", () => {
       const accountOperations1 = makeAccountOperations(multisig0, mockImplicitAccount(0), [
         mockTezOperation(0),
         mockTezOperation(1),
@@ -281,7 +281,7 @@ describe("useRemoveDependenciesAndMultisigs", () => {
       } = renderHook(() => useRemoveDependenciesAndMultisigs(), { store });
       act(() => removeAccountsDependencies([account0, account1]));
 
-      expect(store.getState().batches[MAINNET.name]).toEqual([accountOperations2]);
+      expect(store.getState().batches[MAINNET.name]).toEqual([]);
       expect(store.getState().batches[GHOSTNET.name]).toEqual([]);
     });
 

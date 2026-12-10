@@ -69,7 +69,9 @@ export const batchesSlice = createSlice({
       fromPairs(
         Object.entries(state).map(([networkName, batches]) => {
           const newBatches = (batches || []).filter(
-            batch => !pkhs.includes(batch.sender.address.pkh)
+            batch =>
+              !pkhs.includes(batch.sender.address.pkh) &&
+              !pkhs.includes(batch.signer.address.pkh)
           );
           return [networkName, newBatches];
         })
