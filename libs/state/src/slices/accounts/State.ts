@@ -11,7 +11,4 @@ export type AccountsState = {
   current?: RawPkh;
   defaultAccount?: ImplicitAccount;
   password?: string;
-  alerts: {
-    isExtensionsWarningShown: boolean;
-  };
 };

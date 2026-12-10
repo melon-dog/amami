@@ -24,9 +24,6 @@ describe("accountsSlice", () => {
       seedPhrases: {},
       secretKeys: {},
       password: "",
-      alerts: {
-        isExtensionsWarningShown: false,
-      },
     });
   });
 
@@ -147,9 +144,6 @@ describe("accountsSlice", () => {
         seedPhrases: { mockPrint1: {}, mockPrint2: {} },
         secretKeys: {},
         password: "",
-        alerts: {
-          isExtensionsWarningShown: false,
-        },
       });
 
       store.dispatch(accountsActions.removeMnemonicAndAccounts({ fingerPrint: "mockPrint1" }));
@@ -160,9 +154,6 @@ describe("accountsSlice", () => {
         seedPhrases: { mockPrint2: {} },
         secretKeys: {},
         password: "",
-        alerts: {
-          isExtensionsWarningShown: false,
-        },
       });
     });
   });

@@ -24,11 +24,6 @@ const TILE_CLASSES = "grid shrink-0 place-items-center rounded-sm bg-gray-500";
 
 const SIZES = {
   lg: {
-    defaults: {
-      width: "48px",
-      height: "48px",
-      borderRadius: "4px",
-    },
     mnemonic: {
       identiconSize: 48,
     },
@@ -37,11 +32,6 @@ const SIZES = {
     },
   },
   sm: {
-    defaults: {
-      width: "30px",
-      height: "30px",
-      borderRadius: "4px",
-    },
     mnemonic: {
       identiconSize: 30,
     },

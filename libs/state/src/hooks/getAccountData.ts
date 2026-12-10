@@ -15,7 +15,7 @@ import { useGetAccountBalance } from "./assets";
 import { useMultisigAccounts } from "./multisig";
 import { useAppSelector } from "./useAppSelector";
 import { useVisibleImplicitAccounts } from "./visibleAccounts";
-import { type AccountsState, accountsActions } from "../slices";
+import { accountsActions } from "../slices";
 
 export const useSeedPhrases = () => useAppSelector(s => s.accounts.seedPhrases);
 
@@ -228,12 +228,6 @@ export const useGetDecryptedMnemonic = () => {
 
     return decrypt(encryptedMnemonic, password);
   };
-};
-
-export const useGetUserAlerts = () => {
-  const alerts = useAppSelector(s => s.accounts.alerts);
-
-  return (key: keyof AccountsState["alerts"]) => alerts[key];
 };
 
 export const useGetDefaultAccount = () => {
