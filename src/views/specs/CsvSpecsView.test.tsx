@@ -13,6 +13,8 @@ describe("CsvSpecsView", () => {
     expect(screen.getByRole("heading", { name: "Validation" })).toBeInTheDocument();
 
     expect(screen.getByText(/must not contain a header row/i)).toBeInTheDocument();
+    expect(screen.getByText(/each row must have exactly 2 values/i)).toBeInTheDocument();
+    expect(screen.getByText(/a token transfer requires a non-empty/i)).toBeInTheDocument();
     expect(screen.getByText(/tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb,1.5/)).toBeInTheDocument();
     expect(document.title).toBe("CSV file specs — Amami");
   });

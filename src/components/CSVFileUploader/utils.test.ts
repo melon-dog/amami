@@ -43,6 +43,38 @@ describe("csv utils", () => {
       );
     });
 
+    it("rejects a token row with an empty contract instead of treating it as a tez transfer", () => {
+      const recipient = mockImplicitAddress(1).pkh;
+
+      expect(() => fixture([recipient, "10", ""])).toThrow(
+        "Invalid csv value: contract address"
+      );
+      expect(() => fixture([recipient, "10", "", ""])).toThrow(
+        "Invalid csv value: contract address"
+      );
+      expect(() => fixture([recipient, "10", "", "0"])).toThrow(
+        "Invalid csv value: contract address"
+      );
+      expect(() => fixture([recipient, "10", "   "])).toThrow(
+        "Invalid csv value: contract address"
+      );
+    });
+
+    it.each(["", "abc", "Infinity", "NaN", "-1"])(
+      "throws when amount is %p",
+      amount => {
+        expect(() => fixture([mockImplicitAddress(1).pkh, amount])).toThrow(
+          "Invalid csv value: amount"
+        );
+      }
+    );
+
+    it.each(["1.5", "abc", "-1"])("throws when tokenId is %p", tokenId => {
+      expect(() =>
+        fixture([mockImplicitAddress(1).pkh, "1000", mockContractAddress(0).pkh, tokenId])
+      ).toThrow("Invalid csv value: tokenId");
+    });
+
     it("throws when tokenId is less than 0", () => {
       expect(() =>
         fixture([mockImplicitAddress(1).pkh, "1000", mockContractAddress(0).pkh, "-1"])
@@ -101,6 +133,49 @@ describe("csv utils", () => {
       sender,
       contract: parseContractPkh(ghostTezzard.contract),
       tokenId: ghostTezzard.tokenId,
+    });
+  });
+
+  it("trims whitespace around values", () => {
+    const row = [
+      ` ${mockImplicitAddress(1).pkh} `,
+      " 10000 ",
+      ` ${ghostFA12.contract} `,
+    ];
+
+    expect(fixture(row, (_contract, _tokenId) => ghostFA12)).toEqual({
+      type: "fa1.2",
+      amount: "10000",
+      recipient: mockImplicitAddress(1),
+      sender,
+      contract: parseContractPkh(ghostFA12.contract),
+      tokenId: "0",
+    });
+  });
+
+  it("uses tokenId 0 when the fourth column is empty", () => {
+    const row = [mockImplicitAddress(1).pkh, "1", ghostTezzard.contract, ""];
+
+    expect(parseOperation(sender, row, () => ghostTezzard)).toEqual({
+      type: "fa2",
+      amount: "1",
+      recipient: mockImplicitAddress(1),
+      sender,
+      contract: parseContractPkh(ghostTezzard.contract),
+      tokenId: "0",
+    });
+  });
+
+  it("normalizes leading zeros in the tokenId", () => {
+    const row = [mockImplicitAddress(1).pkh, "1", ghostTezzard.contract, "00"];
+
+    expect(parseOperation(sender, row, () => ghostTezzard)).toEqual({
+      type: "fa2",
+      amount: "1",
+      recipient: mockImplicitAddress(1),
+      sender,
+      contract: parseContractPkh(ghostTezzard.contract),
+      tokenId: "0",
     });
   });
 });

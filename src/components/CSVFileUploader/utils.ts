@@ -17,18 +17,20 @@ export const parseOperation = (
   row: string[],
   getToken: TokenLookup
 ): Operation => {
-  const filteredRow = row.filter(col => col.length > 0);
-  const len = filteredRow.length;
+  const cells = row.map(cell => cell.trim());
+  const len = cells.length;
   if (len < 2 || 4 < len) {
     throw new CustomError("Invalid csv format");
   }
-  const [recipientPkh, prettyAmount, contractPkh] = filteredRow;
+
+  const [recipientPkh, prettyAmount, contractPkh, rawTokenId] = cells;
   if (!isAddressValid(recipientPkh)) {
     throw new CustomError("Invalid csv value: recipient");
   }
   const recipient = parsePkh(recipientPkh);
 
-  if (validateNonNegativeNumber(prettyAmount) === null) {
+  const amount = validateNonNegativeNumber(prettyAmount);
+  if (amount === null) {
     throw new CustomError("Invalid csv value: amount");
   }
 
@@ -36,31 +38,32 @@ export const parseOperation = (
     return {
       type: "tez",
       recipient,
-      amount: tezToMutez(prettyAmount).toFixed(),
+      amount: tezToMutez(amount).toFixed(),
     };
   }
 
-  if (!isValidContractPkh(contractPkh)) {
+  if (!contractPkh || !isValidContractPkh(contractPkh)) {
     throw new CustomError("Invalid csv value: contract address");
   }
 
-  const contract = parseContractPkh(contractPkh);
-  const tokenId = filteredRow[3] || "0";
-  if (validateNonNegativeNumber(tokenId) === null) {
+  const rawTokenIdValue = rawTokenId || "0";
+  if (!/^\d+$/.test(rawTokenIdValue)) {
     throw new CustomError("Invalid csv value: tokenId");
   }
+  const tokenId = rawTokenIdValue.replace(/^0+(?=\d)/, "");
+  const contract = parseContractPkh(contractPkh);
 
   const token = getToken(contractPkh, tokenId);
   if (!token) {
     throw new CustomError(`Unknown token ${contractPkh} ${tokenId}`);
   }
-  const amount = getRealAmount(token, prettyAmount);
+  const realAmount = getRealAmount(token, amount);
 
   if (token.type === "fa1.2") {
     return {
       type: "fa1.2",
       sender,
-      amount,
+      amount: realAmount,
       recipient,
       contract,
       tokenId: "0",
@@ -73,6 +76,6 @@ export const parseOperation = (
     recipient,
     contract,
     tokenId,
-    amount,
+    amount: realAmount,
   };
 };

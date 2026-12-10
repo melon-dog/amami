@@ -1,9 +1,13 @@
 import { BigNumber } from "bignumber.js";
 
 export function validateNonNegativeNumber(num: string): string | null {
-  const val = new BigNumber(num);
-  if (val.isLessThan(0)) {
+  try {
+    const val = new BigNumber(num);
+    if (!val.isFinite() || val.isLessThan(0)) {
+      return null;
+    }
+    return val.toFixed();
+  } catch {
     return null;
   }
-  return val.toFixed();
 }

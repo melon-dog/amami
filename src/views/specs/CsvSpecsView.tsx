@@ -26,8 +26,9 @@ export const CsvSpecsView = () => (
 
     <LegalSection title="Tez transfers">
       <p>
-        Use two columns: the recipient address and the amount in tez. Amounts use a dot as the
-        decimal separator and cannot be negative.
+        Use exactly two columns: the recipient address and the amount in tez. Amounts use a dot as
+        the decimal separator and cannot be negative. Empty columns are not ignored, so a trailing
+        comma adds a third column and is rejected.
       </p>
       <CodeSample>{TEZ_EXAMPLE}</CodeSample>
     </LegalSection>
@@ -35,7 +36,8 @@ export const CsvSpecsView = () => (
     <LegalSection title="Token transfers">
       <p>
         Use three or four columns: recipient, amount, token contract and, optionally, the token
-        ID. If you omit the token ID it defaults to <code>0</code>. The amount is expressed in the
+        ID. The contract column is required and cannot be empty. If you omit the token ID or leave
+        the fourth column empty, it defaults to <code>0</code>. The amount is expressed in the
         token&apos;s display units, using its decimals.
       </p>
       <CodeSample>{TOKEN_EXAMPLE}</CodeSample>
@@ -48,11 +50,11 @@ export const CsvSpecsView = () => (
     <LegalSection title="Validation">
       <LegalList
         items={[
-          "Each row must have between 2 and 4 values.",
+          "Each row must have exactly 2 values for a tez transfer, or 3 or 4 for a token transfer. Empty columns are not ignored.",
           "The recipient must be a valid Tezos address.",
-          "The amount must be a non-negative decimal number.",
-          "The contract must be a valid KT1 address when present.",
-          "The token ID must be a non-negative integer and defaults to 0.",
+          "The amount must be a finite non-negative decimal number.",
+          "A token transfer requires a non-empty, valid KT1 contract address.",
+          "The token ID must be a non-negative integer and defaults to 0 when omitted or empty.",
           "If any row is invalid, the file is rejected and the error indicates the row number.",
         ]}
       />
