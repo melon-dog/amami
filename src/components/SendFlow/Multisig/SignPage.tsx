@@ -1,10 +1,11 @@
-import { Dialog, useDynamicModalActions } from "@amami/components";
 import {
   type ApproveOrExecute,
   type EstimatedAccountOperations,
   type ImplicitAccount,
+  type MultisigAccount,
   executeOperations,
 } from "@amami/core";
+import { Dialog, useDynamicModalActions } from "@amami/components";
 import { useAsyncActionHandler } from "@amami/state";
 
 import { type TezosToolkit } from "@taquito/taquito";
@@ -12,7 +13,7 @@ import { capitalize } from "@amami/utils";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
-import { BatchModalBody } from "../BatchModalBody";
+import { MultisigApproveOrExecuteModalBody } from "./MultisigApproveOrExecuteModalBody";
 import { SignButton } from "../SignButton";
 import { SuccessStep } from "../SuccessStep";
 
@@ -20,6 +21,9 @@ export const SignPage = ({
   signer,
   operation,
   actionType,
+  multisig,
+  operationId,
+  rawActions,
   transactionCount,
 }: {
   operation: EstimatedAccountOperations;
@@ -27,6 +31,9 @@ export const SignPage = ({
   signer: ImplicitAccount; // A single approve/execute `ContractCall` operation could contain multiple transactions
   // so we need to pass the transaction count by decoding the proposed multisig action separately
   transactionCount: number;
+  multisig: MultisigAccount;
+  operationId: string;
+  rawActions: string;
 }) => {
   const { handleAsyncAction } = useAsyncActionHandler();
   const { openWith } = useDynamicModalActions();
@@ -55,13 +62,17 @@ export const SignPage = ({
       <Dialog.Positioner>
         <Dialog.Content>
           <form>
-            <BatchModalBody
+            <MultisigApproveOrExecuteModalBody
+              actionType={actionType}
+              multisig={multisig}
               operation={estimatedOperations}
+              operationId={operationId}
+              rawActions={rawActions}
               title={title}
               transactionCount={transactionCount}
             >
               <AdvancedSettingsAccordion />
-            </BatchModalBody>
+            </MultisigApproveOrExecuteModalBody>
 
             <Dialog.Footer>
               <SignButton onSubmit={approveOrExecute} signer={signer} text={title} />

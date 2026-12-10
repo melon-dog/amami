@@ -4,6 +4,7 @@ import {
   mockImplicitAccount,
   mockMultisigAccount,
 } from "@amami/core";
+import { multisigPendingOpsFixtures } from "@amami/multisig";
 import { executeParams } from "@amami/test-utils";
 import { TEZ } from "@amami/tezos";
 import { waitFor } from "@testing-library/react";
@@ -25,7 +26,15 @@ const fixture = () => {
     ],
   };
   return (
-    <SignPage actionType="approve" operation={operation} signer={account} transactionCount={1} />
+    <SignPage
+      actionType="approve"
+      multisig={multisig}
+      operation={operation}
+      operationId="3"
+      rawActions={multisigPendingOpsFixtures[0].rawActions}
+      signer={account}
+      transactionCount={1}
+    />
   );
 };
 
@@ -43,6 +52,24 @@ describe("<SignPage />", () => {
       render(fixture());
 
       await waitFor(() => expect(screen.getByTestId("transaction-length")).toHaveTextContent("1"));
+    });
+  });
+
+  describe("multisig details", () => {
+    it("shows the multisig, action, operation id, signer and network", async () => {
+      render(fixture());
+
+      expect(await screen.findByText("Multisig")).toBeInTheDocument();
+      expect(screen.getByTestId("action")).toHaveTextContent("Approve");
+      expect(screen.getByTestId("operation-id")).toHaveTextContent("3");
+      expect(screen.getByText("Signer")).toBeInTheDocument();
+      expect(screen.getByTestId("network")).toHaveTextContent("Mainnet");
+    });
+
+    it("shows the decoded proposed operation", async () => {
+      render(fixture());
+
+      expect(await screen.findByText("Send to:")).toBeInTheDocument();
     });
   });
 });

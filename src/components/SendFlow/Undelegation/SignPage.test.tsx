@@ -1,4 +1,4 @@
-import { makeAccountOperations, mockImplicitAccount, mockMnemonicAccount } from "@amami/core";
+import { makeAccountOperations, mockImplicitAccount, mockMnemonicAccount, mockMultisigAccount } from "@amami/core";
 import { type AmamiStore, addTestAccount, makeStore } from "@amami/state";
 import { executeParams } from "@amami/test-utils";
 import { TEZ } from "@amami/tezos";
@@ -56,5 +56,30 @@ describe("<SignPage />", () => {
 
       await waitFor(() => expect(screen.getByTestId("fee")).toHaveTextContent(`1.234567 ${TEZ}`));
     });
+  });
+
+  it("shows the multisig as From and the proposer as Signer", async () => {
+    const multisig = mockMultisigAccount(1);
+    const signer = mockMnemonicAccount(0);
+    const proposal = {
+      ...makeAccountOperations(multisig, signer, [
+        {
+          type: "undelegation",
+          sender: multisig.address,
+        },
+      ]),
+      estimates: [executeParams()],
+    };
+
+    render(
+      fixture({ operations: proposal, mode: "single", data: undefined }),
+      { store }
+    );
+
+    const addressTiles = screen.getAllByTestId("address-tile");
+    expect(addressTiles[0]).toHaveTextContent(multisig.address.pkh);
+    expect(screen.getByText("Signer")).toBeInTheDocument();
+    expect(addressTiles[1]).toHaveTextContent(signer.label);
+    expect(screen.getByTestId("network")).toHaveTextContent("Mainnet");
   });
 });

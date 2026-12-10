@@ -61,7 +61,10 @@ export const MultisigSignerTile = ({
       return openWith(
         <SignPage
           actionType={actionType}
+          multisig={sender}
           operation={estimatedOperations}
+          operationId={operation.id}
+          rawActions={operation.rawActions}
           signer={signer}
           transactionCount={transactionCount}
         />
