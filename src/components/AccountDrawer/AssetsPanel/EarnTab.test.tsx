@@ -20,7 +20,7 @@ describe("<EarnTab />", () => {
       render(<EarnTab account={account} />, { store });
 
       expect(screen.getByTestId("delegation-status")).toHaveTextContent("Inactive");
-      expect(screen.getByTestId("staked-balance")).toHaveTextContent("0.000000 ꜩ");
+      expect(screen.getByTestId("staked-balance")).toHaveTextContent("0 ꜩ");
 
       expect(screen.getByRole("button", { name: "Delegate" })).toBeVisible();
       expect(screen.getByRole("button", { name: "Delegate" })).toBeEnabled();

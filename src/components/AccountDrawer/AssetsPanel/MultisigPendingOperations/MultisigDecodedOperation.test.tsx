@@ -58,7 +58,7 @@ describe("<MultisigDecodedOperation />", () => {
       { store }
     );
 
-    expect(screen.getByTestId("decoded-tez-amount")).toHaveTextContent("-1.000000 ꜩ");
+    expect(screen.getByTestId("decoded-tez-amount")).toHaveTextContent("-1 ꜩ");
   });
 
   it("Non NFT FA tokens amount renders correctly", () => {
@@ -106,7 +106,7 @@ describe("<MultisigDecodedOperation />", () => {
       { store }
     );
 
-    expect(screen.getByTestId("decoded-fa-amount")).toHaveTextContent("-3.00 mockSymbol");
+    expect(screen.getByTestId("decoded-fa-amount")).toHaveTextContent("-3 mockSymbol");
   });
 
   it("NFT amount renders correctly", () => {
