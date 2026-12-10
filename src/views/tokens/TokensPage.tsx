@@ -1,8 +1,8 @@
 import { useHasTokens, useIsAssetsInitialized } from "@amami/state";
 
-import { AccountTokens } from "./AccountTokens";
 import { TokensSkeleton } from "./TokensSkeleton";
 import { NoTokens } from "../../components/NoItems";
+import { AccountTokens } from "../../components/Tokens/AccountTokens";
 import { useAccountsFilter } from "../../components/useAccountsFilter";
 
 export const TokensPage = () => {

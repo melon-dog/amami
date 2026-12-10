@@ -5,10 +5,10 @@ import { render, screen } from "../../mocks/testUtils";
 
 describe("<AccountTokens />", () => {
   it("renders the account label", () => {
-    render(
-      <AccountTokens account={{ ...mockImplicitAccount(0), label: "test label" }} tokens={[]} />
-    );
+    const account = { ...mockImplicitAccount(0), label: "test label" };
+    render(<AccountTokens account={account} tokens={[mockFA12Token(0, account)]} />);
     expect(screen.getByTestId("header")).toHaveTextContent("test label");
+    expect(screen.getByTestId("account-tokens")).toHaveClass("bg-gray-900");
   });
 
   it("renders all tokens", () => {

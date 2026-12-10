@@ -1,7 +1,6 @@
 import { type Account, type FA12TokenBalance, type FA2TokenBalance } from "@amami/core";
-import { useAccountTokens } from "@amami/state";
 
-import { TokenList } from "./TokenList";
+import { AccountTokens } from "../../Tokens/AccountTokens";
 
 export const TokensTab = ({
   account,
@@ -9,9 +8,11 @@ export const TokensTab = ({
 }: {
   account: Account;
   tokens?: (FA12TokenBalance | FA2TokenBalance)[];
-}) => {
-  const accountTokens = useAccountTokens(account.address.pkh);
-  const tokens = tokensProp ?? accountTokens;
-
-  return <TokenList owner={account.address.pkh} tokens={tokens} />;
-};
+}) => (
+  <AccountTokens
+    account={account}
+    emptyStateSize="md"
+    showAccountHeader={false}
+    tokens={tokensProp}
+  />
+);

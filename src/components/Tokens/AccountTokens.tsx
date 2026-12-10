@@ -1,0 +1,59 @@
+import { Card, cn, useDynamicModalActions } from "@amami/components";
+import {
+  type Account,
+  type FA12TokenBalance,
+  type FA2TokenBalance,
+  fullId,
+} from "@amami/core";
+import { useAccountTokens } from "@amami/state";
+
+import { AccountTokenHeader } from "./AccountTokenHeader";
+import { AccountTokenRow } from "./AccountTokenRow";
+import { NoTokens } from "../NoItems";
+import { FormPage as SendTokenFormPage } from "../SendFlow/Token/FormPage";
+
+export const AccountTokens = ({
+  account,
+  emptyStateSize,
+  showAccountHeader = true,
+  tokens: tokensProp,
+}: {
+  account: Account;
+  emptyStateSize?: "md" | "lg";
+  showAccountHeader?: boolean;
+  tokens?: (FA12TokenBalance | FA2TokenBalance)[];
+}) => {
+  const { openWith } = useDynamicModalActions();
+  const accountTokens = useAccountTokens(account.address.pkh);
+  const tokens = tokensProp ?? accountTokens;
+
+  if (tokens.length === 0) {
+    return emptyStateSize ? <NoTokens size={emptyStateSize} /> : null;
+  }
+
+  return (
+    <Card.Root
+      className={cn(
+        "relative @container mbe-4 animate-content-in",
+        showAccountHeader ? "rounded-b-lg bg-gray-900" : "rounded-lg bg-transparent!"
+      )}
+      data-testid="account-tokens"
+    >
+      {showAccountHeader && <AccountTokenHeader account={account} />}
+      <div
+        aria-label="Tokens"
+        className={showAccountHeader ? "px-7.5" : "px-0"}
+        role="list"
+      >
+        {tokens.map((token, index) => (
+          <AccountTokenRow
+            isLast={index === tokens.length - 1}
+            key={fullId(token)}
+            onSend={() => openWith(<SendTokenFormPage sender={account} token={token} />)}
+            token={token}
+          />
+        ))}
+      </div>
+    </Card.Root>
+  );
+};
