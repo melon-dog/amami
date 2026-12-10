@@ -56,7 +56,7 @@ describe("<UnstakeTile />", () => {
     describe("pills", () => {
       beforeEach(() => addTestAccount(store, mockLedgerAccount(0)));
 
-      it("shows both if sender is an owned account", () => {
+      it("shows the sender as the destination when it is an owned account", () => {
         render(
           fixture(
             contextValue,
@@ -69,13 +69,13 @@ describe("<UnstakeTile />", () => {
           { store }
         );
 
-        expect(screen.getByTestId("from")).toHaveTextContent("Account");
-        expect(screen.getByTestId("to")).toHaveTextContent(
+        expect(screen.getByTestId("to")).toHaveTextContent("Account");
+        expect(screen.getByTestId("from")).toHaveTextContent(
           formatPkh(mockLedgerAccount(1).address.pkh)
         );
       });
 
-      it("shows both if target is an owned account", () => {
+      it("shows the baker as the source when it is an owned account", () => {
         render(
           fixture(
             contextValue,
@@ -88,10 +88,10 @@ describe("<UnstakeTile />", () => {
           { store }
         );
 
-        expect(screen.getByTestId("from")).toHaveTextContent(
+        expect(screen.getByTestId("from")).toHaveTextContent("Account");
+        expect(screen.getByTestId("to")).toHaveTextContent(
           formatPkh(mockLedgerAccount(1).address.pkh)
         );
-        expect(screen.getByTestId("to")).toHaveTextContent("Account");
       });
 
       it("shows both if sender and target are owned accounts", () => {

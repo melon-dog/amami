@@ -8,7 +8,7 @@ import { type UIEvent, useCallback, useEffect, useRef, useState } from "react";
 import { NoOperations } from "../../components/NoItems";
 import {
   OperationListSkeleton,
-  OperationTile,
+  OperationRows,
   OperationTileContext,
 } from "../../components/OperationTile";
 
@@ -118,24 +118,7 @@ const OperationsListContent = ({
     >
       <div className="rounded-lg bg-gray-900 px-5">
         <OperationTileContext.Provider value={PAGE_OPERATION_CONTEXT}>
-          {operations.slice(0, visibleCount).map((operation, i) => {
-            const isLast = i === operations.length - 1;
-            return (
-              <div
-                className="py-5 block-22.5"
-                data-testid={`operation-row-${operation.id}`}
-                key={operation.id}
-                style={{ marginBottom: isLast ? "10px" : 0 }}
-              >
-                <OperationTile operation={operation} />
-                {!isLast && (
-                  <div>
-                    <Separator className="mbs-5" />
-                  </div>
-                )}
-              </div>
-            );
-          })}
+          <OperationRows mode="page" operations={operations.slice(0, visibleCount)} />
         </OperationTileContext.Provider>
         {isLoading && (
           <>

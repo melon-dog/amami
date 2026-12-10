@@ -17,7 +17,9 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex gap-2">
           <OutgoingArrow />
-          <h2 className="text-sm font-semibold">{prettyTezAmount(operation.amount)}</h2>
+          <h2 className="font-mono text-sm font-semibold">
+            {prettyTezAmount(operation.amount)}
+          </h2>
         </div>
       );
 
@@ -100,7 +102,9 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex gap-2">
           <BakerIcon />
-          <h2 className="text-sm font-semibold">Stake: {prettyTezAmount(operation.amount)}</h2>
+          <h2 className="text-sm font-semibold">
+            Stake: <span className="font-mono">{prettyTezAmount(operation.amount)}</span>
+          </h2>
         </div>
       );
 
@@ -108,7 +112,9 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex gap-2">
           <BakerIcon />
-          <h2 className="text-sm font-semibold">Unstake: {prettyTezAmount(operation.amount)}</h2>
+          <h2 className="text-sm font-semibold">
+            Unstake: <span className="font-mono">{prettyTezAmount(operation.amount)}</span>
+          </h2>
         </div>
       );
 

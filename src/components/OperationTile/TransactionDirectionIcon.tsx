@@ -6,11 +6,19 @@ import { ContractIcon, IncomingArrow, OutgoingArrow } from "../../assets/icons";
 export const TransactionDirectionIcon = ({
   destination,
   ...props
-}: { destination: OperationDestination } & IconProps) =>
-  destination === "outgoing" ? (
-    <OutgoingArrow data-testid="outgoing-arrow" {...props} />
+}: { destination: OperationDestination } & IconProps) => {
+  const stroke =
+    destination === "outgoing"
+      ? "var(--color-orange)"
+      : destination === "incoming"
+        ? "var(--color-green)"
+        : undefined;
+
+  return destination === "outgoing" ? (
+    <OutgoingArrow data-testid="outgoing-arrow" stroke={stroke} {...props} />
   ) : destination === "incoming" ? (
-    <IncomingArrow data-testid="incoming-arrow" {...props} />
+    <IncomingArrow data-testid="incoming-arrow" stroke={stroke} {...props} />
   ) : (
     <ContractIcon data-testid="unrelated-operation-icon" {...props} />
   );
+};

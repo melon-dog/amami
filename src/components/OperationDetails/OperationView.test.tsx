@@ -24,7 +24,9 @@ describe("Batch <OperationView />", () => {
   it("displays tez transfer operation", () => {
     render(<OperationView operation={mockTezOperation(1)} />, { store });
 
-    expect(screen.getByRole("heading", { name: `0.000001 ${TEZ}` })).toBeInTheDocument();
+    const amount = screen.getByRole("heading", { name: `0.000001 ${TEZ}` });
+    expect(amount).toBeInTheDocument();
+    expect(amount).toHaveClass("font-mono");
     expect(screen.getByTestId("outgoing-arrow-icon")).toBeInTheDocument();
   });
 

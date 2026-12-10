@@ -1,12 +1,22 @@
 import { differenceInDays, format, formatDistance } from "@amami/utils";
 
+import { cn } from "@amami/components";
+import { useContext } from "react";
+
+import { OperationTileContext } from "./OperationTileContext";
+
 export const Timestamp = ({ timestamp }: { timestamp: string | undefined }) => {
+  const tileContext = useContext(OperationTileContext);
+
   if (!timestamp) {
     return null;
   }
 
   return (
-    <p className="text-sm text-gray-400" data-testid="timestamp">
+    <p
+      className={cn("text-sm text-gray-400", tileContext.mode === "drawer" && "text-xs")}
+      data-testid="timestamp"
+    >
       {getDisplayTimestamp(timestamp)}
     </p>
   );

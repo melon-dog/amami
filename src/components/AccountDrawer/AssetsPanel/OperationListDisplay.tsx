@@ -1,10 +1,9 @@
 import { type RawPkh } from "@amami/tezos";
 import { type TzktCombinedOperation } from "@amami/tzkt";
-import { Separator } from "@amami/components";
 
 import { ViewAllLink } from "./ViewAllLink";
 import { NoOperations } from "../../NoItems";
-import { OperationTile } from "../../OperationTile";
+import { OperationRows } from "../../OperationTile";
 
 const MAX_OPERATIONS_SIZE = 20;
 
@@ -32,12 +31,7 @@ export const OperationListDisplay = ({
 
   return (
     <>
-      {chunk.map((operation, i) => (
-        <div className="block-22.5" key={operation.id}>
-          <OperationTile operation={operation} />
-          {i < chunk.length - 1 && <Separator className="my-5" />}
-        </div>
-      ))}
+      <OperationRows mode="drawer" operations={chunk} />
       {operations.length > MAX_OPERATIONS_SIZE && <ViewAllLink owner={owner} to="/operations" />}
     </>
   );

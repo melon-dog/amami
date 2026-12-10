@@ -4,54 +4,35 @@ import { type FinalizeUnstakeOperation } from "@amami/tzkt";
 import { memo } from "react";
 
 import { Fee } from "./Fee";
-import { InternalPrefix } from "./InternalPrefix";
+import { OperationParties } from "./OperationParties";
 import { OperationStatus } from "./OperationStatus";
-import { OperationTypeWrapper } from "./OperationTypeWrapper";
-import { Timestamp } from "./Timestamp";
+import { OperationTileRow } from "./OperationTileRow";
 import { TzktLink } from "./TzktLink";
 import { BakerIcon } from "../../assets/icons";
-import { AddressPill } from "../AddressPill/AddressPill";
 
 export const FinalizeUnstakeTile = memo(
   ({ operation }: { operation: FinalizeUnstakeOperation }) => {
     const amount = prettyTezAmount(String(operation.amount));
 
     return (
-      <div className="flex flex-col inline-full" data-testid="operation-tile-finalize-unstake">
-        <div className="mbe-2.5 flex justify-between">
-          <div className="flex items-center justify-center">
-            <BakerIcon className="me-2" />
-            <InternalPrefix operation={operation} />
-            <TzktLink
-              className="me-2"
-              counter={operation.counter}
-              data-testid="title"
-              hash={operation.hash}
-            >
-              <div className="flex items-center justify-center gap-1">
-                <h2 className="text-base font-semibold">Finalize Unstake:</h2>
-                <p>{amount}</p>
-              </div>
-            </TzktLink>
-            <Fee operation={operation} />
-          </div>
-          <div className="flex self-end">
-            <Timestamp timestamp={operation.timestamp} />
-          </div>
-        </div>
-        <div>
-          <div className="flex justify-between">
-            <div className="flex gap-1.5" data-testid="to">
-              <p className="text-gray-450">To:</p>
-              <AddressPill address={parsePkh(operation.sender.address)} />
+      <OperationTileRow
+        details={<OperationParties to={parsePkh(operation.sender.address)} />}
+        fee={<Fee operation={operation} />}
+        icon={<BakerIcon />}
+        operation={operation}
+        operationType="Finalize Unstake"
+        status={<OperationStatus {...operation} />}
+        testId="operation-tile-finalize-unstake"
+        timestamp={operation.timestamp}
+        title={
+          <TzktLink counter={operation.counter} data-testid="title" hash={operation.hash}>
+            <div className="flex items-center gap-1">
+              <h2 className="text-sm text-gray-400">Finalize Unstake:</h2>
+              <p className="font-mono text-base font-medium">{amount}</p>
             </div>
-            <div className="flex items-center justify-center">
-              <OperationTypeWrapper>Finalize Unstake</OperationTypeWrapper>
-              <OperationStatus {...operation} />
-            </div>
-          </div>
-        </div>
-      </div>
+          </TzktLink>
+        }
+      />
     );
   }
 );

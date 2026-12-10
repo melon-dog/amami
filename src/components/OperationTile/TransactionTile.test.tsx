@@ -39,8 +39,13 @@ describe("<TransactionTile />", () => {
         );
 
         expect(screen.getByTestId("incoming-arrow")).toBeInTheDocument();
+        expect(screen.getByTestId("incoming-arrow")).toHaveAttribute(
+          "stroke",
+          "var(--color-green)"
+        );
         expect(screen.queryByTestId("outgoing-arrow")).not.toBeInTheDocument();
         expect(screen.getByTestId("title")).toHaveTextContent(`+ 0.000001 ${TEZ}`);
+        expect(screen.getByTestId("title").querySelector("p")).toHaveClass("font-mono");
       });
 
       it("shows '-' for outgoing transactions", () => {
@@ -59,6 +64,10 @@ describe("<TransactionTile />", () => {
 
         expect(screen.queryByTestId("incoming-arrow")).not.toBeInTheDocument();
         expect(screen.getByTestId("outgoing-arrow")).toBeInTheDocument();
+        expect(screen.getByTestId("outgoing-arrow")).toHaveAttribute(
+          "stroke",
+          "var(--color-orange)"
+        );
         expect(screen.getByTestId("title")).toHaveTextContent(`- 0.000001 ${TEZ}`);
       });
 
@@ -110,6 +119,25 @@ describe("<TransactionTile />", () => {
       );
 
       expect(screen.getByTestId("timestamp")).toHaveTextContent("02 Jan 2021");
+    });
+
+    it("shows a direction arrow without To/From labels", () => {
+      render(
+        fixture(
+          contextValue,
+          transactionFixture({
+            sender: { address: mockLedgerAccount(0).address.pkh },
+            target: { address: mockLedgerAccount(1).address.pkh },
+          })
+        ),
+        { store }
+      );
+
+      const directionArrow = screen.getByTestId("operation-parties-arrow");
+      expect(directionArrow).toBeVisible();
+      expect(directionArrow).toHaveClass("-rotate-90");
+      expect(screen.queryByText("From:")).not.toBeInTheDocument();
+      expect(screen.queryByText("To:")).not.toBeInTheDocument();
     });
 
     describe("pills", () => {

@@ -1,5 +1,8 @@
 import { addDays, addHours, addMinutes, addSeconds, format } from "@amami/utils";
 
+import { mockImplicitAddress } from "@amami/tezos";
+
+import { OperationTileContext } from "./OperationTileContext";
 import { Timestamp, getDisplayTimestamp } from "./Timestamp";
 import { render, screen } from "../../mocks/testUtils";
 
@@ -15,6 +18,18 @@ describe("<Timestamp />", () => {
       render(<Timestamp timestamp="2021-09-24T15:00:00.000Z" />);
 
       expect(screen.getByTestId("timestamp")).toHaveTextContent("24 Sep 2021");
+    });
+
+    it("de-emphasizes timestamps in the account drawer", () => {
+      render(
+        <OperationTileContext.Provider
+          value={{ mode: "drawer", selectedAddress: mockImplicitAddress(0) }}
+        >
+          <Timestamp timestamp="2021-09-24T15:00:00.000Z" />
+        </OperationTileContext.Provider>
+      );
+
+      expect(screen.getByTestId("timestamp")).toHaveClass("text-xs");
     });
   });
 
