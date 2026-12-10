@@ -15,6 +15,13 @@ beforeEach(() => {
 });
 
 describe("<ConnectOrCreate />", () => {
+  test("renders the title and subtitle", () => {
+    render(fixture(), { store });
+
+    expect(screen.getByRole("heading", { name: "Add Account" })).toBeInTheDocument();
+    expect(screen.getByText("Create a new wallet or import an existing one.")).toBeInTheDocument();
+  });
+
   test("Create new Account", async () => {
     const user = userEvent.setup();
     render(fixture(), { store });

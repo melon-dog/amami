@@ -1,6 +1,7 @@
 import { Button } from "@amami/components";
 
 import { LinkIcon, WalletPlusIcon } from "../../../assets/icons";
+import { ModalContentWrapper } from "../ModalContentWrapper";
 import { type OnboardingStep } from "../OnboardingStep";
 
 export const ConnectOrCreate = ({
@@ -8,7 +9,11 @@ export const ConnectOrCreate = ({
 }: {
   goToStep: (step: OnboardingStep) => void;
 }) => (
-  <div className="flex flex-col gap-4 inline-full">
+  <ModalContentWrapper
+    icon={<WalletPlusIcon />}
+    subtitle="Create a new wallet or import an existing one."
+    title="Add Account"
+  >
     <div className="flex flex-col gap-4 inline-full">
       <Button
         className="cursor-pointer inline-full"
@@ -29,5 +34,5 @@ export const ConnectOrCreate = ({
         I already have a wallet
       </Button>
     </div>
-  </div>
+  </ModalContentWrapper>
 );
