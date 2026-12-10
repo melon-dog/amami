@@ -42,9 +42,7 @@ export const NetworkSelector = () => {
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>
-        <Popover.Content className="
-          -mbs-2.5 border border-gray-500 bg-gray-700 inline-25
-        ">
+        <Popover.Content className="-mbs-2.5">
           <Popover.Body className="p-[4px_12px]">
             <div className="flex flex-col">
               {availableNetworks.map((network, index) => (

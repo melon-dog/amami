@@ -31,7 +31,7 @@ export * from "./Fetching";
 export * from "./FileArrowDown";
 export * from "./FileCopy";
 export * from "./FlipForwardEnergy";
-export * from "./FolderInfo";
+export * from "./Folder";
 export * from "./Gear";
 export * from "./Help";
 export * from "./Hourglass";

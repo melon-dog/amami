@@ -34,18 +34,18 @@ export const AddressPill = memo(
         <div
           className="
             flex items-center rounded-lg bg-(--pill-bg) px-1
-            [--pill-bg:var(--color-gray-500)]
+            transition-colors duration-150
+            [--pill-bg:var(--color-gray-700)]
             [--pill-icon:var(--color-gray-450)]
             [--pill-text:var(--color-gray-300)]
-            hover:[--pill-bg:var(--color-gray-450)]
-            hover:[--pill-icon:var(--color-gray-400)]
-            hover:[--pill-text:var(--color-gray-200)]
+            hover:[--pill-icon:var(--color-green-light)]
+            hover:[--pill-text:var(--color-green-light)]
           "
           style={
             isPopoverOpen
               ? ({
                   "--pill-bg": "var(--color-green)",
-                  "--pill-icon": "var(--color-gray-300)",
+                    "--pill-icon": "white",
                   "--pill-text": "white",
                 } as CSSProperties)
               : undefined
@@ -73,8 +73,8 @@ export const AddressPill = memo(
             <Popover.Trigger asChild>
               <Button
                 className="
-                  block-6
-                  focus:shadow-[none]
+                  block-6 focus:shadow-[none] focus-visible:outline-2
+                  focus-visible:outline-offset-2 focus-visible:outline-green
                 "
                 onClick={e => e.stopPropagation()}
                 unstyled
@@ -94,20 +94,21 @@ export const AddressPill = memo(
               </Button>
             </Popover.Trigger>
             <Popover.Positioner>
-              <Popover.Content className="bg-white max-inline-max">
+              <Popover.Content className="bg-white">
                 <Popover.Arrow className="bg-white" />
                 <Popover.Body>
-                  <p className="text-sm text-black">Copied!</p>
+                  <p className="text-sm text-black">Copied</p>
                 </Popover.Body>
               </Popover.Content>
             </Popover.Positioner>
           </Popover.Root>
           {showIcons && address.type !== "smart_rollup" && (
             <RightIcon
-              className="me-1 stroke-gray-300"
+              className="me-1"
               addressKind={addressKind}
               data-testid="address-pill-right-icon"
               onRemove={onRemove}
+              stroke="var(--pill-icon)"
             />
           )}
         </div>

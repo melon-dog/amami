@@ -40,7 +40,7 @@ export const AssetsPanel = ({
 
   return (
     <Tabs.Root
-      className="mbs-15 flex flex-col inline-full"
+      className="mbs-5 flex flex-col inline-full"
       data-testid="asset-panel"
       defaultValue={showPendingTab ? "pending" : "operations"}
     >

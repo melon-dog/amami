@@ -19,7 +19,7 @@ export const RightIcon = memo(
     if (onRemove) {
       return (
         <XMarkIcon onClick={onRemove} {...rest} className={`
-          cursor-pointer
+          cursor-pointer transition-colors
           ${className ?? ""}
         `} />
       );
@@ -32,7 +32,7 @@ export const RightIcon = memo(
     return (
       <AddContactIcon
         className={`
-          cursor-pointer block-4 inline-4
+          cursor-pointer block-4 inline-4 transition-colors
           ${className ?? ""}
         `}
         data-testid="add-contact-icon"

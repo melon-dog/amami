@@ -186,7 +186,13 @@ const PopoverContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>
   function PopoverContent({ className, ...props }, ref) {
     return (
       <div
-        className={cn("rounded-lg border border-gray-500 bg-gray-700 shadow-lg", className)}
+        className={cn(
+          `
+            w-max min-w-24 max-w-[calc(100vw_-_2rem)]
+            rounded-xl border border-gray-600 bg-gray-800 shadow-xl
+          `,
+          className
+        )}
         ref={ref}
         role="dialog"
         {...props}
@@ -209,7 +215,7 @@ const PopoverArrow = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
         className={cn(
           `
             absolute inset-s-1/2 -inset-bs-1 -translate-x-1/2 rotate-45 border-s
-            border-bs border-gray-500 bg-gray-700 block-2 inline-2
+            border-bs border-gray-600 bg-gray-800 block-2 inline-2
           `,
           className
         )}

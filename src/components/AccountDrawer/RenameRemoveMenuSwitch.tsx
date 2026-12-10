@@ -9,8 +9,9 @@ import {
 } from "@amami/state";
 import { useNavigate } from "react-router";
 
-import { RenameAccountModal } from "./RenameAccountModal";
 import { ConfirmationModal } from "../ConfirmationModal";
+import { InfoModal } from "./DerivationInfo/InfoModal";
+import { RenameAccountModal } from "./RenameAccountModal";
 import { RenameRemoveMenu } from "../RenameRemoveMenu";
 import { useToast } from "../../hooks/useToast";
 import { getOffboardingRemovalDescription } from "../../utils/accountRemovalDescription";
@@ -32,6 +33,10 @@ export const RenameRemoveMenuSwitch = ({
   const isLastVisibleAccount =
     visibleAccounts.length === 1 && visibleAccounts[0].address.pkh === account.address.pkh;
   const removeAccount = useRemoveAccount();
+  const onShowDerivationInfo =
+    account.type === "ledger" || account.type === "mnemonic"
+      ? () => openWith(<InfoModal account={account} />)
+      : undefined;
 
   const onHide = isLastVisibleAccount
     ? undefined
@@ -93,6 +98,7 @@ export const RenameRemoveMenuSwitch = ({
       onHide={onHide}
       onRemove={onRemove}
       onRename={() => openWith(<RenameAccountModal account={account} />)}
+      onShowDerivationInfo={onShowDerivationInfo}
     />
   );
 };

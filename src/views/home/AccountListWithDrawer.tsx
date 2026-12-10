@@ -8,8 +8,6 @@ import { useNavigate, useParams } from "react-router";
 import { AccountsList } from "./AccountsList";
 import { AccountCard } from "../../components/AccountDrawer";
 import { accountDrawerBackground } from "../../components/AccountDrawer/account-drawer-background";
-import { DerivationInfoButton } from "../../components/AccountDrawer/DerivationInfo";
-import { CloseDrawerButton } from "../../components/CloseDrawerButton";
 import { NFTDrawerBody } from "../nfts/NFTDrawerBody";
 
 export const AccountListWithDrawer = () => {
@@ -89,10 +87,6 @@ export const AccountListWithDrawer = () => {
                   className="overflow-hidden overflow-y-scroll pe-0!"
                   style={{ background: accountDrawerBackground(selectedAccount) }}
                 >
-                  <div className="flex justify-end pe-6 inline-full">
-                    <DerivationInfoButton className="me-1.25" account={selectedAccount} />
-                    <CloseDrawerButton onClose={closeDrawer} />
-                  </div>
                   <AccountCard
                     accountPkh={selectedAccount.address.pkh}
                     onCloseDrawer={closeDrawer}

@@ -1,4 +1,4 @@
-import { IconButton, useDynamicModalActions } from "@amami/components";
+import { useDynamicModalActions } from "@amami/components";
 import {
   type Account,
   type FA12TokenBalance,
@@ -15,8 +15,9 @@ import { MultisigApprovers } from "./MultisigApprovers";
 import { RenameRemoveMenuSwitch } from "./RenameRemoveMenuSwitch";
 import { BakerIcon, IncomingArrow, OutgoingArrow, PlusIcon } from "../../assets/icons";
 import { AccountTileIcon } from "../AccountTile/AccountTileIcon";
-import { AddressPill } from "../AddressPill/AddressPill";
 import { useOpenBuyTez } from "../BuyTez/useOpenBuyTez";
+import { CloseDrawerButton } from "../CloseDrawerButton";
+import { CopyableAddress } from "../CopyableText";
 import { NoticeModal as DelegateNoticeModal } from "../SendFlow/Delegation/NoticeModal";
 import { TezRecapDisplay } from "../TezRecapDisplay";
 
@@ -29,36 +30,32 @@ type Props = {
   account: Account;
 };
 
-const RoundButton = ({
+const ActionButton = ({
   icon,
   label,
-  onClick = () => { },
+  onClick,
 }: {
   label: string;
   icon: ReactElement;
-  onClick?: () => void;
+  onClick: () => void;
 }) => (
-  <div
+  <button
     className="
-      group mx-6 cursor-pointer text-center text-gray-300
-      hover:text-green
+      group flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-1 py-2
+      text-gray-300 transition-colors hover:text-green
+      focus-visible:outline-none focus-visible:ring-2
+      focus-visible:ring-gray-400 focus-visible:ring-offset-2
+      focus-visible:ring-offset-gray-900
     "
     data-testid="account-drawer-cta-button"
     onClick={onClick}
+    type="button"
   >
-    <IconButton
-      className="
-        mbe-2
-        group-hover:bg-gray-500
-      "
-      aria-label="button"
-      size="lg"
-      variant="circle_without_color"
-    >
+    <span className="shrink-0 text-gray-400 transition-colors group-hover:text-green">
       {icon}
-    </IconButton>
-    <p className="text-sm">{label}</p>
-  </div>
+    </span>
+    <span className="text-xs font-medium">{label}</span>
+  </button>
 );
 
 export const AccountDrawerDisplay = ({
@@ -80,40 +77,69 @@ export const AccountDrawerDisplay = ({
 
   return (
     <div
-      // The negative margin and its matching top padding keep the content
-      // below the drawer header while anchoring the card box to the top.
       className="
-        z-2 -mbs-21.5 flex flex-col items-center pe-7.5 pbs-21.5 block-full
+        z-2 flex flex-col pe-7.5 block-full
       "
       data-testid={`account-card-${account.address.pkh}`}
     >
-      <AccountTileIcon account={account} size="lg" />
-      <h2 className="mbs-6 text-base font-semibold">{account.label}</h2>
-      <div className="mbs-2 mbe-7.5 flex items-center">
-        <AddressPill className="me-1" address={account.address} mode="no_icons" />
-        <RenameRemoveMenuSwitch account={account} onCloseDrawer={onCloseDrawer} />
+      <div
+        className="flex items-stretch gap-3 inline-full"
+        data-testid="account-drawer-header"
+      >
+        <div
+          className="relative inline-18 min-h-18 shrink-0"
+          data-testid="account-drawer-avatar"
+        >
+          <AccountTileIcon account={account} size="xl" stretch />
+        </div>
+        <div
+          className="min-inline-0 flex flex-1 flex-col justify-center gap-y-1"
+          data-testid="account-drawer-header-info"
+        >
+          <div className="flex items-center gap-2">
+            <h2 className="min-inline-0 flex-1 truncate text-base font-semibold">
+              {account.label}
+            </h2>
+            <RenameRemoveMenuSwitch account={account} onCloseDrawer={onCloseDrawer} />
+            {onCloseDrawer && <CloseDrawerButton onClose={onCloseDrawer} />}
+          </div>
+          <div className="min-inline-0">
+            <CopyableAddress
+              copyIconSize={16}
+              formatAddress={false}
+              pkh={account.address.pkh}
+              textClassName="font-mono"
+              truncateLength={21}
+            />
+          </div>
+          {balance !== undefined && (
+            <div className="flex min-inline-0 items-baseline gap-2">
+              <TezRecapDisplay balance={balance} compact dollarBalance={dollarBalance} />
+            </div>
+          )}
+        </div>
       </div>
-      {balance && <TezRecapDisplay balance={balance} center dollarBalance={dollarBalance} />}
-      <div className="mbs-8.5 flex items-center justify-center">
-        <RoundButton
-          icon={<OutgoingArrow className="block-6 inline-6" stroke="currentcolor" />}
+
+      <div className="mbs-6 flex items-center gap-1 inline-full">
+        <ActionButton
+          icon={<OutgoingArrow className="block-5 inline-5" stroke="currentColor" />}
           label="Send"
           onClick={onSend}
         />
-        <RoundButton
-          icon={<IncomingArrow className="block-6 inline-6" stroke="currentcolor" />}
+        <ActionButton
+          icon={<IncomingArrow className="block-5 inline-5" stroke="currentColor" />}
           label="Receive"
           onClick={onReceive}
         />
         {!isMultisig && (
-          <RoundButton
-            icon={<PlusIcon stroke="currentcolor" />}
+          <ActionButton
+            icon={<PlusIcon className="block-5 inline-5" stroke="currentColor" />}
             label="Buy Tez"
             onClick={openBuyTez}
           />
         )}
-        <RoundButton
-          icon={<BakerIcon className="block-6 inline-6" stroke="currentcolor" />}
+        <ActionButton
+          icon={<BakerIcon className="block-5 inline-5" stroke="currentColor" />}
           label="Delegate"
           onClick={() => openWith(<DelegateNoticeModal account={account} />)}
         />

@@ -18,7 +18,7 @@ import {
   tokensActions,
 } from "@amami/state";
 import { hedgehoge, tzBtsc, uUSD } from "@amami/test-utils";
-import { GHOSTNET, MAINNET, formatPkh } from "@amami/tezos";
+import { GHOSTNET, MAINNET, formatPkh, truncateMiddle } from "@amami/tezos";
 import { type TzktCombinedOperation, mockTzktTezTransfer } from "@amami/tzkt";
 
 import { act, render, screen, userEvent, waitFor, within } from "../../mocks/testUtils";
@@ -66,10 +66,49 @@ describe("<AccountDrawerDisplay />", () => {
     );
   });
 
+  it("displays the full account address without a pill", async () => {
+    render(<AccountCard accountPkh={pkh} />, { store });
+
+    const header = screen.getByTestId("account-drawer-header");
+    const address = await within(header).findByText(truncateMiddle(pkh, 21), { exact: true });
+    expect(address).toBeVisible();
+    expect(address).toHaveClass("font-mono");
+    expect(within(header).queryByTestId("address-pill")).not.toBeInTheDocument();
+  });
+
+  it("stretches the account image from the name to the balance", async () => {
+    store.dispatch(updateAccountStates([rawAccountFixture({ address: pkh, balance: 1234554321 })]));
+
+    render(<AccountCard accountPkh={pkh} />, { store });
+
+    const header = screen.getByTestId("account-drawer-header");
+    const image = await within(header).findByTestId("identicon");
+    expect(image).toHaveStyle({ height: "100%" });
+    expect(within(header).getByText("1,234.554321 ꜩ")).toBeVisible();
+    expect(header).toHaveClass("items-stretch");
+    expect(screen.getByTestId("account-drawer-avatar")).toHaveClass("relative", "inline-18", "min-h-18");
+    expect(screen.getByTestId("account-drawer-header-info")).toHaveClass("justify-center");
+  });
+
   it('displays "Buy Tez" button', async () => {
     render(<AccountCard accountPkh={pkh} />, { store });
 
     await waitFor(() => expect(screen.getByText("Buy Tez")).toBeVisible());
+  });
+
+  it("provides clear, keyboard-accessible quick actions", async () => {
+    render(<AccountCard accountPkh={pkh} />, { store });
+
+    expect(await screen.findByRole("button", { name: "Send" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Receive" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Buy Tez" })).toBeVisible();
+    expect(screen.getByRole("button", { name: "Delegate" })).toBeVisible();
+  });
+
+  it("places the close control in the account header", async () => {
+    render(<AccountCard accountPkh={pkh} onCloseDrawer={vi.fn()} />, { store });
+
+    expect(await screen.findByTestId("close-drawer-button")).toBeVisible();
   });
 
   it("displays account tez balance", async () => {
@@ -77,7 +116,11 @@ describe("<AccountDrawerDisplay />", () => {
 
     render(<AccountCard accountPkh={pkh} />, { store });
 
-    await waitFor(() => expect(screen.getByText("1,234.554321 ꜩ")).toBeVisible());
+    await waitFor(() => {
+      const balance = screen.getByText("1,234.554321 ꜩ");
+      expect(balance).toBeVisible();
+      expect(balance).toHaveClass("font-mono");
+    });
   });
 
   describe("tzkt link", () => {
@@ -335,7 +378,7 @@ describe("<AccountDrawerDisplay />", () => {
       const pendingOps = getAllByTestId(/multisig-pending-operation/i);
       expect(pendingOps).toHaveLength(1);
       expect(pendingOps[0]).toHaveTextContent(/-0.1 ꜩ/i);
-      expect(pendingOps[0]).toHaveTextContent(/Send to:tz1UN...oBUB3/i);
+      expect(pendingOps[0]).toHaveTextContent(/Send to:tz1UN.{1,3}oBUB3/i);
     });
 
     it("hides pending operations tab if there are none", async () => {

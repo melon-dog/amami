@@ -8,7 +8,12 @@ describe("<RenameRemoveMenu />", () => {
     const mockOnRemove = vi.fn();
     render(<RenameRemoveMenu onRemove={mockOnRemove} onRename={mockOnRename} />);
 
-    await act(() => user.click(screen.getByTestId("popover-cta")));
+    const trigger = screen.getByTestId("popover-cta");
+    expect(trigger).toHaveAccessibleName("More options");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+
+    await act(() => user.click(trigger));
+    expect(trigger).toHaveAttribute("aria-expanded", "true");
     await act(() => user.click(screen.getByText("Rename")));
 
     expect(mockOnRename).toHaveBeenCalled();

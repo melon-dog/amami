@@ -13,7 +13,14 @@ import {
 } from "@amami/state";
 
 import { RenameRemoveMenuSwitch } from "./RenameRemoveMenuSwitch";
-import { act, render, screen, userEvent } from "../../mocks/testUtils";
+import { InfoModal } from "./DerivationInfo/InfoModal";
+import {
+  act,
+  dynamicModalContextMock,
+  render,
+  screen,
+  userEvent,
+} from "../../mocks/testUtils";
 import { offboardKeepingSettings } from "../../utils/offboard";
 
 vi.mock("../../utils/offboard", () => ({
@@ -120,6 +127,23 @@ describe("<RenameRemoveMenuSwitch />", () => {
 
     expect(screen.queryByText("Hide")).not.toBeInTheDocument();
   });
+
+  it.each([mockLedgerAccount(0), mockMnemonicAccount(1)])(
+    "opens derivation info from the menu for $type accounts",
+    async account => {
+      const user = userEvent.setup();
+      dynamicModalContextMock.openWith.mockClear();
+
+      render(<RenameRemoveMenuSwitch account={account} />, { store });
+
+      await act(() => user.click(screen.getByTestId("popover-cta")));
+      await act(() => user.click(screen.getByText("Derivation info")));
+
+      expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
+        <InfoModal account={account} />
+      );
+    }
+  );
 
   it("cleans up while keeping settings when removing the last account", async () => {
     const user = userEvent.setup();

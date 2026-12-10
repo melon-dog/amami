@@ -10,12 +10,14 @@ export const RenameRemoveMenu = ({
   onRename,
   onRemove,
   onHide,
+  onShowDerivationInfo,
 }: {
   onRename: () => void;
   onRemove?: () => void;
   onHide?: () => void;
+  onShowDerivationInfo?: () => void;
 }) => {
-  const itemHeight = onRemove || onHide ? "24px" : "28px";
+  const itemHeight = onRemove || onHide || onShowDerivationInfo ? "24px" : "28px";
 
   return (
     <div className="flex items-center">
@@ -27,6 +29,16 @@ export const RenameRemoveMenu = ({
             label="Rename"
             onClick={onRename}
           />
+          {onShowDerivationInfo && (
+            <>
+              <Separator className="my-1" />
+              <MenuItem
+                height={itemHeight}
+                label="Derivation info"
+                onClick={onShowDerivationInfo}
+              />
+            </>
+          )}
           {onHide && (
             <>
               <Separator className="my-1" />
@@ -65,14 +77,14 @@ const MenuItem = ({
   testId,
 }: {
   label: string;
-  icon: ReactElement;
+  icon?: ReactElement;
   onClick: () => void;
   height: string;
   testId?: string;
 }) => (
   <Button data-testid={testId} onClick={onClick} style={{ height }} variant="popover">
     <div className="flex items-center">
-      <p className="me-1">{label}</p>
+      <p className={icon ? "me-1" : ""}>{label}</p>
       {icon}
     </div>
   </Button>

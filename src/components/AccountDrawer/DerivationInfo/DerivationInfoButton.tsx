@@ -3,7 +3,7 @@ import { Button, useDynamicModalActions } from "@amami/components";
 import { type Account } from "@amami/core";
 
 import { InfoModal } from "./InfoModal";
-import { FolderInfoIcon } from "../../../assets/icons";
+import { FolderIcon } from "../../../assets/icons";
 
 /**
  * Button to open a modal with the account's derivation info
@@ -31,7 +31,7 @@ export const DerivationInfoButton = ({
           variant="CTAWithIcon"
           {...props}
         >
-          <FolderInfoIcon stroke="currentcolor" />
+          <FolderIcon stroke="currentcolor" />
         </Button>
       );
   }

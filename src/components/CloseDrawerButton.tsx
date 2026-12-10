@@ -4,7 +4,8 @@ import { ExitArrowIcon } from "../assets/icons";
 
 export const CloseDrawerButton = ({ onClose }: { onClose: () => void }) => (
   <Button
-    className="p-0 min-inline-6"
+    aria-label="Close drawer"
+    className="p-0! min-inline-6"
     data-testid="close-drawer-button"
     onClick={onClose}
     variant="CTAWithIcon"

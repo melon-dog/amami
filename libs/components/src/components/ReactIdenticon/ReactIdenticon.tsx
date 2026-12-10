@@ -11,6 +11,7 @@ type Props = {
   className?: string;
   "data-testid"?: string;
   size: number;
+  stretch?: boolean;
   string: string;
 };
 
@@ -21,6 +22,7 @@ export const ReactIdenticon = memo(function ReactIdenticon({
   "data-testid": dataTestId,
   string,
   size,
+  stretch = false,
 }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -67,10 +69,10 @@ export const ReactIdenticon = memo(function ReactIdenticon({
 
   return (
     <canvas
-      className={className}
+      className={stretch ? `${className ?? ""} absolute inset-0 block-full inline-full` : className}
       data-testid={dataTestId}
       ref={canvasRef}
-      style={{ width: size, height: size }}
+      style={stretch ? { width: "100%", height: "100%" } : { width: size, height: size }}
     />
   );
 });

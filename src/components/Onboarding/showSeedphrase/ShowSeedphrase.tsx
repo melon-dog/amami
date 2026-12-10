@@ -90,7 +90,7 @@ export const ShowSeedphrase = ({
               </Button>
             </Popover.Trigger>
             <Popover.Positioner>
-              <Popover.Content className="bg-white max-inline-max">
+              <Popover.Content className="bg-white">
                 <Popover.Arrow className="bg-white" />
                 <Popover.Body className="p-[8px_12px]">
                   <p className="text-sm font-medium text-black">Copied!</p>

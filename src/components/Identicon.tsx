@@ -13,9 +13,10 @@ type IdenticonImageProps = {
   pkh: RawPkh;
   identiconSize: number;
   customLogo?: string | null;
+  stretch?: boolean;
 };
 
-const IdenticonImage = ({ pkh, identiconSize, customLogo }: IdenticonImageProps) => {
+const IdenticonImage = ({ pkh, identiconSize, customLogo, stretch = false }: IdenticonImageProps) => {
   const [failedSources, setFailedSources] = useState<string[]>([]);
 
   const sources = useMemo(() => {
@@ -32,9 +33,10 @@ const IdenticonImage = ({ pkh, identiconSize, customLogo }: IdenticonImageProps)
     return (
       <ReactIdenticon
         background="white"
-        className={ICON_CLASSES}
+        className={`${ICON_CLASSES} object-cover`}
         data-testid="identicon"
         size={identiconSize}
+        stretch={stretch}
         string={pkh}
       />
     );
@@ -46,6 +48,7 @@ const IdenticonImage = ({ pkh, identiconSize, customLogo }: IdenticonImageProps)
       className={`
         ${ICON_CLASSES}
         object-cover
+        ${stretch ? "absolute inset-0 block-full inline-full" : ""}
       `}
       data-testid="identicon"
       decoding="async"
@@ -54,7 +57,11 @@ const IdenticonImage = ({ pkh, identiconSize, customLogo }: IdenticonImageProps)
       onError={() => setFailedSources(previous => [...previous, src])}
       referrerPolicy="no-referrer"
       src={src}
-      style={{ width: identiconSize, height: identiconSize }}
+      style={
+        stretch
+          ? { width: "100%", height: "100%" }
+          : { width: identiconSize, height: identiconSize }
+      }
     />
   );
 };
@@ -62,9 +69,11 @@ const IdenticonImage = ({ pkh, identiconSize, customLogo }: IdenticonImageProps)
 export const Identicon = ({
   address,
   identiconSize,
+  stretch,
 }: {
   address: Address;
   identiconSize: number;
+  stretch?: boolean;
 }) => {
   const customLogo = useObjktLogo(address.pkh);
 
@@ -74,6 +83,7 @@ export const Identicon = ({
       customLogo={customLogo}
       identiconSize={identiconSize}
       pkh={address.pkh}
+      stretch={stretch}
     />
   );
 };

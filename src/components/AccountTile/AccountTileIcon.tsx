@@ -18,11 +18,23 @@ const TILE_SIZES = {
     tile: "size-12",
     glyph: "size-7",
   },
+  xl: {
+    tile: "size-18",
+    glyph: "size-9",
+  },
 } as const;
 
 const TILE_CLASSES = "grid shrink-0 place-items-center rounded-sm bg-gray-500";
 
 const SIZES = {
+  xl: {
+    mnemonic: {
+      identiconSize: 72,
+    },
+    secret_key: {
+      identiconSize: 72,
+    },
+  },
   lg: {
     mnemonic: {
       identiconSize: 48,
@@ -48,26 +60,54 @@ const SIZES = {
  * @param size - The size of the icon.
  */
 export const AccountTileIcon = memo(
-  ({ account, size }: { account: Account; size: AddressTileIconSize }) => {
+  ({
+    account,
+    size,
+    stretch = false,
+  }: {
+    account: Account;
+    size: AddressTileIconSize | "xl";
+    stretch?: boolean;
+  }) => {
     const sizeObj = SIZES[size];
     const tileSize = TILE_SIZES[size];
 
     switch (account.type) {
       case "secret_key":
         return (
-          <Identicon address={account.address} identiconSize={sizeObj.secret_key.identiconSize} />
+          <Identicon
+            address={account.address}
+            identiconSize={sizeObj.secret_key.identiconSize}
+            stretch={stretch}
+          />
         );
       case "mnemonic":
-        return <Identicon address={account.address} identiconSize={sizeObj.mnemonic.identiconSize} />;
+        return (
+          <Identicon
+            address={account.address}
+            identiconSize={sizeObj.mnemonic.identiconSize}
+            stretch={stretch}
+          />
+        );
       case "ledger":
         return (
-          <div className={cn(tileSize.tile, TILE_CLASSES)}>
+          <div
+            className={cn(
+              stretch ? "absolute inset-0 block-full inline-full" : tileSize.tile,
+              TILE_CLASSES
+            )}
+          >
             <LedgerIcon className={tileSize.glyph} />
           </div>
         );
       case "multisig":
         return (
-          <div className={cn(tileSize.tile, TILE_CLASSES)}>
+          <div
+            className={cn(
+              stretch ? "absolute inset-0 block-full inline-full" : tileSize.tile,
+              TILE_CLASSES
+            )}
+          >
             <KeyIcon className={cn(tileSize.glyph, "stroke-gray-400")} />
           </div>
         );

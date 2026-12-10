@@ -26,6 +26,14 @@ describe("<AddressPill />", () => {
     expect(screen.getByTestId("address-pill")).toHaveClass("max-inline-max", "me-2");
   });
 
+  it("uses the subtle capsule style and keyboard focus indicator", () => {
+    render(<AddressPill address={parseImplicitPkh(contact.pkh)} />, { store });
+
+    const surface = screen.getByTestId("address-pill").firstElementChild;
+    expect(surface).toHaveClass("rounded-lg", "bg-(--pill-bg)");
+    expect(screen.getByRole("button")).toHaveClass("focus-visible:outline-green");
+  });
+
   it("displays left icon", () => {
     store.dispatch(contactsActions.upsert(contact));
     render(<AddressPill address={parseImplicitPkh(contact.pkh)} />, { store });

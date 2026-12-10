@@ -21,6 +21,7 @@ describe("<AccountTileIcon />", () => {
   });
 
   it.each([
+    ["xl", "72px"],
     ["lg", "48px"],
     ["sm", "30px"],
   ] as const)("fills the %s identicon container", (size, expectedSize) => {
@@ -29,6 +30,15 @@ describe("<AccountTileIcon />", () => {
     const icon = screen.getByTestId("identicon");
     expect(icon).toHaveStyle({ width: expectedSize, height: expectedSize });
     expect(icon).toHaveClass("object-cover");
+  });
+
+  it("stretches an identicon to its container height", () => {
+    render(<AccountTileIcon account={mockMnemonicAccount(0)} size="xl" stretch />, { store });
+
+    expect(screen.getByTestId("identicon")).toHaveStyle({
+      width: "100%",
+      height: "100%",
+    });
   });
 
   it("displays the ledger icon", () => {

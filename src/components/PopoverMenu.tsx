@@ -25,18 +25,24 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
     >
       <Popover.Trigger asChild>
         <Button
-          className="rounded-full border-0 p-0 block-6 min-inline-6"
+          className="
+            grid size-8 shrink-0 place-items-center rounded-full text-gray-300
+            transition-transform duration-200
+            hover:scale-105 hover:text-green
+            active:scale-95
+            data-[open=true]:text-green
+          "
+          aria-expanded={open}
+          aria-label="More options"
           data-testid="popover-cta"
-          style={{ background: open ? "var(--color-green)" : "var(--color-gray-500)" }}
+          data-open={open}
           unstyled
         >
-          <div className="flex items-center justify-center">
-            <ThreeDotsIcon />
-          </div>
+          <ThreeDotsIcon className="size-5" fill="currentColor" stroke="currentColor" />
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>
-        <Popover.Content className="bg-gray-700 inline-25">
+        <Popover.Content>
           <Popover.Body className="rounded-lg">{children}</Popover.Body>
         </Popover.Content>
       </Popover.Positioner>
