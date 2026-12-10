@@ -60,8 +60,8 @@ export const SignPage = ({
   return (
     <FormProvider {...form}>
       <Dialog.Positioner>
-        <Dialog.Content>
-          <form>
+        <Dialog.Content className="flex flex-col max-block-[calc(100vh-2rem)]">
+          <form className="flex flex-1 flex-col min-block-0">
             <MultisigApproveOrExecuteModalBody
               actionType={actionType}
               multisig={multisig}
@@ -74,7 +74,7 @@ export const SignPage = ({
               <AdvancedSettingsAccordion />
             </MultisigApproveOrExecuteModalBody>
 
-            <Dialog.Footer>
+            <Dialog.Footer className="shrink-0">
               <SignButton onSubmit={approveOrExecute} signer={signer} text={title} />
             </Dialog.Footer>
           </form>

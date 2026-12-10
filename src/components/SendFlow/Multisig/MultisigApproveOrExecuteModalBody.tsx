@@ -35,7 +35,7 @@ export const MultisigApproveOrExecuteModalBody = ({
   return (
     <>
       <FormPageHeader subTitle={subTitle(operation.signer)} title={title} />
-      <Dialog.Body>
+      <Dialog.Body className="flex-1 overflow-y-auto min-block-0">
         <FormLabel>Multisig</FormLabel>
         <AddressTile address={multisig.address} />
 
@@ -73,9 +73,7 @@ export const MultisigApproveOrExecuteModalBody = ({
         <AddressTile address={operation.signer.address} />
 
         <FormLabel className="mbs-6">Proposed operations</FormLabel>
-        <div className="overflow-y-auto pe-1 max-block-[50vh]">
-          <MultisigDecodedOperations rawMichelson={rawActions} sender={multisig} />
-        </div>
+        <MultisigDecodedOperations rawMichelson={rawActions} sender={multisig} />
 
         {children}
       </Dialog.Body>
