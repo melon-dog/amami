@@ -149,9 +149,15 @@ export const parseBackupFile = (content: string): Backup => {
   return prepareBackup(parsed);
 };
 
-export const restoreBackupFile = (backup: Backup) => {
+export const restorePersistedState = (
+  backup: Pick<Backup, "persist:accounts" | "persist:root">
+) => {
   localStorage.setItem("persist:accounts", backup["persist:accounts"]);
   localStorage.setItem("persist:root", backup["persist:root"]);
+};
+
+export const restoreBackupFile = (backup: Backup) => {
+  restorePersistedState(backup);
   localStorage.removeItem("user_requirements_nonce");
 };
 

@@ -1,3 +1,4 @@
+import { useAsyncActionHandler } from "@amami/state";
 import { Button, Dialog, useDynamicModalContext } from "@amami/components";
 
 import { WarningIcon } from "../assets/icons";
@@ -11,12 +12,16 @@ export const ConfirmationModal = ({
   title: string;
   buttonLabel: string;
   description?: string;
-  onSubmit: () => void;
+  onSubmit: () => unknown;
 }) => {
   const { onClose } = useDynamicModalContext();
+  const { isLoading, handleAsyncAction } = useAsyncActionHandler();
+
   const onClick = () => {
-    onSubmit();
-    onClose();
+    void handleAsyncAction(async () => {
+      await onSubmit();
+      onClose();
+    });
   };
 
   return (
@@ -37,7 +42,14 @@ export const ConfirmationModal = ({
           </Dialog.Body>
         )}
         <Dialog.Footer>
-          <Button className="inline-full" onClick={onClick} size="lg" variant="warning">
+          <Button
+            className="inline-full"
+            disabled={isLoading}
+            loading={isLoading}
+            onClick={onClick}
+            size="lg"
+            variant="warning"
+          >
             {buttonLabel}
           </Button>
         </Dialog.Footer>

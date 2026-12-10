@@ -8,6 +8,7 @@ import { DeriveMnemonicAccountModal } from "./DeriveMnemonicAccountModal";
 import { AccountTile } from "../../components/AccountTile/AccountTile";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
 import { getOffboardingRemovalDescription } from "../../utils/accountRemovalDescription";
+import { offboardKeepingSettings } from "../../utils/offboard";
 
 const isImplicitAccount = (account: Account): account is ImplicitAccount =>
   account.type !== "multisig";
@@ -53,13 +54,16 @@ export const AccountGroup = ({
       <ConfirmationModal
         buttonLabel={buttonLabel}
         description={description}
-        onSubmit={() => {
+        onSubmit={async () => {
           if (isMnemonic) {
             removeMnemonic(first.seedFingerPrint);
           } else if (!isMultisig) {
             removeNonMnemonic(first.type);
           }
-          closeModal();
+
+          if (isLastImplicitAccounts) {
+            await offboardKeepingSettings();
+          }
         }}
         title={title}
       />

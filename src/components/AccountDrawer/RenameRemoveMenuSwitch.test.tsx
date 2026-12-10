@@ -14,6 +14,11 @@ import {
 
 import { RenameRemoveMenuSwitch } from "./RenameRemoveMenuSwitch";
 import { act, render, screen, userEvent } from "../../mocks/testUtils";
+import { offboardKeepingSettings } from "../../utils/offboard";
+
+vi.mock("../../utils/offboard", () => ({
+  offboardKeepingSettings: vi.fn(),
+}));
 
 let store: AmamiStore;
 
@@ -114,6 +119,19 @@ describe("<RenameRemoveMenuSwitch />", () => {
     await act(() => user.click(screen.getByTestId("popover-cta")));
 
     expect(screen.queryByText("Hide")).not.toBeInTheDocument();
+  });
+
+  it("cleans up while keeping settings when removing the last account", async () => {
+    const user = userEvent.setup();
+    const secretKey = mockSecretKeyAccount(0);
+    addTestAccount(store, secretKey);
+    render(<RenameRemoveMenuSwitch account={secretKey} />, { store });
+
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+    await act(() => user.click(screen.getByTestId("popover-remove")));
+    await act(() => user.click(screen.getByRole("button", { name: "Remove & Off-board" })));
+
+    expect(offboardKeepingSettings).toHaveBeenCalledTimes(1);
   });
 
   it.each([mockSecretKeyAccount(0), mockLedgerAccount(0)])(

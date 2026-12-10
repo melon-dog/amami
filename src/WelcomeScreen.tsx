@@ -8,6 +8,7 @@ import BatchImage from "./assets/onboarding/batch.png";
 import MultisigImage from "./assets/onboarding/multisig.png";
 import { AppVersion } from "./components/AppVersion";
 import { MakiLogo } from "./components/MakiLogo";
+import { LegacyMigrationError } from "./components/Onboarding/LegacyMigrationError";
 import { useOnboardingModal } from "./components/Onboarding/useOnboardingModal";
 import { Slider } from "./components/Slider";
 import { type Item, SlideItem } from "./components/SliderItem";
@@ -53,7 +54,13 @@ const SliderItems: Item[] = [
   },
 ];
 
-export const WelcomeScreen = () => {
+export const WelcomeScreen = (
+  props: {
+    migrationError?: string;
+    onRetryMigration?: () => void;
+  } = {}
+) => {
+  const { migrationError, onRetryMigration } = props;
   const [showSlider, setShowSlider] = useState(true);
   const { onOpen, modalElement } = useOnboardingModal(() => setShowSlider(true));
   const openModal = () => {
@@ -64,10 +71,14 @@ export const WelcomeScreen = () => {
   return (
     <div
       className="
-        flex items-center justify-center bg-cover p-15 min-block-screen
+        flex flex-col items-center justify-center gap-4 bg-cover p-15
+        min-block-screen
       "
       style={{ backgroundImage: `url(${BackgroundImage})` }}
     >
+      {migrationError && onRetryMigration && (
+        <LegacyMigrationError onRetry={onRetryMigration} />
+      )}
       {showSlider && (
         <div className="
           grid grid-cols-1 overflow-hidden rounded-[30px]

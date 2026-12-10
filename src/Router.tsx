@@ -10,11 +10,12 @@ import { useEffect } from "react";
 import { HashRouter, Navigate, Route, Routes } from "react-router";
 
 import { DataPolling } from "./components/DataPolling/DataPolling";
+import { Loader } from "./components/Loader/Loader";
 import { WindowDragRegion } from "./components/WindowDragRegion";
 import { ObjktLogosProvider } from "./providers/ObjktLogosProvider";
 import { BeaconProvider } from "./utils/beacon/BeaconProvider";
-import { persistor } from "./utils/persistor";
 import { useDeeplinkHandler } from "./utils/useDeeplinkHandler";
+import { useLegacyMigration } from "./utils/useLegacyMigration";
 import { AddressBookView } from "./views/addressBook/AddressBookView";
 import { AppLayout } from "./views/AppLayout";
 import { BatchPage } from "./views/batch/BatchPage";
@@ -79,46 +80,31 @@ const LoggedInContent = () => (
 
 const LoggedOutRouter = () => {
   const resetBeaconConnections = useResetBeaconConnections();
+  const { state: migrationState, retry: retryMigration } = useLegacyMigration();
 
   useEffect(() => {
     WalletClient.destroy().then(resetBeaconConnections).catch(noop);
   }, [resetBeaconConnections]);
 
-  useEffect(() => {
-    if (localStorage.getItem("migration_to_2_3_5_completed")) {
-      return;
-    }
-
-    const getBackupData = async () => {
-      const backupData = await window.electronAPI.getBackupData();
-
-      if (!backupData) {
-        localStorage.setItem("migration_to_2_3_5_completed", "true");
-        return;
-      }
-
-      persistor.pause();
-
-      await persistor.flush();
-      localStorage.clear();
-
-      localStorage.setItem("migration_to_2_3_5_completed", "true");
-      localStorage.setItem("persist:accounts", JSON.stringify(backupData["persist:accounts"]));
-      localStorage.setItem("persist:root", JSON.stringify(backupData["persist:root"]));
-
-      persistor.persist();
-
-      window.location.reload();
-    };
-
-    getBackupData().catch(() => { });
-  }, []);
+  if (migrationState.status === "checking") {
+    return <Loader />;
+  }
 
   return (
     <HashRouter>
       <Routes>
         <Route element={<Navigate to="/welcome" />} path="/*" />
-        <Route element={<WelcomeScreen />} path="/welcome" />
+        <Route
+          element={
+            <WelcomeScreen
+              migrationError={
+                migrationState.status === "error" ? migrationState.message : undefined
+              }
+              onRetryMigration={migrationState.status === "error" ? retryMigration : undefined}
+            />
+          }
+          path="/welcome"
+        />
       </Routes>
     </HashRouter>
   );

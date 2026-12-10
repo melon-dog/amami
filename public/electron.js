@@ -1,5 +1,15 @@
 // Module to control the application lifecycle and the native browser window.
-const { app, BrowserWindow, shell, net, ipcMain, protocol, clipboard, Menu } = require("electron");
+const {
+  app,
+  BrowserWindow,
+  shell,
+  net,
+  ipcMain,
+  protocol,
+  clipboard,
+  Menu,
+  session,
+} = require("electron");
 const path = require("path");
 const url = require("url");
 const process = require("process");
@@ -87,71 +97,220 @@ protocol.registerSchemesAsPrivileged([
 // Configure electron-log
 log.transports.file.resolvePathFn = () => path.join(app.getPath("userData"), "amami-desktop.log");
 
-ipcMain.handle("getBackupData", event => {
-  if (!isTrustedSender(event)) {
-    throw new Error("Untrusted IPC sender");
+const getLocalStoragePath = () => path.join(app.getPath("userData"), "Local Storage");
+const getLevelDbPath = () => path.join(getLocalStoragePath(), "leveldb");
+const getLegacyBackupPath = () => path.join(getLocalStoragePath(), "backup_leveldb.json");
+const getLevelDbBackupPath = () => path.join(getLocalStoragePath(), "leveldb_backup");
+const getLegacyMigrationMarkerPath = () =>
+  path.join(app.getPath("userData"), "legacy-migration.json");
+
+const isObject = value => typeof value === "object" && value !== null && !Array.isArray(value);
+
+const isLegacyPersistValue = value => typeof value === "string" || isObject(value);
+
+const isLegacyBackup = data =>
+  isObject(data) &&
+  isLegacyPersistValue(data["persist:accounts"]) &&
+  isLegacyPersistValue(data["persist:root"]);
+
+const isPreparedLegacyBackup = data =>
+  isObject(data) && isObject(data["persist:accounts"]) && isObject(data["persist:root"]);
+
+const readLegacyMigrationMarker = () => {
+  const markerPath = getLegacyMigrationMarkerPath();
+
+  if (!fs.existsSync(markerPath)) {
+    return;
   }
 
-  const backupPath = path.normalize(
-    path.join(app.getPath("userData"), "Local Storage", "backup_leveldb.json")
-  );
+  try {
+    const marker = JSON.parse(fs.readFileSync(markerPath, "utf-8"));
+
+    return marker && typeof marker.reason === "string" ? marker : undefined;
+  } catch (error) {
+    log.error("Unable to read legacy migration marker. Code:EM10", error);
+    return;
+  }
+};
+
+const writeFileAtomic = (filePath, content) => {
+  const tmpPath = `${filePath}.tmp`;
+
+  fs.writeFileSync(tmpPath, content, "utf-8");
+
+  try {
+    fs.renameSync(tmpPath, filePath);
+  } catch (error) {
+    fs.rmSync(filePath, { force: true });
+    fs.renameSync(tmpPath, filePath);
+  }
+};
+
+const writeLegacyMigrationMarker = reason => {
+  try {
+    writeFileAtomic(
+      getLegacyMigrationMarkerPath(),
+      JSON.stringify({ reason, completedAt: new Date().toISOString() }, null, 2)
+    );
+  } catch (error) {
+    log.error("Unable to write legacy migration marker. Code:EM11", error);
+    throw error;
+  }
+};
+
+const removeLevelDbBackup = () => {
+  try {
+    fs.rmSync(getLevelDbBackupPath(), { recursive: true, force: true });
+  } catch (error) {
+    log.error("Unable to remove the LevelDB backup. Code:EM19", error);
+  }
+};
+
+const removeLegacyArtifacts = () => {
+  const localStoragePath = getLocalStoragePath();
+
+  try {
+    if (fs.existsSync(localStoragePath)) {
+      for (const entry of fs.readdirSync(localStoragePath)) {
+        if (entry.startsWith("backup_leveldb.json")) {
+          fs.rmSync(path.join(localStoragePath, entry), { recursive: true, force: true });
+        }
+      }
+    }
+  } catch (error) {
+    log.error("Unable to remove legacy backup files. Code:EM18", error);
+  }
+
+  removeLevelDbBackup();
+};
+
+const quarantineLegacyBackup = () => {
+  const backupPath = getLegacyBackupPath();
 
   if (!fs.existsSync(backupPath)) {
     return;
   }
 
-  const backupData = JSON.parse(fs.readFileSync(backupPath, "utf-8"));
+  const quarantinePath = `${backupPath}.corrupt-${Date.now()}.json`;
 
-  return backupData;
-});
+  try {
+    fs.renameSync(backupPath, quarantinePath);
+    log.warn("Invalid legacy backup moved to", quarantinePath);
+  } catch (error) {
+    log.error("Unable to quarantine the invalid legacy backup. Code:EM12", error);
+  }
+};
 
-async function createBackupFromPrevDB() {
-  const dbPath = path.normalize(path.join(app.getPath("userData"), "Local Storage", "leveldb"));
-  const backupPath = path.normalize(
-    path.join(app.getPath("userData"), "Local Storage", "backup_leveldb.json")
-  );
-  const dbBackupPath = path.normalize(
-    path.join(app.getPath("userData"), "Local Storage", "leveldb_backup")
-  );
+const readLegacyBackup = () => {
+  try {
+    const data = JSON.parse(fs.readFileSync(getLegacyBackupPath(), "utf-8"));
+
+    if (!isPreparedLegacyBackup(data)) {
+      return { error: "The previous wallet data is incomplete." };
+    }
+
+    return { data };
+  } catch (error) {
+    return { error: error instanceof Error ? error.message : String(error) };
+  }
+};
+
+let legacyBackupStatus = { status: "none" };
+
+const getLegacyBackupStatus = () => {
+  if (readLegacyMigrationMarker()) {
+    return { status: "none" };
+  }
+
+  return legacyBackupStatus;
+};
+
+async function createBackupFromPrevDB({ force = false } = {}) {
+  const marker = readLegacyMigrationMarker();
+
+  if (marker) {
+    if (marker.reason === "offboarded") {
+      removeLegacyArtifacts();
+    } else {
+      removeLevelDbBackup();
+    }
+
+    legacyBackupStatus = { status: "none" };
+    return legacyBackupStatus;
+  }
+
+  const backupPath = getLegacyBackupPath();
+  let hadInvalidBackup = false;
+
+  if (fs.existsSync(backupPath) && !force) {
+    const { data } = readLegacyBackup();
+
+    if (data) {
+      legacyBackupStatus = { status: "ready", data };
+      return legacyBackupStatus;
+    }
+
+    hadInvalidBackup = true;
+    log.warn("Existing legacy backup is invalid. Regenerating. Code:EM13");
+    quarantineLegacyBackup();
+  }
+
+  if (force) {
+    hadInvalidBackup = hadInvalidBackup || fs.existsSync(backupPath);
+    removeLegacyArtifacts();
+  }
+
+  const dbPath = getLevelDbPath();
 
   if (!fs.existsSync(dbPath)) {
     log.error("LevelDB database not found at path. Code:EM01", dbPath);
-    return;
+    legacyBackupStatus = hadInvalidBackup
+      ? { status: "error", message: "The previous wallet data is not available." }
+      : { status: "none" };
+
+    return legacyBackupStatus;
   }
 
-  if (fs.existsSync(backupPath)) {
-    log.info("Backup file already exists. Skipping migration.");
-    return;
-  }
-
-  // Copy the database to not lose original data
-  fs.cpSync(dbPath, dbBackupPath, { recursive: true });
-
-  const db = new Level(dbBackupPath);
-
-  // Retry logic for opening the database
-  const maxRetries = 3;
-  const retryDelay = 1000;
-
-  const tryOpenDb = async retriesLeft => {
-    try {
-      log.info(`Attempting to open DB. Retries left: ${retriesLeft}`);
-      await db.open();
-      log.info("DB opened successfully");
-      return;
-    } catch (error) {
-      if (retriesLeft <= 0) {
-        log.error("Failed to open DB after all retries", error);
-        throw error;
-      }
-
-      log.warn(`Failed to open DB. Retrying in ${retryDelay}ms...`, error);
-      await new Promise(resolve => setTimeout(resolve, retryDelay));
-      return tryOpenDb(retriesLeft - 1);
-    }
-  };
+  const dbBackupPath = getLevelDbBackupPath();
 
   try {
+    removeLevelDbBackup();
+    fs.cpSync(dbPath, dbBackupPath, { recursive: true });
+  } catch (error) {
+    log.error("Error copying the LevelDB database. Code:EM3.", error);
+    legacyBackupStatus = { status: "error", message: "Unable to read the previous wallet data." };
+
+    return legacyBackupStatus;
+  }
+
+  let db;
+  let removeDbBackupAfterClose = false;
+
+  try {
+    db = new Level(dbBackupPath);
+
+    // Retry logic for opening the database
+    const maxRetries = 3;
+    const retryDelay = 1000;
+
+    const tryOpenDb = async retriesLeft => {
+      try {
+        log.info(`Attempting to open DB. Retries left: ${retriesLeft}`);
+        await db.open();
+        log.info("DB opened successfully");
+        return;
+      } catch (error) {
+        if (retriesLeft <= 0) {
+          log.error("Failed to open DB after all retries", error);
+          throw error;
+        }
+
+        log.warn(`Failed to open DB. Retrying in ${retryDelay}ms...`, error);
+        await new Promise(resolve => setTimeout(resolve, retryDelay));
+        return tryOpenDb(retriesLeft - 1);
+      }
+    };
+
     await tryOpenDb(maxRetries);
 
     const storage = {};
@@ -218,7 +377,19 @@ async function createBackupFromPrevDB() {
 
     if (Object.keys(storage).length === 0) {
       log.info("No data found to migrate. Code:EM02");
-      return;
+      removeDbBackupAfterClose = true;
+      legacyBackupStatus = { status: "none" };
+      return legacyBackupStatus;
+    }
+
+    if (!isLegacyBackup(storage)) {
+      log.error("Legacy wallet data is incomplete. Code:EM14", Object.keys(storage));
+      legacyBackupStatus = {
+        status: "error",
+        message: "The previous wallet data is incomplete.",
+      };
+
+      return legacyBackupStatus;
     }
 
     const preparedStorage = {
@@ -226,21 +397,124 @@ async function createBackupFromPrevDB() {
       "persist:root": extractKeys(storage["persist:root"]),
     };
 
-    // Write preparedStorage to JSON file
-    try {
-      fs.writeFileSync(backupPath, JSON.stringify(preparedStorage, null, 2), "utf-8");
-      log.info("Backup successfully created at:", backupPath);
-    } catch (err) {
-      log.error("Error during LevelDB backup creation. Code:EM2.", err);
+    if (!isPreparedLegacyBackup(preparedStorage)) {
+      log.error("Prepared legacy wallet data is invalid. Code:EM15");
+      legacyBackupStatus = {
+        status: "error",
+        message: "The previous wallet data is incomplete.",
+      };
+
+      return legacyBackupStatus;
     }
+
+    writeFileAtomic(backupPath, JSON.stringify(preparedStorage, null, 2));
+    log.info("Backup successfully created at:", backupPath);
+    legacyBackupStatus = { status: "ready", data: preparedStorage };
+
+    return legacyBackupStatus;
   } catch (err) {
     log.error("Error during key migration. Code:EM4.", err);
+    legacyBackupStatus = { status: "error", message: "Unable to read the previous wallet data." };
+
+    return legacyBackupStatus;
   } finally {
-    db.close().catch(err => {
-      log.error("Error closing the database. Code:EM5", err);
-    });
+    if (db) {
+      await db.close().catch(err => {
+        log.error("Error closing the database. Code:EM5", err);
+      });
+    }
+
+    if (removeDbBackupAfterClose) {
+      removeLevelDbBackup();
+    }
   }
 }
+
+ipcMain.handle("getLegacyBackup", event => {
+  if (!isTrustedSender(event)) {
+    throw new Error("Untrusted IPC sender");
+  }
+
+  return getLegacyBackupStatus();
+});
+
+ipcMain.handle("retryLegacyBackup", async event => {
+  if (!isTrustedSender(event)) {
+    throw new Error("Untrusted IPC sender");
+  }
+
+  await createBackupFromPrevDB({ force: true });
+
+  return getLegacyBackupStatus();
+});
+
+ipcMain.handle("completeLegacyMigration", event => {
+  if (!isTrustedSender(event)) {
+    throw new Error("Untrusted IPC sender");
+  }
+
+  const marker = readLegacyMigrationMarker();
+
+  if (marker?.reason === "offboarded") {
+    return;
+  }
+
+  writeLegacyMigrationMarker("migrated");
+  removeLevelDbBackup();
+});
+
+ipcMain.handle("cleanupLegacyWalletData", async event => {
+  if (!isTrustedSender(event)) {
+    throw new Error("Untrusted IPC sender");
+  }
+
+  try {
+    writeLegacyMigrationMarker("offboarded");
+  } catch (error) {
+    log.error("Unable to record the offboarding marker. Code:EM16", error);
+  }
+
+  removeLegacyArtifacts();
+
+  for (const origin of ["file://", "http://localhost:3000"]) {
+    try {
+      await session.defaultSession.clearStorageData({
+        origin,
+        storages: ["localstorage"],
+      });
+    } catch (error) {
+      log.warn("Unable to clear legacy localStorage for", origin, error);
+    }
+  }
+
+  try {
+    await session.defaultSession.clearStorageData({
+      storages: ["indexdb", "cachestorage", "serviceworkers"],
+    });
+  } catch (error) {
+    log.error("Unable to clear non-local storage during offboarding. Code:EM20", error);
+  }
+});
+
+ipcMain.handle("offboardWallet", async event => {
+  if (!isTrustedSender(event)) {
+    throw new Error("Untrusted IPC sender");
+  }
+
+  try {
+    writeLegacyMigrationMarker("offboarded");
+  } catch (error) {
+    log.error("Unable to record the offboarding marker. Code:EM17", error);
+  }
+
+  removeLegacyArtifacts();
+
+  try {
+    await session.defaultSession.clearStorageData();
+  } catch (error) {
+    log.error("Unable to clear storage during offboarding. Code:EM21", error);
+  }
+});
 
 // Create the native browser window.
 function createWindow() {
@@ -480,6 +754,7 @@ function start() {
     try {
       await createBackupFromPrevDB();
     } catch (error) {
+      legacyBackupStatus = { status: "error", message: "Unable to read the previous wallet data." };
       log.error("Error has occured while migrating the app", error);
     }
 

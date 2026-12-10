@@ -14,6 +14,7 @@ import { ConfirmationModal } from "../ConfirmationModal";
 import { RenameRemoveMenu } from "../RenameRemoveMenu";
 import { useToast } from "../../hooks/useToast";
 import { getOffboardingRemovalDescription } from "../../utils/accountRemovalDescription";
+import { offboardKeepingSettings } from "../../utils/offboard";
 
 export const RenameRemoveMenuSwitch = ({
   account,
@@ -22,7 +23,7 @@ export const RenameRemoveMenuSwitch = ({
   account: Account;
   onCloseDrawer?: () => void;
 }) => {
-  const { openWith, close: closeModal } = useDynamicModalActions();
+  const { openWith } = useDynamicModalActions();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const toast = useToast();
@@ -57,9 +58,14 @@ export const RenameRemoveMenuSwitch = ({
           <ConfirmationModal
             buttonLabel={buttonLabel}
             description={description}
-            onSubmit={() => {
+            onSubmit={async () => {
               removeAccount(account);
-              void closeModal();
+
+              if (isLastImplicitAccount) {
+                await offboardKeepingSettings();
+                return;
+              }
+
               void navigate("/");
             }}
             title={title}

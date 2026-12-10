@@ -4,7 +4,7 @@ const { contextBridge, ipcRenderer } = require("electron");
 
 // As an example, here we use the exposeInMainWorld API to expose the browsers
 // and node versions to the main window.
-// They'll be accessible at "window.versions".
+// They'll be accessible at `window.versions`.
 process.once("loaded", () => {
   contextBridge.exposeInMainWorld("versions", process.versions);
 });
@@ -21,5 +21,9 @@ contextBridge.exposeInMainWorld("electronAPI", {
   clipboardWriteText: text => ipcRenderer.send("clipboard-write", text),
   clipboardClear: () => ipcRenderer.send("clipboard-clear"),
 
-  getBackupData: () => ipcRenderer.invoke("getBackupData"),
+  getLegacyBackup: () => ipcRenderer.invoke("getLegacyBackup"),
+  retryLegacyBackup: () => ipcRenderer.invoke("retryLegacyBackup"),
+  completeLegacyMigration: () => ipcRenderer.invoke("completeLegacyMigration"),
+  cleanupLegacyWalletData: () => ipcRenderer.invoke("cleanupLegacyWalletData"),
+  offboardWallet: () => ipcRenderer.invoke("offboardWallet"),
 });

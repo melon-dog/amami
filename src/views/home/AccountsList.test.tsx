@@ -18,6 +18,11 @@ import { formatPkh, mockImplicitAddress } from "@amami/tezos";
 
 import { AccountsList } from "./AccountsList";
 import { act, fireEvent, render, screen, userEvent, waitFor, within } from "../../mocks/testUtils";
+import { offboardKeepingSettings } from "../../utils/offboard";
+
+vi.mock("../../utils/offboard", () => ({
+  offboardKeepingSettings: vi.fn(),
+}));
 
 const MOCK_FINGERPRINT1 = "mockFin1";
 const MOCK_FINGERPRINT2 = "mockFin2";
@@ -116,6 +121,21 @@ describe("<AccountsList />", () => {
         "Your accounts will be removed, but the private keys stay on your Ledger device. " +
         "Your contacts and settings will be kept."
       );
+    });
+
+    it("cleans up while keeping settings when removing the last group", async () => {
+      const user = userEvent.setup();
+      addTestAccount(store, mockMnemonicAccount(0));
+
+      render(<AccountsList />, { store });
+
+      fireEvent.click(screen.getByTestId("popover-cta"));
+      await act(() => user.click(screen.getByTestId("popover-remove")));
+      await act(() =>
+        user.click(screen.getByRole("button", { name: "Remove & Off-board" }))
+      );
+
+      expect(offboardKeepingSettings).toHaveBeenCalledTimes(1);
     });
   });
 

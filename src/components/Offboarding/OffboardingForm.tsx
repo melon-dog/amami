@@ -1,10 +1,10 @@
-import { logout } from "@amami/state";
+import { useAsyncActionHandler } from "@amami/state";
 import { Button, Checkbox, Dialog, Field, Input, Separator } from "@amami/components";
 
 import { FormProvider, useForm } from "react-hook-form";
 
 import { WarningIcon } from "../../assets/icons";
-import { persistor } from "../../utils/persistor";
+import { offboardWallet } from "../../utils/offboard";
 import { FormErrorMessage } from "../FormErrorMessage";
 
 const CONFIRMATION_CODE = "wasabi";
@@ -19,12 +19,13 @@ export const OffboardingForm = () => {
     formState: { isValid, errors },
     getValues,
   } = form;
+  const { isLoading, handleAsyncAction } = useAsyncActionHandler();
 
   const onSubmit = () => {
     if (!getValues("check") || getValues("confirmationCode") !== CONFIRMATION_CODE) {
       return;
     }
-    return logout(persistor);
+    return handleAsyncAction(() => offboardWallet());
   };
 
   return (
@@ -84,7 +85,8 @@ export const OffboardingForm = () => {
         <Dialog.Footer className="p-0">
           <Button
             className="mbe-2 inline-full"
-            disabled={!isValid}
+            disabled={!isValid || isLoading}
+            loading={isLoading}
             size="lg"
             type="submit"
             variant="warning"

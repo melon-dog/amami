@@ -13,6 +13,7 @@ import { PersistGate } from "redux-persist/integration/react";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ErrorPage } from "./components/ErrorPage";
 import { Loader } from "./components/Loader/Loader";
+import { IS_DEV } from "./env";
 import { AppPreferences } from "./providers/AppPreferences";
 import { ReactQueryProvider } from "./providers/ReactQueryProvider";
 import { AmamiTheme } from "./providers/AmamiTheme";
@@ -29,8 +30,10 @@ const logError = (error: unknown, info: { componentStack?: string | null }) => {
   store.dispatch(errorsActions.add(errorContext));
 };
 
-// is used in e2e tests to simplify state reading
-Object.defineProperty(window, "reduxStore", { value: store });
+// is used in e2e tests and local debugging to simplify state reading
+if (IS_DEV) {
+  Object.defineProperty(window, "reduxStore", { value: store });
+}
 
 const root = createRoot(document.getElementById("root") as HTMLElement);
 root.render(

@@ -1,3 +1,5 @@
+import { type LegacyBackupStatus } from "./utils/legacy-migration";
+
 export { };
 
 declare global {
@@ -8,7 +10,11 @@ declare global {
       onDeeplink: (callback: (url: string) => void) => void;
       onAppUpdateDownloaded: (callback: () => void) => void;
       installAppUpdateAndQuit: () => void;
-      getBackupData: () => Promise<Record<string, string> | undefined>;
+      getLegacyBackup: () => Promise<LegacyBackupStatus>;
+      retryLegacyBackup: () => Promise<LegacyBackupStatus>;
+      completeLegacyMigration: () => Promise<void>;
+      cleanupLegacyWalletData: () => Promise<void>;
+      offboardWallet: () => Promise<void>;
     };
   }
 }
