@@ -1,5 +1,103 @@
 # Changelog
 
+## [0.6.0](https://github.com/melon-dog/amami/compare/v0.5.0...v0.6.0) (2026-12-10)
+
+
+### ⚠ BREAKING CHANGES
+
+* **social:** remove the social login feature
+* **social:** remove legacy Torus signing and restore paths
+
+### Features
+
+* **accounts:** include the social provider in seed group labels ([f13686a](https://github.com/melon-dog/amami/commit/f13686a4ed05b3838ba2ac464cd4666d3a1441b2ef67f449fa2a67fc91a6d12e))
+* **accounts:** order social, normal, ledger and multisig groups ([2495b38](https://github.com/melon-dog/amami/commit/2495b3858040e1865a9b1694b7b003556f34b9eab8c6e0507d759a81ad1d4c57))
+* **accounts:** show provider logos and order ledger groups ([00a57eb](https://github.com/melon-dog/amami/commit/00a57eb741ac79a9c65d12f918a2e5d5268b1c94eed02ab9cfb52f9222d42199))
+* **amounts:** trim trailing zeros from formatted values ([4f437b4](https://github.com/melon-dog/amami/commit/4f437b4161c2cdeedee96cd08b79db1374c998c7ab7170069485901a3cd67237))
+* **amounts:** trim trailing zeros from formatted values ([3535971](https://github.com/melon-dog/amami/commit/35359718a15f1f173c9b2fd0126836fc6d0965937796a0395345702f8ee87cb2))
+* **electron:** add Google OAuth loopback sign-in ([9df3d0a](https://github.com/melon-dog/amami/commit/9df3d0a58dd312a6d26729ad4ea3042e29db7630cd50868c63cf983d838fc98a))
+* **nfts:** show thumbnail while large media loads ([b487fa7](https://github.com/melon-dog/amami/commit/b487fa7f68f9d8f6a8bd6b4da6f3587b488411f71b3b00a5cee79cbfcd0540c4))
+* **onboarding:** add header to connect or create step ([4f6f59a](https://github.com/melon-dog/amami/commit/4f6f59a55ed0d5d6a25342c9bebb4a5f327abdc98a47064277cc9fd0d705d3d5))
+* **onboarding:** create social wallets with passphrase verification ([b690934](https://github.com/melon-dog/amami/commit/b6909344cfc0145c3caf46c82b6ca5dc901a5a3ff4fd9fcec7a5cb61f09a2062))
+* **onboarding:** link derivation path help to a landing guide ([6c24a05](https://github.com/melon-dog/amami/commit/6c24a059fa98b6df0641d7da60b0b02a98a296f9510de7e890024e6bbea42308))
+* **onboarding:** style the create and import account options ([fdb0908](https://github.com/melon-dog/amami/commit/fdb090864d20d26f384be98b02c3b0ac6d4f2d766a836a9c4abf05aa5bb0ae87))
+* **onboarding:** support special recovery phrases ([07f9415](https://github.com/melon-dog/amami/commit/07f9415a86374a3264216a3ff691b8e679d79840a49c2224e5d6b76db84fdb8f))
+* **onboarding:** verify the social passphrase instead of the social seed ([d900555](https://github.com/melon-dog/amami/commit/d900555a8238a5d505362c40fd3711e9257f130bfff2f12ac7b9d1dfd10d90d6))
+* **settings:** move social passphrase actions into a drawer ([1c2ade4](https://github.com/melon-dog/amami/commit/1c2ade40c4bb7905546e303f34cca405d64851f2800d52e5a3f0ed7e0693fbbb))
+* **settings:** reveal and change the social passphrase ([b7ef76a](https://github.com/melon-dog/amami/commit/b7ef76a420b8d121e6f4e95e2b574d3b91646d82bedeaa65b1a207382d477329))
+* **social-auth:** replace Torus login with deterministic social KDF ([800eafc](https://github.com/melon-dog/amami/commit/800eafc71febd44584abdd0f3489312b832ec3323bbcaaf0929af7943813c837))
+* **social:** allow recovering accounts with an existing passphrase ([61f2bbf](https://github.com/melon-dog/amami/commit/61f2bbf64efcb0bc34265a615a0009a713211e1c11ba6528f9de40b0eee1cddc))
+* **social:** block provider login when already linked ([155a744](https://github.com/melon-dog/amami/commit/155a7441646fc4bbc580d6e49297d697072647d3511ce0bc8fb79049316d41a2))
+* **social:** enable X as the twitter provider ([718193e](https://github.com/melon-dog/amami/commit/718193e1a4b9481930e765cc49f7d4c3a84246fea57c1f7d75b6ff8c045d09c3))
+* **social:** generate the social passphrase and remove re-entry ([595871d](https://github.com/melon-dog/amami/commit/595871dc44f1a73445a1702fd319634092d5e6a0d8378e9527f4a6400e5e2abd))
+* **social:** hide social login when providers are unavailable ([64c277d](https://github.com/melon-dog/amami/commit/64c277d847dd39c2621f99ebe4ca63c81ba6096a0577944d3d099ba42fc90ada))
+* **social:** label Google accounts with their email ([bb2e7d9](https://github.com/melon-dog/amami/commit/bb2e7d90c17445ac6323f19227faf7cdf13abc2985219504d98f59689a30b045))
+* **social:** reuse the mnemonic word grid for passphrase recovery ([65236e4](https://github.com/melon-dog/amami/commit/65236e4a781292b2a5d4b856dbe7086a6bbf8d4b96379b572b29c89be82f6a24))
+* **social:** show a strength meter for social passphrases ([a7f5433](https://github.com/melon-dog/amami/commit/a7f54330015755d7e62d6114caf2322e23fab3c452b23d00e537f4e48b097fdd))
+* **social:** use ten-word generated passphrases ([c8611a4](https://github.com/melon-dog/amami/commit/c8611a46d462b8dd0727d8dbaf41c25c7d2c4cc8cf987c4d0f62eeaa71974f80))
+* **state:** store encrypted social passphrase and restore social accounts ([2231d84](https://github.com/melon-dog/amami/commit/2231d846e77a736f0d2eb59215ba30b37ed0737140b9fdd7dc74861718647537))
+
+
+### Bug Fixes
+
+* **accounts:** store full seed fingerprints and shorten them in the UI ([7ce70d5](https://github.com/melon-dog/amami/commit/7ce70d52cb51e961700778f5573678aef14e1567d268f2d20cedfe24449e36a9))
+* **assets:** align pending tab status dot ([6a79d00](https://github.com/melon-dog/amami/commit/6a79d00b6f3f7cce216f15fe55d40c45eded40aacf9484fbb26b229fd3be0431))
+* **backup:** accept backups without default account ([735529a](https://github.com/melon-dog/amami/commit/735529a3b6e23887d8039aebcffd06719e8ad521da554bf67c32ed0db5233865))
+* **backup:** apply restored backups and reload the app ([1a43ed9](https://github.com/melon-dog/amami/commit/1a43ed99c12ee4b356345d8db8efd6c73f37fed2eda15539a8d9a6046cc162be))
+* **backup:** flush persistence before downloading the backup file ([2765001](https://github.com/melon-dog/amami/commit/2765001a5a035805c410c17255839c416ddd9e209a0112a297af8824fa645f7c))
+* **batch:** prevent stale estimation and show batch details ([bcebaa5](https://github.com/melon-dog/amami/commit/bcebaa5d6434ef5cc4a7a5a2d4768828580445952de1e8cec3d9eff2faa2c229))
+* **beacon:** enforce permissions per account, network and scope ([ac4e4e1](https://github.com/melon-dog/amami/commit/ac4e4e14db9a785bb17772202e8ed5b501b58c461e0900d668f495a720d8766e))
+* **beacon:** prevent duplicate sends after dApp notification failure ([319661b](https://github.com/melon-dog/amami/commit/319661be653dd0badfbe81bd46f2e5714ee99bbd941286f89496385ac1e5b528))
+* **csv:** reject token rows without a contract ([46cc68d](https://github.com/melon-dog/amami/commit/46cc68d358db6a46160e86a5742d1f0cad335fcc7f1c0edfcbd281886c019ee6))
+* **deps:** update electron to 45.6.2 and vite-plugin-minify to 4.0.0 ([d1d7f57](https://github.com/melon-dog/amami/commit/d1d7f57948e9867190b29ab2f3a60bc4a4fbd3b4ad3f6cea83b54e37a8501758))
+* **deps:** update react-router to version 8.5.4 ([c0438db](https://github.com/melon-dog/amami/commit/c0438dbb8b42e85c7000a3fa8160f885a8d489090ba2d6e12ef17af9d1e079fa))
+* **electron:** harden the social OAuth loopback flow ([0d2a4c7](https://github.com/melon-dog/amami/commit/0d2a4c778d4aa9cfe1b74506e9fa4934e9b9aa5c2e705b967a844ec541da67bb))
+* harden signing and prevent empty TzKT filters ([11b222b](https://github.com/melon-dog/amami/commit/11b222bbea1bd9a0275171352ec528caaff7efaf68d5e9cdfac6e2f62a65d05f))
+* **icons:** adjust stroke width and update BakerIcon paths ([35ded6a](https://github.com/melon-dog/amami/commit/35ded6a5d00997ac3dc5de503c107cab118aca0d2659dee6f5ab15c8ce90d1a0))
+* **multisig:** align reveal estimation with propose batch ([4657acc](https://github.com/melon-dog/amami/commit/4657accdafd35413600b175e7411aa787bcda22cc5f82ea38e8df474337cccb8))
+* **multisig:** encode empty big maps in origination storage ([83bc733](https://github.com/melon-dog/amami/commit/83bc733c03d937c0b78dd011cc092d4ba564f7733729dbeab04d802abc1aaa36))
+* **multisig:** improve approver selection and account suggestions ([f4f91b6](https://github.com/melon-dog/amami/commit/f4f91b61fd34d141419334e132e76663e428c6a96dbd44851b7b0071630364f2))
+* **multisig:** keep sign button visible with advanced settings ([a16ca38](https://github.com/melon-dog/amami/commit/a16ca382dc477ba764fe508045dea307dfde692a0ee6f7cc1d11b13a36bb4662))
+* **multisig:** show contract and operations in confirmations ([a9901d9](https://github.com/melon-dog/amami/commit/a9901d95f472f818d65d2e51057352e550bdad8c12f8c7e1d8fa98c444e4639c))
+* **multisig:** show received approvals in pending operations ([52ab5d8](https://github.com/melon-dog/amami/commit/52ab5d882ee4b6d7fec3f12d7a6242cda87df4a5ef4a685f7b090af2aea2aa54))
+* **multisig:** show unknown token details in pending operations ([06d3b9b](https://github.com/melon-dog/amami/commit/06d3b9bbbf3e512f40a9d2586075dbe0781b8ba531853de4d282f3ba83612b21))
+* **nfts:** anchor owned count badge to the NFT image ([13ee149](https://github.com/melon-dog/amami/commit/13ee149959c29418ae2de37fb780da1d53940cd4f5c1e9964c1230d8e1241e27))
+* **onboarding:** clarify special phrase provenance warning ([dcb6d2a](https://github.com/melon-dog/amami/commit/dcb6d2a46d11ae102e54a2a27039f9a737f7f1cb746be49b9352f23d1d09e302))
+* **onboarding:** ignore stale step changes after closing the modal ([d995382](https://github.com/melon-dog/amami/commit/d995382448ac6387b571710f1932c4ca2f38d4a19da9a33c161475b5d1dddb3d))
+* **onboarding:** lock the master password while the social request is pending ([827c9a4](https://github.com/melon-dog/amami/commit/827c9a484e10e3dd34c89d3bf2b1e37931362a7104c1b1335b110a5afd368aa3))
+* **onboarding:** normalize custom derivation path before deriving ([b2fd4c9](https://github.com/melon-dog/amami/commit/b2fd4c9dc6ae786cf6c7d485e76f3ae94a79a54a4740ea9243a13ce6ff357e57))
+* **onboarding:** require address verification for special phrases ([e293aa8](https://github.com/melon-dog/amami/commit/e293aa8265cd6e9430ff188d74ecd5a2d7f22e643e183d4072d3709255ddbf64))
+* **onboarding:** reuse the validated master password for social accounts ([6cf8e10](https://github.com/melon-dog/amami/commit/6cf8e10a7cae44fa2129de3f7abbbcea3ea8764ce8db1786c8f1428b75054996))
+* **onboarding:** unify mnemonic index style across seed grids ([e07fda1](https://github.com/melon-dog/amami/commit/e07fda14b9b4c62817294184910d035a6af6069bd540fa222ddd1b61b4dafc39))
+* **password:** support secret-key-only wallets and flush changes ([7ee4cd4](https://github.com/melon-dog/amami/commit/7ee4cd4b23088c54d847d4a3f129f98f0b126f32b8673f9945ff55351ade1d0f))
+* **restoreMnemonic:** update font style for mnemonic index display ([6da9997](https://github.com/melon-dog/amami/commit/6da9997491e2f11b0e0709da6b8c019ba1d856b1eed89b9b8159c5781a44245c))
+* **security:** harden legacy migration and offboarding ([79e60fa](https://github.com/melon-dog/amami/commit/79e60fa1f15d9d9ff476ee2103983be3000df172178554bb77d84b66631eab5a))
+* **security:** keep privileged APIs on the wallet origin ([ed613cb](https://github.com/melon-dog/amami/commit/ed613cb135059706fb54efa9afdbab29d2bd820bae170e8441e2e923bce77b07))
+* **settings:** clarify the social passphrase backup warning ([4e77843](https://github.com/melon-dog/amami/commit/4e7784344a69f6158073919d6d566f6d8b3e37720ebffcf6df57559c24fff731))
+* **settings:** verify the master password before revealing the social passphrase ([75ec922](https://github.com/melon-dog/amami/commit/75ec9226ca1fb20276e95919fd5852fdb1e23a404443ef4a0dff5868cb6d6e99))
+* **signing:** verify signer matches the selected account ([1323ffd](https://github.com/melon-dog/amami/commit/1323ffdc334ce160ecefcc0efa4b7be9c9695dc7a135d5e4a748baa237061bd2))
+* **social:** align the passphrase word grid with the seed input ([c4f1654](https://github.com/melon-dog/amami/commit/c4f1654363d48ab2dd2a41416090e5476f4fbb78f64dbb873b595e1b0a3e168f))
+* **social:** make social passphrase changes atomic ([9f6f014](https://github.com/melon-dog/amami/commit/9f6f014f73bdd4a0fd5616ae4e2a6804d8facee50e0187f2c53c27cfd3c80cb0))
+* **state:** backfill social metadata for derived accounts ([9a90ab5](https://github.com/melon-dog/amami/commit/9a90ab5569a098226312ea6f3b144a6b04dfd24186274c7e2868413de0fc9333))
+* **state:** clean obsolete multisigs and dependencies on social passphrase change ([f675da6](https://github.com/melon-dog/amami/commit/f675da625b6235488a64aa4607b8bfb0d40633eac266c0f02c9d871a60fef47a))
+* **state:** preserve social metadata when deriving accounts ([0453164](https://github.com/melon-dog/amami/commit/04531643f92a241bc716582d1ecd24f3593387c10f6e5fbcbf86ab8c13643d96))
+* **state:** re-encrypt secret keys when changing the master password ([17fb54d](https://github.com/melon-dog/amami/commit/17fb54d2fdea9cd0eb42e34579f2a5527e9f13144314cd907b9f350116b74f1c))
+* **state:** remove batches when their signer is deleted ([407569e](https://github.com/melon-dog/amami/commit/407569eb3d2ff4a3bdc350818363c4c0e4cf6425e36030c78f09b9329eceb0f3))
+* **ui:** clarify account removal off-boarding warnings ([57d4cf8](https://github.com/melon-dog/amami/commit/57d4cf81ce07a125e449dfced5ce7f1e3a6941f67904446cd20dc1289258f4a3))
+
+
+### Refactors
+
+* **onboarding:** remove derivation path link tooltip ([4c5bd0d](https://github.com/melon-dog/amami/commit/4c5bd0d73fff1e88ffd8a81b1cbf7c82093a4b41f1e60082c1ffb26a1aee6bfb))
+* **onboarding:** shorten social passphrase verification copy ([272d640](https://github.com/melon-dog/amami/commit/272d6404b11fa40743012461b9735761a2fd3f16d5f3136d4ed06bf757460765))
+* **onboarding:** simplify social passphrase and seed copy ([2c2f18d](https://github.com/melon-dog/amami/commit/2c2f18de154d5095a3b1356111f55c17e83d26651d1de93d23e53bcad1cd7512))
+* **settings:** clarify social passphrase change warning ([0cf7aa5](https://github.com/melon-dog/amami/commit/0cf7aa5b870e4fc0af3da142b4e88b7bb61f4b91ead7c6c8313bcee16875896f))
+* **settings:** split the social passphrase warning into paragraphs ([7d21eb4](https://github.com/melon-dog/amami/commit/7d21eb47f2a22378d2688fdb6b11ea24d96a4059a7dcc39cfc22113b8485b162))
+* **social:** remove legacy Torus signing and restore paths ([b0d590b](https://github.com/melon-dog/amami/commit/b0d590b0a74bdda5cdd2be485146e12ffd863edeaca4e07ad5c84825a8b71dd4))
+* **social:** remove the social login feature ([a867d3a](https://github.com/melon-dog/amami/commit/a867d3ad4ffbd1298eb2e915dee95904771c530f4ab27f85e93c4bba8b51dd27))
+* **ui:** rename Master Password to Password ([3a01935](https://github.com/melon-dog/amami/commit/3a0193546fe0723e146bcc00e256a216724b42df81aef12ce3591924c585e24b))
+* **ui:** use Master Password consistently ([9bb0b56](https://github.com/melon-dog/amami/commit/9bb0b56dd233b866239606a76ee8ab8f15ddba97693ac59d1b8b2d450a6de5ab))
+
 ## [0.5.0](https://github.com/melon-dog/amami/compare/v0.4.0...v0.5.0) (2026-12-09)
 
 
