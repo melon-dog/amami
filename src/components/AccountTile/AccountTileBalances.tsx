@@ -20,7 +20,7 @@ export const AccountTileBalances = memo(function AccountTileBalances({ pkh }: { 
   return (
     <div className="flex flex-col">
       {balance && (
-        <h2 className="self-end text-base font-semibold" data-testid="balance">
+        <h2 className="self-end font-mono text-base font-semibold" data-testid="balance">
           {prettyTezAmount(balance)}
         </h2>
       )}
@@ -29,7 +29,12 @@ export const AccountTileBalances = memo(function AccountTileBalances({ pkh }: { 
         data-testid={stakedTez ? "staked-balance" : "is-delegated"}
       >
         {stakedTez
-          ? `Staked: ${stakedTez}`
+          ? (
+            <>
+              <span className="font-sans">Staked: </span>
+              <span className="font-mono">{stakedTez}</span>
+            </>
+          )
           : currentDelegate
             ? "Delegated"
             : <>&nbsp;</>}

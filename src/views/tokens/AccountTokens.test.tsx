@@ -20,6 +20,9 @@ describe("<AccountTokens />", () => {
 
     expect(screen.getAllByTestId("token-tile")[0]).toHaveTextContent("Klondike2");
     expect(screen.getAllByTestId("token-tile")[0]).toHaveTextContent("1.23456");
+    expect(screen.getAllByTestId("token-tile")[0].querySelector(".font-mono")).toHaveTextContent(
+      "1.23456"
+    );
 
     expect(screen.getAllByTestId("token-tile")[1]).toHaveTextContent("FA1.2");
     expect(screen.getAllByTestId("token-tile")[1]).toHaveTextContent("123,456");

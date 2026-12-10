@@ -62,6 +62,7 @@ describe("<TokenList />", () => {
 
       expect(tokenTiles[0]).toHaveTextContent("Token 1");
       expect(tokenTiles[0]).toHaveTextContent("1.23456");
+      expect(tokenTiles[0].querySelector(".font-mono")).toHaveTextContent("1.23456");
 
       expect(tokenTiles[1]).toHaveTextContent("FA1.2");
       expect(tokenTiles[1]).toHaveTextContent("123,456");

@@ -61,7 +61,7 @@ const TokenTile = ({ token }: { token: FA12TokenBalance | FA2TokenBalance }) => 
           <TokenNameWithIcon className="font-semibold" data-testid="token-name" token={token} />
         </div>
       </div>
-      <h2 className="text-lg font-semibold" data-testid="token-balance">
+      <h2 className="font-mono text-lg font-semibold" data-testid="token-balance">
         {prettyAmount}
       </h2>
     </div>

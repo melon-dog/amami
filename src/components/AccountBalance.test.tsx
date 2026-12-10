@@ -21,6 +21,7 @@ describe("<AccountBalance />", () => {
     );
     render(<AccountBalance address={mockImplicitAddress(0).pkh} />, { store });
     expect(screen.getByTestId("account-balance")).toHaveTextContent("1.234567");
+    expect(screen.getByTestId("pretty-number")).toHaveClass("font-mono");
   });
 
   it("keeps the provided className", () => {

@@ -56,7 +56,7 @@ export const EarnTab = ({ account }: { account: Account }) => {
         "
         data-testid="staked-balance"
         label="Staked:"
-        value={prettyTezAmount(stakedBalance)}
+        value={<span className="font-mono">{prettyTezAmount(stakedBalance)}</span>}
       />
       <Row
         className="

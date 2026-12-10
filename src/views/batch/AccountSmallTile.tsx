@@ -32,7 +32,7 @@ export const AccountSmallTile = ({
           {formatPkh(account.address.pkh)}
         </p>
         {balance && (
-          <h2 className="text-sm font-semibold" data-testid="account-small-tile-balance">
+          <h2 className="font-mono text-sm font-semibold" data-testid="account-small-tile-balance">
             {prettyTezAmount(balance)}
           </h2>
         )}

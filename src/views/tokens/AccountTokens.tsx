@@ -98,7 +98,7 @@ export const AccountTokens = ({
                     className="px-0 inline-[15%] min-inline-40"
                     style={{ borderColor: rowBorderColor }}
                   >
-                    <h2 className="text-sm font-semibold">
+                    <h2 className="font-mono text-sm font-semibold">
                       {tokenPrettyAmount(token.balance, token, {
                         showSymbol: false,
                       })}

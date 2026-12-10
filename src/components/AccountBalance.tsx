@@ -1,6 +1,7 @@
 import { type ComponentProps } from "react";
 import { useAccountBalance } from "@amami/state";
 import { type RawPkh, prettyTezAmount, prettyTezAmountTruncated } from "@amami/tezos";
+import { cn } from "@amami/components";
 
 import { PrettyNumber } from "./PrettyNumber";
 
@@ -37,7 +38,12 @@ export const AccountBalance = ({
         ${className ?? ""}
       `}
     >
-      <PrettyNumber number={balanceInTez} size={size} {...numberProps} />
+      <PrettyNumber
+        number={balanceInTez}
+        size={size}
+        {...numberProps}
+        className={cn("font-mono", numberProps?.className)}
+      />
     </div>
   );
 };
