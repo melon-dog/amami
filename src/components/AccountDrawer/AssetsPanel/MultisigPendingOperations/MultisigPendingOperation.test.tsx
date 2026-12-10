@@ -105,6 +105,8 @@ describe("<MultisigPendingOperation />", () => {
     vi.mocked(estimate).mockResolvedValueOnce({
       ...operation,
       estimates: [executeParams()],
+      network: MAINNET,
+      chainId: "NetX",
     });
 
     vi.mocked(executeOperations).mockResolvedValue({
@@ -145,6 +147,8 @@ describe("<MultisigPendingOperation />", () => {
       {
         ...operation,
         estimates: [executeParams()],
+        network: MAINNET,
+        chainId: "NetX",
       },
       MOCK_TEZOS_TOOLKIT
     );
@@ -169,6 +173,8 @@ describe("<MultisigPendingOperation />", () => {
     vi.mocked(estimate).mockResolvedValueOnce({
       ...operations,
       estimates: [executeParams()],
+      network: MAINNET,
+      chainId: "NetX",
     });
 
     vi.mocked(executeOperations).mockResolvedValue({
@@ -209,6 +215,8 @@ describe("<MultisigPendingOperation />", () => {
       {
         ...operations,
         estimates: [executeParams()],
+        network: MAINNET,
+        chainId: "NetX",
       },
       MOCK_TEZOS_TOOLKIT
     );
