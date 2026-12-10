@@ -5,12 +5,16 @@ import {
 } from "@tezos-x/octez.connect-wallet";
 import { useDynamicModalActions } from "@amami/components";
 import { type EstimatedAccountOperations, executeOperations, totalFee } from "@amami/core";
-import { WalletClient, useAsyncActionHandler, useFindNetwork } from "@amami/state";
+import {
+  useAsyncActionHandler,
+  useFindNetwork,
+  useSelectedNetwork,
+} from "@amami/state";
 import { type TezosToolkit } from "@taquito/taquito";
 import { useForm, useWatch } from "react-hook-form";
 
 import { beaconNetworkName } from "../../../utils/beacon/beacon-network";
-import { SuccessStep } from "../SuccessStep";
+import { BeaconResultStep } from "./BeaconResultStep";
 
 export const useSignWithBeacon = (
   operation: EstimatedAccountOperations,
@@ -19,6 +23,8 @@ export const useSignWithBeacon = (
   const { isLoading: isSigning, handleAsyncAction } = useAsyncActionHandler();
   const { openWith } = useDynamicModalActions();
   const findNetwork = useFindNetwork();
+  const selectedNetwork = useSelectedNetwork();
+  const network = findNetwork(beaconNetworkName(message.network)) ?? selectedNetwork;
 
   const form = useForm({ defaultValues: { executeParams: operation.estimates } });
   const executeParams = useWatch({ control: form.control, name: "executeParams" });
@@ -36,12 +42,18 @@ export const useSignWithBeacon = (
           id: message.id,
           transactionHash: opHash,
         };
-        await WalletClient.respond(response);
 
-        return openWith(<SuccessStep hash={opHash} />);
+        return openWith(
+          <BeaconResultStep
+            appName={message.appMetadata.name || "the dApp"}
+            hash={opHash}
+            network={network}
+            response={response}
+          />
+        );
       },
       (error: { message: any }) => ({
-        description: `Failed to confirm Beacon operation: ${error.message}`,
+        description: `Failed to submit Beacon operation: ${error.message}`,
       })
     );
 
@@ -49,7 +61,7 @@ export const useSignWithBeacon = (
     fee: totalFee(executeParams),
     isSigning,
     onSign,
-    network: findNetwork(beaconNetworkName(message.network)),
+    network,
     form,
   };
 };

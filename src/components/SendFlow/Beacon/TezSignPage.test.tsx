@@ -19,7 +19,7 @@ import {
   userEvent,
   waitFor,
 } from "../../../mocks/testUtils";
-import { SuccessStep } from "../SuccessStep";
+import { BeaconResultStep } from "./BeaconResultStep";
 
 vi.mock("@amami/core", async () => ({
   ...(await vi.importActual("@amami/core")),
@@ -90,6 +90,20 @@ describe("<TezSignPage />", () => {
         transactionHash: "ophash",
       })
     );
-    expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(<SuccessStep hash="ophash" />);
+    expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
+      <BeaconResultStep
+        appName="the dApp"
+        hash="ophash"
+        network={SHADOWNET}
+        response={{
+          type: BeaconMessageType.OperationResponse,
+          id: message.id,
+          transactionHash: "ophash",
+        }}
+      />
+    );
+    await waitFor(() =>
+      expect(screen.getByText("The dApp has been notified.")).toBeInTheDocument()
+    );
   });
 });

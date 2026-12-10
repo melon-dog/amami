@@ -1,15 +1,10 @@
-import { Button, Dialog, useDynamicModalContext } from "@amami/components";
+import { Dialog } from "@amami/components";
 import { useSelectedNetwork } from "@amami/state";
 
-import { Link, useNavigate } from "react-router";
-
-import { WindowLinkIcon } from "../../assets/icons/WindowLink";
+import { OperationResultActions } from "./OperationResultActions";
 
 export const SuccessStep = ({ hash }: { hash: string }) => {
   const network = useSelectedNetwork();
-  const tzktUrl = `${network.tzktExplorerUrl}/${hash}`;
-  const { onClose } = useDynamicModalContext();
-  const navigate = useNavigate();
 
   return (
     <Dialog.Positioner>
@@ -26,26 +21,7 @@ export const SuccessStep = ({ hash }: { hash: string }) => {
             </p>
           </div>
         </Dialog.Body>
-        <Dialog.Footer className="flex-col justify-center inline-full">
-          <Button
-            className="inline-full"
-            onClick={() => {
-              void onClose();
-              void navigate("/operations");
-            }}
-            size="lg"
-          >
-            See all Operations
-          </Button>
-          <Link rel="noopener noreferrer" target="_blank" to={tzktUrl}>
-            <div className="mbs-6 flex items-center">
-              <Button variant="CTAWithIcon">
-                <p className="me-1">View in TzKT</p>
-                <WindowLinkIcon stroke="currentcolor" />
-              </Button>
-            </div>
-          </Link>
-        </Dialog.Footer>
+        <OperationResultActions hash={hash} network={network} />
       </Dialog.Content>
     </Dialog.Positioner>
   );
