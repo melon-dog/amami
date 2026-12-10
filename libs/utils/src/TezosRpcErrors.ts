@@ -427,8 +427,7 @@ export const TezosRpcErrors = {
     category: "temporary",
   },
   "implicit.empty_implicit_contract": {
-    description:
-      "Empty implicit contract. No manager operations are allowed on an empty implicit contract. This account has zero balance. Fund it before using. ",
+    description: "The selected account has no balance. Fund it before using it to pay fees.",
     category: "temporary",
   },
   "implicit.empty_implicit_delegated_contract": {

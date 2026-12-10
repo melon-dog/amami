@@ -103,6 +103,28 @@ describe("getErrorContext", () => {
     expect(context.timestamp).toBeDefined();
   });
 
+  it("should use the Tezos error message for known RPC errors in HTTP responses", () => {
+    const error = {
+      status: 500,
+      message:
+        'Http error response: (500) [{"kind":"branch","id":"proto.026-PtUSHuai.implicit.empty_implicit_contract","implicit":"tz1hhDtJt5yWto9pggyUU2mZ3Drrm3Ckwif2"}]',
+      url: "https://rpc.shadownet.teztnets.com/chains/main/blocks/head/helpers/scripts/simulate_operation",
+    };
+
+    const context = getErrorContext(error);
+
+    expect(context.description).toBe(
+      "The selected account has no balance. Fund it before using it to pay fees."
+    );
+    expect(context.code).toBe(500);
+    expect(context.technicalDetails).toEqual([
+      500,
+      "Internal Server Error - An unexpected error occurred on the server. Please try again later or contact support.",
+      "https://rpc.shadownet.teztnets.com/chains/main/blocks/head/helpers/scripts/simulate_operation",
+      'Http error response: (500) [{"kind":"branch","id":"proto.026-PtUSHuai.implicit.empty_implicit_contract","implicit":"tz1hhDtJt5yWto9pggyUU2mZ3Drrm3Ckwif2"}]',
+    ]);
+  });
+
   it("should recognize well known http error codes", () => {
     expect(getHttpErrorMessage(123)).toEqual(
       "Unknown Error - Status code: 123. Please try again later or contact support."
@@ -130,6 +152,11 @@ describe("getTezErrorMessage", () => {
   it("catches staking_to_delegate_that_refuses_external_staking", () => {
     const res = getTezErrorMessage("staking_to_delegate_that_refuses_external_staking");
     expect(res).toBe("The baker you are trying to stake to does not accept external staking.");
+  });
+
+  it("catches implicit.empty_implicit_contract", () => {
+    const res = getTezErrorMessage("implicit.empty_implicit_contract");
+    expect(res).toBe("The selected account has no balance. Fund it before using it to pay fees.");
   });
 
   it("catches empty_implicit_delegated_contract", () => {

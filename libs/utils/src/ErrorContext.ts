@@ -188,9 +188,11 @@ export const getErrorContext = (error: any, silent: boolean = false): ErrorConte
     // HttpErrorResponse exception has these fields. Since we need the fields only, we can use them directly.
     const httpError = getHttpErrorMessage(error.status);
     const plainMessage = stripHtmlTags(error.message);
-    description = `HTTP request failed for ${error.url} (${error.status}) ${httpError}`;
+    const tezErrorMessage = getTezErrorMessage(plainMessage);
+    description =
+      tezErrorMessage ?? `HTTP request failed for ${error.url} (${error.status}) ${httpError}`;
     code = error.status;
-    if (code === 500) {
+    if (code === 500 && !tezErrorMessage) {
       description = `${description}\nDetails: ${plainMessage}`;
     }
     technicalDetails = [error.status, httpError, error.url, plainMessage];

@@ -181,6 +181,29 @@ describe("SelectApproversFormPage", () => {
       );
     });
 
+    it("clears the duplicate error and enables review when the duplicate is removed", async () => {
+      const user = userEvent.setup();
+      render(fixture(), { store });
+
+      const addSignerButton = screen.getByRole("button", {
+        name: "+ Add Approver",
+      });
+      await act(() => user.click(addSignerButton));
+
+      const duplicateAddress = mockImplicitAddress(1).pkh;
+      await act(() => user.type(screen.getByLabelText("Select 1st approver"), duplicateAddress));
+      await act(() => user.type(screen.getByLabelText("2nd approver"), duplicateAddress));
+
+      expect(screen.getByTestId("signer-0-error")).toHaveTextContent("Duplicate approver");
+      expect(screen.getByTestId("signer-1-error")).toHaveTextContent("Duplicate approver");
+      expect(screen.getByText("Review")).toBeDisabled();
+
+      await act(() => user.click(screen.getByTestId("remove-signer-1")));
+
+      expect(screen.queryByText("Duplicate approver")).not.toBeInTheDocument();
+      expect(screen.getByText("Review")).toBeEnabled();
+    });
+
     it("doesn't allow duplications", async () => {
       const user = userEvent.setup();
       render(fixture(), { store });

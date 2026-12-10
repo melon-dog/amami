@@ -66,16 +66,20 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
   return (
     <FormProvider {...form}>
       <Dialog.Positioner>
-        <Dialog.Content>
-          <form>
-            <SignPageHeader
-              {...props}
-              description="Please review the details and then continue to submit contract."
-              operationsType={operations.type}
-              signer={signer}
-              title="Review & Submit"
-            />
-            <Dialog.Body>
+        <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
+          <form className="flex flex-1 flex-col min-block-0">
+            <div className="shrink-0">
+              <SignPageHeader
+                {...props}
+                description="Please review the details and then continue to submit contract."
+                operationsType={operations.type}
+                signer={signer}
+                title="Review & Submit"
+              />
+            </div>
+            <Dialog.Body className="
+              flex-1 overflow-x-hidden overflow-y-auto pe-2 min-block-0
+            ">
               <p
                 className="mbe-6 rounded-md bg-gray-800 p-3.5 text-gray-50"
                 data-testid="contract-name"
@@ -108,6 +112,7 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
                     keepValid
                     label="Creation Fee Payer"
                     onUpdate={reEstimate}
+                    suggestionsPlacement="top"
                   />
                 </Field.Root>
                 <div className="flex justify-end">
@@ -116,7 +121,7 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
               </div>
             </Dialog.Body>
 
-            <Dialog.Footer>
+            <Dialog.Footer className="shrink-0">
               <SignButton
                 isDisabled={estimationFailed}
                 isLoading={isLoading}

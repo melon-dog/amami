@@ -14,6 +14,10 @@ beforeEach(() => {
   store = makeStore();
 });
 
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 const TestComponent = ({
   defaultDestination = "",
   allowUnknown = true,
@@ -27,7 +31,7 @@ const TestComponent = ({
   allowUnknown?: boolean;
   label?: string;
   keepValid?: boolean;
-  suggestionsPlacement?: "bottom" | "top";
+  suggestionsPlacement?: "bottom" | "top" | "auto";
 }) => {
   const form = useForm<FormFields>({ defaultValues: { destination: defaultDestination } });
 
@@ -98,7 +102,40 @@ describe("<AddressAutocomplete />", () => {
 
     fireEvent.focus(screen.getByLabelText("destination"));
 
-    expect(screen.getByTestId("suggestions-list")).toHaveClass("inset-be-full");
+    expect(screen.getByTestId("suggestions-list")).toHaveAttribute("data-placement", "top");
+  });
+
+  it("opens the suggestions above when auto placement has no room below", () => {
+    vi.spyOn(Element.prototype, "getBoundingClientRect").mockReturnValue({
+      bottom: 748,
+      height: 48,
+      left: 0,
+      right: 368,
+      top: 700,
+      width: 368,
+      x: 0,
+      y: 700,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    render(<TestComponent suggestionsPlacement="auto" />, { store });
+
+    fireEvent.focus(screen.getByLabelText("destination"));
+
+    expect(screen.getByTestId("suggestions-list")).toHaveAttribute("data-placement", "top");
+  });
+
+  it("renders the suggestions outside the scroll container", () => {
+    const { container } = render(
+      <div style={{ height: 100, overflowY: "auto" }}>
+        <TestComponent />
+      </div>,
+      { store }
+    );
+
+    fireEvent.focus(screen.getByLabelText("destination"));
+
+    expect(container).not.toContainElement(screen.getByTestId("suggestions-list"));
   });
 
   it("hides suggestions if input is an exact suggestion", () => {

@@ -4,9 +4,11 @@ import { contract, makeStorageJSON } from "@amami/multisig";
 import { isValidImplicitPkh, parsePkh } from "@amami/tezos";
 import { Button, Dialog, Field, IconButton, Input, InputGroup } from "@amami/components";
 
+import { useMemo } from "react";
 import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form";
 
 import { type FormValues } from "./FormValues";
+import { getDuplicateSignerIndices } from "./getDuplicateSignerIndices";
 import { SignTransactionFormPage } from "./SignTransactionFormPage";
 import { TrashIcon } from "../../../assets/icons";
 import { OwnedImplicitAccountsAutocomplete } from "../../AddressAutocomplete";
@@ -52,7 +54,6 @@ export const SelectApproversFormPage = (
     control,
     register,
     handleSubmit,
-    getValues,
   } = form;
   const signersArray = useFieldArray({
     control,
@@ -61,6 +62,10 @@ export const SelectApproversFormPage = (
   });
 
   const signPageExtraData = useWatch({ control }) as FormValues;
+  const duplicateSignerIndices = useMemo(
+    () => getDuplicateSignerIndices(signPageExtraData.signers),
+    [signPageExtraData.signers]
+  );
   const signersCount = signersArray.fields.length;
 
   const openSignPage = useOpenSignPageFormAction({
@@ -75,21 +80,37 @@ export const SelectApproversFormPage = (
     isLoading,
   } = useHandleOnSubmitFormActions([openSignPage]);
 
+  const onSubmit = (values: FormValues) => {
+    if (getDuplicateSignerIndices(values.signers).size > 0) {
+      return;
+    }
+
+    return onSingleSubmit(values);
+  };
+
   return (
     <FormProvider {...form}>
       <Dialog.Positioner>
-        <Dialog.Content>
+        <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
           <ModalBackButton onClick={goBack} />
 
-          <form onSubmit={handleSubmit(onSingleSubmit)}>
-            <FormPageHeader
-              subTitle="Select the participants of the contract and choose the minimum number of approvals."
-              title="Select Approvers"
-            />
+          <form className="flex flex-1 flex-col min-block-0" onSubmit={handleSubmit(onSubmit)}>
+            <div className="shrink-0">
+              <FormPageHeader
+                subTitle="Select the participants of the contract and choose the minimum number of approvals."
+                title="Select Approvers"
+              />
+            </div>
 
-            <Dialog.Body>
+            <Dialog.Body className="
+              flex-1 overflow-x-hidden overflow-y-auto pe-2 min-block-0
+            ">
               {signersArray.fields.map((field, index) => {
-                const error = errors.signers && errors.signers[index];
+                const fieldError = errors.signers?.[index]?.val?.message;
+                const duplicateError = duplicateSignerIndices.has(index)
+                  ? "Duplicate approver"
+                  : undefined;
+                const errorMessage = duplicateError ?? fieldError;
                 const number = index + 1;
                 const lastTwo = number % 100;
                 const lastDigit = number % 10;
@@ -109,11 +130,10 @@ export const SelectApproversFormPage = (
                 const inputWidth = inputSize === "short" ? "368px" : "100%";
                 return (
                   <Field.Root
-                    className="mbe-2 inline-block"
-
+                    className="relative mbe-2 inline-block"
                     key={field.id}
                     data-testid={`signer-input-${index}`}
-                    invalid={!!error}
+                    invalid={!!errorMessage}
                     style={{ width: inputWidth }}
                   >
                     <OwnedImplicitAccountsAutocomplete
@@ -121,38 +141,26 @@ export const SelectApproversFormPage = (
                       inputName={`signers.${index}.val` as const}
                       label={label}
                       size={inputSize}
-
+                      suggestionsPlacement="auto"
                       style={{ width: inputWidth }}
-                      validate={signer => {
-                        if (!isValidImplicitPkh(signer)) {
-                          return "Signer must be valid TZ address";
-                        }
-                        const addresses = getValues("signers").map(s => s.val);
-                        if (addresses.length > new Set(addresses).size) {
-                          return "Duplicate approver";
-                        }
-                      }}
+                      validate={signer =>
+                        isValidImplicitPkh(signer) ? undefined : "Signer must be valid TZ address"
+                      }
                     />
                     {signersCount > 1 && (
                       <IconButton
-                        className="
-                          absolute ms-93.5 -mbs-9 rounded-full bg-gray-500
-                          block-6
-                        "
+                        className="absolute ms-93.5 -mbs-12 block-12 inline-6"
                         aria-label="Remove"
                         data-testid={`remove-signer-${index}`}
                         onClick={() => signersArray.remove(index)}
-                        size="xs"
-                        variant="tertiary"
+                        variant="unstyled"
                       >
-                        <TrashIcon className="
-                          stroke-gray-300 block-3.5 inline-3
-                        " />
+                        <TrashIcon className="stroke-gray-300 block-6 inline-6" />
                       </IconButton>
                     )}
-                    {error && (
+                    {errorMessage && (
                       <FormErrorMessage data-testid={`signer-${index}-error`}>
-                        {error.val?.message}
+                        {errorMessage}
                       </FormErrorMessage>
                     )}
                   </Field.Root>
@@ -200,10 +208,10 @@ export const SelectApproversFormPage = (
                 )}
               </Field.Root>
             </Dialog.Body>
-            <Dialog.Footer>
+            <Dialog.Footer className="shrink-0">
               <Button
                 className="inline-full"
-                disabled={!isValid}
+                disabled={!isValid || duplicateSignerIndices.size > 0}
                 loading={isLoading}
                 size="lg"
                 type="submit"

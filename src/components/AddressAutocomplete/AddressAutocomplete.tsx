@@ -9,7 +9,7 @@ import { isAddressValid, parsePkh } from "@amami/tezos";
 import { ACCOUNT_NAME_MAX_LENGTH, Input, InputGroup } from "@amami/components";
 
 import { get } from "@amami/utils";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
 import { type FieldValues, type Path, useFormContext } from "react-hook-form";
 
 import { type BaseProps } from "./BaseProps";
@@ -64,6 +64,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   });
   const [hideSuggestions, setHideSuggestions] = useState(true);
   const [suggestions, setSuggestions] = useState(getSuggestions("", contacts));
+  const inputContainerRef = useRef<HTMLDivElement>(null);
 
   const currentRealValue = getValues(inputName);
 
@@ -110,7 +111,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   return (
     <div data-testid={`address-autocomplete-${inputName}`}>
       <FormLabel htmlFor={inputId}>{label}</FormLabel>
-      <div className="relative">
+      <div className="relative" ref={inputContainerRef}>
         {state === "disabled_tile" && (
           <AddressTile
             balanceDecimals={ACCOUNT_SELECTOR_BALANCE_DECIMALS}
@@ -191,6 +192,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
 
         {!hideSuggestions && (
           <Suggestions
+            anchorRef={inputContainerRef}
             contacts={suggestions}
             hideBalance={hideBalance}
             onChange={handleChange}
