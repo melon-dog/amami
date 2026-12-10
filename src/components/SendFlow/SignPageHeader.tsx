@@ -1,5 +1,5 @@
 import { type AccountOperations, type ImplicitAccount } from "@amami/core";
-import { Dialog } from "@amami/components";
+import { Dialog, useDialogCloseBlocked } from "@amami/components";
 
 import { type PropsWithChildren } from "react";
 
@@ -53,14 +53,18 @@ export const SignPageHeader = ({
   signer: ImplicitAccount;
   title?: string;
   description?: string;
-}>) => (
-  <HeaderWrapper>
-    {goBack && <ModalBackButton onClick={goBack} />}
-    <h2 className="text-2xl font-semibold" data-testid="sign-page-header">
-      {title || headerText(operationsType, mode)}
-    </h2>
-    <p className="mbs-2.5 text-center text-sm text-gray-400">{description || subTitle(signer)}</p>
-    <Dialog.CloseTrigger aria-label="Close" />
-    {children}
-  </HeaderWrapper>
-);
+}>) => {
+  const closeBlocked = useDialogCloseBlocked();
+
+  return (
+    <HeaderWrapper>
+      {goBack && !closeBlocked && <ModalBackButton onClick={goBack} />}
+      <h2 className="text-2xl font-semibold" data-testid="sign-page-header">
+        {title || headerText(operationsType, mode)}
+      </h2>
+      <p className="mbs-2.5 text-center text-sm text-gray-400">{description || subTitle(signer)}</p>
+      <Dialog.CloseTrigger aria-label="Close" />
+      {children}
+    </HeaderWrapper>
+  );
+};

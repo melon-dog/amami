@@ -173,7 +173,7 @@ export const useSignPageHelpers = (
     });
 
   return {
-    fee: totalFee(executeParams),
+    fee: totalFee(executeParams, operations.revealEstimate),
     estimationFailed,
     operations,
     isLoading,

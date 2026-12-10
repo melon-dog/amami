@@ -12,7 +12,7 @@ import {
   useAppSelector,
   useAsyncActionHandler,
   useFindNetwork,
-  useGetOwnedAccountSafe,
+  useGetImplicitAccountSafe,
   useRemoveBeaconPeerBySenderId,
 } from "@amami/state";
 import { type Network } from "@amami/tezos";
@@ -34,7 +34,7 @@ import { useToast } from "../../hooks/useToast";
 export const useHandleBeaconMessage = () => {
   const { openWith } = useDynamicModalActions();
   const { handleAsyncAction } = useAsyncActionHandler();
-  const getAccount = useGetOwnedAccountSafe();
+  const getAccount = useGetImplicitAccountSafe();
   const findNetwork = useFindNetwork();
   const removePeer = useRemoveBeaconPeerBySenderId();
   const toast = useToast();
@@ -163,7 +163,7 @@ export const useHandleBeaconMessage = () => {
               throw new CustomError(`Unknown account: ${message.sourceAddress}`);
             }
 
-            modal = <SignPayloadRequestModal request={message} />;
+            modal = <SignPayloadRequestModal request={message} signer={signer} />;
             onClose = async () => {
               await WalletClient.respond({
                 id: message.id,

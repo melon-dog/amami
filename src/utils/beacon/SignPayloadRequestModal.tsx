@@ -4,8 +4,8 @@ import {
   type SignPayloadResponseInput,
 } from "@tezos-x/octez.connect-wallet";
 import { Dialog, Switch, useDynamicModalActions } from "@amami/components";
-import { decodeBeaconPayload } from "@amami/core";
-import { WalletClient, useGetImplicitAccount } from "@amami/state";
+import { type ImplicitAccount, decodeBeaconPayload } from "@amami/core";
+import { WalletClient } from "@amami/state";
 
 import { type TezosToolkit } from "@taquito/taquito";
 import { useState } from "react";
@@ -26,10 +26,14 @@ const parseJsonPayload = (payload: string): object | null => {
   }
 };
 
-export const SignPayloadRequestModal = ({ request }: { request: SignPayloadRequestOutput }) => {
+export const SignPayloadRequestModal = ({
+  request,
+  signer,
+}: {
+  request: SignPayloadRequestOutput;
+  signer: ImplicitAccount;
+}) => {
   const { goBack } = useDynamicModalActions();
-  const getAccount = useGetImplicitAccount();
-  const signerAccount = getAccount(request.sourceAddress);
   const toast = useToast();
   const form = useForm();
   const [showRaw, setShowRaw] = useState(false);
@@ -102,14 +106,19 @@ export const SignPayloadRequestModal = ({ request }: { request: SignPayloadReque
               <div className="mbs-1 flex items-center gap-1">
                 <WarningIcon className="block-3.75 inline-3.75" />
                 <p className="text-xs" color="red">
-                  Raw Payload. Parsing failed
+                  Raw Payload. Parsing failed. Signing is disabled.
                 </p>
               </div>
             )}
           </Dialog.Body>
 
           <Dialog.Footer className="flex justify-center p-[16px_0_0_0]">
-            <SignButton onSubmit={sign} signer={signerAccount} text="Sign" />
+            <SignButton
+              isDisabled={!!parsingError}
+              onSubmit={sign}
+              signer={signer}
+              text="Sign"
+            />
           </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Positioner>

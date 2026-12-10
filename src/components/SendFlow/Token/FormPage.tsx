@@ -6,6 +6,7 @@ import {
   type TokenTransfer,
   formatTokenAmount,
   getRealAmount,
+  isTokenAmountWithinBalance,
   tokenDecimals,
   tokenSymbolSafe,
 } from "@amami/core";
@@ -90,11 +91,12 @@ export const FormPage = (
                     type="number"
                     {...register("prettyAmount", {
                       required: "Amount is required",
-                      max: {
-                        value: prettyBalance.toString(),
-                        message: `Max amount is ${prettyBalance}`,
+                      validate: {
+                        decimals: makeValidateDecimals(Number(decimals)),
+                        max: value =>
+                          isTokenAmountWithinBalance(token, value) ||
+                          `Max amount is ${prettyBalance}`,
                       },
-                      validate: makeValidateDecimals(Number(decimals)),
                     })}
                     placeholder={smallestUnit}
                   />

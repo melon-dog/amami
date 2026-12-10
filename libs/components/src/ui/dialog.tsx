@@ -59,9 +59,11 @@ export type DialogRootProps = {
 
 type DialogContextValue = {
   close: () => void;
+  closeBlocked: boolean;
   closeOnInteractOutside: boolean;
   isClosing: boolean;
   open: boolean;
+  setCloseBlocked: (blocked: boolean) => void;
   variant: DisclosureVariant;
 };
 
@@ -69,13 +71,28 @@ const DialogContext = createContext<DialogContextValue | undefined>(undefined);
 
 const fallbackDialogContext: DialogContextValue = {
   close: () => { },
+  closeBlocked: false,
   closeOnInteractOutside: true,
   isClosing: false,
   open: false,
+  setCloseBlocked: () => { },
   variant: "dialog",
 };
 
 const useDialogContext = () => useContext(DialogContext) ?? fallbackDialogContext;
+
+/**
+ * Blocks or unblocks closing the surrounding dialog.
+ *
+ * Use it while an action that cannot be cancelled safely (for example, signing
+ * and submitting an operation) is in progress.
+ */
+export const useDialogCloseGuard = () => useDialogContext().setCloseBlocked;
+
+/**
+ * Returns whether closing the surrounding dialog is currently blocked.
+ */
+export const useDialogCloseBlocked = () => useDialogContext().closeBlocked;
 
 export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(function DialogRoot(
   {
@@ -98,6 +115,7 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
   const onExitCompleteRef = useRef(onExitComplete);
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const [isMounted, setIsMounted] = useState(open);
+  const [closeBlocked, setCloseBlocked] = useState(false);
 
   const isClosing = isMounted && !open;
   const shouldRender = open || isMounted;
@@ -105,6 +123,12 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
   useLayoutEffect(() => {
     onExitCompleteRef.current = onExitComplete;
   }, [onExitComplete]);
+
+  useEffect(() => {
+    if (!open) {
+      setCloseBlocked(false);
+    }
+  }, [open]);
 
   const setRefs = (node: HTMLDialogElement | null) => {
     dialogRef.current = node;
@@ -217,7 +241,7 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
   }, [preventScroll, shouldRender]);
 
   const requestClose = () => {
-    if (!open) {
+    if (!open || closeBlocked) {
       return;
     }
 
@@ -287,7 +311,15 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
       <PortalContainerContext.Provider value={portalContainer}>
         {shouldRender ? (
           <DialogContext.Provider
-            value={{ close: requestClose, closeOnInteractOutside, isClosing, open, variant }}
+            value={{
+              close: requestClose,
+              closeBlocked,
+              closeOnInteractOutside,
+              isClosing,
+              open,
+              setCloseBlocked,
+              variant,
+            }}
           >
             {children}
           </DialogContext.Provider>
@@ -365,12 +397,13 @@ const DialogFooter = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>
 );
 
 const DialogCloseTrigger = forwardRef<HTMLButtonElement, ComponentPropsWithoutRef<"button">>(
-  function DialogCloseTrigger({ className, ...props }, ref) {
-    const { close } = useDialogContext();
+  function DialogCloseTrigger({ className, disabled, ...props }, ref) {
+    const { close, closeBlocked } = useDialogContext();
 
     return (
       <CloseButton
         className={cn("absolute inset-e-2.5 inset-bs-2.5", className)}
+        disabled={closeBlocked || disabled}
         onClick={close}
         ref={ref}
         {...props}

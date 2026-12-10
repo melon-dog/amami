@@ -1,6 +1,7 @@
 import { mockImplicitAccount, mockMnemonicAccount } from "@amami/core";
 import {
   type AmamiStore,
+  accountsActions,
   addTestAccount,
   assetsActions,
   makeStore,
@@ -54,8 +55,22 @@ describe("OperationsView", () => {
     store.dispatch(networksActions.setCurrent(MAINNET));
   });
 
-  it("shows a skeleton while operations are loading", async () => {
-    let resolveOperations: ((operations: TzktCombinedOperation[]) => void) | undefined;
+  it("doesn't fetch operations when all visible accounts are hidden", async () => {
+    vi.mocked(getCombinedOperations).mockClear();
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: mockMnemonicAccount(1).address.pkh, hidden: true })
+    );
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: mockMnemonicAccount(2).address.pkh, hidden: true })
+    );
+
+    render(<OperationsView />, { store });
+
+    await waitFor(() => expect(screen.getByTestId("empty-state-message")).toBeVisible());
+    expect(getCombinedOperations).not.toHaveBeenCalled();
+  });
+
+  it("shows a skeleton while operations are loading", async () => {    let resolveOperations: ((operations: TzktCombinedOperation[]) => void) | undefined;
     const operationsPromise = new Promise<TzktCombinedOperation[]>(resolve => {
       resolveOperations = resolve;
     });

@@ -29,8 +29,12 @@ import {
 } from "./types";
 import { withRateLimit } from "./withRateLimit";
 
-export const getAccounts = async (pkhs: string[], network: Network) =>
-  withRateLimit(() =>
+export const getAccounts = async (pkhs: string[], network: Network) => {
+  if (pkhs.length === 0) {
+    return [];
+  }
+
+  return withRateLimit(() =>
     fetch(
       `${network.tzktApiUrl}/v1/accounts?${new URLSearchParams({
         ["address.in"]: pkhs.join(","),
@@ -39,9 +43,14 @@ export const getAccounts = async (pkhs: string[], network: Network) =>
       })}`
     ).then(res => res.json())
   );
+};
 
-export const getTokenBalances = async (pkhs: string[], network: Network) =>
-  withRateLimit(() =>
+export const getTokenBalances = async (pkhs: string[], network: Network) => {
+  if (pkhs.length === 0) {
+    return [];
+  }
+
+  return withRateLimit(() =>
     tokensGetTokenBalances(
       {
         account: { in: [pkhs.join(",")] },
@@ -53,6 +62,7 @@ export const getTokenBalances = async (pkhs: string[], network: Network) =>
       }
     )
   ) as Promise<RawTzktTokenBalance[]>;
+};
 
 export const getDelegations = async (
   addresses: RawPkh[],
@@ -62,8 +72,12 @@ export const getDelegations = async (
     sort: SortParameter;
     limit: number;
   }
-) =>
-  withRateLimit(() =>
+) => {
+  if (addresses.length === 0) {
+    return [];
+  }
+
+  return withRateLimit(() =>
     operationsGetDelegations(
       { sender: { in: [addresses.join(",")] }, ...options },
       {
@@ -71,6 +85,7 @@ export const getDelegations = async (
       }
     )
   ) as Promise<DelegationOperation[]>;
+};
 
 export const getTransactions = async (
   addresses: RawPkh[],
@@ -80,8 +95,12 @@ export const getTransactions = async (
     sort: SortParameter;
     limit: number;
   }
-) =>
-  withRateLimit(() =>
+) => {
+  if (addresses.length === 0) {
+    return [];
+  }
+
+  return withRateLimit(() =>
     operationsGetTransactions(
       {
         anyof: { fields: ["sender", "target", "initiator"], in: [addresses.join(",")] },
@@ -92,6 +111,7 @@ export const getTransactions = async (
       }
     )
   ) as Promise<TransactionOperation[]>;
+};
 
 export const getOriginations = async (
   addresses: RawPkh[],
@@ -101,8 +121,12 @@ export const getOriginations = async (
     sort: SortParameter;
     limit: number;
   }
-) =>
-  withRateLimit(() =>
+) => {
+  if (addresses.length === 0) {
+    return [];
+  }
+
+  return withRateLimit(() =>
     operationsGetOriginations(
       { sender: { in: [addresses.join(",")] }, ...options },
       {
@@ -110,6 +134,7 @@ export const getOriginations = async (
       }
     )
   ) as Promise<OriginationOperation[]>;
+};
 
 export const getStakingOperations = async (
   addresses: RawPkh[],
@@ -121,6 +146,10 @@ export const getStakingOperations = async (
   }
 ): Promise<StakingOperation[]> =>
   withRateLimit(async () => {
+    if (addresses.length === 0) {
+      return [];
+    }
+
     const params = pickBy(
       {
         limit: options.limit,
@@ -153,6 +182,10 @@ export const getCombinedOperations = async (
     sort?: "asc" | "desc";
   }
 ): Promise<TzktCombinedOperation[]> => {
+  if (addresses.length === 0) {
+    return [];
+  }
+
   const limit = options?.limit || 100;
   const sort = options?.sort ?? "desc";
   const tzktRequestOptions = {
@@ -204,6 +237,10 @@ export const getTokenTransfers = async (
   }
 ): Promise<TokenTransferOperation[]> =>
   withRateLimit(async () => {
+    if (addresses.length === 0) {
+      return [];
+    }
+
     const tokenTransfers = await tokensGetTokenTransfers(
       {
         anyof: {
@@ -270,6 +307,10 @@ export const getPendingUnstakeRequests = async (
   addresses: RawPkh[]
 ): Promise<RawTzktUnstakeRequest[]> =>
   withRateLimit(async () => {
+    if (addresses.length === 0) {
+      return [];
+    }
+
     const requests = await fetch(
       `${network.tzktApiUrl}/v1/staking/unstake_requests?${new URLSearchParams({
         limit: "10000",

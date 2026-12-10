@@ -58,7 +58,7 @@ export const useSignWithBeacon = (
     );
 
   return {
-    fee: totalFee(executeParams),
+    fee: totalFee(executeParams, operation.revealEstimate),
     isSigning,
     onSign,
     network,

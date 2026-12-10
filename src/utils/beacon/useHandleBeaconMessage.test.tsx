@@ -220,6 +220,42 @@ describe("<useHandleBeaconMessage />", () => {
       expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
     });
 
+    it("doesn't open a payload modal when the account is not owned", async () => {
+      const notOwnedPkh = mockImplicitAddress(3).pkh;
+      addConnection({ accountPkh: notOwnedPkh });
+
+      const message: SignPayloadRequestOutput = {
+        payload: "mockPayload",
+        sourceAddress: notOwnedPkh,
+        appMetadata: { name: "mockDappName", senderId: SENDER_ID },
+        id: "mockMessageId",
+        signingType: SigningType.RAW,
+        senderId: SENDER_ID,
+        type: BeaconMessageType.SignPayloadRequest,
+        version: "2",
+      };
+
+      const {
+        result: { current: handleMessage },
+      } = renderHook(() => useHandleBeaconMessage(), { store });
+
+      act(() => handleMessage(message));
+
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith({
+          description: `Error while processing Beacon request: Unknown account: ${notOwnedPkh}`,
+          status: "error",
+          isClosable: true,
+        })
+      );
+      expect(WalletClient.respond).toHaveBeenCalledWith({
+        errorType: "NO_PRIVATE_KEY_FOUND_ERROR",
+        id: "mockMessageId",
+        type: "error",
+      });
+      expect(dynamicModalContextMock.openWith).not.toHaveBeenCalled();
+    });
+
     it("denies a payload when the connection lacks the sign scope", async () => {
       addConnection({ scopes: [PermissionScope.OPERATION_REQUEST] });
 

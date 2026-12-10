@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Dialog, Drawer, Portal, useTopLayerElement } from ".";
+import { Dialog, Drawer, Portal, useDialogCloseGuard, useTopLayerElement } from ".";
 import { act, fireEvent, render, screen } from "../testUtils";
 
 type OpenChangeHandler = (details: { open: boolean }) => void;
@@ -72,6 +72,45 @@ describe("Dialog", () => {
     fireEvent.click(screen.getByText("dialog content"));
 
     expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("doesn't close while close is blocked", () => {
+    const onOpenChange = vi.fn();
+
+    const CloseGuardProbe = () => {
+      const setCloseBlocked = useDialogCloseGuard();
+
+      return (
+        <>
+          <button onClick={() => setCloseBlocked(true)}>block</button>
+          <button onClick={() => setCloseBlocked(false)}>unblock</button>
+          <Dialog.CloseTrigger aria-label="Close" />
+        </>
+      );
+    };
+
+    render(
+      <Dialog.Root onOpenChange={onOpenChange} open>
+        <Portal>
+          <Dialog.Positioner data-testid="guarded-dialog-positioner">
+            <Dialog.Content>
+              <CloseGuardProbe />
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+    );
+
+    fireEvent.click(screen.getByText("block"));
+    fireEvent.click(screen.getByLabelText("Close"));
+    fireEvent.click(screen.getByTestId("guarded-dialog-positioner"));
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByText("unblock"));
+    fireEvent.click(screen.getByLabelText("Close"));
+
+    expect(onOpenChange).toHaveBeenCalledWith({ open: false });
   });
 
   it("registers itself as the top-layer element while open", () => {

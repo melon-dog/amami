@@ -65,7 +65,7 @@ export const MultisigApproveOrExecuteModalBody = ({
             </p>
           </div>
           <div className="flex justify-end">
-            <SignPageFee fee={totalFee(operation.estimates)} />
+            <SignPageFee fee={totalFee(operation.estimates, operation.revealEstimate)} />
           </div>
         </div>
 

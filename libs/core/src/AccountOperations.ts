@@ -27,8 +27,8 @@ export type EstimatedAccountOperations = AccountOperations & {
   revealEstimate?: Estimation;
 };
 
-export const totalFee = (estimates: Estimation[]): number =>
-  estimates
+export const totalFee = (estimates: Estimation[], revealEstimate?: Estimation): number =>
+  [...estimates, ...(revealEstimate ? [revealEstimate] : [])]
     .map(estimate => estimate.fee)
     .reduce((acc, curr) => acc.plus(curr), BigNumber(0))
     .toNumber();

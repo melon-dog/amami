@@ -49,7 +49,7 @@ export const BatchModalBody = ({
                 {capitalize(network.name)}
               </p>
             </div>
-            <SignPageFee fee={totalFee(operation.estimates)} />
+            <SignPageFee fee={totalFee(operation.estimates, operation.revealEstimate)} />
           </div>
           <div className="flex">
             <p className="me-1 text-sm text-gray-450">Transactions:</p>

@@ -68,6 +68,7 @@ export const useGetOperations = (accounts: Account[], isEnabled = true): UseGetO
 
   // sorted so the cache key doesn't depend on the order accounts were selected in
   const addresses = accounts.map(account => account.address.pkh).sort();
+  const canFetch = isEnabled && addresses.length > 0;
 
   const {
     isFetchingNextPage,
@@ -83,7 +84,7 @@ export const useGetOperations = (accounts: Account[], isEnabled = true): UseGetO
       fetchOperationsAndUpdateTokensInfo(dispatch, network, addresses, pageParam),
     queryKey: ["operations", network, addresses],
     initialPageParam: {} as QueryParams,
-    enabled: isEnabled,
+    enabled: canFetch,
     retry: 3,
     retryDelay: retryCount => retryCount * 2000,
     gcTime: 5 * 60 * 1000,
@@ -127,7 +128,7 @@ export const useGetOperations = (accounts: Account[], isEnabled = true): UseGetO
   }, [dataUpdatedAt]);
 
   useEffect(() => {
-    if (!isEnabled) {
+    if (!canFetch) {
       return;
     }
 
@@ -136,38 +137,38 @@ export const useGetOperations = (accounts: Account[], isEnabled = true): UseGetO
     }, BLOCK_TIME);
 
     return () => clearInterval(interval);
-  }, [fetchPreviousPage, isEnabled]);
+  }, [canFetch, fetchPreviousPage]);
 
   // On mount show the cached operations right away and, if they are older than
   // a block, refresh only the newest page instead of refetching every loaded page.
   useEffect(() => {
-    if (!isEnabled || !dataUpdatedAtRef.current) {
+    if (!canFetch || !dataUpdatedAtRef.current) {
       return;
     }
 
     if (Date.now() - dataUpdatedAtRef.current >= BLOCK_TIME) {
       void fetchPreviousPage();
     }
-  }, [fetchPreviousPage, isEnabled]);
+  }, [canFetch, fetchPreviousPage]);
 
   const lastRefetchTrigger = useRef(refetchTrigger);
 
   // The refresh button increments the store trigger: fetch the newest page so
   // the operations already on screen are not cleared.
   useEffect(() => {
-    if (!isEnabled || lastRefetchTrigger.current === refetchTrigger) {
+    if (!canFetch || lastRefetchTrigger.current === refetchTrigger) {
       return;
     }
 
     lastRefetchTrigger.current = refetchTrigger;
     void fetchPreviousPage();
-  }, [refetchTrigger, fetchPreviousPage, isEnabled]);
+  }, [canFetch, refetchTrigger, fetchPreviousPage]);
 
   return {
-    hasMore: hasNextPage,
+    hasMore: canFetch ? hasNextPage : false,
     operations: operations || [],
-    isFirstLoad: isLoading,
-    isLoading: isFetchingNextPage,
+    isFirstLoad: canFetch ? isLoading : false,
+    isLoading: canFetch ? isFetchingNextPage : false,
     loadMore: fetchNextPage,
   };
 };

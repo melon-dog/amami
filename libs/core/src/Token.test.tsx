@@ -10,6 +10,7 @@ import {
   fromRawToken,
   fullId,
   getRealAmount,
+  isTokenAmountWithinBalance,
   metadataUri,
   mimeType,
   royalties,
@@ -20,7 +21,7 @@ import {
   tokenSymbolSafe,
 } from "./Token";
 
-import { mockNFTBalance } from ".";
+import { mockFA2Token, mockMnemonicAccount, mockNFTBalance } from ".";
 
 beforeEach(() => {
   vi.spyOn(console, "warn").mockImplementation(() => { });
@@ -395,6 +396,19 @@ describe("formatTokenAmount", () => {
 
   it("does not show trailing zeros when amount is integer", () => {
     expect(formatTokenAmount("100000", "3")).toEqual("100");
+  });
+});
+
+describe("isTokenAmountWithinBalance", () => {
+  const token = mockFA2Token(0, mockMnemonicAccount(0), 12_340_000, 4);
+
+  it("accepts an amount up to a balance formatted with commas", () => {
+    expect(isTokenAmountWithinBalance(token, "1234")).toBe(true);
+    expect(isTokenAmountWithinBalance(token, "1234.0000")).toBe(true);
+  });
+
+  it("rejects an amount above the balance", () => {
+    expect(isTokenAmountWithinBalance(token, "1235")).toBe(false);
   });
 });
 

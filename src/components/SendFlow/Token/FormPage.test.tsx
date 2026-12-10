@@ -190,6 +190,25 @@ describe("<FormPage />", () => {
         );
       });
 
+      it("doesn't allow values above a balance formatted with commas", async () => {
+        render(
+          fixture(
+            {
+              sender: mockAccount,
+            },
+            mockFA2Token(1, mockAccount, 12_340_000)
+          ),
+          { store }
+        );
+        fireEvent.change(screen.getByLabelText("Amount"), {
+          target: { value: "1235" },
+        });
+        fireEvent.blur(screen.getByLabelText("Amount"));
+        await waitFor(() =>
+          expect(screen.getByTestId("amount-error")).toHaveTextContent("Max amount is 1,234")
+        );
+      });
+
       it("doesn't allow values with more decmial places", async () => {
         const decimals = 2;
         render(

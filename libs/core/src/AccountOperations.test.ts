@@ -18,6 +18,17 @@ describe("AccountOperations", () => {
 
       expect(totalFee(estimations)).toEqual(6);
     });
+
+    it("sums the reveal estimation when provided", () => {
+      const estimations: Estimation[] = [
+        { fee: 1, gasLimit: 1, storageLimit: 1 },
+        { fee: 2, gasLimit: 2, storageLimit: 2 },
+      ];
+      const revealEstimate: Estimation = { fee: 3, gasLimit: 3, storageLimit: 3 };
+
+      expect(totalFee(estimations, revealEstimate)).toEqual(6);
+      expect(totalFee([], revealEstimate)).toEqual(3);
+    });
   });
 
   describe("makeAccountOperations", () => {

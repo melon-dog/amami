@@ -132,6 +132,15 @@ export const getRealAmount = (token: Token, prettyAmount: string): string => {
   return amount.multipliedBy(new BigNumber(10).exponentiatedBy(decimals)).toFixed();
 };
 
+export const isTokenAmountWithinBalance = (
+  token: Token & { balance: string },
+  prettyAmount: string
+): boolean => {
+  const amount = new BigNumber(getRealAmount(token, prettyAmount));
+
+  return amount.isFinite() && amount.isLessThanOrEqualTo(new BigNumber(token.balance));
+};
+
 export const formatTokenAmount = (amount: string, decimals = DEFAULT_TOKEN_DECIMALS): string => {
   const realAmount = BigNumber(amount).dividedBy(BigNumber(10).pow(decimals));
   try {

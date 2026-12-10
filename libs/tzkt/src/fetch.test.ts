@@ -47,6 +47,28 @@ describe("tezos utils fetch", () => {
       expect(quotesGetLast).toHaveBeenCalledTimes(1);
     });
 
+    test("doesn't call TzKT when the address list is empty", async () => {
+      vi.clearAllMocks();
+      const fetchSpy = vi.spyOn(global, "fetch");
+
+      const options = { sort: { desc: "id" }, limit: 100 };
+
+      await expect(getCombinedOperations([], network)).resolves.toEqual([]);
+      await expect(getTransactions([], network, options)).resolves.toEqual([]);
+      await expect(getDelegations([], network, options)).resolves.toEqual([]);
+      await expect(getOriginations([], network, options)).resolves.toEqual([]);
+      await expect(getTokenTransfers([], network, options)).resolves.toEqual([]);
+      await expect(getTokenBalances([], network)).resolves.toEqual([]);
+      await expect(getAccounts([], network)).resolves.toEqual([]);
+
+      expect(operationsGetTransactions).not.toHaveBeenCalled();
+      expect(operationsGetDelegations).not.toHaveBeenCalled();
+      expect(operationsGetOriginations).not.toHaveBeenCalled();
+      expect(tokensGetTokenTransfers).not.toHaveBeenCalled();
+      expect(tokensGetTokenBalances).not.toHaveBeenCalled();
+      expect(fetchSpy).not.toHaveBeenCalled();
+    });
+
     test("getTokenBalances", async () => {
       vi.mocked(tokensGetTokenBalances).mockResolvedValue([]);
       await getTokenBalances([mockImplicitAddress(0).pkh, mockImplicitAddress(1).pkh], network);

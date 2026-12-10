@@ -12,7 +12,7 @@ import {
   assertSignerPkh,
   makeToolkit,
 } from "@amami/tezos";
-import { Button, Field } from "@amami/components";
+import { Button, Field, useDialogCloseGuard } from "@amami/components";
 
 import { type TezosToolkit } from "@taquito/taquito";
 import type { BatchWalletOperation } from "@taquito/taquito/dist/types/wallet/batch-operation";
@@ -56,6 +56,17 @@ export const SignButton = ({
   const toast = useToast();
   const { isLoading: internalIsLoading, handleAsyncAction } = useAsyncActionHandler();
   const isLoading = internalIsLoading || externalIsLoading;
+  const setCloseBlocked = useDialogCloseGuard();
+
+  const runSigningAction = async <T,>(action: () => Promise<T>): Promise<T | void> => {
+    setCloseBlocked(true);
+
+    try {
+      return await action();
+    } finally {
+      setCloseBlocked(false);
+    }
+  };
 
   const makeVerifiedToolkit = async (config: SignerConfig) => {
     const tezosToolkit = await makeToolkit(config);
@@ -64,48 +75,50 @@ export const SignButton = ({
     return tezosToolkit;
   };
 
-  const onMnemonicSign = async ({ password }: { password: string }) =>
-    handleAsyncAction(async () => {
-      const secretKey = await getSecretKey(signer as MnemonicAccount, password);
-      return onSubmit(
-        await makeVerifiedToolkit({ type: "mnemonic", secretKey, network })
-      );
-    });
-
-  const onSecretKeySign = async ({ password }: { password: string }) =>
-    handleAsyncAction(async () => {
-      const secretKey = await getSecretKey(signer as SecretKeyAccount, password);
-      return onSubmit(
-        await makeVerifiedToolkit({ type: "secret_key", secretKey, network })
-      );
-    });
-
-  const onLedgerSign = async () =>
-    handleAsyncAction(
-      async () => {
-        toast({
-          id: "ledger-sign-toast",
-          description: "Please approve the operation on your Ledger",
-          status: "info",
-          duration: 60000,
-          isClosable: true,
-        });
-        return onSubmit(
-          await makeVerifiedToolkit({
-            type: "ledger",
-            account: signer as LedgerAccount,
-            network,
-          })
-        );
-      },
-      (error: any) => ({
-        description:
-          error.message === SIGNER_MISMATCH_ERROR
-            ? error.message
-            : `${error.message} Please connect your ledger, open Tezos app and try submitting transaction again`,
-        status: "error",
+  const onMnemonicSign = ({ password }: { password: string }) =>
+    runSigningAction(() =>
+      handleAsyncAction(async () => {
+        const secretKey = await getSecretKey(signer as MnemonicAccount, password);
+        return onSubmit(await makeVerifiedToolkit({ type: "mnemonic", secretKey, network }));
       })
-    ).finally(() => toast.close("ledger-sign-toast"));
+    );
+
+  const onSecretKeySign = ({ password }: { password: string }) =>
+    runSigningAction(() =>
+      handleAsyncAction(async () => {
+        const secretKey = await getSecretKey(signer as SecretKeyAccount, password);
+        return onSubmit(await makeVerifiedToolkit({ type: "secret_key", secretKey, network }));
+      })
+    );
+
+  const onLedgerSign = () =>
+    runSigningAction(() =>
+      handleAsyncAction(
+        async () => {
+          toast({
+            id: "ledger-sign-toast",
+            description: "Please approve the operation on your Ledger",
+            status: "info",
+            duration: 60000,
+            isClosable: true,
+          });
+          return onSubmit(
+            await makeVerifiedToolkit({
+              type: "ledger",
+              account: signer as LedgerAccount,
+              network,
+            })
+          );
+        },
+        (error: any) => ({
+          description:
+            error.message === SIGNER_MISMATCH_ERROR
+              ? error.message
+              : `${error.message} Please connect your ledger, open Tezos app and try submitting transaction again`,
+          status: "error",
+        })
+      ).finally(() => toast.close("ledger-sign-toast"))
+    );
 
   switch (signer.type) {
     case "secret_key":

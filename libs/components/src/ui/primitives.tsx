@@ -104,6 +104,7 @@ export const CloseButton = forwardRef<HTMLButtonElement, ComponentPropsWithoutRe
             hover:bg-gray-700 hover:text-white
             focus-visible:ring-2 focus-visible:ring-gray-400
             focus-visible:outline-none
+            disabled:pointer-events-none disabled:opacity-50
           `,
           className
         )}

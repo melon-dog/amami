@@ -8,10 +8,11 @@ import {
 import { SIGNER_MISMATCH_ERROR, makeToolkit } from "@amami/tezos";
 
 import { type PropsWithChildren, useEffect } from "react";
+import { Dialog, Portal } from "@amami/components";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { SignButton } from "./SignButton";
-import { act, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
+import { act, fireEvent, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
 
 vi.mock("@amami/state", async () => ({
   ...(await vi.importActual("@amami/state")),
@@ -100,5 +101,52 @@ describe("<SignButton />", () => {
       )
     );
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it("blocks closing the dialog while signing", async () => {
+    let resolveSubmit: (() => void) | undefined;
+    const onSubmit = vi.fn(
+      () =>
+        new Promise<void>(resolve => {
+          resolveSubmit = resolve;
+        })
+    );
+    const onOpenChange = vi.fn();
+
+    vi.mocked(makeToolkit).mockResolvedValue({
+      signer: {
+        publicKeyHash: vi.fn().mockResolvedValue(account.address.pkh),
+      },
+    } as any);
+
+    render(
+      <Dialog.Root onOpenChange={onOpenChange} open>
+        <Portal>
+          <Dialog.Positioner data-testid="signing-dialog-positioner">
+            <Dialog.Content>
+              <Dialog.CloseTrigger aria-label="Close" />
+              <OuterForm>
+                <SignButton signer={account} onSubmit={onSubmit} />
+              </OuterForm>
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>,
+      { store }
+    );
+
+    await sign();
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(screen.getByLabelText("Close")).toBeDisabled();
+
+    fireEvent.click(screen.getByTestId("signing-dialog-positioner"));
+    expect(onOpenChange).not.toHaveBeenCalled();
+
+    await act(async () => resolveSubmit?.());
+    await waitFor(() => expect(screen.getByLabelText("Close")).toBeEnabled());
+
+    fireEvent.click(screen.getByLabelText("Close"));
+    expect(onOpenChange).toHaveBeenCalledWith({ open: false });
   });
 });

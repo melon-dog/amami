@@ -59,7 +59,7 @@ beforeEach(async () => {
 
 describe("<SignPayloadRequestModal />", () => {
   it("renders the dapp name", async () => {
-    render(<SignPayloadRequestModal request={request} />, { store });
+    render(<SignPayloadRequestModal request={request} signer={account} />, { store });
 
     await waitFor(() =>
       expect(screen.getByText("mockDappName/dApp Pairing Request")).toBeVisible()
@@ -67,7 +67,7 @@ describe("<SignPayloadRequestModal />", () => {
   });
 
   it("renders the payload to sign", async () => {
-    render(<SignPayloadRequestModal request={request} />, { store });
+    render(<SignPayloadRequestModal request={request} signer={account} />, { store });
 
     await waitFor(() => expect(screen.getByText(new RegExp(decodedPayload))).toBeVisible());
   });
@@ -78,17 +78,32 @@ describe("<SignPayloadRequestModal />", () => {
       payload: stringToBytes(JSON.stringify({ name: "Tezzardz", count: 2 })),
     };
 
-    render(<SignPayloadRequestModal request={jsonRequest} />, { store });
+    render(<SignPayloadRequestModal request={jsonRequest} signer={account} />, { store });
 
     await waitFor(() => expect(screen.getByText('"name"')).toBeVisible());
     expect(screen.getByText('"name"')).toHaveClass("text-blue-light");
     expect(screen.getByText("2")).toHaveClass("text-orange-light");
   });
 
+  it("doesn't allow signing a payload that failed to decode", async () => {
+    const invalidRequest = {
+      ...request,
+      payload: "0301ZZZZ",
+      signingType: SigningType.OPERATION,
+    };
+
+    render(<SignPayloadRequestModal request={invalidRequest} signer={account} />, { store });
+
+    await waitFor(() =>
+      expect(screen.getByText(/Signing is disabled/)).toBeVisible()
+    );
+    expect(screen.getByRole("button", { name: "Sign" })).toBeDisabled();
+  });
+
   it("sends the signed payload back to the DApp", async () => {
     const user = userEvent.setup();
     vi.spyOn(WalletClient, "respond").mockResolvedValue(undefined);
-    render(<SignPayloadRequestModal request={request} />, { store });
+    render(<SignPayloadRequestModal request={request} signer={account} />, { store });
 
     const password = screen.getByLabelText("Password");
     fireEvent.change(password, { target: { value: "123123123" } });
