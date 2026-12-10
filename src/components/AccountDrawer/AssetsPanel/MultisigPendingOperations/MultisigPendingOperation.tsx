@@ -13,6 +13,7 @@ export const MultisigPendingOperation = ({
 }) => {
   const { signers, threshold } = sender;
   const pendingApprovals = Math.max(threshold - operation.approvals.length, 0);
+  const approvedApprovals = Math.min(operation.approvals.length, threshold);
   return (
     <div
       className="mbe-6 rounded-lg border-0 bg-gray-800 px-4 py-3.75"
@@ -21,9 +22,9 @@ export const MultisigPendingOperation = ({
       <div className="mbe-1.5 flex justify-between p-0 text-start">
         <h2 className="text-base font-semibold">Pending #{operation.id}</h2>
         <div className="mbe-1.5 flex items-center">
-          <h2 className="me-1 text-sm font-semibold text-gray-450">Pending Approvals:</h2>
-          <p className="text-gray-400" data-testid="pending-approvals-count">
-            {pendingApprovals}
+          <h2 className="me-1 text-sm font-semibold text-gray-450">Approved:</h2>
+          <p className="text-gray-400" data-testid="approved-approvals-count">
+            {approvedApprovals} of {threshold}
           </p>
         </div>
       </div>

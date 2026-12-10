@@ -46,7 +46,7 @@ beforeEach(() => {
 });
 
 describe("<MultisigPendingOperation />", () => {
-  it("displays the correct number of pending approvals", () => {
+  it("displays the correct number of approvals", () => {
     const pkh0 = mockImplicitAddress(0);
     const account = { ...mockMultisigAccount(0), threshold: 3 };
     render(
@@ -62,10 +62,10 @@ describe("<MultisigPendingOperation />", () => {
       { store }
     );
 
-    expect(screen.getByTestId("pending-approvals-count")).toHaveTextContent("2");
+    expect(screen.getByTestId("approved-approvals-count")).toHaveTextContent("1 of 3");
   });
 
-  it("displays 0 for pending approvals if there are more approvers than the threshold", () => {
+  it("caps the approved count at the threshold", () => {
     render(
       <MultisigPendingOperation
         operation={{
@@ -79,7 +79,7 @@ describe("<MultisigPendingOperation />", () => {
       { store }
     );
 
-    expect(screen.getByTestId("pending-approvals-count")).toHaveTextContent("0");
+    expect(screen.getByTestId("approved-approvals-count")).toHaveTextContent("1 of 1");
   });
 
   it("User can accomplish a proposal execution", async () => {
