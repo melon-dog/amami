@@ -4,9 +4,13 @@ import {
   SigningType,
 } from "@tezos-x/octez.connect-wallet";
 import { stringToBytes } from "@taquito/utils";
-import { mockImplicitAccount, mockMnemonicAccount } from "@amami/core";
+import {
+  type MnemonicAccount,
+  mockMnemonicAccount,
+} from "@amami/core";
 import { type AmamiStore, WalletClient, accountsActions, makeStore } from "@amami/state";
-import { encryptedMnemonic1 } from "@amami/test-utils";
+import { encryptedMnemonic1, mnemonic1 } from "@amami/test-utils";
+import { derivePublicKeyPair, getDefaultDerivationPath, parseImplicitPkh } from "@amami/tezos";
 
 import { SignPayloadRequestModal } from "./SignPayloadRequestModal";
 import { act, fireEvent, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
@@ -14,22 +18,35 @@ import { act, fireEvent, render, screen, userEvent, waitFor } from "../../mocks/
 const payload =
   "05010000004254657a6f73205369676e6564204d6573736167653a206d79646170702e636f6d20323032312d30312d31345431353a31363a30345a2048656c6c6f20776f726c6421";
 const decodedPayload = "Tezos Signed Message: mydapp.com 2021-01-14T15:16:04Z Hello world!";
-const request: SignPayloadRequestOutput = {
+
+const makeRequest = (sourceAddress: string): SignPayloadRequestOutput => ({
   payload,
   senderId: "mockSenderId",
   type: BeaconMessageType.SignPayloadRequest,
   version: "2",
-  sourceAddress: mockImplicitAccount(1).address.pkh,
+  sourceAddress,
   signingType: SigningType.RAW,
   id: "mockMessageId",
   appMetadata: { name: "mockDappName", senderId: "mockSenderId" },
-};
+});
 
-const account = mockMnemonicAccount(1);
-
+let account: MnemonicAccount;
+let request: SignPayloadRequestOutput;
 let store: AmamiStore;
 
-beforeEach(() => {
+beforeEach(async () => {
+  const { pkh, pk } = await derivePublicKeyPair(
+    mnemonic1,
+    getDefaultDerivationPath(1),
+    "ed25519"
+  );
+  account = {
+    ...mockMnemonicAccount(1),
+    address: parseImplicitPkh(pkh),
+    pk,
+  };
+  request = makeRequest(pkh);
+
   store = makeStore();
   store.dispatch(
     accountsActions.addMnemonicAccounts({

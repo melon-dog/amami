@@ -7,7 +7,7 @@ import { executeOperations, mockContractOrigination, mockImplicitAccount } from 
 import { WalletClient, useGetSecretKey } from "@amami/state";
 import { executeParams } from "@amami/test-utils";
 import { SHADOWNET, makeToolkit, prettyTezAmount } from "@amami/tezos";
-import { TezosToolkit } from "@taquito/taquito";
+import type { TezosToolkit } from "@taquito/taquito";
 import type { BatchWalletOperation } from "@taquito/taquito/dist/types/wallet/batch-operation";
 
 import { OriginationOperationSignPage } from "./OriginationOperationSignPage";
@@ -59,7 +59,11 @@ describe("<OriginationOperationSignPage />", () => {
 
   it("passes correct payload to sign handler", async () => {
     const user = userEvent.setup();
-    const testToolkit = new TezosToolkit("test-tezos-toolkit");
+    const testToolkit = {
+      signer: {
+        publicKeyHash: vi.fn().mockResolvedValue(operation.signer.address.pkh),
+      },
+    } as unknown as TezosToolkit;
 
     vi.mocked(makeToolkit).mockImplementation(() => Promise.resolve(testToolkit));
     vi.mocked(useGetSecretKey).mockImplementation(() => () => Promise.resolve("secretKey"));

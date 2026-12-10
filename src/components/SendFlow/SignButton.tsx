@@ -5,7 +5,13 @@ import {
   type SecretKeyAccount,
 } from "@amami/core";
 import { useAsyncActionHandler, useGetSecretKey, useSelectedNetwork } from "@amami/state";
-import { type Network, makeToolkit } from "@amami/tezos";
+import {
+  type Network,
+  SIGNER_MISMATCH_ERROR,
+  type SignerConfig,
+  assertSignerPkh,
+  makeToolkit,
+} from "@amami/tezos";
 import { Button, Field } from "@amami/components";
 
 import { type TezosToolkit } from "@taquito/taquito";
@@ -51,16 +57,27 @@ export const SignButton = ({
   const { isLoading: internalIsLoading, handleAsyncAction } = useAsyncActionHandler();
   const isLoading = internalIsLoading || externalIsLoading;
 
+  const makeVerifiedToolkit = async (config: SignerConfig) => {
+    const tezosToolkit = await makeToolkit(config);
+    await assertSignerPkh(tezosToolkit.signer, signer.address.pkh);
+
+    return tezosToolkit;
+  };
+
   const onMnemonicSign = async ({ password }: { password: string }) =>
     handleAsyncAction(async () => {
       const secretKey = await getSecretKey(signer as MnemonicAccount, password);
-      return onSubmit(await makeToolkit({ type: "mnemonic", secretKey, network }));
+      return onSubmit(
+        await makeVerifiedToolkit({ type: "mnemonic", secretKey, network })
+      );
     });
 
   const onSecretKeySign = async ({ password }: { password: string }) =>
     handleAsyncAction(async () => {
       const secretKey = await getSecretKey(signer as SecretKeyAccount, password);
-      return onSubmit(await makeToolkit({ type: "secret_key", secretKey, network }));
+      return onSubmit(
+        await makeVerifiedToolkit({ type: "secret_key", secretKey, network })
+      );
     });
 
   const onLedgerSign = async () =>
@@ -74,7 +91,7 @@ export const SignButton = ({
           isClosable: true,
         });
         return onSubmit(
-          await makeToolkit({
+          await makeVerifiedToolkit({
             type: "ledger",
             account: signer as LedgerAccount,
             network,
@@ -82,7 +99,10 @@ export const SignButton = ({
         );
       },
       (error: any) => ({
-        description: `${error.message} Please connect your ledger, open Tezos app and try submitting transaction again`,
+        description:
+          error.message === SIGNER_MISMATCH_ERROR
+            ? error.message
+            : `${error.message} Please connect your ledger, open Tezos app and try submitting transaction again`,
         status: "error",
       })
     ).finally(() => toast.close("ledger-sign-toast"));

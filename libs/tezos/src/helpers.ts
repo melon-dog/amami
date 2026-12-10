@@ -8,7 +8,23 @@ import { type Curves, InMemorySigner } from "@taquito/signer";
 import { TezosToolkit } from "@taquito/taquito";
 
 import { FakeSigner } from "./fakeSigner";
-import { type PublicKeyPair, type SignerConfig } from "./types";
+import { type PublicKeyPair, type RawPkh, type SignerConfig } from "./types";
+
+export const SIGNER_MISMATCH_ERROR =
+  "The signing key does not match the selected account.";
+
+export const assertPkhMatches = (expectedPkh: RawPkh, actualPkh: RawPkh) => {
+  if (expectedPkh !== actualPkh) {
+    throw new CustomError(SIGNER_MISMATCH_ERROR);
+  }
+};
+
+export const assertSignerPkh = async (
+  signer: { publicKeyHash: () => Promise<string> },
+  expectedPkh: RawPkh
+) => {
+  assertPkhMatches(expectedPkh, await signer.publicKeyHash());
+};
 
 /**
  * Generates a unique fingerprint for a seed phrase group.

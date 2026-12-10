@@ -6,7 +6,12 @@ import {
   type SecretKeyAccount,
 } from "@amami/core";
 import { decrypt } from "@amami/crypto";
-import { type RawPkh, deriveSecretKey } from "@amami/tezos";
+import {
+  type RawPkh,
+  assertPkhMatches,
+  deriveSecretKey,
+  getPublicKeyPairFromSk,
+} from "@amami/tezos";
 import { CustomError, maxBy } from "@amami/utils";
 import { useEffect, useMemo } from "react";
 import { useDispatch } from "react-redux";
@@ -176,17 +181,24 @@ export const useGetSecretKey = () => {
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
 
   return async (account: MnemonicAccount | SecretKeyAccount, password: string) => {
+    let secretKey: string;
+
     if (account.type === "secret_key") {
       const encryptedSecretKey = encryptedSecretKeys[account.address.pkh];
       if (!encryptedSecretKey) {
         throw new CustomError(`Missing secret key for account ${account.address.pkh}`);
       }
 
-      return decrypt(encryptedSecretKey, password);
+      secretKey = await decrypt(encryptedSecretKey, password);
+    } else {
+      const mnemonic = await getDecryptedMnemonic(account, password);
+      secretKey = await deriveSecretKey(mnemonic, account.derivationPath, account.curve);
     }
 
-    const mnemonic = await getDecryptedMnemonic(account, password);
-    return deriveSecretKey(mnemonic, account.derivationPath, account.curve);
+    const { pkh } = await getPublicKeyPairFromSk(secretKey);
+    assertPkhMatches(account.address.pkh, pkh);
+
+    return secretKey;
   };
 };
 

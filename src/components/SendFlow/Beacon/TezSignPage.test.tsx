@@ -59,6 +59,11 @@ describe("<TezSignPage />", () => {
     vi.mocked(useGetSecretKey).mockImplementation(() => () => Promise.resolve("secretKey"));
 
     vi.mocked(executeOperations).mockResolvedValue({ opHash: "ophash" } as BatchWalletOperation);
+    vi.mocked(makeToolkit).mockResolvedValue({
+      signer: {
+        publicKeyHash: vi.fn().mockResolvedValue(operation.signer.address.pkh),
+      },
+    } as any);
     vi.spyOn(WalletClient, "respond").mockResolvedValue();
 
     render(<TezSignPage message={message} operation={operation} />, { store });

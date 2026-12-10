@@ -8,13 +8,23 @@ import {
   mockSecretKeyAccount,
   rawAccountFixture,
 } from "@amami/core";
-import { encryptedMnemonic1 } from "@amami/test-utils";
+import { encrypt } from "@amami/crypto";
+import { encryptedMnemonic1, mnemonic1 } from "@amami/test-utils";
+import {
+  SIGNER_MISMATCH_ERROR,
+  deriveSecretKey,
+  getDefaultDerivationPath,
+  getPublicKeyPairFromSk,
+  mockImplicitAddress,
+  parseImplicitPkh,
+} from "@amami/tezos";
 
 import {
   useCurrentAccount,
   useGetAccountsByFingerPrint,
   useGetAccountsByType,
   useGetBestSignerForAccount,
+  useGetSecretKey,
   useIsOwnedAddress,
   useValidateMasterPassword,
 } from "./getAccountData";
@@ -197,6 +207,59 @@ describe("getAccountDataHooks", () => {
       expect(await result!("123123123")).toEqual(undefined);
       await expect(result!("wrong password")).rejects.toThrow(
         "Error decrypting data: Invalid password"
+      );
+    });
+  });
+
+  describe("useGetSecretKey", () => {
+    const password = "password";
+
+    const makeSecretKey = async () => {
+      const secretKey = await deriveSecretKey(
+        mnemonic1,
+        getDefaultDerivationPath(0),
+        "ed25519"
+      );
+      const { pkh } = await getPublicKeyPairFromSk(secretKey);
+
+      return { secretKey, pkh };
+    };
+
+    it("returns the key when it matches the account", async () => {
+      const { secretKey, pkh } = await makeSecretKey();
+      const account = { ...mockSecretKeyAccount(0), address: parseImplicitPkh(pkh) };
+
+      store.dispatch(
+        accountsActions.addSecretKey({
+          pkh,
+          encryptedSecretKey: await encrypt(secretKey, password),
+        })
+      );
+
+      const { result } = renderHook(() => useGetSecretKey(), { store });
+
+      await expect(result.current(account, password)).resolves.toBe(secretKey);
+    });
+
+    it("throws when the key belongs to another account", async () => {
+      const { secretKey } = await makeSecretKey();
+      const otherPkh = mockImplicitAddress(1).pkh;
+      const account = {
+        ...mockSecretKeyAccount(0),
+        address: parseImplicitPkh(otherPkh),
+      };
+
+      store.dispatch(
+        accountsActions.addSecretKey({
+          pkh: otherPkh,
+          encryptedSecretKey: await encrypt(secretKey, password),
+        })
+      );
+
+      const { result } = renderHook(() => useGetSecretKey(), { store });
+
+      await expect(result.current(account, password)).rejects.toThrow(
+        SIGNER_MISMATCH_ERROR
       );
     });
   });

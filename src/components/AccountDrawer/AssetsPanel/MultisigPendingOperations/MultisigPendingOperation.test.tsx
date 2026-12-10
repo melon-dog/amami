@@ -35,7 +35,11 @@ vi.mock("@amami/state", async () => ({
   getAccountDataHooks: () => Promise.resolve("mockkey"),
 }));
 
-const MOCK_TEZOS_TOOLKIT = {};
+const MOCK_TEZOS_TOOLKIT = {
+  signer: {
+    publicKeyHash: async () => "tz1UNer1ijeE9ndjzSszRduR3CzX49hoBUB3",
+  },
+} as unknown as TezosToolkit;
 const password = "Qwerty123123!23vcxz";
 let store: AmamiStore;
 

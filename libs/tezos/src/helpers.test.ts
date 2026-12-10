@@ -6,6 +6,9 @@ import { InMemorySigner } from "@taquito/signer";
 import { defaultDerivationPathTemplate, getDefaultDerivationPath } from "./derivationPathUtils";
 import { isAccountRevealed } from "./fetch";
 import {
+  SIGNER_MISMATCH_ERROR,
+  assertPkhMatches,
+  assertSignerPkh,
   curveToDerivationType,
   decryptSecretKey,
   derivePublicKeyPair,
@@ -22,6 +25,25 @@ import { mockImplicitAddress } from "./testUtils";
 const secretKey = "edsk3QoqBuvdamxouPhin7swCvkQNgq4jP5KZPbwWNnwdZpSpJiEbq";
 
 describe("helpers", () => {
+  describe("signer pkh verification", () => {
+    it("accepts a matching pkh", () => {
+      expect(() => assertPkhMatches("tz1abc", "tz1abc")).not.toThrow();
+    });
+
+    it("rejects a different pkh", () => {
+      expect(() => assertPkhMatches("tz1abc", "tz1def")).toThrow(SIGNER_MISMATCH_ERROR);
+    });
+
+    it("checks the signer's publicKeyHash", async () => {
+      const signer = { publicKeyHash: vi.fn().mockResolvedValue("tz1abc") };
+
+      await expect(assertSignerPkh(signer, "tz1abc")).resolves.toBeUndefined();
+      await expect(assertSignerPkh(signer, "tz1def")).rejects.toThrow(
+        SIGNER_MISMATCH_ERROR
+      );
+    });
+  });
+
   it("getPublicKeyPairFromSk", async () => {
     const { pkh, pk } = await getPublicKeyPairFromSk(secretKey);
 
