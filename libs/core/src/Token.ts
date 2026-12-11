@@ -177,6 +177,8 @@ export const artifactUri = (nft: NFT): string => nft.metadata.artifactUri || nft
 
 export const thumbnailUri = (nft: NFT): string => nft.metadata.thumbnailUri || nft.displayUri;
 
+export const displayImageUri = (nft: NFT): string => nft.metadata.displayUri || nft.displayUri;
+
 export const mimeType = (nft: NFT) =>
   nft.metadata.formats?.find(format => format.uri === artifactUri(nft))?.mimeType;
 

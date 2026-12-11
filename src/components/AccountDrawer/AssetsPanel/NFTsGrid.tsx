@@ -53,6 +53,7 @@ export const NFTsGrid: FC<{ owner: RawPkh; nfts: NFTBalance[] } & ComponentProps
               className="aspect-square inline-full"
               imageClassName="block-full inline-full"
               nft={nft}
+              maxSource="thumbnail"
             />
           </Link>
         ))}

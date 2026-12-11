@@ -2,7 +2,7 @@ import { mockNFTBalance } from "@amami/core";
 import { mockImplicitAddress } from "@amami/tezos";
 
 import { NFTCard } from "./NFTCard";
-import { act, render, screen, userEvent } from "../../mocks/testUtils";
+import { act, fireEvent, render, screen, userEvent } from "../../mocks/testUtils";
 
 describe("NFTCard", () => {
   const nft = { ...mockNFTBalance(0), owner: mockImplicitAddress(0).pkh };
@@ -18,6 +18,33 @@ describe("NFTCard", () => {
     expect(image).toHaveClass("aspect-square", "object-cover");
     expect(screen.getByTestId("nft-preview")).toHaveClass("rounded-sm");
     expect(screen.getAllByRole("img")).toHaveLength(1);
+  });
+
+  it("upgrades from the thumbnail image to the display image", () => {
+    const thumbnailNft = {
+      ...nft,
+      displayUri: "ipfs://displayCid",
+      metadata: {
+        ...nft.metadata,
+        displayUri: "ipfs://displayCid",
+        thumbnailUri: "ipfs://thumbnailCid",
+      },
+    };
+
+    render(<NFTCard nft={thumbnailNft} />);
+
+    expect(screen.getByTestId("nft-image")).toHaveAttribute(
+      "src",
+      "https://ipfs.fileship.xyz/thumbnailCid"
+    );
+
+    fireEvent.load(screen.getByTestId("nft-preview-upgrade"));
+
+    expect(screen.getByTestId("nft-image")).toHaveAttribute(
+      "src",
+      "https://ipfs.fileship.xyz/displayCid"
+    );
+    expect(screen.queryByTestId("nft-preview-upgrade")).not.toBeInTheDocument();
   });
 
   it("reveals the NFT name with a hover overlay and no card frame", () => {

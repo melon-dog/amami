@@ -57,6 +57,27 @@ describe("<NFTsGrid />", () => {
       expect(screen.getAllByRole("img")).toHaveLength(1);
     });
 
+    it("stays on the thumbnail image rather than upgrading to the display one", () => {
+      const base = mockNFTBalance(mockContractAddress(0).pkh, "some-nft", 1);
+      const nft = {
+        ...base,
+        displayUri: "ipfs://displayCid",
+        metadata: {
+          ...base.metadata,
+          displayUri: "ipfs://displayCid",
+          thumbnailUri: "ipfs://thumbnailCid",
+        },
+      };
+
+      render(<NFTsGrid nfts={[nft]} owner={OWNER} />);
+
+      expect(screen.getByTestId("nft-image")).toHaveAttribute(
+        "src",
+        "https://ipfs.fileship.xyz/thumbnailCid"
+      );
+      expect(screen.queryByTestId("nft-preview-upgrade")).not.toBeInTheDocument();
+    });
+
     it("reveals the NFT name over its image", () => {
       const nft = mockNFTBalance(mockContractAddress(0).pkh, "some-nft", 1);
 

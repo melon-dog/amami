@@ -36,6 +36,7 @@ export const NFTCard = memo(function NFTCard({
         imageClassName="block-full inline-full"
         isSelected={isSelected}
         nft={nft}
+        maxSource="display"
       />
     </div>
   );

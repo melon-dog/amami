@@ -6,6 +6,7 @@ import {
   type FA12Token,
   type FA2Token,
   artifactUri,
+  displayImageUri,
   formatTokenAmount,
   fromRawToken,
   fullId,
@@ -341,6 +342,22 @@ describe("thumbnailUri", () => {
     delete nft.metadata.thumbnailUri;
 
     expect(thumbnailUri(nft)).toEqual(nft.displayUri);
+  });
+});
+
+describe("displayImageUri", () => {
+  it("returns the metadata displayUri", () => {
+    const nft = mockNFTBalance(0);
+    nft.metadata.displayUri = nft.displayUri + "salt";
+
+    expect(displayImageUri(nft)).toEqual(nft.metadata.displayUri);
+  });
+
+  it("returns the token displayUri when the metadata one is absent", () => {
+    const nft = mockNFTBalance(0);
+    delete nft.metadata.displayUri;
+
+    expect(displayImageUri(nft)).toEqual(nft.displayUri);
   });
 });
 

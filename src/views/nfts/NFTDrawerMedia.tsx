@@ -2,6 +2,7 @@ import { Image, cn } from "@amami/components";
 import {
   type NFTBalanceWithOwner,
   artifactUri,
+  displayImageUri,
   mimeType,
   thumbnailUri,
   tokenName,
@@ -13,19 +14,29 @@ import { type ReactNode, useState } from "react";
 type LargeMedia = { kind: "image" | "video"; src: string };
 
 /**
- * Returns the media to try after the thumbnail, in priority order: the artifact
- * when it can be displayed, and `displayUri` as a still-image fallback.
+ * Returns the media to try after the thumbnail, in priority order: the display
+ * image first and the artifact afterwards, when it can be displayed.
  */
 const getLargeMediaCandidates = (
   nft: NFTBalanceWithOwner,
   thumbnailUrl: string | undefined
 ): LargeMedia[] => {
   const artifactUrl = getIPFSurl(artifactUri(nft));
-  const displayUrl = getIPFSurl(nft.displayUri);
+  const displayUrl = getIPFSurl(displayImageUri(nft));
   const mime = mimeType(nft)?.toLowerCase() ?? "";
   const candidates: LargeMedia[] = [];
 
-  if (artifactUrl) {
+  if (displayUrl && displayUrl !== thumbnailUrl) {
+    candidates.push({ kind: "image", src: displayUrl });
+  }
+
+  const displayIsAlreadyCandidate = candidates.some(candidate => candidate.src === artifactUrl);
+
+  if (
+    artifactUrl &&
+    artifactUrl !== thumbnailUrl &&
+    !displayIsAlreadyCandidate
+  ) {
     if (mime.startsWith("video/")) {
       candidates.push({ kind: "video", src: artifactUrl });
     } else if (!mime || mime.startsWith("image/")) {
@@ -33,22 +44,14 @@ const getLargeMediaCandidates = (
     }
   }
 
-  const displayIsAlreadyCandidate = candidates.some(
-    candidate => candidate.kind === "image" && candidate.src === displayUrl
-  );
-
-  if (displayUrl && displayUrl !== thumbnailUrl && !displayIsAlreadyCandidate) {
-    candidates.push({ kind: "image", src: displayUrl });
-  }
-
   return candidates;
 };
 
 /**
- * Drawer preview that shows the thumbnail immediately and swaps it for the
- * large media once it is ready to be displayed. If no large media can be
- * loaded (videos that fail, HTML artifacts, broken URLs...) the thumbnail
- * remains visible.
+ * Drawer preview that shows the thumbnail immediately and upgrades it one
+ * source at a time (display, then artifact) as each one becomes ready. If no
+ * large media can be loaded (videos that fail, HTML artifacts, broken URLs...)
+ * the thumbnail remains visible.
  */
 export const NFTDrawerMedia = ({
   nft,
@@ -58,26 +61,48 @@ export const NFTDrawerMedia = ({
   children?: ReactNode;
 }) => {
   const thumbnailUrl = getIPFSurl(thumbnailUri(nft));
-  const displayUrl = getIPFSurl(nft.displayUri);
+  const displayUrl = getIPFSurl(displayImageUri(nft));
   const candidates = getLargeMediaCandidates(nft, thumbnailUrl);
-  const [candidateIndex, setCandidateIndex] = useState(0);
-  const [isLargeVisible, setIsLargeVisible] = useState(false);
-
-  const candidate = candidates.at(candidateIndex);
   const name = tokenName(nft);
 
-  const onLargeLoad = () => setIsLargeVisible(true);
-  const onLargeError = () => {
-    setIsLargeVisible(false);
-    setCandidateIndex(index => index + 1);
+  const [seenNft, setSeenNft] = useState(nft);
+  const [readyIndex, setReadyIndex] = useState(-1);
+  const [probeIndex, setProbeIndex] = useState(0);
+
+  // The drawer preview can be reused for another NFT: restart the ladder.
+  if (nft !== seenNft) {
+    setSeenNft(nft);
+    setReadyIndex(-1);
+    setProbeIndex(0);
+  }
+
+  const isLargeVisible = readyIndex >= 0;
+
+  const onLargeReady = (index: number) => {
+    setReadyIndex(index);
+    setProbeIndex(probed => Math.max(probed, index + 1));
   };
 
-  const largeClassName = cn(
-    `
-      absolute inset-bs-0 z-2 object-contain block-121.5 inline-121.5
-      motion-safe:transition-opacity
-    `,
-    isLargeVisible ? "opacity-100" : "opacity-0"
+  const onLargeError = (index: number) => {
+    if (readyIndex === index) {
+      setReadyIndex(-1);
+    }
+    setProbeIndex(probed => Math.max(probed, index + 1));
+  };
+
+  const largeMediaClassName = (isVisible: boolean) =>
+    cn(
+      `
+        absolute inset-bs-0 z-2 object-contain block-121.5 inline-121.5
+        motion-safe:transition-opacity
+      `,
+      isVisible ? "opacity-100" : "opacity-0"
+    );
+
+  // Render the newest ready candidate plus the one being probed; earlier
+  // candidates are unmounted once a better one is ready.
+  const renderedIndices = [...new Set([readyIndex, probeIndex])].filter(
+    index => candidates[index]
   );
 
   return (
@@ -107,32 +132,36 @@ export const NFTDrawerMedia = ({
         fallbackSrc={displayUrl}
         src={thumbnailUrl}
       />
-      {candidate?.kind === "image" && (
-        <Image
-          alt=""
-          className={largeClassName}
-          data-testid="nft-large-image"
-          fetchPriority="low"
-          key={candidate.src}
-          onError={onLargeError}
-          onLoad={onLargeLoad}
-          src={candidate.src}
-        />
-      )}
-      {candidate?.kind === "video" && (
-        <video
-          autoPlay
-          className={largeClassName}
-          data-testid="nft-large-video"
-          key={candidate.src}
-          loop
-          muted
-          onCanPlay={onLargeLoad}
-          onError={onLargeError}
-          playsInline
-          src={candidate.src}
-        />
-      )}
+      {renderedIndices.map(index => {
+        const candidate = candidates[index];
+        const isVisible = index === readyIndex;
+
+        return candidate.kind === "image" ? (
+          <Image
+            alt=""
+            className={largeMediaClassName(isVisible)}
+            data-testid="nft-large-image"
+            fetchPriority="low"
+            key={candidate.src}
+            onError={() => onLargeError(index)}
+            onLoad={() => onLargeReady(index)}
+            src={candidate.src}
+          />
+        ) : (
+          <video
+            autoPlay
+            className={largeMediaClassName(isVisible)}
+            data-testid="nft-large-video"
+            key={candidate.src}
+            loop
+            muted
+            onCanPlay={() => onLargeReady(index)}
+            onError={() => onLargeError(index)}
+            playsInline
+            src={candidate.src}
+          />
+        );
+      })}
       {children}
     </div>
   );
