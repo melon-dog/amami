@@ -56,7 +56,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
         <PropertiesAccordionItem nft={nft} unmountOnClose />
 
         <Accordion.Item className="mbs-6">
-          <NftSectionTrigger mono title="JSON" />
+          <NftSectionTrigger title="JSON" />
           <Accordion.ItemContent unmountOnClose>
             <Accordion.ItemBody className="pbe-4">
               <JsonBlock

@@ -12,7 +12,7 @@ export const JsonBlock = ({
   space?: number;
   className?: string;
 }) => (
-  <pre className={cn("whitespace-pre-wrap text-xs leading-[18px]", className)}>
+  <pre className={cn("whitespace-pre-wrap text-xs leading-4.5", className)}>
     <JsonHighlight json={JSON.stringify(value, null, space)} />
   </pre>
 );
