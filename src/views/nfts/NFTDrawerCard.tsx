@@ -51,11 +51,15 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
         Send
       </Button>
 
-      <Accordion.Root className="mbs-5" multiple>
-        <AttributesAccordionItem nft={nft} />
+      <Accordion.Root
+        className="mbs-5"
+        defaultValue={["properties", "attributes"]}
+        multiple
+      >
         <PropertiesAccordionItem nft={nft} />
+        <AttributesAccordionItem nft={nft} />
 
-        <Accordion.Item className="mbs-6">
+        <Accordion.Item className="mbs-6" value="json">
           <NftSectionTrigger title="JSON" />
           <Accordion.ItemContent>
             <Accordion.ItemBody className="pbe-4">

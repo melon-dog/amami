@@ -15,7 +15,11 @@ export const AttributesAccordionItem = ({
     return null;
   }
   return (
-    <Accordion.Item className="border-be border-gray-700" data-testid="attributes-section">
+    <Accordion.Item
+      className="border-be border-gray-700"
+      data-testid="attributes-section"
+      value="attributes"
+    >
       <NftSectionTrigger title="Attributes" />
       <Accordion.ItemContent unmountOnClose={unmountOnClose}>
         <Accordion.ItemBody className="pbe-4">
@@ -27,7 +31,7 @@ export const AttributesAccordionItem = ({
                 key={attribute.name}
               >
                 <p className="text-gray-400">{attribute.name}</p>
-                <p className="break-words text-white">{attribute.value}</p>
+                <p className="wrap-break-word text-white">{attribute.value}</p>
               </Capsule>
             ))}
           </div>

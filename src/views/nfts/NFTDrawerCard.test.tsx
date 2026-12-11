@@ -77,17 +77,39 @@ describe("NFTDrawerCard", () => {
   });
 
   describe("accordions", () => {
-    it("opens Properties without opening JSON", async () => {
+    it("starts with Properties and Attributes expanded and JSON collapsed", () => {
+      const nft = mockNFTBalance(0);
+      nft.metadata.attributes = [{ name: "attr", value: "value" }];
+      render(fixture(nft));
+
+      expect(screen.getByRole("button", { name: "Properties" })).toHaveAttribute(
+        "aria-expanded",
+        "true"
+      );
+      expect(screen.getByRole("button", { name: "Attributes" })).toHaveAttribute(
+        "aria-expanded",
+        "true"
+      );
+      expect(screen.getByRole("button", { name: "JSON" })).toHaveAttribute(
+        "aria-expanded",
+        "false"
+      );
+    });
+
+    it("opens JSON without closing the other sections", async () => {
       const user = userEvent.setup();
       render(fixture(mockNFTBalance(0)));
 
-      const propertiesTrigger = screen.getByRole("button", { name: "Properties" });
-      const jsonTrigger = screen.getByRole("button", { name: "JSON" });
+      await user.click(screen.getByRole("button", { name: "JSON" }));
 
-      await user.click(propertiesTrigger);
-
-      expect(propertiesTrigger).toHaveAttribute("aria-expanded", "true");
-      expect(jsonTrigger).toHaveAttribute("aria-expanded", "false");
+      expect(screen.getByRole("button", { name: "JSON" })).toHaveAttribute(
+        "aria-expanded",
+        "true"
+      );
+      expect(screen.getByRole("button", { name: "Properties" })).toHaveAttribute(
+        "aria-expanded",
+        "true"
+      );
     });
   });
 });

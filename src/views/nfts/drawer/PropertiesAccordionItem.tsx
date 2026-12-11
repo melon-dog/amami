@@ -38,7 +38,7 @@ export const PropertiesAccordionItem = ({
   const network = useSelectedNetwork();
 
   return (
-    <Accordion.Item className="border-be border-gray-700">
+    <Accordion.Item className="border-be border-gray-700" value="properties">
       <NftSectionTrigger title="Properties" />
 
       <Accordion.ItemContent unmountOnClose={unmountOnClose}>
