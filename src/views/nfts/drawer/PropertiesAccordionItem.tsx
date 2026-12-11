@@ -7,6 +7,7 @@ import { AddressPill } from "../../../components/AddressPill/AddressPill";
 import { DetailRow } from "../../../components/DetailRow";
 import { TruncatedTextWithTooltip } from "../../../components/TruncatedTextWithTooltip";
 import { TzktLink } from "../../../components/TzktLink";
+import { NftSectionTrigger } from "./NftSectionTrigger";
 
 const royaltiesFormatter = new Intl.NumberFormat("en-US", {
   maximumFractionDigits: 2,
@@ -38,10 +39,7 @@ export const PropertiesAccordionItem = ({
 
   return (
     <Accordion.Item className="border-be border-gray-700">
-      <Accordion.ItemTrigger className="px-0 py-4">
-        <h2 className="flex-1 text-start text-sm font-semibold text-gray-400">Properties</h2>
-        <Accordion.ItemIndicator />
-      </Accordion.ItemTrigger>
+      <NftSectionTrigger title="Properties" />
 
       <Accordion.ItemContent unmountOnClose={unmountOnClose}>
         <Accordion.ItemBody className="pbe-4">

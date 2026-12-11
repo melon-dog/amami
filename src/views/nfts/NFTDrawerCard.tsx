@@ -3,10 +3,11 @@ import { type NFTBalanceWithOwner, tokenName } from "@amami/core";
 import { useGetOwnedAccount } from "@amami/state";
 
 import { AttributesAccordionItem } from "./drawer/AttributesAccordionItem";
+import { NftSectionTrigger } from "./drawer/NftSectionTrigger";
 import { PropertiesAccordionItem } from "./drawer/PropertiesAccordionItem";
 import { TagsSection } from "./drawer/TagsSection";
 import { NFTDrawerMedia } from "./NFTDrawerMedia";
-import { JsValueWrap } from "../../components/AccountDrawer/JsValueWrap";
+import { JsonBlock } from "../../components/AccountDrawer/JsonBlock";
 import { NFTOwnedCountBadge } from "../../components/NFTOwnedCountBadge";
 import { FormPage as SendNFTForm } from "../../components/SendFlow/NFT/FormPage";
 
@@ -32,7 +33,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
       <TagsSection nft={nft} />
 
       {name && (
-        <h2 className="mbs-4 mbe-3.5 text-base/tight font-semibold" data-testid="nft-name">
+        <h2 className="mbs-4 mbe-3.5 text-lg/tight font-semibold" data-testid="nft-name">
           {name}
         </h2>
       )}
@@ -50,18 +51,18 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
         Send
       </Button>
 
-      <Accordion.Root className="mbs-8" multiple>
+      <Accordion.Root className="mbs-5" multiple>
         <AttributesAccordionItem nft={nft} unmountOnClose />
         <PropertiesAccordionItem nft={nft} unmountOnClose />
 
-        <Accordion.Item>
-          <Accordion.ItemTrigger className="px-0 py-4">
-            <h2 className="flex-1 text-start text-sm font-semibold text-gray-400">JSON</h2>
-            <Accordion.ItemIndicator />
-          </Accordion.ItemTrigger>
+        <Accordion.Item className="mbs-6">
+          <NftSectionTrigger mono title="JSON" />
           <Accordion.ItemContent unmountOnClose>
             <Accordion.ItemBody className="pbe-4">
-              <JsValueWrap className="border border-gray-700" value={nft} />
+              <JsonBlock
+                className="border-s-2 border-gray-700 ps-3 text-gray-300"
+                value={nft}
+              />
             </Accordion.ItemBody>
           </Accordion.ItemContent>
         </Accordion.Item>

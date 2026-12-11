@@ -83,7 +83,7 @@ export const AddressPill = memo(
                 unstyled
               >
                 <AddressPillText
-                  className="mx-1 text-sm"
+                  className="mx-1"
                   addressKind={addressKind}
                   alias={addressAlias}
                   data-testid="address-pill-text"

@@ -1,7 +1,7 @@
 import { type NFTBalance } from "@amami/core";
-import { Accordion } from "@amami/components";
+import { Accordion, Capsule } from "@amami/components";
 
-import { DetailRow } from "../../../components/DetailRow";
+import { NftSectionTrigger } from "./NftSectionTrigger";
 
 export const AttributesAccordionItem = ({
   nft,
@@ -16,21 +16,21 @@ export const AttributesAccordionItem = ({
   }
   return (
     <Accordion.Item className="border-be border-gray-700" data-testid="attributes-section">
-      <Accordion.ItemTrigger className="px-0 py-4">
-        <h2 className="flex-1 text-start text-sm font-semibold text-gray-400">Attributes</h2>
-        <Accordion.ItemIndicator />
-      </Accordion.ItemTrigger>
+      <NftSectionTrigger title="Attributes" />
       <Accordion.ItemContent unmountOnClose={unmountOnClose}>
         <Accordion.ItemBody className="pbe-4">
-          {attributes.map((attribute, index) => (
-            <DetailRow
-              className={index === attributes.length - 1 ? "border-transparent" : undefined}
-              data-testid="nft-attribute"
-              key={attribute.name}
-              label={attribute.name}
-              value={attribute.value}
-            />
-          ))}
+          <div className="flex flex-wrap gap-2">
+            {attributes.map(attribute => (
+              <Capsule
+                className="rounded-md bg-gray-800 px-2.5 py-1.5 min-inline-0"
+                data-testid="nft-attribute"
+                key={attribute.name}
+              >
+                <p className="text-gray-400">{attribute.name}</p>
+                <p className="break-words text-white">{attribute.value}</p>
+              </Capsule>
+            ))}
+          </div>
         </Accordion.ItemBody>
       </Accordion.ItemContent>
     </Accordion.Item>

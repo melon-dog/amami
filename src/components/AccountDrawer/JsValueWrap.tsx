@@ -1,7 +1,7 @@
 import { type ComponentProps, memo } from "react";
 import { Card, cn } from "@amami/components";
 
-import { JsonHighlight } from "./JsonHighlight";
+import { JsonBlock } from "./JsonBlock";
 
 // Wrapper for any JavaScript value
 export const JsValueWrap = memo(function JsValueWrap({
@@ -13,9 +13,7 @@ export const JsValueWrap = memo(function JsValueWrap({
   return (
     <Card.Root {...props} className={cn("rounded-[5px] bg-gray-700", className)}>
       <Card.Body>
-        <pre className="whitespace-pre-wrap text-xs leading-[18px]">
-          <JsonHighlight json={JSON.stringify(value, null, space)} />
-        </pre>
+        <JsonBlock space={space} value={value} />
       </Card.Body>
     </Card.Root>
   );

@@ -10,6 +10,7 @@ import { MAKI_BRAND_COLOR, MakiIcon } from "../../assets/icons/Maki";
 import { RefreshClockIcon } from "../../assets/icons/RefreshClock";
 import {
   AccountTileBase,
+  Capsule,
   MAINNET_GRADIENT,
   ReactIdenticon,
   Separator,
@@ -108,12 +109,9 @@ export const LandingWalletPreview = () => (
               className="rounded-lg bg-white block-8 inline-8"
               fishColor={MAKI_BRAND_COLOR}
             />
-            <span className="
-              rounded-md border border-gray-500 px-2.5 py-1 text-xs
-              font-semibold
-            ">
+            <Capsule className="rounded-md border border-gray-500 px-2.5 py-1">
               mainnet
-            </span>
+            </Capsule>
           </div>
           <Separator className="mbs-4 mbe-4" />
           <div className="mbe-5">

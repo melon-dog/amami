@@ -1,4 +1,4 @@
-import { AspectRatio, Image } from "@amami/components";
+import { AspectRatio, Capsule, Image } from "@amami/components";
 
 import { memo, useState } from "react";
 
@@ -40,15 +40,15 @@ export const DappInfoCard = memo(function DappInfoCard({
           {name}
         </h2>
         {networkName && (
-          <span className="
+          <Capsule className="
             flex shrink-0 items-center gap-1.5 rounded-full bg-gray-700 px-2.5
-            py-1 text-xs text-gray-400
+            py-1 text-gray-400
           ">
             <span aria-hidden="true" className="
               rounded-full bg-gray-450 block-1.5 inline-1.5
             " />
             {networkName}
-          </span>
+          </Capsule>
         )}
       </div>
     </div>

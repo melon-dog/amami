@@ -46,6 +46,24 @@ export const Separator = ({
   />
 );
 
+/**
+ * Capsule content primitive: every tag, pill or badge that displays text must
+ * render its content through here so the mono family (the capsule rule) is
+ * defined in one place. Derivatives style shape, color and layout only; they
+ * must not override font family, size, weight, style, leading or tracking.
+ */
+export const Capsule = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">>(
+  function Capsule({ className, ...props }, ref) {
+    return (
+      <div
+        className={cn("font-mono text-xs font-normal leading-normal", className)}
+        ref={ref}
+        {...props}
+      />
+    );
+  }
+);
+
 export const AspectRatio = ({
   children,
   className,

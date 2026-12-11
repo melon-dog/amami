@@ -5,6 +5,8 @@ import { type ComponentProps } from "react";
 import { ACCOUNT_NAME_MAX_LENGTH } from "../../constants";
 import { type AddressKind } from "./types";
 
+const baseClassName = "font-mono text-sm font-normal";
+
 export const AddressPillText = ({
   addressKind: { pkh, label },
   showPkh,
@@ -26,7 +28,7 @@ export const AddressPillText = ({
     return (
       <p
         {...props}
-        className={`whitespace-nowrap font-mono font-normal ${className ?? ""}`}
+        className={`whitespace-nowrap ${baseClassName} ${className ?? ""}`}
         title={pkh}
       >
         {truncateMiddle(pkh, pkhDisplayLength)}
@@ -36,10 +38,7 @@ export const AddressPillText = ({
 
   if (showPkh) {
     return (
-      <p {...props} className={`
-        font-normal
-        ${className ?? ""}
-      `}>
+      <p {...props} className={`${baseClassName} ${className ?? ""}`}>
         {formattedPkh}
       </p>
     );
@@ -47,7 +46,8 @@ export const AddressPillText = ({
 
   return (
     <p {...props} title={nameOrLabel} className={`
-      overflow-hidden font-normal text-ellipsis
+      overflow-hidden text-ellipsis
+      ${baseClassName}
       ${className ?? ""}
     `}>
       {nameOrLabel ? truncateMiddle(nameOrLabel, ACCOUNT_NAME_MAX_LENGTH) : formattedPkh}
