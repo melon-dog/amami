@@ -1,8 +1,10 @@
-import { useAddressKind } from "@amami/components";
-import { type Account } from "@amami/core";
+import { Separator, useAddressKind } from "@amami/components";
+import { type Account, type NFTBalance, fullId, sortedByLastUpdate } from "@amami/core";
+import { useAccountNfts } from "@amami/state";
 import { formatPkh } from "@amami/tezos";
 
-import { memo } from "react";
+import { memo, useState } from "react";
+import { Link } from "react-router";
 
 import { AccountTileBalances } from "./AccountTileBalances";
 import {
@@ -11,6 +13,8 @@ import {
   gradientFromColor,
 } from "./AccountTileBase";
 import { AccountTileIcon } from "./AccountTileIcon";
+import { AccountTileNFT } from "./AccountTileNFT";
+import { getNFTThumbnailUrls } from "./nftThumbnail";
 import { color as identiconColor } from "../Identicon";
 
 export { AccountTileBase, type IconGradientOptions, gradientFromColor };
@@ -25,6 +29,8 @@ export const LabelAndAddress = ({ label, pkh }: { label: string | null; pkh: str
     </div>
   </div>
 );
+
+const MAX_PREVIEW_NFTS = 6;
 
 const accountIconGradientColor = (account: Account) => {
   switch (account.type) {
@@ -59,12 +65,25 @@ export const AccountTile = memo(function AccountTile({
 }) {
   const pkh = account.address.pkh;
   const addressKind = useAddressKind(account.address);
+  const nfts = sortedByLastUpdate(useAccountNfts(pkh));
+  const [hiddenNFTs, setHiddenNFTs] = useState<string[]>([]);
+
+  const previewableNFTs = nfts.filter(nft => getNFTThumbnailUrls(nft) !== null);
+  const previewNFTs = previewableNFTs
+    .slice(0, MAX_PREVIEW_NFTS)
+    .filter(nft => !hiddenNFTs.includes(fullId(nft)));
+  const hasMoreNFTs = nfts.length > MAX_PREVIEW_NFTS;
+
+  const hideNFT = (nft: NFTBalance) => {
+    const nftId = fullId(nft);
+    setHiddenNFTs(hidden => (hidden.includes(nftId) ? hidden : [...hidden, nftId]));
+  };
 
   return (
     <div
       className="
-        z-2 flex cursor-pointer items-center gap-3 rounded-lg border
-        border-solid px-4 py-3 outline-0 -outline-offset-2 outline-green/60
+        z-2 flex cursor-pointer flex-col rounded-lg border border-solid p-4
+        outline-0 -outline-offset-2 outline-green/60
         hover:outline-1
         motion-safe:hover:transition-[outline-color,outline-width]
         motion-safe:hover:duration-150
@@ -76,26 +95,52 @@ export const AccountTile = memo(function AccountTile({
           left: "-10px",
           top: "-10px",
           account,
-          radius: "100px",
+          radius: previewNFTs.length > 0 ? "120px" : "100px",
         }),
         borderColor: isSelected ? "var(--color-orange-light)" : "var(--color-gray-900)",
       }}
     >
-      <AccountTileIcon account={account} size="lg" />
-      <div
-        className="flex flex-1 items-center justify-between gap-3 min-inline-0"
-        data-testid={`account-tile-${pkh}` + (isSelected ? "-selected" : "")}
-      >
-        <div className="min-inline-0" data-testid="account-identifier">
-          {addressKind.label && (
-            <h2 className="truncate text-sm font-semibold">{addressKind.label}</h2>
-          )}
-          <p className="truncate font-mono text-xs text-gray-450" data-testid="short-address">
-            {formatPkh(pkh)}
-          </p>
+      <div className="flex items-center gap-3 min-inline-0">
+        <AccountTileIcon account={account} size="lg" />
+        <div
+          className="
+            flex flex-1 items-center justify-between gap-3 min-inline-0
+          "
+          data-testid={`account-tile-${pkh}` + (isSelected ? "-selected" : "")}
+        >
+          <div className="min-inline-0" data-testid="account-identifier">
+            {addressKind.label && (
+              <h2 className="truncate text-sm font-semibold">{addressKind.label}</h2>
+            )}
+            <p className="truncate font-mono text-xs text-gray-450" data-testid="short-address">
+              {formatPkh(pkh)}
+            </p>
+          </div>
+          <AccountTileBalances pkh={pkh} />
         </div>
-        <AccountTileBalances pkh={pkh} />
       </div>
+      {previewNFTs.length > 0 && (
+        <div className="flex flex-col" data-testid="nfts-list">
+          <Separator className="mbs-4" />
+          <div className="mbs-4 flex gap-1">
+            {previewNFTs.map(nft => (
+              <AccountTileNFT
+                key={fullId(nft)}
+                nft={nft}
+                owner={pkh}
+                onUnavailable={() => hideNFT(nft)}
+              />
+            ))}
+            {hasMoreNFTs && (
+              <Link data-testid="show-more-nfts-link" to={`/nfts?accounts=${pkh}`}>
+                <div className="rounded-sm bg-gray-600 block-8">
+                  <p className="text-center font-bold text-gray-450 inline-8">...</p>
+                </div>
+              </Link>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 });

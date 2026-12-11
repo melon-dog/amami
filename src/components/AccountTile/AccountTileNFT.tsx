@@ -52,7 +52,11 @@ export const AccountTileNFT = ({
   };
 
   return (
-    <Link data-testid="nft-link" to={`/home/${owner}/${fullId(nft)}`}>
+    <Link
+      className="group inline-block rounded-sm"
+      data-testid="nft-link"
+      to={`/home/${owner}/${fullId(nft)}`}
+    >
       <AspectRatio className="block-8 inline-8" ratio={1}>
         <Image
           alt={nft.metadata.name ?? ""}
@@ -69,6 +73,16 @@ export const AccountTileNFT = ({
         {!isLoaded && (
           <Skeleton className="absolute inset-0 z-1 rounded-sm" data-testid="nft-skeleton" />
         )}
+        <span
+          aria-hidden="true"
+          className="
+            pointer-events-none absolute inset-0 z-2 rounded-sm border
+            border-green/60 opacity-0
+            group-hover:opacity-100
+            motion-safe:transition-opacity motion-safe:duration-150
+          "
+          data-testid="nft-hover-border"
+        />
       </AspectRatio>
     </Link>
   );

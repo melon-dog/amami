@@ -29,6 +29,8 @@ describe("<AccountTileNFT />", () => {
       "href",
       `#/home/${owner}/${fullId(nft)}`
     );
+    expect(screen.getByTestId("nft-link")).toHaveClass("group");
+    expect(screen.getByTestId("nft-hover-border")).toHaveClass("group-hover:opacity-100");
   });
 
   it("shows a skeleton while the thumbnail loads", () => {
