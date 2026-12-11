@@ -185,9 +185,18 @@ export const zipWith = <A, B, R>(left: A[], right: B[], iteratee: (a: A, b: B) =
 
 export const cloneDeep = <T>(value: T): T => structuredClone(value);
 
+const UNSAFE_OBJECT_KEYS = new Set(["__proto__", "constructor", "prototype"]);
+
+const isUnsafeObjectKey = (key: string | number) => UNSAFE_OBJECT_KEYS.has(String(key));
+
 export const merge = <T extends object>(target: T, ...sources: Array<Partial<T>>): T => {
   for (const source of sources) {
     for (const [key, value] of Object.entries(source)) {
+      // Recursing into or assigning these keys can reach Object.prototype.
+      if (isUnsafeObjectKey(key)) {
+        continue;
+      }
+
       const current = (target as Record<string, unknown>)[key];
 
       if (
@@ -218,6 +227,11 @@ export const setWith = (
 
   for (let index = 0; index < path.length; index += 1) {
     const key = path[index];
+
+    // Writing through these keys can reach Object.prototype.
+    if (isUnsafeObjectKey(key)) {
+      return object;
+    }
 
     if (index === path.length - 1) {
       current[key] = value;
