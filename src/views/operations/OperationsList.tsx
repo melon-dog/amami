@@ -27,7 +27,7 @@ export const OperationsList = ({ accounts }: { accounts: Account[] }) => {
     return (
       <div className="mbe-5 flex-1 overflow-y-scroll pe-6 min-block-0">
         <div className="rounded-lg bg-gray-900 px-5">
-          <OperationListSkeleton count={7} />
+          <OperationListSkeleton count={8} />
         </div>
       </div>
     );
