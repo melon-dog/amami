@@ -6,7 +6,7 @@ import { ClickableCard } from "../../components/ClickableCard";
 
 export const HelpView = () => (
   <div className="grid grid-cols-[1fr_1fr] gap-1 block-full">
-    <div className="mbs-1">
+    <div className="mbs-4">
       <HelpCard title="Need Help?">
         <HelpLinkRow
           about="Report an Issue"

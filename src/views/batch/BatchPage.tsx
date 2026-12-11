@@ -9,7 +9,7 @@ import { NoItems } from "../../components/NoItems";
 import { CSV_SPECS_URL } from "../specs/constants";
 
 const FilterController = ({ batchPending }: { batchPending: number }) => (
-  <div className="my-6 flex items-center">
+  <div className="my-4 flex items-center">
     <h2 className="flex-1 text-sm font-semibold text-orange-light">{batchPending} Pending</h2>
     <CSVFileUploader />
     <ExternalLink className="ms-2" href={CSV_SPECS_URL}>
