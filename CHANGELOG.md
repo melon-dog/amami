@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.1](https://github.com/melon-dog/amami/compare/v0.7.0...v0.7.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **security:** strengthen external href validation ([6bb3a69](https://github.com/melon-dog/amami/commit/6bb3a69fd0d7d9c9cf49e916caecf082d4b6783ab66282a65db8c62a6229c452))
+
 ## [0.7.0](https://github.com/melon-dog/amami/compare/v0.6.1...v0.7.0) (2026-12-11)
 
 
