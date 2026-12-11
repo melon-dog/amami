@@ -14,7 +14,7 @@ import {
   addTestAccount,
   makeStore,
 } from "@amami/state";
-import { formatPkh, mockImplicitAddress } from "@amami/tezos";
+import { mockImplicitAddress } from "@amami/tezos";
 
 import { AccountsList } from "./AccountsList";
 import { act, fireEvent, render, screen, userEvent, waitFor, within } from "../../mocks/testUtils";
@@ -195,7 +195,7 @@ describe("<AccountsList />", () => {
       const identifiers = getByTestId("account-identifier");
 
       expect(identifiers).toHaveTextContent(mockAccountLabel(i));
-      expect(identifiers).toHaveTextContent(formatPkh(mockImplicitAddress(i).pkh));
+      expect(identifiers).toHaveTextContent(mockImplicitAddress(i).pkh);
     });
   });
 

@@ -112,8 +112,8 @@ export const AccountTile = memo(function AccountTile({
             {addressKind.label && (
               <h2 className="truncate text-sm font-semibold">{addressKind.label}</h2>
             )}
-            <p className="truncate font-mono text-xs text-gray-450" data-testid="short-address">
-              {formatPkh(pkh)}
+            <p className="break-all font-mono text-xs text-gray-450" data-testid="account-address">
+              {pkh}
             </p>
           </div>
           <AccountTileBalances pkh={pkh} />
