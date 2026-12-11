@@ -3,15 +3,18 @@ import { useAccountNfts, useGetOwnedAccountSafe } from "@amami/state";
 import { Drawer, Portal } from "@amami/components";
 
 import { useCallback, useEffect } from "react";
-import { useNavigate, useParams } from "react-router";
+import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { AccountsList } from "./AccountsList";
 import { AccountCard } from "../../components/AccountDrawer";
 import { accountDrawerBackground } from "../../components/AccountDrawer/account-drawer-background";
+import { isAssetsPanelTab } from "../../components/AccountDrawer/AssetsPanel/AssetsPanel";
 import { NFTDrawerBody } from "../nfts/NFTDrawerBody";
 
 export const AccountListWithDrawer = () => {
   const { ownerPkh, nftId } = useParams();
+  const [searchParams] = useSearchParams();
+  const requestedTab = searchParams.get("tab");
   const getOwnedAccount = useGetOwnedAccountSafe();
   const selectedAccount = ownerPkh ? getOwnedAccount(ownerPkh) : undefined;
   const ownerNfts = useAccountNfts(ownerPkh ?? "");
@@ -88,6 +91,9 @@ export const AccountListWithDrawer = () => {
                     >
                       <AccountCard
                         accountPkh={selectedAccount.address.pkh}
+                        initialAssetsTab={
+                          isAssetsPanelTab(requestedTab) ? requestedTab : undefined
+                        }
                         onCloseDrawer={closeDrawer}
                       />
                     </Drawer.Body>

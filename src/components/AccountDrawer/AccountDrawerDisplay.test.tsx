@@ -256,6 +256,14 @@ describe("<AccountDrawerDisplay />", () => {
       expect(screen.getByTestId("account-card-nfts-tab-panel")).not.toBeVisible();
     });
 
+    it("is selected when the drawer opens on the NFTs tab", async () => {
+      render(<AccountCard accountPkh={pkh} initialAssetsTab="nfts" />, { store });
+      await screen.findByTestId("account-card-nfts-tab");
+
+      expect(screen.getByTestId("account-card-nfts-tab-panel")).toBeVisible();
+      expect(screen.getByTestId("account-card-operations-tab-panel")).not.toBeVisible();
+    });
+
     it('opens on "NFTs" tab click', async () => {
       const user = userEvent.setup();
       render(<AccountCard accountPkh={pkh} />, { store });

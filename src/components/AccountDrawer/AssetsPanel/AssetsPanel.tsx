@@ -23,14 +23,23 @@ import { SmallTab } from "../../SmallTab";
  * Each tab owns its data subscription so an operations poll does not
  * re-render the NFTs, tokens or earn tabs.
  */
+export const ASSETS_PANEL_TABS = ["pending", "operations", "nfts", "tokens", "earn"] as const;
+
+export type AssetsPanelTab = (typeof ASSETS_PANEL_TABS)[number];
+
+export const isAssetsPanelTab = (value: string | null): value is AssetsPanelTab =>
+  ASSETS_PANEL_TABS.includes(value as AssetsPanelTab);
+
 export const AssetsPanel = ({
   tokens,
   nfts,
   account,
+  initialTab,
 }: {
   tokens?: Array<FA12TokenBalance | FA2TokenBalance>;
   nfts?: NFTBalance[];
   account: Account;
+  initialTab?: AssetsPanelTab;
 }) => {
   const hasPendingMultisigOperations = useHasPendingMultisigOperations(account);
   const hasPendingUnstakeRequests = useHasUnstakeRequests(account.address.pkh);
@@ -42,7 +51,8 @@ export const AssetsPanel = ({
     <Tabs.Root
       className="mbs-5 flex flex-col inline-full"
       data-testid="asset-panel"
-      defaultValue={showPendingTab ? "pending" : "operations"}
+      defaultValue={initialTab ?? (showPendingTab ? "pending" : "operations")}
+      key={`${account.address.pkh}:${initialTab ?? "default"}`}
     >
       <Tabs.List className="relative justify-between" data-testid="asset-panel-tablist">
         <div className="flex">

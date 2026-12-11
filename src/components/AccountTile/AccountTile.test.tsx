@@ -209,7 +209,7 @@ describe("<AccountTile />", () => {
         expect(screen.getAllByTestId("nft-link")).toHaveLength(6);
         expect(screen.getByTestId("show-more-nfts-link")).toHaveAttribute(
           "href",
-          `#/nfts?accounts=${account.address.pkh}`
+          `#/home/${account.address.pkh}?tab=nfts`
         );
       });
 

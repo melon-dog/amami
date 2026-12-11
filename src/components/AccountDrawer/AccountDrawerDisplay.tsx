@@ -10,7 +10,7 @@ import { mutezToTez } from "@amami/tezos";
 
 import { type ReactElement } from "react";
 
-import { AssetsPanel } from "./AssetsPanel/AssetsPanel";
+import { AssetsPanel, type AssetsPanelTab } from "./AssetsPanel/AssetsPanel";
 import { MultisigApprovers } from "./MultisigApprovers";
 import { RenameRemoveMenuSwitch } from "./RenameRemoveMenuSwitch";
 import { BakerIcon, IncomingArrow, OutgoingArrow, PlusIcon } from "../../assets/icons";
@@ -28,6 +28,7 @@ type Props = {
   tokens?: Array<FA12TokenBalance | FA2TokenBalance>;
   nfts?: NFTBalance[];
   account: Account;
+  initialAssetsTab?: AssetsPanelTab;
 };
 
 const ActionButton = ({
@@ -69,6 +70,7 @@ export const AccountDrawerDisplay = ({
   tokens,
   nfts,
   account,
+  initialAssetsTab,
 }: Props) => {
   const isMultisig = account.type === "multisig";
   const { openWith } = useDynamicModalActions();
@@ -147,7 +149,7 @@ export const AccountDrawerDisplay = ({
         />
       </div>
       {isMultisig && <MultisigApprovers signers={account.signers} />}
-      <AssetsPanel account={account} nfts={nfts} tokens={tokens} />
+      <AssetsPanel account={account} initialTab={initialAssetsTab} nfts={nfts} tokens={tokens} />
     </div>
   );
 };

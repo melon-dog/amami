@@ -83,4 +83,20 @@ describe("<AssetsPanel />", () => {
       expect(screen.getByTestId("account-card-pending-tab-panel")).toBeInTheDocument();
     });
   });
+
+  describe("initial tab", () => {
+    it("selects the requested tab instead of the default one", async () => {
+      vi.mocked(getCombinedOperations).mockResolvedValue([]);
+      vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
+
+      render(
+        <AssetsPanel account={mockImplicitAccount(0)} initialTab="nfts" nfts={[]} tokens={[]} />,
+        { store }
+      );
+      await screen.findByTestId("account-card-nfts-tab");
+
+      expect(screen.getByTestId("account-card-nfts-tab-panel")).toBeVisible();
+      expect(screen.getByTestId("account-card-operations-tab-panel")).not.toBeVisible();
+    });
+  });
 });

@@ -31,6 +31,7 @@ const HomeRoute = () => (
   <>
     <HomeView />
     <BackButton />
+    <NFTsTabButton />
   </>
 );
 
@@ -38,6 +39,17 @@ const BackButton = () => {
   const navigate = useNavigate();
 
   return <button data-testid="browser-back" onClick={() => navigate(-1)} />;
+};
+
+const NFTsTabButton = () => {
+  const navigate = useNavigate();
+
+  return (
+    <button
+      data-testid="open-account-nfts-tab"
+      onClick={() => navigate(`/home/${mockImplicitAccount(1).address.pkh}?tab=nfts`)}
+    />
+  );
 };
 
 const HomeRoutes = () => (
@@ -102,6 +114,26 @@ describe("<HomeView />", () => {
     // the scrollbar gutter without leaving strips behind.
     expect(accountCard.getAttribute("style")).toBeNull();
     expect(accountCard.parentElement?.getAttribute("style")).toContain("linear-gradient");
+  });
+
+  it("opens the account drawer on its NFTs tab from the tile's more NFTs target", async () => {
+    const store = makeStore();
+    addTestAccounts(store, [
+      mockMnemonicAccount(0),
+      mockMnemonicAccount(1),
+      mockMnemonicAccount(2),
+    ]);
+    vi.mocked(getCombinedOperations).mockResolvedValue([]);
+    vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
+
+    render(<HomeRoutes />, { store });
+
+    fireEvent.click(screen.getByTestId("open-account-nfts-tab"));
+
+    await screen.findByTestId("account-card-" + mockImplicitAccount(1).address.pkh);
+
+    expect(screen.getByTestId("account-card-nfts-tab-panel")).toBeVisible();
+    expect(screen.getByTestId("account-card-operations-tab-panel")).not.toBeVisible();
   });
 
   it("returns to the open account and selected NFTs tab on browser back", async () => {
