@@ -55,6 +55,7 @@ export const AccountTileNFT = ({
     <Link
       className="group inline-block rounded-sm"
       data-testid="nft-link"
+      onClick={event => event.stopPropagation()}
       to={`/home/${owner}/${fullId(nft)}`}
     >
       <AspectRatio className="block-8 inline-8" ratio={1}>

@@ -97,6 +97,22 @@ describe("<AccountTile />", () => {
     });
 
     describe("NFTs", () => {
+      it("does not select the account when clicking an NFT preview", async () => {
+        const user = userEvent.setup();
+        const balances = [withThumbnail(mockNFTRaw(0, account.address.pkh))];
+        store.dispatch(assetsActions.updateTokenBalance(balances));
+        store.dispatch(
+          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
+        );
+        const spy = vi.fn();
+
+        render(<AccountTile account={account} onSelect={spy} />, { store });
+
+        await act(() => user.click(screen.getByTestId("nft-link")));
+
+        expect(spy).not.toHaveBeenCalled();
+      });
+
       it("doesn't render NFTs if none are owned by the account", () => {
         render(<AccountTile account={account} />, { store });
 
