@@ -84,7 +84,7 @@ export const AccountGroup = ({
         <div className="flex items-center gap-2">
           <h2
             aria-label={label}
-            className="text-base font-semibold"
+            className="text-base font-medium"
             data-testid="group-title"
           >
             {displayLabel}
@@ -97,7 +97,7 @@ export const AccountGroup = ({
       </div>
 
       {accounts.map(account => (
-        <div className="mbe-4" key={account.address.pkh}>
+        <div className="mbe-2" key={account.address.pkh}>
           <AccountTile
             account={account}
             isSelected={selectedAccountPkh === account.address.pkh}

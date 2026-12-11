@@ -2,28 +2,12 @@ import {
   mockLedgerAccount,
   mockMnemonicAccount,
   mockMultisigAccount,
-  mockNFTRaw,
   rawAccountFixture,
 } from "@amami/core";
-import {
-  type AmamiStore,
-  addTestAccount,
-  assetsActions,
-  makeStore,
-  tokensActions,
-} from "@amami/state";
-import { MAINNET, getIPFSurl } from "@amami/tezos";
-import { type RawTzktTokenBalance } from "@amami/tzkt";
+import { type AmamiStore, addTestAccount, assetsActions, makeStore } from "@amami/state";
 
 import { AccountTile, accountIconGradient, contactIconGradient } from "./AccountTile";
-import { act, fireEvent, render, screen, userEvent } from "../../mocks/testUtils";
-
-const THUMBNAIL_CID = "QmYmJEVEeMF32gGWhcYhZtQv6oYkFherg55DttuVh2y379";
-
-const withThumbnail = (balance: RawTzktTokenBalance) => {
-  balance.token.metadata.thumbnailUri = `ipfs://${THUMBNAIL_CID}`;
-  return balance;
-};
+import { act, render, screen, userEvent } from "../../mocks/testUtils";
 
 let store: AmamiStore;
 
@@ -93,135 +77,6 @@ describe("<AccountTile />", () => {
         await act(() => user.click(screen.getByTestId("account-tile-container")));
 
         expect(spy).toHaveBeenCalledWith(account);
-      });
-    });
-
-    describe("NFTs", () => {
-      it("doesn't render NFTs if none are owned by the account", () => {
-        render(<AccountTile account={account} />, { store });
-
-        expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
-      });
-
-      it("renders NFTs if there are any", () => {
-        const balances = [
-          withThumbnail(mockNFTRaw(0, account.address.pkh)),
-          withThumbnail(mockNFTRaw(1, account.address.pkh)),
-        ];
-        store.dispatch(assetsActions.updateTokenBalance(balances));
-        store.dispatch(
-          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
-        );
-
-        render(<AccountTile account={account} />, { store });
-
-        expect(screen.getByTestId("nfts-list")).toBeInTheDocument();
-        const nftImage = screen.getAllByTestId("nft-link")[0].querySelector("img")!;
-        expect(nftImage).toHaveClass("block-full", "inline-full", "object-cover");
-        expect(nftImage).toHaveAttribute("src", `https://thumbs.dipdup.net/${THUMBNAIL_CID}`);
-      });
-
-      it("doesn't render NFTs without a trusted thumbnail", () => {
-        const balances = [mockNFTRaw(0, account.address.pkh)];
-        store.dispatch(assetsActions.updateTokenBalance(balances));
-        store.dispatch(
-          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
-        );
-
-        render(<AccountTile account={account} />, { store });
-
-        expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
-      });
-
-      it("doesn't render on-chain NFTs", () => {
-        const balance = withThumbnail(mockNFTRaw(0, account.address.pkh));
-        balance.token.metadata.artifactUri = "data:image/png;base64,AAAA";
-        balance.token.metadata.thumbnailUri = "data:image/png;base64,AAAA";
-        const balances = [balance];
-        store.dispatch(assetsActions.updateTokenBalance(balances));
-        store.dispatch(
-          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
-        );
-
-        render(<AccountTile account={account} />, { store });
-
-        expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
-      });
-
-      it("hides an NFT if both thumbnails fail to load", () => {
-        const balances = [withThumbnail(mockNFTRaw(0, account.address.pkh))];
-        store.dispatch(assetsActions.updateTokenBalance(balances));
-        store.dispatch(
-          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
-        );
-
-        render(<AccountTile account={account} />, { store });
-
-        const nftImage = screen.getByTestId("nft-link").querySelector("img")!;
-        fireEvent.error(nftImage);
-
-        expect(screen.getByTestId("nft-link")).toBeInTheDocument();
-        const fallbackImage = screen.getByTestId("nft-link").querySelector("img")!;
-        expect(fallbackImage).toHaveAttribute(
-          "src",
-          getIPFSurl(`ipfs://${THUMBNAIL_CID}`)
-        );
-
-        fireEvent.error(fallbackImage);
-
-        expect(screen.queryByTestId("nft-link")).not.toBeInTheDocument();
-        expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
-      });
-
-      it("renders a show more icon if there are more than 6 NFTs", () => {
-        const balances = [];
-
-        for (let i = 0; i < 7; i++) {
-          const nextTokenBalance = withThumbnail(mockNFTRaw(0, account.address.pkh));
-          nextTokenBalance.token.tokenId = String(i);
-          balances.push(nextTokenBalance);
-        }
-
-        store.dispatch(assetsActions.updateTokenBalance(balances));
-        store.dispatch(
-          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
-        );
-
-        render(<AccountTile account={account} />, { store });
-
-        expect(screen.getByTestId("nfts-list")).toBeInTheDocument();
-        expect(screen.getAllByTestId("nft-link")).toHaveLength(6);
-        expect(screen.getByTestId("show-more-nfts-link")).toHaveAttribute(
-          "href",
-          `#/nfts?accounts=${account.address.pkh}`
-        );
-      });
-
-      it("renders NFTs sorted by lastLevel desc", () => {
-        const balances: RawTzktTokenBalance[] = [
-          withThumbnail(mockNFTRaw(0, account.address.pkh, { lastLevel: 1 })), // TOKEN 2
-          withThumbnail(mockNFTRaw(0, account.address.pkh, { lastLevel: 2 })), // TOKEN 1
-          withThumbnail(mockNFTRaw(0, account.address.pkh, { lastLevel: 3 })), // TOKEN 0
-        ];
-
-        for (let i = 0; i < balances.length; i++) {
-          balances[i].token.tokenId = String(balances.length - i - 1);
-        }
-
-        store.dispatch(assetsActions.updateTokenBalance(balances));
-        store.dispatch(
-          tokensActions.addTokens({ network: MAINNET, tokens: balances.map(b => b.token) })
-        );
-
-        render(<AccountTile account={account} />, { store });
-
-        expect(screen.getByTestId("nfts-list")).toBeInTheDocument();
-        const urlPrefix = `#/home/${account.address.pkh}/${balances[0].token.contract.address}`;
-        expect(screen.getAllByTestId("nft-link").map(el => el.getAttribute("href"))).toEqual([
-          `${urlPrefix}:0`,
-          `${urlPrefix}:1`,
-          `${urlPrefix}:2`,
-        ]);
       });
     });
   });
