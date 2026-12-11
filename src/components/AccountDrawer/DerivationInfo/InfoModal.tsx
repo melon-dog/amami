@@ -2,7 +2,7 @@ import { type LedgerAccount, type MnemonicAccount } from "@amami/core";
 import { Dialog } from "@amami/components";
 
 import { SlashIcon } from "../../../assets/icons";
-import { CircleIcon } from "../../CircleIcon";
+import { DetailRow } from "../../DetailRow";
 
 /**
  * Shows account's derivation information
@@ -28,28 +28,33 @@ export const InfoModal = ({ account }: { account: LedgerAccount | MnemonicAccoun
   return (
     <Dialog.Positioner>
       <Dialog.Content>
-        <Dialog.Header>
-          <CircleIcon icon={<SlashIcon />} size="48px" />
-          <div className="mbe-2 flex items-center justify-center">
-            <h2 className="mbs-4 font-semibold">Derivation Info</h2>
+        <Dialog.Header className="flex items-center gap-3">
+          <div className="
+            flex shrink-0 items-center justify-center rounded-lg bg-gray-800
+            block-11 inline-11
+          ">
+            <SlashIcon />
+          </div>
+          <div className="flex-1 min-inline-0">
+            <h2 className="font-semibold">Derivation Info</h2>
+            <p className="mbs-1 text-sm text-gray-400">
+              Path used to derive this account
+            </p>
           </div>
           <Dialog.CloseTrigger aria-label="Close" />
         </Dialog.Header>
-        <Dialog.Body>
+        <Dialog.Body className="mbs-6">
           {values.map(({ title, content }) => {
             if (!content) {
               return null;
             }
             return (
-              <div className="mbs-6" key={content}>
-                <h2 className="text-base font-semibold">{title}</h2>
-                <div className="
-                  mbs-3 flex items-center justify-start rounded-sm bg-gray-800
-                  p-3.75
-                ">
-                  <p className="text-sm">{content}</p>
-                </div>
-              </div>
+              <DetailRow
+                className="last:border-transparent"
+                key={content}
+                label={title}
+                value={<span className="break-all font-mono">{content}</span>}
+              />
             );
           })}
         </Dialog.Body>
