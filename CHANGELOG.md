@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.8.0](https://github.com/melon-dog/amami/compare/v0.7.1...v0.8.0) (2026-12-11)
+
+
+### Features
+
+* **accordion:** animate the disclosure content ([ea60825](https://github.com/melon-dog/amami/commit/ea60825dbf71246bd860ab8ab4a8775c537e6ab4b4223d0f71085d5d5e8eba55))
+* **home:** align page headers and move Add Account next to the multisig action ([b71245d](https://github.com/melon-dog/amami/commit/b71245dff183799b868a0a98107df1202052075c4a4e8890f52b00a2a3badc77))
+* **home:** show full account address in account tiles ([d9001f0](https://github.com/melon-dog/amami/commit/d9001f0a99fff6d5b4547aee0f015df9119265a9ec3375f83e33afdb752898e8))
+* **nfts:** reorder drawer sections and expand properties and attributes by default ([26189c3](https://github.com/melon-dog/amami/commit/26189c3c8317ad083e5370d92e8316ae09636366a88940b182c4ab4753c614a1))
+
+
+### Bug Fixes
+
+* **batch:** align the pending header with the shared filter row ([e320961](https://github.com/melon-dog/amami/commit/e3209619caedea16f04fae700a6e51ef8000b02f9a5ddaf3f7a8588f52f4eaad))
+* **security:** harden network and explorer URL handling ([9fbdf5b](https://github.com/melon-dog/amami/commit/9fbdf5b1697300dd0f27f8b65871a887ed1b81e4f851f9a12601a0b24db5c274))
+
+
+### Refactors
+
+* **batch:** modernize the batch view with the shared account header and text actions ([5deb414](https://github.com/melon-dog/amami/commit/5deb414c183b77d6c18be4ebd56e5f63c3ec8648dffdbce740cd0ed2592a279d))
+* **batch:** use the horizontal direction arrow before the recipient ([2e8471e](https://github.com/melon-dog/amami/commit/2e8471ec0d68903cdb9ed5ec8a729e90c2c176c9b888b90977374e6edbd38fde))
+* **nfts:** flatten drawer detail sections to match the side view ([c99feaa](https://github.com/melon-dog/amami/commit/c99feaaedc64a5179eb8bc6ca3cef10b1a55d9d849d26604b63840621d33b4a4))
+* **nfts:** match the json header with the other section headers ([40f2a30](https://github.com/melon-dog/amami/commit/40f2a30feabd955b2bb426c771581976beb3cf9c826499d4e49a3c15d1b30a8e))
+* **ui:** polish the derivation info modal ([db88843](https://github.com/melon-dog/amami/commit/db888430688d62bb82d894fb61853efe3b6f0da245c192e2d8ad96028e09045f))
+* **ui:** sharpen drawer hierarchy and standardize capsule typography ([7062205](https://github.com/melon-dog/amami/commit/7062205254dd3f3348f2807a9a4fad96afd59c06ae2e6187a87c073996a007fc))
+
 ## [0.7.1](https://github.com/melon-dog/amami/compare/v0.7.0...v0.7.1) (2026-12-11)
 
 
