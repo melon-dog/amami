@@ -71,12 +71,8 @@
   --text-6xl: 69px;
   --text-6xl--line-height: 1.1;
 
-  /* Hold the last frame until React swaps the mounted page, avoiding a flash of the previous page. */
-  --animate-nft-page-forward: nft-page-forward 220ms ease-in-out forwards;
-  --animate-nft-page-backward: nft-page-backward 220ms ease-in-out forwards;
   --animate-operation-progress: operation-progress 1.1s linear infinite;
 
-  /* The 1rem offset must match the gap-4 between the gallery pages. */
   @keyframes operation-progress {
     0% {
       transform: translateX(0) scaleX(0);
@@ -88,26 +84,6 @@
 
     100% {
       transform: translateX(200%) scaleX(0);
-    }
-  }
-
-  @keyframes nft-page-forward {
-    from {
-      transform: translateX(0);
-    }
-
-    to {
-      transform: translateX(calc(-100% - 1rem));
-    }
-  }
-
-  @keyframes nft-page-backward {
-    from {
-      transform: translateX(calc(-100% - 1rem));
-    }
-
-    to {
-      transform: translateX(0);
     }
   }
 
@@ -249,12 +225,10 @@
 }
 
 /* Functional animations keep a near-zero duration instead of `none` under
-   reduced motion: it preserves `animationend` handlers (NFT pagination) and
-   keeps `animation-name` stable, so toggling the motion preference never
-   restarts a mounted entrance animation. */
+   reduced motion: it preserves `animationend` handlers and keeps
+   `animation-name` stable, so toggling the motion preference never restarts a
+   mounted entrance animation. */
 @media (prefers-reduced-motion: reduce) {
-  :root:not([data-motion]) .animate-nft-page-forward,
-  :root:not([data-motion]) .animate-nft-page-backward,
   :root:not([data-motion]) .animate-dialog-in,
   :root:not([data-motion]) .animate-drawer-in,
   :root:not([data-motion]) .animate-content-in,
@@ -263,8 +237,6 @@
   }
 }
 
-:root[data-motion="reduced"] .animate-nft-page-forward,
-:root[data-motion="reduced"] .animate-nft-page-backward,
 :root[data-motion="reduced"] .animate-dialog-in,
 :root[data-motion="reduced"] .animate-drawer-in,
 :root[data-motion="reduced"] .animate-content-in,

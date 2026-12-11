@@ -2,7 +2,7 @@ import { type NFTBalance } from "@amami/core";
 import { type RawPkh, mockContractAddress, mockImplicitAddress } from "@amami/tezos";
 
 import { NFTGallery } from "./NFTGallery";
-import { act, fireEvent, render, screen, userEvent } from "../../mocks/testUtils";
+import { fireEvent, render, screen } from "../../mocks/testUtils";
 import { mockNFTBalance } from "../../mocks/tokens";
 
 const fixture = (nftsByOwner: Record<RawPkh, NFTBalance[] | undefined>) => (
@@ -11,29 +11,21 @@ const fixture = (nftsByOwner: Record<RawPkh, NFTBalance[] | undefined>) => (
 
 const owner = mockImplicitAddress(1).pkh;
 
-const nftsFrom = (...names: string[]) =>
-  names.map((name, index) => {
-    const nft = mockNFTBalance(mockContractAddress(index % 4).pkh, name, index + 1);
+const nftsFrom = (count: number) =>
+  Array.from({ length: count }, (_, index) => {
+    const nft = mockNFTBalance(mockContractAddress(index % 4).pkh, `nft${index + 1}`, index + 1);
     nft.tokenId = String(index);
     return nft;
   });
 
-const DESKTOP_QUERY = "(min-width: 62rem)";
-
-const mockDesktopViewport = () => {
-  window.matchMedia = vi.fn(
-    (query: string) =>
-      ({
-        matches: query === DESKTOP_QUERY,
-        media: query,
-        onchange: null,
-        addListener: vi.fn(),
-        removeListener: vi.fn(),
-        addEventListener: vi.fn(),
-        removeEventListener: vi.fn(),
-        dispatchEvent: vi.fn(),
-      }) as unknown as MediaQueryList
-  );
+const scrollNearBottom = () => {
+  const gallery = screen.getByTestId("nft-gallery");
+  Object.defineProperties(gallery, {
+    clientHeight: { configurable: true, value: 500 },
+    scrollHeight: { configurable: true, value: 1080 },
+    scrollTop: { configurable: true, value: 580 },
+  });
+  fireEvent.scroll(gallery);
 };
 
 describe("NFTGallery", () => {
@@ -69,132 +61,55 @@ describe("NFTGallery", () => {
     expect(nftNames[1]).toHaveTextContent("nft2");
   });
 
-  it("renders four NFTs per page on compact screens", () => {
-    render(
-      fixture({ [owner]: nftsFrom("nft1", "nft2", "nft3", "nft4", "nft5", "nft6") })
-    );
+  it("renders only the initial batch of a long list", () => {
+    render(fixture({ [owner]: nftsFrom(30) }));
 
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(4);
-    expect(screen.getByText("nft6")).toBeInTheDocument();
-    expect(screen.getByText("nft5")).toBeInTheDocument();
-    expect(screen.getByText("nft4")).toBeInTheDocument();
-    expect(screen.getByText("nft3")).toBeInTheDocument();
-    expect(screen.queryByText("nft2")).not.toBeInTheDocument();
-    expect(screen.queryByText("nft1")).not.toBeInTheDocument();
-    expect(screen.getByTestId("nfts-page-indicator")).toHaveTextContent("1 / 2");
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(16);
+    expect(screen.getByText("nft30")).toBeInTheDocument();
+    expect(screen.getByText("nft15")).toBeInTheDocument();
+    expect(screen.queryByText("nft14")).not.toBeInTheDocument();
   });
 
-  it("renders eight NFTs per page on desktop", async () => {
-    mockDesktopViewport();
-    const user = userEvent.setup();
-    render(
-      fixture({
-        [owner]: nftsFrom(
-          "nft1",
-          "nft2",
-          "nft3",
-          "nft4",
-          "nft5",
-          "nft6",
-          "nft7",
-          "nft8",
-          "nft9",
-          "nft10"
-        ),
-      })
-    );
+  it("reveals more NFTs when scrolling to the bottom", () => {
+    render(fixture({ [owner]: nftsFrom(30) }));
 
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(8);
-    expect(screen.getByTestId("nfts-page-indicator")).toHaveTextContent("1 / 2");
-
-    await act(() => user.click(screen.getByTestId("nfts-next-page")));
-
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(10);
-
-    fireEvent.animationEnd(screen.getByTestId("nft-gallery-track"));
-
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(2);
-    expect(screen.getByText("nft2")).toBeInTheDocument();
-    expect(screen.getByText("nft1")).toBeInTheDocument();
-  });
-
-  it("slides to the next page and back", async () => {
-    const user = userEvent.setup();
-    render(
-      fixture({ [owner]: nftsFrom("nft1", "nft2", "nft3", "nft4", "nft5", "nft6") })
-    );
-
-    await act(() => user.click(screen.getByTestId("nfts-next-page")));
-
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(6);
-    expect(screen.getByTestId("nfts-page-indicator")).toHaveTextContent("2 / 2");
-
-    fireEvent.animationEnd(screen.getByTestId("nft-gallery-track"));
-
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(2);
-    expect(screen.getByText("nft2")).toBeInTheDocument();
-    expect(screen.getByText("nft1")).toBeInTheDocument();
+    scrollNearBottom();
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(24);
+    expect(screen.getByText("nft14")).toBeInTheDocument();
     expect(screen.queryByText("nft6")).not.toBeInTheDocument();
 
-    await act(() => user.click(screen.getByTestId("nfts-prev-page")));
-    fireEvent.animationEnd(screen.getByTestId("nft-gallery-track"));
-
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(4);
-    expect(screen.getByText("nft6")).toBeInTheDocument();
-    expect(screen.getByTestId("nfts-page-indicator")).toHaveTextContent("1 / 2");
+    scrollNearBottom();
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(30);
+    expect(screen.getByText("nft1")).toBeInTheDocument();
   });
 
-  it("disables the page controls at the ends", async () => {
-    const user = userEvent.setup();
-    render(
-      fixture({ [owner]: nftsFrom("nft1", "nft2", "nft3", "nft4", "nft5", "nft6") })
-    );
+  it("caps the revealed batch at the end of the list", () => {
+    render(fixture({ [owner]: nftsFrom(20) }));
 
-    expect(screen.getByTestId("nfts-prev-page")).toBeDisabled();
-    expect(screen.getByTestId("nfts-next-page")).toBeEnabled();
+    scrollNearBottom();
 
-    await act(() => user.click(screen.getByTestId("nfts-next-page")));
-    fireEvent.animationEnd(screen.getByTestId("nft-gallery-track"));
-
-    expect(screen.getByTestId("nfts-prev-page")).toBeEnabled();
-    expect(screen.getByTestId("nfts-next-page")).toBeDisabled();
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(20);
   });
 
-  it("doesn't render the page controls for a single page", () => {
-    render(fixture({ [owner]: nftsFrom("nft1", "nft2", "nft3", "nft4") }));
+  it("doesn't render pagination controls", () => {
+    render(fixture({ [owner]: nftsFrom(30) }));
 
     expect(screen.queryByTestId("nfts-prev-page")).not.toBeInTheDocument();
     expect(screen.queryByTestId("nfts-next-page")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("nfts-page-indicator")).not.toBeInTheDocument();
   });
 
-  it("returns to the first page when the selected accounts change", async () => {
-    const user = userEvent.setup();
-    const nfts = nftsFrom("nft1", "nft2", "nft3", "nft4", "nft5", "nft6");
+  it("returns to the initial batch when the selected accounts change", () => {
+    const nfts = nftsFrom(30);
     const { rerender } = render(fixture({ [owner]: nfts }));
 
-    await act(() => user.click(screen.getByTestId("nfts-next-page")));
-    fireEvent.animationEnd(screen.getByTestId("nft-gallery-track"));
-    expect(screen.getByTestId("nfts-page-indicator")).toHaveTextContent("2 / 2");
+    scrollNearBottom();
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(24);
 
     rerender(fixture({ [mockImplicitAddress(2).pkh]: nfts }));
 
-    expect(screen.getByTestId("nfts-page-indicator")).toHaveTextContent("1 / 2");
-    expect(screen.getByText("nft6")).toBeInTheDocument();
-  });
-
-  it("clamps the page when the number of NFTs shrinks", async () => {
-    const user = userEvent.setup();
-    const nfts = nftsFrom("nft1", "nft2", "nft3", "nft4", "nft5", "nft6");
-    const { rerender } = render(fixture({ [owner]: nfts }));
-
-    await act(() => user.click(screen.getByTestId("nfts-next-page")));
-    fireEvent.animationEnd(screen.getByTestId("nft-gallery-track"));
-    expect(screen.getByTestId("nfts-page-indicator")).toHaveTextContent("2 / 2");
-
-    rerender(fixture({ [owner]: nfts.slice(0, 2) }));
-
-    expect(screen.queryByTestId("nfts-page-indicator")).not.toBeInTheDocument();
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(2);
-    expect(screen.getByText("nft2")).toBeInTheDocument();
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(16);
+    expect(screen.getByText("nft30")).toBeInTheDocument();
+    expect(screen.queryByText("nft14")).not.toBeInTheDocument();
   });
 });

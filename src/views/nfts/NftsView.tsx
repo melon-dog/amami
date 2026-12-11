@@ -26,10 +26,10 @@ export const NFTsView = () => {
 
       {isInitialized && noNFTs ? (
         <NoNFTs size="lg" />
+      ) : isInitialized ? (
+        <NFTGalleryWithDrawer nftsByOwner={nfts} />
       ) : (
-        <div className="flex flex-1 flex-col overflow-y-auto pe-6 min-block-0">
-          {isInitialized ? <NFTGalleryWithDrawer nftsByOwner={nfts} /> : <NftsSkeleton />}
-        </div>
+        <NftsSkeleton />
       )}
     </div>
   );

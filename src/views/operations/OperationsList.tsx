@@ -3,7 +3,6 @@ import { useGetOperations } from "@amami/data-polling";
 import { useSelectedNetwork } from "@amami/state";
 import { Separator } from "@amami/components";
 import { type TzktCombinedOperation } from "@amami/tzkt";
-import { type UIEvent, useCallback, useEffect, useRef, useState } from "react";
 
 import { NoOperations } from "../../components/NoItems";
 import {
@@ -11,11 +10,11 @@ import {
   OperationRows,
   OperationTileContext,
 } from "../../components/OperationTile";
+import { useProgressiveReveal } from "../../utils/useProgressiveReveal";
 
 const PAGE_OPERATION_CONTEXT = { mode: "page" as const };
 const INITIAL_VISIBLE_ROWS = 24;
 const VISIBLE_ROWS_BATCH = 12;
-const LOAD_MORE_THRESHOLD = 200;
 
 export const OperationsList = ({ accounts }: { accounts: Account[] }) => {
   const { operations, hasMore, isLoading, isFirstLoad, loadMore } = useGetOperations(accounts);
@@ -59,62 +58,21 @@ const OperationsListContent = ({
   loadMore: () => Promise<unknown>;
   operations: TzktCombinedOperation[];
 }) => {
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [visibleCount, setVisibleCount] = useState(INITIAL_VISIBLE_ROWS);
-
-  const revealMore = useCallback(
-    () => setVisibleCount(count => Math.min(count + VISIBLE_ROWS_BATCH, operations.length)),
-    [operations.length]
-  );
-
-  // Keep revealing rows while the rendered content doesn't fill the viewport.
-  useEffect(() => {
-    const element = scrollRef.current;
-
-    if (!element || element.clientHeight === 0) {
-      return;
-    }
-
-    if (element.scrollHeight > element.clientHeight) {
-      return;
-    }
-
-    if (visibleCount < operations.length) {
-      revealMore();
-      return;
-    }
-
-    if (hasMore && !isLoading) {
-      void loadMore();
-    }
-  }, [hasMore, isLoading, loadMore, operations.length, revealMore, visibleCount]);
-
-  const handleScroll = (event: UIEvent<HTMLDivElement>) => {
-    const element = event.currentTarget;
-    const distanceToBottom = element.scrollHeight - element.scrollTop - element.clientHeight;
-
-    if (distanceToBottom > LOAD_MORE_THRESHOLD) {
-      return;
-    }
-
-    if (visibleCount < operations.length) {
-      revealMore();
-      return;
-    }
-
-    if (hasMore && !isLoading) {
-      void loadMore();
-    }
-  };
+  const { containerProps, visibleCount } = useProgressiveReveal({
+    batchSize: VISIBLE_ROWS_BATCH,
+    initialCount: INITIAL_VISIBLE_ROWS,
+    isLoading: hasMore ? isLoading : false,
+    itemCount: operations.length,
+    loadMore: hasMore ? loadMore : undefined,
+  });
 
   return (
     <div
+      {...containerProps}
       className="
         mbe-5 flex-1 animate-content-in overflow-y-scroll pe-6 min-block-0
       "
       data-testid="operations-list"
-      onScroll={handleScroll}
-      ref={scrollRef}
     >
       <div className="rounded-lg bg-gray-900 px-5">
         <OperationTileContext.Provider value={PAGE_OPERATION_CONTEXT}>
