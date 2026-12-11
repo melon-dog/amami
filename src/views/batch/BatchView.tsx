@@ -1,4 +1,4 @@
-import { Button, IconButton, Separator, useDynamicModalActions } from "@amami/components";
+import { Button, cn, useDynamicModalActions } from "@amami/components";
 import {
   type Account,
   type AccountOperations,
@@ -19,13 +19,12 @@ import type { OperationContentsAndResult } from "@taquito/rpc";
 import { TezosOperationError } from "@taquito/taquito";
 import { useEffect, useRef, useState } from "react";
 
-import { AccountSmallTile } from "./AccountSmallTile";
 import { OperationEstimationStatus } from "./OperationEstimationStatus";
-import { OperationRecipient } from "../../components/OperationDetails/OperationRecipient";
-import { OperationView } from "../../components/OperationDetails/OperationView";
-import { TrashIcon } from "../../assets/icons";
+import { AccountIdentity } from "../../components/AccountIdentity";
 import { accountIconGradient } from "../../components/AccountTile/AccountTile";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
+import { OperationRecipient } from "../../components/OperationDetails/OperationRecipient";
+import { OperationView } from "../../components/OperationDetails/OperationView";
 import { SignPage } from "../../components/SendFlow/Batch/SignPage";
 import { headerText } from "../../components/SendFlow/SignPageHeader";
 
@@ -45,16 +44,18 @@ const RightHeader = ({
   const { openWith } = useDynamicModalActions();
 
   return (
-    <div className="items-center justify-between" data-testid="right-header">
-      <p className="inline-block text-sm text-gray-400">
+    <div className="flex items-center gap-4" data-testid="right-header">
+      <p className="text-sm text-gray-400">
         {`${operations.length} transaction${operations.length === 1 ? "" : "s"}`}
       </p>
-      <Button className="ms-7.5" loading={isLoading} onClick={onSubmit} variant="primary">
+      <Button loading={isLoading} onClick={onSubmit} variant="primary">
         {headerText(operationsType, "batch")}
       </Button>
-      <IconButton
-        className="ms-4 rounded-sm"
-        aria-label="remove-batch"
+      <Button
+        className="
+          font-normal! text-sm text-gray-400 transition-colors
+          hover:text-orange
+        "
         data-testid="remove-batch"
         disabled={isLoading}
         onClick={() =>
@@ -62,10 +63,10 @@ const RightHeader = ({
             size: "sm",
           })
         }
-        variant="circle"
+        variant="plain"
       >
-        <TrashIcon className="stroke-gray-300" />
-      </IconButton>
+        Delete all
+      </Button>
     </div>
   );
 };
@@ -196,7 +197,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
   return (
     <div className="mbe-4 inline-full" data-testid={`batch-table-${sender.address.pkh}`}>
       <div
-        className="flex justify-between rounded-t-lg p-[20px_23px_20px_30px]"
+        className="flex items-center rounded-t-lg px-7.5 min-block-19.5"
         data-testid="header"
         style={{
           background: accountIconGradient({
@@ -209,71 +210,54 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
           }),
         }}
       >
-        <div className="flex items-center">
-          <AccountSmallTile className="ps-0" account={sender} />
-        </div>
-        {actionsBlock}
+        <AccountIdentity account={sender}>{actionsBlock}</AccountIdentity>
       </div>
       <div
-        className="flex flex-col bg-gray-900 px-7.5 py-5"
-        style={{
-          borderBottomLeftRadius: showFooter ? 0 : "8px",
-          borderBottomRightRadius: showFooter ? 0 : "8px",
-        }}
+        className={cn("flex flex-col bg-gray-900 px-7.5", !showFooter && "rounded-b-lg")}
       >
         {operations.map((operation, index) => {
           const estimationResult = operationsEstimationResults.at(index);
+          const isLast = index === operations.length - 1;
 
           return (
-            <div key={index} data-testid="operation">
-              <div className="flex flex-col" style={{ height: estimationResult ? "80px" : "50px" }}>
-                <div className="flex">
-                  <OperationView operation={operation} />
-                </div>
-
-                <div className="
-                  mbs-2 flex items-center justify-between inline-full
-                ">
-                  <div className="flex flex-col">
-                    <div className="flex">
-                      <OperationRecipient operation={operation} />
-                    </div>
-                    <OperationEstimationStatus estimationResult={estimationResult} />
-                  </div>
-
-                  <div className="flex self-end">
-                    <p className="self-end text-sm text-gray-450">
-                      {prettyOperationType(operation)}
-                    </p>
-                    <IconButton
-                      className="ms-3 rounded-full inline-6"
-                      aria-label="Remove"
-                      disabled={isLoading}
-                      onClick={() => removeItem(sender, index)}
-                      size="xs"
-                      variant="circle"
-                    >
-                      <TrashIcon className="stroke-gray-300" />
-                    </IconButton>
-                  </div>
-                </div>
-              </div>
-              {index < operations.length - 1 && (
-                <Separator
-                  className="mbe-5"
-                  style={{ marginTop: estimationResult ? "10px" : "20px" }}
-                />
+            <div
+              className={cn(
+                "flex items-center justify-between gap-4 py-4",
+                !isLast && "border-be border-gray-800"
               )}
+              data-testid="operation"
+              key={index}
+            >
+              <div className="
+                flex flex-1 flex-wrap items-center gap-x-3 gap-y-1.5
+                min-inline-0
+              ">
+                <OperationView operation={operation} />
+                <div className="flex items-center min-inline-0">
+                  <OperationRecipient operation={operation} />
+                </div>
+                <p className="text-xs text-gray-450">{prettyOperationType(operation)}</p>
+                <OperationEstimationStatus estimationResult={estimationResult} />
+              </div>
+
+              <Button
+                className="
+                  shrink-0 font-normal! text-xs text-gray-450 transition-colors
+                  hover:text-orange
+                "
+                disabled={isLoading}
+                onClick={() => removeItem(sender, index)}
+                variant="plain"
+              >
+                Delete
+              </Button>
             </div>
           );
         })}
       </div>
       {showFooter && (
         <div
-          className="
-            flex justify-end rounded-[0_0_8px_8px] bg-gray-800
-            p-[20px_23px_20px_30px] align-middle
-          "
+          className="flex justify-end rounded-b-lg bg-gray-800 px-7.5 py-5"
           data-testid="footer"
         >
           {actionsBlock}

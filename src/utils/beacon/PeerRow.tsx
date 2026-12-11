@@ -1,9 +1,9 @@
 import { type ExtendedPeerInfo } from "@tezos-x/octez.connect-wallet";
 import { useAsyncActionHandler, useRemoveBeaconPeer } from "@amami/state";
-import { AspectRatio, IconButton, Image, useDynamicModalActions } from "@amami/components";
+import { AspectRatio, Image, useDynamicModalActions } from "@amami/components";
 
-import { TrashIcon } from "../../assets/icons";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
+import { DeleteButton } from "../../components/DeleteButton";
 import { useToast } from "../../hooks/useToast";
 import { StoredPeerInfo } from "./StoredPeerInfo";
 
@@ -57,14 +57,11 @@ export const PeerRow = ({ peerInfo }: { peerInfo: ExtendedPeerInfo }) => {
         </div>
       </div>
       <div className="flex items-center justify-center">
-        <IconButton
+        <DeleteButton
           aria-label={`Remove ${peerInfo.name}`}
           onClick={confirmRemove}
           size="xs"
-          variant="circle"
-        >
-          <TrashIcon />
-        </IconButton>
+        />
       </div>
     </div>
   );

@@ -42,7 +42,7 @@ export const OperationEstimationStatus = ({
   }
 
   return (
-    <div className="mbs-2 flex" data-testid="estimation-status" style={{ color: textColor }}>
+    <div className="flex" data-testid="estimation-status" style={{ color: textColor }}>
       <div className="flex items-center justify-center">
         {icon}
         <p className="ms-1 text-xs">{description}</p>

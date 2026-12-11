@@ -236,7 +236,7 @@ describe("<BatchView />", () => {
       await act(() => user.click(screen.getByRole("button", { name: "Submit Batch" })));
 
       expect(screen.getByTestId("remove-batch")).toBeDisabled();
-      screen.getAllByRole("button", { name: "Remove" }).forEach(button => {
+      screen.getAllByRole("button", { name: "Delete" }).forEach(button => {
         expect(button).toBeDisabled();
       });
     });

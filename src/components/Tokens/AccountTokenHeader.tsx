@@ -1,9 +1,8 @@
 import { type Account } from "@amami/core";
-import { formatPkh } from "@amami/tezos";
 
 import { AccountBalance } from "../AccountBalance";
+import { AccountIdentity } from "../AccountIdentity";
 import { accountIconGradient } from "../AccountTile/AccountTile";
-import { AccountTileIcon } from "../AccountTile/AccountTileIcon";
 
 export const AccountTokenHeader = ({ account }: { account: Account }) => (
   <div
@@ -19,16 +18,10 @@ export const AccountTokenHeader = ({ account }: { account: Account }) => (
       }),
     }}
   >
-    <AccountTileIcon account={account} size="lg" />
-
-    <div className="flex flex-1 justify-between">
-      <div className="ms-4" data-testid="account-identifier">
-        <h2 className="mbe-1 text-base font-semibold">{account.label}</h2>
-        <p className="text-sm text-gray-300">{formatPkh(account.address.pkh)}</p>
-      </div>
+    <AccountIdentity account={account}>
       <div className="flex flex-col-reverse">
         <AccountBalance className="align-bottom" address={account.address.pkh} />
       </div>
-    </div>
+    </AccountIdentity>
   </div>
 );
