@@ -11,6 +11,7 @@ import {
   fromRawToken,
   fullId,
   getRealAmount,
+  isPlaceholderNftUri,
   isTokenAmountWithinBalance,
   metadataUri,
   mimeType,
@@ -358,6 +359,20 @@ describe("displayImageUri", () => {
     delete nft.metadata.displayUri;
 
     expect(displayImageUri(nft)).toEqual(nft.displayUri);
+  });
+});
+
+describe("isPlaceholderNftUri", () => {
+  it("matches a placeholder CID wherever it appears", () => {
+    expect(isPlaceholderNftUri("ipfs://QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc")).toBe(true);
+    expect(
+      isPlaceholderNftUri("https://ipfs.fileship.xyz/QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc")
+    ).toBe(true);
+  });
+
+  it("doesn't match other or missing URIs", () => {
+    expect(isPlaceholderNftUri("ipfs://QmRealArtworkCid")).toBe(false);
+    expect(isPlaceholderNftUri(undefined)).toBe(false);
   });
 });
 

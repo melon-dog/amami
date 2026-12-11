@@ -5,6 +5,7 @@ import { AccountTileNFT } from "./AccountTileNFT";
 import { fireEvent, render, screen } from "../../mocks/testUtils";
 
 const THUMBNAIL_CID = "QmYmJEVEeMF32gGWhcYhZtQv6oYkFherg55DttuVh2y379";
+const PLACEHOLDER_CID = "QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc";
 const THUMBNAIL_URL = getIPFSurl(`ipfs://${THUMBNAIL_CID}`);
 const owner = mockImplicitAccount(0).address.pkh;
 
@@ -40,6 +41,24 @@ describe("<AccountTileNFT />", () => {
     render(<AccountTileNFT nft={nft} onUnavailable={vi.fn()} owner={owner} />);
 
     expect(screen.queryByTestId("nft-owned-count")).not.toBeInTheDocument();
+  });
+
+  it("targets the artifact image when the thumbnail is the placeholder", () => {
+    const ARTIFACT_CID = "QmYmJEVEeMF32gGWhcYhZtQv6oYkFherg55DttuVh2y381";
+    const nft = mockNFTWithThumbnail();
+    nft.displayUri = `ipfs://${PLACEHOLDER_CID}`;
+    nft.metadata.displayUri = `ipfs://${PLACEHOLDER_CID}`;
+    nft.metadata.thumbnailUri = `ipfs://${PLACEHOLDER_CID}`;
+    nft.metadata.artifactUri = `ipfs://${ARTIFACT_CID}`;
+    nft.metadata.formats = [{ mimeType: "image/png", uri: nft.metadata.artifactUri }];
+
+    render(<AccountTileNFT nft={nft} onUnavailable={vi.fn()} owner={owner} />);
+
+    expect(screen.getByRole("img")).toHaveAttribute(
+      "src",
+      `https://ipfs.fileship.xyz/${ARTIFACT_CID}`
+    );
+    expect(screen.queryByTestId("nft-preview-upgrade")).not.toBeInTheDocument();
   });
 
   it("shows a skeleton while the thumbnail loads", () => {

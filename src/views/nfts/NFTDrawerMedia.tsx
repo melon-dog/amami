@@ -3,6 +3,7 @@ import {
   type NFTBalanceWithOwner,
   artifactUri,
   displayImageUri,
+  isPlaceholderNftUri,
   mimeType,
   thumbnailUri,
   tokenName,
@@ -15,7 +16,8 @@ type LargeMedia = { kind: "image" | "video"; src: string };
 
 /**
  * Returns the media to try after the thumbnail, in priority order: the display
- * image first and the artifact afterwards, when it can be displayed.
+ * image first and the artifact afterwards, when it can be displayed. Placeholder
+ * CIDs are skipped so the real artwork is reached directly.
  */
 const getLargeMediaCandidates = (
   nft: NFTBalanceWithOwner,
@@ -44,7 +46,7 @@ const getLargeMediaCandidates = (
     }
   }
 
-  return candidates;
+  return candidates.filter(candidate => !isPlaceholderNftUri(candidate.src));
 };
 
 /**

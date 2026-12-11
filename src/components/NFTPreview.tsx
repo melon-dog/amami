@@ -2,6 +2,7 @@ import {
   type NFTBalance,
   artifactUri,
   displayImageUri,
+  isPlaceholderNftUri,
   mimeType,
   thumbnailUri,
 } from "@amami/core";
@@ -21,8 +22,15 @@ const SOURCE_ORDER: NFTPreviewSource[] = ["thumbnail", "display", "artifact"];
  * upgraded to the next available source up to `maxSource` as soon as it loads,
  * skipping sources that fail. The artifact stage is dropped when it points at
  * a video, which a card cannot play.
+ *
+ * When any of the NFT's media URIs is a placeholder CID the ceiling is
+ * raised to the artifact and the placeholder stages are skipped, so the real
+ * artwork is shown instead of the shared stub image. `artifactUrl` overrides
+ * the artifact stage (callers that only trust gateway URLs pass their own, or
+ * `null` to disable the stage entirely).
  */
 export const NFTPreview = ({
+  artifactUrl,
   badge = true,
   badgeClassName,
   caption = true,
@@ -35,6 +43,7 @@ export const NFTPreview = ({
   onImageError,
   onImageLoad,
 }: {
+  artifactUrl?: string | null;
   badge?: boolean;
   badgeClassName?: string;
   caption?: boolean;
@@ -48,24 +57,50 @@ export const NFTPreview = ({
   onImageLoad?: () => void;
 }) => {
   const stages = useMemo(() => {
-    const urls = [
-      getIPFSurl(thumbnailUri(nft)),
-      getIPFSurl(displayImageUri(nft)),
-      getIPFSurl(artifactUri(nft)),
-    ];
-    const ceiling = SOURCE_ORDER.indexOf(maxSource);
+    const thumbnailUriValue = thumbnailUri(nft);
+    const displayUriValue = displayImageUri(nft);
+    const artifactUriValue = artifactUri(nft);
+    const artifactStageUrl =
+      artifactUrl === undefined ? getIPFSurl(artifactUriValue) : artifactUrl;
+    const artifactIsPlaceholder =
+      isPlaceholderNftUri(artifactUriValue) ||
+      (typeof artifactStageUrl === "string" && isPlaceholderNftUri(artifactStageUrl));
     const artifactIsVideo = (mimeType(nft) ?? "").toLowerCase().startsWith("video/");
+
+    const placeholderStages = [
+      isPlaceholderNftUri(thumbnailUriValue),
+      isPlaceholderNftUri(displayUriValue),
+      artifactIsPlaceholder,
+    ];
+    // A placeholder always raises the target to the artifact.
+    const ceiling = placeholderStages.some(Boolean)
+      ? SOURCE_ORDER.length - 1
+      : SOURCE_ORDER.indexOf(maxSource);
+
+    const urls = [
+      getIPFSurl(thumbnailUriValue),
+      getIPFSurl(displayUriValue),
+      artifactStageUrl,
+    ];
 
     const ladder: string[] = [];
     urls.slice(0, ceiling + 1).forEach((url, index) => {
-      if (!url || (index === 2 && artifactIsVideo) || ladder.includes(url)) {
+      const isSkippedArtifact =
+        index === 2 && (artifactUrl === null || (artifactUrl === undefined && artifactIsVideo));
+
+      if (placeholderStages[index] || isSkippedArtifact || !url || ladder.includes(url)) {
         return;
       }
       ladder.push(url);
     });
 
+    // Never render nothing: fall back to the thumbnail if every stage is a placeholder.
+    if (ladder.length === 0 && urls[0]) {
+      ladder.push(urls[0]);
+    }
+
     return ladder;
-  }, [maxSource, nft]);
+  }, [artifactUrl, maxSource, nft]);
 
   const [seenNft, setSeenNft] = useState(nft);
   const [currentUrl, setCurrentUrl] = useState<string | null>(null);

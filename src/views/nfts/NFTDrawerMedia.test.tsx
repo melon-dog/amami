@@ -6,6 +6,7 @@ import { fireEvent, render, screen } from "../../mocks/testUtils";
 
 const THUMBNAIL_URI = "ipfs://thumbnail";
 const ARTIFACT_URI = "ipfs://artifact";
+const PLACEHOLDER_URI = "ipfs://QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc";
 const THUMBNAIL_URL = getIPFSurl(THUMBNAIL_URI) ?? "";
 const ARTIFACT_URL = getIPFSurl(ARTIFACT_URI) ?? "";
 const DISPLAY_URL = getIPFSurl(mockNFTBalance(0).displayUri) ?? "";
@@ -105,5 +106,16 @@ describe("NFTDrawerMedia", () => {
 
     expect(screen.getAllByTestId("nft-large-image")).toHaveLength(1);
     expect(screen.getByTestId("nft-large-image")).toHaveAttribute("src", DISPLAY_URL);
+  });
+
+  it("skips placeholder displays and reaches the artifact directly", () => {
+    const nft = mockNFTWithMedia();
+    nft.displayUri = PLACEHOLDER_URI;
+    nft.metadata.displayUri = PLACEHOLDER_URI;
+
+    render(fixture(nft));
+
+    expect(screen.getAllByTestId("nft-large-image")).toHaveLength(1);
+    expect(screen.getByTestId("nft-large-image")).toHaveAttribute("src", ARTIFACT_URL);
   });
 });

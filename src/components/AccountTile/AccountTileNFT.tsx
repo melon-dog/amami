@@ -6,14 +6,16 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 
 import { NFTPreview } from "../NFTPreview";
-import { getNFTThumbnailUrl } from "./nftThumbnail";
+import { getNFTArtifactUrl, getNFTThumbnailUrl } from "./nftThumbnail";
 
 /**
  * Small NFT thumbnail displayed in the account tile.
  *
  * Reuses the shared NFT preview capped at the thumbnail source and without the
- * name caption or the owned-count badge. NFTs without a safe thumbnail aren't
- * rendered at all, and `onUnavailable` lets the parent drop an NFT whose image
+ * name caption or the owned-count badge. Placeholder thumbnails make the
+ * preview climb to the artifact, whose URL is validated here so the tile keeps
+ * loading exclusively from the trusted gateway. NFTs without any safe image
+ * aren't rendered, and `onUnavailable` lets the parent drop an NFT whose image
  * fails to load.
  */
 export const AccountTileNFT = ({
@@ -26,6 +28,7 @@ export const AccountTileNFT = ({
   onUnavailable: () => void;
 }) => {
   const thumbnailUrl = getNFTThumbnailUrl(nft);
+  const artifactUrl = getNFTArtifactUrl(nft);
   const [isLoaded, setIsLoaded] = useState(false);
   const imageRef = useRef<HTMLImageElement>(null);
 
@@ -34,9 +37,9 @@ export const AccountTileNFT = ({
     if (imageRef.current?.complete && imageRef.current.naturalWidth > 0) {
       setIsLoaded(true);
     }
-  }, [thumbnailUrl]);
+  }, [thumbnailUrl, artifactUrl]);
 
-  if (!thumbnailUrl) {
+  if (!thumbnailUrl && !artifactUrl) {
     return null;
   }
 
@@ -49,6 +52,7 @@ export const AccountTileNFT = ({
     >
       <AspectRatio className="block-8 inline-8" ratio={1}>
         <NFTPreview
+          artifactUrl={artifactUrl}
           badge={false}
           caption={false}
           className="rounded-sm block-full inline-full"

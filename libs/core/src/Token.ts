@@ -179,6 +179,15 @@ export const thumbnailUri = (nft: NFT): string => nft.metadata.thumbnailUri || n
 
 export const displayImageUri = (nft: NFT): string => nft.metadata.displayUri || nft.displayUri;
 
+// Placeholder media CIDs that never contain the actual artwork (hic et nunc's
+// generic thumbnail, shared by every mint of the collection). Previews skip
+// them wherever they appear and raise their ceiling to the artifact so the
+// real media is shown instead.
+export const PLACEHOLDER_NFT_CIDS = ["QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc"];
+
+export const isPlaceholderNftUri = (uri: string | undefined): boolean =>
+  !!uri && PLACEHOLDER_NFT_CIDS.some(cid => uri.includes(cid));
+
 export const mimeType = (nft: NFT) =>
   nft.metadata.formats?.find(format => format.uri === artifactUri(nft))?.mimeType;
 

@@ -14,7 +14,7 @@ import {
 } from "./AccountTileBase";
 import { AccountTileIcon } from "./AccountTileIcon";
 import { AccountTileNFT } from "./AccountTileNFT";
-import { getNFTThumbnailUrl } from "./nftThumbnail";
+import { hasNFTPreviewMedia } from "./nftThumbnail";
 import { color as identiconColor } from "../Identicon";
 
 export { AccountTileBase, type IconGradientOptions, gradientFromColor };
@@ -68,7 +68,7 @@ export const AccountTile = memo(function AccountTile({
   const nfts = sortedByLastUpdate(useAccountNfts(pkh));
   const [hiddenNFTs, setHiddenNFTs] = useState<string[]>([]);
 
-  const previewableNFTs = nfts.filter(nft => getNFTThumbnailUrl(nft) !== null);
+  const previewableNFTs = nfts.filter(hasNFTPreviewMedia);
   const previewNFTs = previewableNFTs
     .slice(0, MAX_PREVIEW_NFTS)
     .filter(nft => !hiddenNFTs.includes(fullId(nft)));
