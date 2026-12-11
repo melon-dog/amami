@@ -338,7 +338,7 @@ async function createBackupFromPrevDB({ force = false } = {}) {
         return json;
       }
 
-      const regexp = /"([^"]+)":("[^"\\]*(?:\\.[^"\\]*)*"|{[^}]+})/g;
+      const regexp = /"([^"]+)":("(?:[^"\\]|\\.)*"|\{[^}]+\})/g;
 
       const result = {};
       const matches = json.matchAll(regexp);
