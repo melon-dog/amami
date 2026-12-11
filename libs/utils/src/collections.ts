@@ -188,7 +188,9 @@ export const cloneDeep = <T>(value: T): T => structuredClone(value);
 export const merge = <T extends object>(target: T, ...sources: Array<Partial<T>>): T => {
   for (const source of sources) {
     for (const [key, value] of Object.entries(source)) {
-      if (key === "__proto__" || key === "prototype" || key === "constructor") continue;
+      if (key === "__proto__" || key === "prototype" || key === "constructor") {
+        continue;
+      }
 
       const current = (target as Record<string, unknown>)[key];
 

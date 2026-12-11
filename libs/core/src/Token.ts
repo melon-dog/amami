@@ -199,9 +199,15 @@ export const metadataUri = (token: Token, network: Network) =>
   `${tokenUri(token, network)}/metadata`;
 
 export const tokenUri = ({ contract, tokenId }: Token, network: Network) => {
+  if (!network.tzktExplorerUrl) {
+    return "";
+  }
+
   try {
     const url = new URL(network.tzktExplorerUrl);
-    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    if (url.protocol !== "https:" && url.protocol !== "http:") {
+      return "";
+    }
     url.pathname = `${url.pathname.replace(/\/+$/, "")}/${encodeURIComponent(contract)}/tokens/${encodeURIComponent(String(tokenId))}`;
     return url.toString();
   } catch {
