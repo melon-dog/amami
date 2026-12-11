@@ -358,7 +358,7 @@ describe("SelectApproversFormPage", () => {
           mode="single"
           operations={operations}
         />,
-        { size: "xl" }
+        { size: "sm" }
       );
     });
   });
@@ -419,7 +419,7 @@ describe("SelectApproversFormPage", () => {
             mode="single"
             operations={operations}
           />,
-          { size: "xl" }
+          { size: "sm" }
         )
       );
     });

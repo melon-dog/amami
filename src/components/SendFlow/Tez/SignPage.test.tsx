@@ -47,7 +47,7 @@ describe("<SignPage />", () => {
       render(fixture(props), { store });
 
       await waitFor(() => expect(screen.getByTestId("fee")).toHaveTextContent(`1.234567 ${TEZ}`));
-      expect(screen.getByTestId("network")).toHaveTextContent("Network: Shadownet");
+      expect(screen.getByTestId("network")).toHaveTextContent("Shadownet");
     });
   });
 });

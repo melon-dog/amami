@@ -86,7 +86,12 @@ describe("<AccountDrawerDisplay />", () => {
     expect(image).toHaveStyle({ height: "100%" });
     expect(within(header).getByText("1,234.554321 ꜩ")).toBeVisible();
     expect(header).toHaveClass("items-stretch");
-    expect(screen.getByTestId("account-drawer-avatar")).toHaveClass("relative", "inline-18", "min-h-18");
+    expect(screen.getByTestId("account-drawer-avatar")).toHaveClass(
+      "relative",
+      "shrink-0",
+      "inline-18",
+      "min-block-18"
+    );
     expect(screen.getByTestId("account-drawer-header-info")).toHaveClass("justify-center");
   });
 

@@ -1,5 +1,5 @@
 import { type NFTBalance, mockNFTBalance } from "@amami/core";
-import { mockImplicitAddress } from "@amami/tezos";
+import { formatPkh, mockImplicitAddress } from "@amami/tezos";
 import { Accordion } from "@amami/components";
 
 import { PropertiesAccordionItem } from "./PropertiesAccordionItem";
@@ -110,7 +110,9 @@ describe("PropertiesAccordionItem", () => {
 
       render(fixture(nft));
       expect(screen.getByTestId("nft-creator")).toHaveTextContent("Creator:");
-      expect(screen.queryByTestId("nft-creator-value")).toHaveTextContent("tz1gU...dWh7h");
+      expect(screen.queryByTestId("nft-creator-value")).toHaveTextContent(
+        formatPkh(mockImplicitAddress(0).pkh)
+      );
     });
   });
 

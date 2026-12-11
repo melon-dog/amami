@@ -153,7 +153,8 @@ describe("<useHandleBeaconMessage />", () => {
 
       act(() => handleMessage(message));
 
-      await screen.findByText("mockDappName/dApp Pairing Request");
+      await screen.findByRole("heading", { name: "Signature request" });
+      expect(await screen.findByTitle("mockDappName")).toBeVisible();
     });
 
     it("sends an error response to the dapp on close", async () => {
@@ -174,7 +175,7 @@ describe("<useHandleBeaconMessage />", () => {
 
       act(() => handleMessage(message));
 
-      await screen.findByText("mockDappName/dApp Pairing Request");
+      await screen.findByRole("heading", { name: "Signature request" });
 
       act(() => screen.getByRole("button", { name: "Close" }).click());
       await waitFor(() => expect(WalletClient.respond).toHaveBeenCalled());

@@ -133,7 +133,8 @@ export const AccountTile = memo(function AccountTile({
             ))}
             {hasMoreNFTs && (
               <Link data-testid="show-more-nfts-link" to={`/nfts?accounts=${pkh}`}>
-                <div className="rounded-sm bg-gray-600 block-8">
+                <div className="rounded-sm bg-gray-600 block-8 pointer-none hover:border-green/60 border
+            motion-safe:transition-opacity motion-safe:duration-150 border-transparent">
                   <p className="text-center font-bold text-gray-450 inline-8">...</p>
                 </div>
               </Link>

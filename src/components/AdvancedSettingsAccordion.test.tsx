@@ -42,9 +42,9 @@ describe("<AdvancedSettingsAccordion />", () => {
 
     await act(() => user.click(screen.getByRole("button", { name: "Advanced" })));
 
-    expect(screen.getByLabelText("Fee")).toHaveClass("h-10!");
-    expect(screen.getByLabelText("Gas Limit")).toHaveClass("h-10!");
-    expect(screen.getByLabelText("Storage Limit")).toHaveClass("h-10!");
+    expect(screen.getByLabelText("Fee")).toHaveClass("block-10!");
+    expect(screen.getByLabelText("Gas Limit")).toHaveClass("block-10!");
+    expect(screen.getByLabelText("Storage Limit")).toHaveClass("block-10!");
   });
 
   it("renders fee input with correct value", () => {

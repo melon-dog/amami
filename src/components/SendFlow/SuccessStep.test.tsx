@@ -24,8 +24,8 @@ describe("<SuccessStep />", () => {
     );
     expect(screen.getByRole("progressbar").lastElementChild).toHaveClass(
       "origin-left",
-      "start-0",
-      "w-1/4",
+      "inset-s-0",
+      "inline-1/4",
       "motion-safe:animate-operation-progress"
     );
     expect(
@@ -63,8 +63,8 @@ describe("<SuccessStep />", () => {
     expect(progressbar.firstElementChild).toHaveClass("w-1/2", "bg-green");
     expect(progressbar.lastElementChild).toHaveClass(
       "origin-left",
-      "start-1/2",
-      "w-1/4",
+      "inset-s-1/2",
+      "inline-1/4",
       "motion-safe:animate-operation-progress"
     );
     expect(progressbar).toHaveAttribute("aria-valuenow", "1");

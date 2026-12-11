@@ -101,7 +101,7 @@ describe("<HomeView />", () => {
     // The panel, not the card, paints the gradient so it reaches the top and
     // the scrollbar gutter without leaving strips behind.
     expect(accountCard.getAttribute("style")).toBeNull();
-    expect(accountCard.parentElement?.getAttribute("style")).toContain("radial-gradient");
+    expect(accountCard.parentElement?.getAttribute("style")).toContain("linear-gradient");
   });
 
   it("returns to the open account and selected NFTs tab on browser back", async () => {

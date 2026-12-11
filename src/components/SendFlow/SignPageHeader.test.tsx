@@ -56,7 +56,8 @@ describe("<SignPageHeader />", () => {
       "ps-10"
     );
     expect(screen.getByTestId("back-button")).toHaveClass(
-      "size-8",
+      "block-8",
+      "inline-8",
       "p-0",
       "rounded-full",
       "inset-s-2.5",

@@ -84,7 +84,7 @@ export const SignPageHeader = ({
           )}
           {network && (
             <p className="mbs-1 text-center text-xs text-gray-400" data-testid="network">
-              Network: {capitalize(network.name)}
+              {capitalize(network.name)}
             </p>
           )}
         </>
