@@ -8,9 +8,8 @@ import { accountIconGradient } from "../AccountTile/AccountTile";
 export const accountDrawerBackground = (account: Account) =>
   accountIconGradient({
     account,
-    radius: "550px",
-    opacity: "35",
+    type: "linear",
+    opacity: "30",
     mainBackgroundColor: "transparent",
-    left: "200px",
-    top: "-40px",
+    end: "300px",
   });

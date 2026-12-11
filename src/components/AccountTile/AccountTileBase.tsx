@@ -1,27 +1,32 @@
 import { type ComponentProps, type ReactNode } from "react";
 
-export type IconGradientOptions = {
-  radius: string;
-  left?: string;
-  top?: string;
+type GradientBaseOptions = {
   mainBackgroundColor?: string;
   opacity?: string;
 };
 
+export type IconGradientOptions = GradientBaseOptions &
+  (
+    | { type: "linear"; end?: string }
+    | { type?: "radial"; radius: string; left?: string; top?: string }
+  );
+
 export const gradientFromColor = (
   color: string,
-  {
-    radius,
-    left = "0px",
-    top = "0px",
-    mainBackgroundColor = "var(--color-gray-900)",
-    opacity = "60", // hex value string
-  }: IconGradientOptions
+  options: IconGradientOptions
 ) => {
+  const { mainBackgroundColor = "var(--color-gray-900)", opacity = "60" } = options;
+  const opacityHex = opacity.padStart(2, "0");
   const colorWithAlpha = color.startsWith("var(")
-    ? `color-mix(in srgb, ${color} ${((parseInt(opacity, 16) / 255) * 100).toFixed(2)}%, transparent)`
-    : `${color}${opacity}`;
+    ? `color-mix(in srgb, ${color} ${((parseInt(opacityHex, 16) / 255) * 100).toFixed(2)}%, transparent)`
+    : `${color}${opacityHex}`;
 
+  if (options.type === "linear") {
+    const { end = "100%" } = options;
+    return `linear-gradient(to bottom, ${colorWithAlpha} 0%, transparent ${end}), ${mainBackgroundColor}`;
+  }
+
+  const { radius, left = "0px", top = "0px" } = options;
   return `radial-gradient(circle farthest-side at ${left} ${top}, ${colorWithAlpha} 0%, ${colorWithAlpha} ${parseInt(radius) / 4}px, transparent ${radius}), ${mainBackgroundColor}`;
 };
 
