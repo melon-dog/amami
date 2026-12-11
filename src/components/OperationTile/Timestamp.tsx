@@ -14,7 +14,9 @@ export const Timestamp = ({ timestamp }: { timestamp: string | undefined }) => {
 
   return (
     <p
-      className={cn("text-sm text-gray-400", tileContext.mode === "drawer" && "text-xs")}
+      className={cn("text-sm text-gray-400", tileContext.mode === "drawer" && `
+        text-xs
+      `)}
       data-testid="timestamp"
     >
       {getDisplayTimestamp(timestamp)}

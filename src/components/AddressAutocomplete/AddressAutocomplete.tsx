@@ -133,7 +133,9 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
             onClick={clearInput}
           >
             <div
-              className="flex cursor-pointer items-center justify-between min-inline-0"
+              className="
+                flex cursor-pointer items-center justify-between min-inline-0
+              "
               data-testid="clear-selected-button"
             >
               <div className={tileWidth} data-testid="selected-address-content">

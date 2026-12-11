@@ -32,7 +32,7 @@ export const BeaconPayloadPreview = ({
       <div className="mbe-3 flex items-center justify-between">
         <div>
           <h3 className="text-lg font-semibold">Review the message</h3>
-          <p className="mt-1 text-sm text-gray-400">
+          <p className="mbs-1 text-sm text-gray-400">
             Check the content before approving this signature.
           </p>
         </div>
@@ -61,7 +61,9 @@ export const BeaconPayloadPreview = ({
             <JsonHighlight json={JSON.stringify(jsonPayload, null, 2)} />
           </pre>
         ) : (
-          <p className="break-all font-mono text-sm whitespace-pre-wrap text-gray-300">
+          <p className="
+            font-mono text-sm break-all whitespace-pre-wrap text-gray-300
+          ">
             {showRaw ? payload : parsedPayload.trim()}
           </p>
         )}
@@ -71,7 +73,9 @@ export const BeaconPayloadPreview = ({
           mbs-3 flex items-start gap-2 rounded-lg border border-orange
           bg-orange/10 p-3 text-sm text-orange-light
         ">
-          <WarningIcon aria-hidden="true" className="mt-0.5 block-4 shrink-0 inline-4" />
+          <WarningIcon aria-hidden="true" className="
+            mbs-0.5 shrink-0 block-4 inline-4
+          " />
           <p>We couldn’t decode this message. Signing is disabled for your safety.</p>
         </div>
       )}

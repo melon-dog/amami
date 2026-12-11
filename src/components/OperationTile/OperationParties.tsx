@@ -13,7 +13,7 @@ export const OperationParties = ({
   from?: OperationPartyAddress;
   to?: OperationPartyAddress;
 }) => (
-  <div className="flex min-inline-0 flex-wrap items-center gap-2">
+  <div className="flex flex-wrap items-center gap-2 min-inline-0">
     {from && (
       <div data-testid="from">
         <AddressPill address={from} />

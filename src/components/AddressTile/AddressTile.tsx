@@ -58,7 +58,7 @@ export const AddressTile = ({
           <p
             className={cn(
               "ms-2.5 text-sm text-gray-300",
-              showFullAddress && "min-inline-0 flex-1"
+              showFullAddress && "flex-1 min-inline-0"
             )}
           >
             {showFullAddress ? (
@@ -83,9 +83,9 @@ export const AddressTile = ({
                 className={cn(
                   "font-semibold",
                   showFullAddress
-                    ? "max-inline-28 shrink-0 truncate text-xs"
+                    ? "shrink-0 truncate text-xs max-inline-28"
                     : expand
-                      ? "whitespace-nowrap text-sm"
+                      ? "text-sm whitespace-nowrap"
                       : "truncate text-sm"
                 )}
                 title={
@@ -106,7 +106,9 @@ export const AddressTile = ({
               <p
                 className={cn(
                   "text-xs text-gray-300",
-                  expand ? "ms-3 whitespace-nowrap" : "ms-2.5 shrink-0 whitespace-nowrap"
+                  expand ? "ms-3 whitespace-nowrap" : `
+                    ms-2.5 shrink-0 whitespace-nowrap
+                  `
                 )}
               >
                 {formatPkh(addressKind.pkh)}

@@ -26,8 +26,8 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
       <Popover.Trigger asChild>
         <Button
           className="
-            grid size-8 shrink-0 place-items-center rounded-full text-gray-300
-            transition-transform duration-200
+            grid shrink-0 place-items-center rounded-full text-gray-300
+            transition-transform duration-200 block-8 inline-8
             hover:scale-105 hover:text-green
             active:scale-95
             data-[open=true]:text-green
@@ -38,7 +38,7 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
           data-open={open}
           unstyled
         >
-          <ThreeDotsIcon className="size-5" fill="currentColor" stroke="currentColor" />
+          <ThreeDotsIcon className="block-5 inline-5" fill="currentColor" stroke="currentColor" />
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>

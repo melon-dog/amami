@@ -41,17 +41,21 @@ const ActionButton = ({
 }) => (
   <button
     className="
-      group flex min-w-0 flex-1 items-center justify-center gap-2 rounded-lg px-1 py-2
-      text-gray-300 transition-colors hover:text-green
-      focus-visible:outline-none focus-visible:ring-2
-      focus-visible:ring-gray-400 focus-visible:ring-offset-2
-      focus-visible:ring-offset-gray-900
+      group flex flex-1 items-center justify-center gap-2 rounded-lg px-1 py-2
+      text-gray-300 transition-colors min-inline-0
+      hover:text-green
+      focus-visible:ring-2 focus-visible:ring-gray-400
+      focus-visible:ring-offset-2 focus-visible:ring-offset-gray-900
+      focus-visible:outline-none
     "
     data-testid="account-drawer-cta-button"
     onClick={onClick}
     type="button"
   >
-    <span className="shrink-0 text-gray-400 transition-colors group-hover:text-green">
+    <span className="
+      shrink-0 text-gray-400 transition-colors
+      group-hover:text-green
+    ">
       {icon}
     </span>
     <span className="text-xs font-medium">{label}</span>
@@ -77,9 +81,7 @@ export const AccountDrawerDisplay = ({
 
   return (
     <div
-      className="
-        z-2 flex flex-col pe-7.5 block-full
-      "
+      className="z-2 flex flex-col pe-7.5 block-full"
       data-testid={`account-card-${account.address.pkh}`}
     >
       <div
@@ -87,17 +89,17 @@ export const AccountDrawerDisplay = ({
         data-testid="account-drawer-header"
       >
         <div
-          className="relative inline-18 min-h-18 shrink-0"
+          className="relative shrink-0 inline-18 min-block-18"
           data-testid="account-drawer-avatar"
         >
           <AccountTileIcon account={account} size="xl" stretch />
         </div>
         <div
-          className="min-inline-0 flex flex-1 flex-col justify-center gap-y-1"
+          className="flex flex-1 flex-col justify-center gap-y-1 min-inline-0"
           data-testid="account-drawer-header-info"
         >
           <div className="flex items-center gap-2">
-            <h2 className="min-inline-0 flex-1 truncate text-base font-semibold">
+            <h2 className="flex-1 truncate text-base font-semibold min-inline-0">
               {account.label}
             </h2>
             <RenameRemoveMenuSwitch account={account} onCloseDrawer={onCloseDrawer} />
@@ -113,7 +115,7 @@ export const AccountDrawerDisplay = ({
             />
           </div>
           {balance !== undefined && (
-            <div className="flex min-inline-0 items-baseline gap-2">
+            <div className="flex items-baseline gap-2 min-inline-0">
               <TezRecapDisplay balance={balance} compact dollarBalance={dollarBalance} />
             </div>
           )}

@@ -34,8 +34,10 @@ export const AccountTokens = ({
   return (
     <Card.Root
       className={cn(
-        "relative @container mbe-4 animate-content-in",
-        showAccountHeader ? "rounded-b-lg bg-gray-900" : "rounded-lg bg-transparent!"
+        "@container relative mbe-4 animate-content-in",
+        showAccountHeader ? "rounded-b-lg bg-gray-900" : `
+          rounded-lg bg-transparent!
+        `
       )}
       data-testid="account-tokens"
     >

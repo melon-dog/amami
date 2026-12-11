@@ -25,8 +25,8 @@ export const AccountTokenRow = ({
       `
         grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto]
         items-center gap-4 border-be py-4
-        @max-[48rem]:grid-cols-[minmax(0,1fr)_auto]
-        @max-[48rem]:gap-x-3 @max-[48rem]:gap-y-2
+        @max-3xl:grid-cols-[minmax(0,1fr)_auto] @max-3xl:gap-x-3
+        @max-3xl:gap-y-2
       `,
       isLast ? "border-transparent" : "border-gray-700"
     )}
@@ -34,27 +34,29 @@ export const AccountTokenRow = ({
     role="listitem"
   >
     <div className="
-      flex min-inline-0 items-center
-      @max-[48rem]:col-start-1 @max-[48rem]:row-start-1
+      flex items-center min-inline-0
+      @max-3xl:col-start-1 @max-3xl:row-start-1
     ">
       <TokenIcon
-        className="inline-block inline-9.5 shrink-0"
+        className="inline-block shrink-0 inline-9.5"
         contract={token.contract}
       />
-      <h2 className="ms-4 min-inline-0 flex-1 text-sm font-semibold">
+      <h2 className="ms-4 flex-1 text-sm font-semibold min-inline-0">
         <TokenNameWithIcon data-testid="token-name" token={token} />
       </h2>
     </div>
     <div className="
-      min-inline-0 overflow-hidden
-      @max-[48rem]:col-start-1 @max-[48rem]:row-start-2
+      overflow-hidden min-inline-0
+      @max-3xl:col-start-1 @max-3xl:row-start-2
     ">
-      <AddressPill address={parseContractPkh(token.contract)} className="inline-full" />
+      <AddressPill address={parseContractPkh(token.contract)} className="
+        inline-full
+      " />
     </div>
     <h2
       className="
-        min-inline-0 font-mono text-sm font-semibold text-end
-        @max-[48rem]:col-start-2 @max-[48rem]:row-start-1
+        text-end font-mono text-sm font-semibold min-inline-0
+        @max-3xl:col-start-2 @max-3xl:row-start-1
       "
       data-testid="token-balance"
     >
@@ -62,7 +64,7 @@ export const AccountTokenRow = ({
     </h2>
     <div className="
       flex justify-end
-      @max-[48rem]:col-start-2 @max-[48rem]:row-start-2
+      @max-3xl:col-start-2 @max-3xl:row-start-2
     ">
       <SendButton className="min-inline-0!" onClick={onSend} />
     </div>

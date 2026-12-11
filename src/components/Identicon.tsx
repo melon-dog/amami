@@ -33,7 +33,10 @@ const IdenticonImage = ({ pkh, identiconSize, customLogo, stretch = false }: Ide
     return (
       <ReactIdenticon
         background="white"
-        className={`${ICON_CLASSES} object-cover`}
+        className={`
+          ${ICON_CLASSES}
+          object-cover
+        `}
         data-testid="identicon"
         size={identiconSize}
         stretch={stretch}

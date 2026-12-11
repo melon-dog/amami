@@ -28,10 +28,12 @@ export const OperationTileRow = ({
   title: ReactNode;
 }) => (
   <div className="flex flex-col gap-2.5 inline-full" data-testid={testId}>
-    <div className="flex min-inline-0 items-center gap-2.5">
+    <div className="flex items-center gap-2.5 min-inline-0">
       <div className="grid shrink-0 place-items-center block-6 inline-6">{icon}</div>
-      <div className="flex min-inline-0 flex-1 items-center justify-between gap-3">
-        <div className="flex min-inline-0 items-center gap-2.5">
+      <div className="
+        flex flex-1 items-center justify-between gap-3 min-inline-0
+      ">
+        <div className="flex items-center gap-2.5 min-inline-0">
           <InternalPrefix operation={operation} />
           <div className="min-inline-0">{title}</div>
           {fee}
@@ -39,7 +41,7 @@ export const OperationTileRow = ({
         <Timestamp timestamp={timestamp} />
       </div>
     </div>
-    <div className="flex min-inline-0 items-center justify-between gap-3">
+    <div className="flex items-center justify-between gap-3 min-inline-0">
       {details}
       <div className="flex shrink-0 items-center gap-2">
         <OperationTypeWrapper>{operationType}</OperationTypeWrapper>

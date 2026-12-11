@@ -11,9 +11,9 @@ export const TokenNameWithIcon = ({
 }: { token: FA12TokenBalance | FA2TokenBalance } & ComponentProps<"p">) => {
   const isVerified = verifiedTokens.includes(token.contract);
   return (
-    <div className="flex min-inline-0 items-center">
+    <div className="flex items-center min-inline-0">
       <p {...textProps} className={`
-        me-1 min-inline-0 truncate
+        me-1 truncate min-inline-0
         ${className ?? ""}
       `}>
         {tokenNameSafe(token)}

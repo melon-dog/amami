@@ -61,7 +61,10 @@ export const AddressTileAddress = ({ address }: { address: string }) => {
 
   return (
     <span
-      className="relative block min-inline-0 flex-1 truncate font-mono text-xs text-gray-300"
+      className="
+        relative block flex-1 truncate font-mono text-xs text-gray-300
+        min-inline-0
+      "
       data-testid="address-tile-full-address"
       ref={containerRef}
       title={address}
@@ -70,8 +73,8 @@ export const AddressTileAddress = ({ address }: { address: string }) => {
       <span
         aria-hidden="true"
         className="
-          pointer-events-none invisible absolute inset-bs-0 w-max
-          whitespace-nowrap font-mono text-xs
+          pointer-events-none invisible absolute inset-bs-0 font-mono text-xs
+          whitespace-nowrap inline-max
         "
         data-testid="address-tile-address-measurement"
         ref={measurementRef}

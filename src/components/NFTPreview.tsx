@@ -40,7 +40,11 @@ export const NFTPreview = ({
           `,
           isSelected
             ? "translate-y-0"
-            : "translate-y-full group-hover:translate-y-0 group-focus-within:translate-y-0"
+            : `
+              translate-y-full
+              group-focus-within:translate-y-0
+              group-hover:translate-y-0
+            `
         )}
         data-testid="nft-card-name"
         title={nft.metadata.name}

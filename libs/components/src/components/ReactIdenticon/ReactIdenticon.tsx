@@ -69,7 +69,10 @@ export const ReactIdenticon = memo(function ReactIdenticon({
 
   return (
     <canvas
-      className={stretch ? `${className ?? ""} absolute inset-0 block-full inline-full` : className}
+      className={stretch ? `
+        ${className ?? ""}
+        absolute inset-0 block-full inline-full
+      ` : className}
       data-testid={dataTestId}
       ref={canvasRef}
       style={stretch ? { width: "100%", height: "100%" } : { width: size, height: size }}

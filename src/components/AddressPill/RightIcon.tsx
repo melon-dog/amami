@@ -32,7 +32,7 @@ export const RightIcon = memo(
     return (
       <AddContactIcon
         className={`
-          cursor-pointer block-4 inline-4 transition-colors
+          cursor-pointer transition-colors block-4 inline-4
           ${className ?? ""}
         `}
         data-testid="add-contact-icon"

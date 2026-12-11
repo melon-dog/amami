@@ -13,7 +13,8 @@ export const HeaderWrapper = ({
   compact = false,
 }: PropsWithChildren<{ className?: string; compact?: boolean }>) => (
   <div className={`
-    ${compact ? "pbe-4" : "pbe-8"} text-center
+    ${compact ? "pbe-4" : "pbe-8"}
+    text-center
     ${className ?? ""}
   `}>{children}</div>
 );
@@ -40,7 +41,7 @@ export const FlowPageHeading = ({
       `}>
         {icon}
       </div>
-      <div className="flex-1 min-inline-0 pe-8">
+      <div className="flex-1 pe-8 min-inline-0">
         <h2 className="text-2xl font-semibold">{title}</h2>
         {subTitle && <p className="mbs-1 text-sm text-gray-400">{subTitle}</p>}
       </div>

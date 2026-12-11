@@ -135,7 +135,7 @@ export const SelectApproversFormPage = (
                     invalid={!!errorMessage}
                   >
                     <div className="flex items-end gap-3">
-                      <div className="min-inline-0 flex-1">
+                      <div className="flex-1 min-inline-0">
                         <OwnedImplicitAccountsAutocomplete
                           allowUnknown
                           inputName={`signers.${index}.val` as const}
@@ -152,13 +152,15 @@ export const SelectApproversFormPage = (
                       </div>
                       {signersCount > 1 && (
                         <IconButton
-                          className="mbs-6 block-12 inline-6 shrink-0"
+                          className="mbs-6 shrink-0 block-12 inline-6"
                           aria-label="Remove"
                           data-testid={`remove-signer-${index}`}
                           onClick={() => signersArray.remove(index)}
                           variant="unstyled"
                         >
-                          <TrashIcon className="stroke-gray-300 block-6 inline-6" />
+                          <TrashIcon className="
+                            stroke-gray-300 block-6 inline-6
+                          " />
                         </IconButton>
                       )}
                     </div>

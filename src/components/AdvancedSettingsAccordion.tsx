@@ -39,7 +39,7 @@ export const AdvancedSettingsAccordion = ({ index = 0 }: AdvancedSettingsAccordi
 
   return (
     <Accordion.Root className="mbs-4" collapsible>
-      <Accordion.Item className="border-t border-gray-700" value="item-0">
+      <Accordion.Item className="border-bs border-gray-700" value="item-0">
         <Accordion.ItemTrigger className="px-0 py-2">
           <span className="flex-1 font-mono text-xs font-medium text-gray-400">Advanced</span>
           <Accordion.ItemIndicator />
@@ -50,7 +50,7 @@ export const AdvancedSettingsAccordion = ({ index = 0 }: AdvancedSettingsAccordi
               <FormLabel size="sm">Fee</FormLabel>
               <InputGroup endElement={TEZ}>
                 <Input
-                  className="h-10! pe-7! text-sm"
+                  className="pe-7! text-sm block-10!"
                   onBlur={() =>
                     setTezFee(mutezToTez(getValues().executeParams[index].fee).toFixed())
                   }
@@ -65,7 +65,7 @@ export const AdvancedSettingsAccordion = ({ index = 0 }: AdvancedSettingsAccordi
             <Field.Root className="flex-1" invalid={!!errors.executeParams?.[index]?.gasLimit}>
               <FormLabel size="sm">Gas Limit</FormLabel>
               <Input
-                className="h-10! text-sm"
+                className="text-sm block-10!"
                 {...register(`executeParams.${index}.gasLimit`, {
                   valueAsNumber: true,
                   required: true,
@@ -80,7 +80,7 @@ export const AdvancedSettingsAccordion = ({ index = 0 }: AdvancedSettingsAccordi
             >
               <FormLabel size="sm">Storage Limit</FormLabel>
               <Input
-                className="h-10! text-sm"
+                className="text-sm block-10!"
                 {...register(`executeParams.${index}.storageLimit`, {
                   valueAsNumber: true,
                   required: true,

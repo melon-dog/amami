@@ -33,9 +33,8 @@ export const AddressPill = memo(
       <div data-testid="address-pill" {...props} className={cn("max-inline-max", className)}>
         <div
           className="
-            flex items-center rounded-lg bg-(--pill-bg) px-1
-            transition-colors duration-150
-            [--pill-bg:var(--color-gray-700)]
+            flex items-center rounded-lg bg-(--pill-bg) px-1 transition-colors
+            duration-150 [--pill-bg:var(--color-gray-700)]
             [--pill-icon:var(--color-gray-450)]
             [--pill-text:var(--color-gray-300)]
             hover:[--pill-icon:var(--color-green-light)]
@@ -73,8 +72,10 @@ export const AddressPill = memo(
             <Popover.Trigger asChild>
               <Button
                 className="
-                  block-6 focus:shadow-[none] focus-visible:outline-2
-                  focus-visible:outline-offset-2 focus-visible:outline-green
+                  block-6
+                  focus:shadow-[none]
+                  focus-visible:outline-2 focus-visible:outline-offset-2
+                  focus-visible:outline-green
                 "
                 onClick={e => e.stopPropagation()}
                 unstyled

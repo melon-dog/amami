@@ -40,7 +40,10 @@ export const NFTsGrid: FC<{ owner: RawPkh; nfts: NFTBalance[] } & ComponentProps
       `}>
         {displayedNFTs.map(nft => (
           <Link
-            className="group block focus-visible:outline-2 focus-visible:outline-green"
+            className="
+              group block
+              focus-visible:outline-2 focus-visible:outline-green
+            "
             key={`${owner}:${fullId(nft)}`}
             data-testid="nft-link"
             to={`/home/${owner}/${fullId(nft)}`}

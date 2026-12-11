@@ -13,7 +13,10 @@ export const ExternalLink = ({
     role="link"
     target="_blank"
     {...props}
-    className={cn("flex items-center hover:no-underline", className)}
+    className={cn(`
+      flex items-center
+      hover:no-underline
+    `, className)}
   >
     {children}
   </a>

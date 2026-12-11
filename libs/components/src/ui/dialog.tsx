@@ -308,8 +308,8 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
             max-inline-none
           `
           : `
-              inset-0 m-auto block-fit inline-full max-block-[calc(100dvh-2rem)]
-              max-inline-[calc(100dvw-2rem)]
+            inset-0 m-auto block-fit inline-full max-block-[calc(100dvh-2rem)]
+            max-inline-[calc(100dvw-2rem)]
           `,
         className
       )}
@@ -355,8 +355,8 @@ const DialogPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"di
     return (
       <div
         className={cn(`
-          flex items-center justify-center overflow-y-auto overscroll-contain p-4
-          block-full inline-full
+          flex items-center justify-center overflow-y-auto overscroll-contain
+          p-4 block-full inline-full
         `, className)}
         onClick={event => {
           onClick?.(event);
@@ -481,11 +481,14 @@ const DialogContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
         className={cn(
           `
             relative overflow-y-auto overscroll-contain rounded-xl border
-            border-gray-700 bg-gray-900 p-6 shadow-2xl
-            max-block-[calc(100dvh-2rem)] inline-full
+            border-gray-700 bg-gray-900 p-6 shadow-2xl inline-full
+            max-block-[calc(100dvh-2rem)]
           `,
           DIALOG_SIZE_CLASSES[size],
-          "sm:p-8 lg:p-10",
+          `
+            sm:p-8
+            lg:p-10
+          `,
           isClosing ? "motion-safe:animate-dialog-out" : `animate-dialog-in`,
           className
         )}

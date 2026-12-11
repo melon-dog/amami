@@ -72,7 +72,7 @@ export const AccountListWithDrawer = () => {
                   <div
                     aria-hidden={isNFT}
                     className={`
-                      absolute inset-0 flex min-block-0 flex-col
+                      absolute inset-0 flex flex-col min-block-0
                       motion-safe:transition-[opacity,transform]
                       motion-safe:duration-200 motion-safe:ease-out
                       ${isNFT
@@ -93,7 +93,10 @@ export const AccountListWithDrawer = () => {
                     </Drawer.Body>
                   </div>
                   {drawerNFT && (
-                    <div className="absolute inset-0 flex min-block-0 flex-col animate-content-in">
+                    <div className="
+                      absolute inset-0 flex animate-content-in flex-col
+                      min-block-0
+                    ">
                       <Drawer.Body>
                         <NFTDrawerBody
                           closeLabel="Back to account"

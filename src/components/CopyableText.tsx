@@ -91,8 +91,9 @@ const CopyableText = ({
             aria-expanded={copied}
             aria-label="Copy address"
             className="
-              ms-1 h-4 grid shrink-0 place-items-center rounded-sm text-gray-300
-              transition-colors hover:text-green
+              ms-1 grid shrink-0 place-items-center rounded-sm text-gray-300
+              transition-colors block-4
+              hover:text-green
             "
             onClick={onClickCopyIcon}
             unstyled

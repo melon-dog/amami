@@ -188,8 +188,8 @@ const PopoverContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>
       <div
         className={cn(
           `
-            w-max min-w-24 max-w-[calc(100vw_-_2rem)]
-            rounded-xl border border-gray-600 bg-gray-800 shadow-xl
+            rounded-xl border border-gray-600 bg-gray-800 shadow-xl inline-max
+            max-inline-[calc(100vw-2rem)] min-inline-24
           `,
           className
         )}

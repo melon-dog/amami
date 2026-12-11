@@ -33,7 +33,8 @@ export const SignPage = (props: SignPageProps) => {
             />
             <Dialog.Body>
               <div className="
-                flex items-center justify-between gap-3 rounded-sm bg-gray-800 px-3 py-2.5
+                flex items-center justify-between gap-3 rounded-sm bg-gray-800
+                px-3 py-2.5
               ">
                 <TezTile compact={true} mutezAmount={mutezAmount} />
                 <SignPageFee fee={fee} />

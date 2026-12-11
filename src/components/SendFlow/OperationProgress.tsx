@@ -43,24 +43,30 @@ const isActive = (index: number, state: OperationProgressState) =>
   (index === 2 && state === "included");
 
 export const OperationProgress = ({ state }: { state: OperationProgressState }) => (
-  <div aria-live="polite" className="mbs-4 relative">
+  <div aria-live="polite" className="relative mbs-4">
     <div
       aria-label="Operation progress"
       aria-valuemax={2}
       aria-valuemin={0}
       aria-valuenow={getProgressValue(state)}
       aria-valuetext={operationProgressMessages[state]}
-      className="absolute inset-x-2 top-[7px] h-0.5 overflow-hidden rounded-full bg-gray-700"
+      className="
+        absolute inset-x-2 inset-bs-1.75 overflow-hidden rounded-full
+        bg-gray-700 block-0.5
+      "
       role="progressbar"
     >
       <div
-        className={`h-full transition-[width] duration-500 ease-out ${getProgressWidth(state)}`}
+        className={`
+          transition-[width] duration-500 ease-out block-full
+          ${getProgressWidth(state)}
+        `}
       />
       {(state === "waiting" || state === "included" || state === "unavailable") && (
         <div className={`
-          absolute inset-y-0 w-1/4 origin-left rounded-full bg-green
+          absolute inset-y-0 origin-left rounded-full bg-green inline-1/4
           motion-safe:animate-operation-progress
-          ${state === "included" ? "start-1/2" : "start-0"}
+          ${state === "included" ? "inset-s-1/2" : "inset-s-0"}
         `} />
       )}
     </div>
@@ -77,15 +83,19 @@ export const OperationProgress = ({ state }: { state: OperationProgressState }) 
             className={`
               flex flex-1 flex-col gap-1 text-xs
               ${alignment}
-              ${complete ? "text-green" : failed ? "text-orange" : active ? "text-gray-200" : "text-gray-450"}
+              ${complete ? "text-green" : failed ? "text-orange" : active ? `
+                text-gray-200
+              ` : `text-gray-450`}
             `}
             key={label}
           >
             <span
               aria-hidden="true"
               className={`
-                relative z-10 size-4 rounded-full border-2 bg-gray-900
-                ${complete ? "border-green bg-green" : failed ? "border-orange" : active ? "border-green" : "border-gray-600"}
+                relative z-10 rounded-full border-2 bg-gray-900 block-4 inline-4
+                ${complete ? "border-green bg-green" : failed ? "border-orange" : active ? `
+                  border-green
+                ` : `border-gray-600`}
               `}
             />
             {label}

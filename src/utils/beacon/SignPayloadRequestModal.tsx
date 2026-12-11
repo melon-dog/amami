@@ -56,13 +56,13 @@ export const SignPayloadRequestModal = ({
         <Dialog.Content className="flex flex-col max-block-[calc(100dvh-2rem)]">
           <Dialog.Header className="mbe-5 shrink-0 text-center">
             <h2 className="text-2xl font-semibold">Signature request</h2>
-            <p className="mt-2 text-sm text-gray-400">
+            <p className="mbs-2 text-sm text-gray-400">
               Review what this app wants you to sign.
             </p>
           </Dialog.Header>
           <Dialog.CloseTrigger aria-label="Close" />
 
-          <Dialog.Body className="min-block-0 flex-1 overflow-y-auto">
+          <Dialog.Body className="flex-1 overflow-y-auto min-block-0">
             <DappInfoCard icon={request.appMetadata.icon} name={request.appMetadata.name} />
             <div className="mbs-6">
               <BeaconPayloadPreview
