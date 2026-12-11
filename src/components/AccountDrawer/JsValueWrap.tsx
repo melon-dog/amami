@@ -13,13 +13,7 @@ export const JsValueWrap = memo(function JsValueWrap({
   return (
     <Card.Root {...props} className={cn("rounded-[5px] bg-gray-700", className)}>
       <Card.Body>
-        <pre
-          style={{
-            whiteSpace: "pre-wrap",
-            fontSize: "12px",
-            lineHeight: "18px",
-          }}
-        >
+        <pre className="whitespace-pre-wrap text-xs leading-[18px]">
           <JsonHighlight json={JSON.stringify(value, null, space)} />
         </pre>
       </Card.Body>

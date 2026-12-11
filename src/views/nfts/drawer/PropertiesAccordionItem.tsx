@@ -1,11 +1,10 @@
 import { type NFTBalance, metadataUri, mimeType, royalties } from "@amami/core";
 import { useSelectedNetwork } from "@amami/state";
 import { parsePkh } from "@amami/tezos";
-import { Accordion, Table } from "@amami/components";
-
-import { type CSSProperties } from "react";
+import { Accordion } from "@amami/components";
 
 import { AddressPill } from "../../../components/AddressPill/AddressPill";
+import { DetailRow } from "../../../components/DetailRow";
 import { TruncatedTextWithTooltip } from "../../../components/TruncatedTextWithTooltip";
 import { TzktLink } from "../../../components/TzktLink";
 
@@ -26,11 +25,9 @@ const CreatorElement = ({ nft }: { nft: NFTBalance }) => {
 
 export const PropertiesAccordionItem = ({
   nft,
-  style,
   unmountOnClose,
 }: {
   nft: NFTBalance;
-  style: CSSProperties;
   unmountOnClose?: boolean;
 }) => {
   const royaltyShares = royalties(nft);
@@ -40,108 +37,61 @@ export const PropertiesAccordionItem = ({
   const network = useSelectedNetwork();
 
   return (
-    <Accordion.Item className="bg-gray-800" style={style}>
-      <Accordion.ItemTrigger className="p-4">
-        <h2 className="flex-1 text-start text-base/tight font-semibold">Properties</h2>
+    <Accordion.Item className="border-be border-gray-700">
+      <Accordion.ItemTrigger className="px-0 py-4">
+        <h2 className="flex-1 text-start text-sm font-semibold text-gray-400">Properties</h2>
         <Accordion.ItemIndicator />
       </Accordion.ItemTrigger>
 
       <Accordion.ItemContent unmountOnClose={unmountOnClose}>
-        <Accordion.ItemBody className="px-4 pbs-2 pbe-5">
-          <Table.ScrollArea>
-            <Table.Root variant="line">
-              <Table.Body className="text-[14px]">
-                <Table.Row className="
-                  rounded-lg border-be border-gray-700 bg-gray-900
-                ">
-                  <Table.Cell
-                    className="
-                      rounded-ss-lg p-[16px_0_16px_15px] pe-0 text-gray-400
-                      inline-[20%]
-                    "
-                    data-testid="nft-editions"
-                  >
-                    Editions:
-                  </Table.Cell>
-                  <Table.Cell
-                    className="
-                      border-e border-gray-700 p-[16px_0_16px_5px] inline-[30%]
-                    "
-                    data-testid="nft-editions-value"
-                  >
-                    {nft.totalSupply || "?"}
-                  </Table.Cell>
-
-                  <Table.Cell className="
-                    p-[16px_0_16px_15px] text-gray-400 inline-[20%]
-                  ">
-                    Token ID:
-                  </Table.Cell>
-                  <Table.Cell className="
-                    rounded-se-lg p-[16px_0_16px_5px] inline-[30%]
-                  ">
-                    {nft.tokenId}
-                  </Table.Cell>
-                </Table.Row>
-                <Table.Row className="border-be border-gray-700 bg-gray-800">
-                  <Table.Cell
-                    className="p-[16px_0_16px_15px] text-gray-400"
-                    data-testid="nft-royalty"
-                  >
-                    Royalties
-                    {royaltyShares.length > 1 ? " (" + royaltyShares.length + ")" : ""}:
-                  </Table.Cell>
-                  <Table.Cell
-                    className="border-e border-gray-700 p-[16px_0_16px_5px]"
-                    data-testid="nft-royalty-value"
-                  >
-                    {royaltyShares.length > 0 ? formattedRoyalties + "%" : "-"}
-                  </Table.Cell>
-                  <Table.Cell className="p-[16px_0_16px_15px] text-gray-400" data-testid="nft-mime">
-                    MIME type:
-                  </Table.Cell>
-                  <Table.Cell className="p-[16px_0_16px_5px] inline-[30%]" data-testid="nft-mime-value">
-                    {mimeType(nft) || "-"}
-                  </Table.Cell>
-                </Table.Row>
-
-                <Table.Row className="border-be border-gray-700 bg-gray-900">
-                  <Table.Cell className="p-[16px_0_16px_15px] text-gray-400">Contract:</Table.Cell>
-                  <Table.Cell className="
-                    border-e border-gray-700 p-[16px_0_16px_5px]
-                  ">
-                    <AddressPill className="me-1" address={parsePkh(nft.contract)} />
-                  </Table.Cell>
-                  <Table.Cell className="p-[16px_0_16px_15px] text-gray-400">Metadata:</Table.Cell>
-                  <Table.Cell className="p-[16px_0_16px_5px] inline-[30%]">
-                    <div className="flex items-center gap-1">
-                      <span>TzKT</span>
-                      <TzktLink url={metadataUri(nft, network)} />
-                    </div>
-                  </Table.Cell>
-                </Table.Row>
-
-                <Table.Row className="border-be border-gray-700 bg-gray-800">
-                  <Table.Cell
-                    className="p-[16px_0_16px_15px] text-gray-400"
-                    data-testid="nft-creator"
-                  >
-                    Creator:
-                  </Table.Cell>
-                  <Table.Cell
-                    className="border-e border-gray-700 p-[16px_0_16px_5px]"
-                    data-testid="nft-creator-value"
-                  >
-                    <CreatorElement nft={nft} />
-                  </Table.Cell>
-                  <Table.Cell className="p-[16px_0_16px_15px] text-gray-400">License:</Table.Cell>
-                  <Table.Cell className="p-[16px_0_16px_5px] inline-[30%]">
-                    <TruncatedTextWithTooltip maxLength={15} text={nft.metadata.rights || "-"} />
-                  </Table.Cell>
-                </Table.Row>
-              </Table.Body>
-            </Table.Root>
-          </Table.ScrollArea>
+        <Accordion.ItemBody className="pbe-4">
+          <DetailRow
+            data-testid="nft-editions"
+            label="Editions:"
+            value={<span data-testid="nft-editions-value">{nft.totalSupply || "?"}</span>}
+          />
+          <DetailRow label="Token ID:" value={nft.tokenId} />
+          <DetailRow
+            data-testid="nft-royalty"
+            label={`Royalties${royaltyShares.length > 1 ? ` (${royaltyShares.length})` : ""}:`}
+            value={
+              <span data-testid="nft-royalty-value">
+                {royaltyShares.length > 0 ? formattedRoyalties + "%" : "-"}
+              </span>
+            }
+          />
+          <DetailRow
+            data-testid="nft-mime"
+            label="MIME type:"
+            value={<span data-testid="nft-mime-value">{mimeType(nft) || "-"}</span>}
+          />
+          <DetailRow
+            label="Contract:"
+            value={<AddressPill className="me-1" address={parsePkh(nft.contract)} />}
+          />
+          <DetailRow
+            label="Metadata:"
+            value={
+              <div className="flex items-center gap-1">
+                <span>TzKT</span>
+                <TzktLink url={metadataUri(nft, network)} />
+              </div>
+            }
+          />
+          <DetailRow
+            data-testid="nft-creator"
+            label="Creator:"
+            value={
+              <span data-testid="nft-creator-value">
+                <CreatorElement nft={nft} />
+              </span>
+            }
+          />
+          <DetailRow
+            className="border-transparent"
+            label="License:"
+            value={<TruncatedTextWithTooltip maxLength={15} text={nft.metadata.rights || "-"} />}
+          />
         </Accordion.ItemBody>
       </Accordion.ItemContent>
     </Accordion.Item>

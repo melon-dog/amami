@@ -9,7 +9,7 @@ describe("AttributesAccordionItem", () => {
     const nft = mockNFTBalance(0);
     render(
       <Accordion.Root>
-        <AttributesAccordionItem nft={nft} style={{}} />
+        <AttributesAccordionItem nft={nft} />
       </Accordion.Root>
     );
 
@@ -25,7 +25,7 @@ describe("AttributesAccordionItem", () => {
 
     render(
       <Accordion.Root>
-        <AttributesAccordionItem nft={nft} style={{}} />
+        <AttributesAccordionItem nft={nft} />
       </Accordion.Root>
     );
 

@@ -16,11 +16,6 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
 
   const name = tokenName(nft);
 
-  const accordionItemStyle = {
-    border: "none",
-    borderRadius: "8px",
-    marginBottom: "20px",
-  };
   return (
     <div>
       <Card.Root className="rounded-md! bg-gray-800 block-133.5 inline-133.5">
@@ -37,7 +32,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
       <TagsSection nft={nft} />
 
       {name && (
-        <h2 className="mbs-4 mbe-3.5 text-lg/tight font-semibold" data-testid="nft-name">
+        <h2 className="mbs-4 mbe-3.5 text-base/tight font-semibold" data-testid="nft-name">
           {name}
         </h2>
       )}
@@ -56,17 +51,17 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
       </Button>
 
       <Accordion.Root className="mbs-8" multiple>
-        <AttributesAccordionItem nft={nft} style={accordionItemStyle} unmountOnClose />
-        <PropertiesAccordionItem nft={nft} style={accordionItemStyle} unmountOnClose />
+        <AttributesAccordionItem nft={nft} unmountOnClose />
+        <PropertiesAccordionItem nft={nft} unmountOnClose />
 
-        <Accordion.Item className="bg-gray-800" style={accordionItemStyle}>
-          <Accordion.ItemTrigger className="p-4">
-            <h2 className="flex-1 text-start text-base/tight font-semibold">JSON</h2>
+        <Accordion.Item>
+          <Accordion.ItemTrigger className="px-0 py-4">
+            <h2 className="flex-1 text-start text-sm font-semibold text-gray-400">JSON</h2>
             <Accordion.ItemIndicator />
           </Accordion.ItemTrigger>
           <Accordion.ItemContent unmountOnClose>
-            <Accordion.ItemBody className="px-4 pbs-2 pbe-5">
-              <JsValueWrap value={nft} />
+            <Accordion.ItemBody className="pbe-4">
+              <JsValueWrap className="border border-gray-700" value={nft} />
             </Accordion.ItemBody>
           </Accordion.ItemContent>
         </Accordion.Item>

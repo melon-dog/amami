@@ -16,7 +16,7 @@ export const NFTDrawerBody = ({
 }) => (
   <>
     <div
-      className="flex items-center justify-between pbe-5.5 text-gray-400"
+      className="flex items-center justify-between pbe-4 text-gray-400"
       data-testid="nft-drawer-body"
     >
       <AddressPill address={parsePkh(nft.owner)} />

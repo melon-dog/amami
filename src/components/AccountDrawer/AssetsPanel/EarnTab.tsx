@@ -7,36 +7,16 @@ import {
 } from "@amami/state";
 import { prettyTezAmount } from "@amami/tezos";
 
-import { type ComponentProps, type ReactNode } from "react";
-
 import { PendingUnstakeRequests } from "./PendingUnstakeRequests/PendingUnstakeRequests";
 import { ExternalLinkIcon, PenIcon, XMarkIcon } from "../../../assets/icons";
 import { AddressPill } from "../../AddressPill/AddressPill";
+import { DetailRow } from "../../DetailRow";
 import { ExternalLink } from "../../ExternalLink";
 import { RoundStatusDot } from "../../RoundStatusDot";
 import { NoticeModal as DelegateNoticeModal } from "../../SendFlow/Delegation/NoticeModal";
 import { NoticeModal as StakeNoticeModal } from "../../SendFlow/Stake/NoticeModal";
 import { FormPage as UndelegationFormPage } from "../../SendFlow/Undelegation/FormPage";
 import { NoticeModal as UnstakeNoticeModal } from "../../SendFlow/Unstake/NoticeModal";
-
-const Row = ({
-  label,
-  value,
-  className,
-  ...props
-}: { label: string; value: ReactNode } & ComponentProps<"div">) => (
-  <div
-    data-testid={label}
-    {...props}
-    className={`
-      flex items-center justify-between gap-4 border-be border-gray-700 py-4
-      ${className ?? ""}
-    `}
-  >
-    <h2 className="text-sm font-semibold text-gray-400">{label}</h2>
-    <div className="flex items-center gap-3 text-sm">{value}</div>
-  </div>
-);
 
 export const EarnTab = ({ account }: { account: Account }) => {
   const { openWith } = useDynamicModalActions();
@@ -47,12 +27,12 @@ export const EarnTab = ({ account }: { account: Account }) => {
 
   return (
     <div>
-      <Row
+      <DetailRow
         data-testid="staked-balance"
         label="Staked:"
         value={<span className="font-mono">{prettyTezAmount(stakedBalance)}</span>}
       />
-      <Row
+      <DetailRow
         data-testid="delegation-status"
         label="Delegation:"
         value={
@@ -88,7 +68,7 @@ export const EarnTab = ({ account }: { account: Account }) => {
           )
         }
       />
-      <Row
+      <DetailRow
         className="border-transparent"
         label="Baker:"
         value={

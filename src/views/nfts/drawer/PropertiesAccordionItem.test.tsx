@@ -7,7 +7,7 @@ import { render, screen } from "../../../mocks/testUtils";
 
 const fixture = (nft: NFTBalance) => (
   <Accordion.Root>
-    <PropertiesAccordionItem nft={nft} style={{}} />
+    <PropertiesAccordionItem nft={nft} />
   </Accordion.Root>
 );
 
