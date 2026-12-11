@@ -209,14 +209,27 @@ const AccordionItemContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEl
   unmountOnClose?: boolean;
 }>(function AccordionItemContent({ children, className, unmountOnClose, ...props }, ref) {
   const context = useContext(AccordionItemContext);
+  const isOpen = context?.isOpen ?? false;
 
-  if (unmountOnClose && !context?.isOpen) {
+  if (unmountOnClose && !isOpen) {
     return null;
   }
 
   return (
-    <div className={cn(!context?.isOpen && "hidden", className)} ref={ref} {...props}>
-      {children}
+    <div
+      className={cn(
+        `
+          grid transition-[grid-template-rows] duration-200 ease-out
+          motion-reduce:transition-none
+          starting:grid-rows-[0fr]
+        `,
+        isOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+      )}
+      inert={!isOpen}
+      ref={ref}
+      {...props}
+    >
+      <div className={cn("min-block-0", className)}>{children}</div>
     </div>
   );
 });
