@@ -134,7 +134,10 @@ describe("<AccountTile />", () => {
         expect(screen.getByTestId("nfts-list")).toBeInTheDocument();
         const nftImage = screen.getAllByTestId("nft-link")[0].querySelector("img")!;
         expect(nftImage).toHaveClass("block-full", "inline-full", "object-cover");
-        expect(nftImage).toHaveAttribute("src", `https://thumbs.dipdup.net/${THUMBNAIL_CID}`);
+        expect(nftImage).toHaveAttribute(
+          "src",
+          getIPFSurl(`ipfs://${THUMBNAIL_CID}`)
+        );
       });
 
       it("doesn't render NFTs without a trusted thumbnail", () => {
@@ -164,7 +167,7 @@ describe("<AccountTile />", () => {
         expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();
       });
 
-      it("hides an NFT if both thumbnails fail to load", () => {
+      it("hides an NFT if its thumbnail fails to load", () => {
         const balances = [withThumbnail(mockNFTRaw(0, account.address.pkh))];
         store.dispatch(assetsActions.updateTokenBalance(balances));
         store.dispatch(
@@ -175,15 +178,6 @@ describe("<AccountTile />", () => {
 
         const nftImage = screen.getByTestId("nft-link").querySelector("img")!;
         fireEvent.error(nftImage);
-
-        expect(screen.getByTestId("nft-link")).toBeInTheDocument();
-        const fallbackImage = screen.getByTestId("nft-link").querySelector("img")!;
-        expect(fallbackImage).toHaveAttribute(
-          "src",
-          getIPFSurl(`ipfs://${THUMBNAIL_CID}`)
-        );
-
-        fireEvent.error(fallbackImage);
 
         expect(screen.queryByTestId("nft-link")).not.toBeInTheDocument();
         expect(screen.queryByTestId("nfts-list")).not.toBeInTheDocument();

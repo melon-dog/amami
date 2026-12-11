@@ -1,23 +1,22 @@
 import { mockNFTBalance } from "@amami/core";
 import { getIPFSurl } from "@amami/tezos";
 
-import { getNFTThumbnailUrls } from "./nftThumbnail";
+import { getNFTThumbnailUrl } from "./nftThumbnail";
 
 const THUMBNAIL_CID = "QmYmJEVEeMF32gGWhcYhZtQv6oYkFherg55DttuVh2y379";
 
-const thumbnailUrlsFor = (thumbnailUri?: string) => {
+const thumbnailUrlFor = (thumbnailUri?: string) => {
   const nft = mockNFTBalance(0);
   nft.metadata.thumbnailUri = thumbnailUri;
 
-  return getNFTThumbnailUrls(nft);
+  return getNFTThumbnailUrl(nft);
 };
 
-describe("getNFTThumbnailUrls", () => {
-  it("builds the trusted DipDup and IPFS URLs", () => {
-    expect(thumbnailUrlsFor(`ipfs://${THUMBNAIL_CID}`)).toEqual({
-      dipdup: `https://thumbs.dipdup.net/${THUMBNAIL_CID}`,
-      ipfs: getIPFSurl(`ipfs://${THUMBNAIL_CID}`),
-    });
+describe("getNFTThumbnailUrl", () => {
+  it("builds the trusted IPFS gateway URL", () => {
+    expect(thumbnailUrlFor(`ipfs://${THUMBNAIL_CID}`)).toEqual(
+      getIPFSurl(`ipfs://${THUMBNAIL_CID}`)
+    );
   });
 
   it.each([
@@ -27,6 +26,6 @@ describe("getNFTThumbnailUrls", () => {
     ["an IPFS path", `ipfs://${THUMBNAIL_CID}/thumbnail.png`],
     ["the default HEN thumbnail", "ipfs://QmNrhZHUaEqxhyLfqoq1mtHSipkWHeT31LNHb1QEbDHgnc"],
   ])("returns null for %s", (_, thumbnailUri) => {
-    expect(thumbnailUrlsFor(thumbnailUri)).toBeNull();
+    expect(thumbnailUrlFor(thumbnailUri)).toBeNull();
   });
 });

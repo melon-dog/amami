@@ -5,8 +5,7 @@ import { AccountTileNFT } from "./AccountTileNFT";
 import { fireEvent, render, screen } from "../../mocks/testUtils";
 
 const THUMBNAIL_CID = "QmYmJEVEeMF32gGWhcYhZtQv6oYkFherg55DttuVh2y379";
-const DIPDUP_THUMBNAIL_URL = `https://thumbs.dipdup.net/${THUMBNAIL_CID}`;
-const IPFS_THUMBNAIL_URL = getIPFSurl(`ipfs://${THUMBNAIL_CID}`);
+const THUMBNAIL_URL = getIPFSurl(`ipfs://${THUMBNAIL_CID}`);
 const owner = mockImplicitAccount(0).address.pkh;
 
 const mockNFTWithThumbnail = () => {
@@ -17,14 +16,16 @@ const mockNFTWithThumbnail = () => {
 };
 
 describe("<AccountTileNFT />", () => {
-  it("renders the trusted DipDup thumbnail", () => {
+  it("renders the thumbnail through the shared preview without a caption", () => {
     const nft = mockNFTWithThumbnail();
 
     render(<AccountTileNFT nft={nft} onUnavailable={vi.fn()} owner={owner} />);
 
     const image = screen.getByRole("img");
-    expect(image).toHaveAttribute("src", DIPDUP_THUMBNAIL_URL);
-    expect(image).toHaveAttribute("referrerpolicy", "no-referrer");
+    expect(image).toHaveAttribute("src", THUMBNAIL_URL);
+    expect(image).toHaveClass("block-full", "inline-full", "object-cover");
+    expect(screen.queryByTestId("nft-card-name")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("nft-preview-upgrade")).not.toBeInTheDocument();
     expect(screen.getByTestId("nft-link")).toHaveAttribute(
       "href",
       `#/home/${owner}/${fullId(nft)}`
@@ -33,48 +34,31 @@ describe("<AccountTileNFT />", () => {
     expect(screen.getByTestId("nft-hover-border")).toHaveClass("group-hover:opacity-100");
   });
 
+  it("doesn't show the owned-count badge on multi-edition NFTs", () => {
+    const nft = { ...mockNFTWithThumbnail(), balance: "3" };
+
+    render(<AccountTileNFT nft={nft} onUnavailable={vi.fn()} owner={owner} />);
+
+    expect(screen.queryByTestId("nft-owned-count")).not.toBeInTheDocument();
+  });
+
   it("shows a skeleton while the thumbnail loads", () => {
     render(<AccountTileNFT nft={mockNFTWithThumbnail()} onUnavailable={vi.fn()} owner={owner} />);
 
-    const image = screen.getByRole("img");
     expect(screen.getByTestId("nft-skeleton")).toBeInTheDocument();
-    expect(image).toHaveClass("opacity-0");
 
-    fireEvent.load(image);
+    fireEvent.load(screen.getByRole("img"));
 
     expect(screen.queryByTestId("nft-skeleton")).not.toBeInTheDocument();
-    expect(image).toHaveClass("opacity-100");
   });
 
-  it("falls back to IPFS when the DipDup thumbnail fails", () => {
+  it("removes the NFT when the thumbnail fails to load", () => {
     const onUnavailable = vi.fn();
     render(
       <AccountTileNFT nft={mockNFTWithThumbnail()} onUnavailable={onUnavailable} owner={owner} />
     );
 
-    const image = screen.getByRole("img");
-    fireEvent.error(image);
-
-    expect(onUnavailable).not.toHaveBeenCalled();
-    expect(image).toHaveAttribute("src", IPFS_THUMBNAIL_URL);
-    expect(screen.getByTestId("nft-skeleton")).toBeInTheDocument();
-    expect(image).toHaveClass("opacity-0");
-
-    fireEvent.load(image);
-
-    expect(screen.queryByTestId("nft-skeleton")).not.toBeInTheDocument();
-    expect(image).toHaveClass("opacity-100");
-  });
-
-  it("removes the NFT when both thumbnails fail", () => {
-    const onUnavailable = vi.fn();
-    render(
-      <AccountTileNFT nft={mockNFTWithThumbnail()} onUnavailable={onUnavailable} owner={owner} />
-    );
-
-    const image = screen.getByRole("img");
-    fireEvent.error(image);
-    fireEvent.error(image);
+    fireEvent.error(screen.getByRole("img"));
 
     expect(onUnavailable).toHaveBeenCalledOnce();
   });

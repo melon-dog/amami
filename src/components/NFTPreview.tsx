@@ -8,7 +8,7 @@ import {
 import { getIPFSurl } from "@amami/tezos";
 import { Image, cn } from "@amami/components";
 
-import { useMemo, useState } from "react";
+import { type Ref, useMemo, useState } from "react";
 
 import { NFTOwnedCountBadge } from "./NFTOwnedCountBadge";
 
@@ -23,19 +23,29 @@ const SOURCE_ORDER: NFTPreviewSource[] = ["thumbnail", "display", "artifact"];
  * a video, which a card cannot play.
  */
 export const NFTPreview = ({
+  badge = true,
   badgeClassName,
+  caption = true,
   className,
   imageClassName,
+  imageRef,
   isSelected = false,
   maxSource = "display",
   nft,
+  onImageError,
+  onImageLoad,
 }: {
+  badge?: boolean;
   badgeClassName?: string;
+  caption?: boolean;
   className?: string;
   imageClassName?: string;
+  imageRef?: Ref<HTMLImageElement>;
   isSelected?: boolean;
   maxSource?: NFTPreviewSource;
   nft: NFTBalance;
+  onImageError?: () => void;
+  onImageLoad?: () => void;
 }) => {
   const stages = useMemo(() => {
     const urls = [
@@ -83,6 +93,9 @@ export const NFTPreview = ({
         className={cn("aspect-square object-cover", imageClassName)}
         data-testid="nft-image"
         fallbackSrc={stages[stages.length - 1]}
+        onError={onImageError}
+        onLoad={onImageLoad}
+        ref={imageRef}
         src={visibleUrl}
       />
       {candidateUrl && (
@@ -98,7 +111,7 @@ export const NFTPreview = ({
           src={candidateUrl}
         />
       )}
-      {nft.metadata.name && (
+      {caption && nft.metadata.name && (
         <div
           aria-hidden="true"
           className={cn(
@@ -122,10 +135,12 @@ export const NFTPreview = ({
           {nft.metadata.name}
         </div>
       )}
-      <NFTOwnedCountBadge
-        balance={nft.balance}
-        className={badgeClassName}
-      />
+      {badge && (
+        <NFTOwnedCountBadge
+          balance={nft.balance}
+          className={badgeClassName}
+        />
+      )}
     </div>
   );
 };

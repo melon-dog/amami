@@ -14,7 +14,7 @@ import {
 } from "./AccountTileBase";
 import { AccountTileIcon } from "./AccountTileIcon";
 import { AccountTileNFT } from "./AccountTileNFT";
-import { getNFTThumbnailUrls } from "./nftThumbnail";
+import { getNFTThumbnailUrl } from "./nftThumbnail";
 import { color as identiconColor } from "../Identicon";
 
 export { AccountTileBase, type IconGradientOptions, gradientFromColor };
@@ -68,7 +68,7 @@ export const AccountTile = memo(function AccountTile({
   const nfts = sortedByLastUpdate(useAccountNfts(pkh));
   const [hiddenNFTs, setHiddenNFTs] = useState<string[]>([]);
 
-  const previewableNFTs = nfts.filter(nft => getNFTThumbnailUrls(nft) !== null);
+  const previewableNFTs = nfts.filter(nft => getNFTThumbnailUrl(nft) !== null);
   const previewNFTs = previewableNFTs
     .slice(0, MAX_PREVIEW_NFTS)
     .filter(nft => !hiddenNFTs.includes(fullId(nft)));
@@ -137,8 +137,12 @@ export const AccountTile = memo(function AccountTile({
                 onClick={event => event.stopPropagation()}
                 to={`/home/${pkh}?tab=nfts`}
               >
-                <div className="rounded-sm bg-gray-600 block-8 pointer-none hover:border-green/60 border
-            motion-safe:transition-opacity motion-safe:duration-150 border-transparent">
+                <div className="
+                  pointer-none rounded-sm border border-transparent bg-gray-600
+                  block-8
+                  hover:border-green/60
+                  motion-safe:transition-opacity motion-safe:duration-150
+                ">
                   <p className="text-center font-bold text-gray-450 inline-8">…</p>
                 </div>
               </Link>

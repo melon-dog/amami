@@ -46,7 +46,7 @@ export const PrivacyView = () => (
       <LegalList
         items={[
           "Tezos RPC nodes and TzKT indexers used to read balances, operations, and chain data. These are either the default endpoints or custom networks you configure.",
-          "IPFS gateways (such as ipfs.fileship.xyz), objkt services (data.objkt.com and avatar.objkt.com), and DipDup thumbnail services (thumbs.dipdup.net) used for NFT metadata and images.",
+          "IPFS gateways (such as ipfs.fileship.xyz) and objkt services (data.objkt.com and avatar.objkt.com) used for NFT metadata and images.",
           "WalletConnect/Reown relay and Beacon network when you connect a dApp. The dApp and the relay receive your wallet address and session data.",
           "GitHub Releases for update checks and downloads. GitHub receives your IP address and update metadata.",
           "Ledger devices over local USB. This communication stays on your device and does not use the network.",
