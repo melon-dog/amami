@@ -5,6 +5,7 @@ import { type RawTzktUnstakeRequest } from "@amami/tzkt";
 
 import { HourglassIcon } from "../../../../assets/icons";
 import { PrettyNumber } from "../../../PrettyNumber";
+import { safeExternalHref } from "../../../../utils/safe-external-href";
 
 /**
  * @param account - account to display the pending unstake request for
@@ -33,7 +34,11 @@ export const PendingUnstakeRequest = ({
         <div className="flex items-center justify-center gap-1">
           <p className="text-sm text-gray-300">
             Ready to be finalized in cycle{" "}
-            <a href={`${tzktExplorerUrl}/cycles`} rel="noopener noreferrer" target="_blank">
+            <a
+              href={safeExternalHref(`${tzktExplorerUrl}/cycles`)}
+              rel="noopener noreferrer"
+              target="_blank"
+            >
               {firstFinalizableCycle}
             </a>
           </p>

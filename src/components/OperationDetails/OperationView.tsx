@@ -7,6 +7,7 @@ import { AspectRatio, Image } from "@amami/components";
 import { tokenTitle } from "./tokenTitle";
 import { BakerIcon, OutgoingArrow } from "../../assets/icons";
 import { Tooltip } from "../ui/tooltip";
+import { safeExternalHref } from "../../utils/safe-external-href";
 
 export const OperationView = ({ operation }: { operation: Operation }) => {
   const getToken = useGetToken();
@@ -54,7 +55,7 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
               >
                 <a
                   data-testid="link"
-                  href={tokenUri(token, network)}
+                  href={safeExternalHref(tokenUri(token, network))}
                   rel="noopener noreferrer"
                   target="_blank"
                 >
@@ -72,7 +73,7 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
           <h2 className="text-sm font-semibold">
             <a
               data-testid="link"
-              href={token ? tokenUri(token, network) : undefined}
+              href={token ? safeExternalHref(tokenUri(token, network)) : undefined}
               rel="noopener noreferrer"
               target="_blank"
             >

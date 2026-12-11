@@ -53,4 +53,22 @@ describe("<TzktLink />", () => {
       });
     });
   });
+
+  describe("custom network with an unsafe explorer url", () => {
+    it("renders the anchor without an href", () => {
+      const maliciousNetwork = {
+        name: "evil",
+        rpcUrl: "https://rpc.evil.example",
+        tzktApiUrl: "https://api.evil.example",
+        tzktExplorerUrl: "javascript:alert(document.domain)",
+      };
+
+      store.dispatch(networksActions.upsertNetwork(maliciousNetwork));
+      store.dispatch(networksActions.setCurrent(maliciousNetwork));
+
+      render(<TzktLink hash="hello-hash" />, { store });
+
+      expect(screen.getByTestId("tzkt-link")).not.toHaveAttribute("href");
+    });
+  });
 });

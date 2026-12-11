@@ -1,6 +1,8 @@
 import { cn } from "@amami/components";
 import { type ComponentProps, type PropsWithChildren } from "react";
 
+import { safeExternalHref } from "../utils/safe-external-href";
+
 export const ExternalLink = ({
   href,
   children,
@@ -8,7 +10,7 @@ export const ExternalLink = ({
   ...props
 }: PropsWithChildren<{ href: string } & ComponentProps<"a">>) => (
   <a
-    href={href}
+    href={safeExternalHref(href)}
     rel="noopener noreferrer"
     role="link"
     target="_blank"

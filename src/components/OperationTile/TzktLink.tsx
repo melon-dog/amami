@@ -2,6 +2,8 @@ import { useSelectedNetwork } from "@amami/state";
 import { type ComponentProps, type PropsWithChildren } from "react";
 import { compact } from "@amami/utils";
 
+import { safeExternalHref } from "../../utils/safe-external-href";
+
 // Following types prevent passing both hash and id props
 type OperationHashProps = {
   hash: string;
@@ -46,7 +48,13 @@ export const TzktLink = ({
   }
 
   return (
-    <a data-testid="tzkt-link" href={url} {...props} rel="noopener noreferrer" target="_blank">
+    <a
+      data-testid="tzkt-link"
+      href={safeExternalHref(url)}
+      {...props}
+      rel="noopener noreferrer"
+      target="_blank"
+    >
       {children}
     </a>
   );
