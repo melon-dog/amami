@@ -64,6 +64,28 @@ describe("getNetworkValidationScheme", () => {
     );
   });
 
+  it("should reject malformed URLs", () => {
+    const schema = getNetworkValidationScheme(mockAvailableNetworks);
+    const invalidInput = {
+      name: "Malformed URL Network",
+      rpcUrl: "https://",
+      tzktApiUrl: "https://exa mple.com",
+      tzktExplorerUrl: "//explorer.example.com",
+    };
+
+    const result = schema.safeParse(invalidInput);
+
+    expect(result.success).toBe(false);
+
+    expect(result.error!.issues).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ message: "Enter a valid RPC URL" }),
+        expect.objectContaining({ message: "Enter a valid Tzkt API URL" }),
+        expect.objectContaining({ message: "Enter a valid Tzkt Explorer URL" }),
+      ])
+    );
+  });
+
   it("should allow empty buyTezUrl", () => {
     const schema = getNetworkValidationScheme(mockAvailableNetworks);
     const validInput = {

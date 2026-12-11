@@ -4,6 +4,7 @@ import { type Network } from "@amami/tezos";
 import { useNavigate } from "react-router";
 
 import { WindowLinkIcon } from "../../assets/icons/WindowLink";
+import { safeExternalHref } from "../../utils/safe-external-href";
 
 export const OperationResultActions = ({
   hash,
@@ -14,7 +15,7 @@ export const OperationResultActions = ({
 }) => {
   const { onClose } = useDynamicModalContext();
   const navigate = useNavigate();
-  const tzktUrl = `${network.tzktExplorerUrl}/${hash}`;
+  const tzktUrl = safeExternalHref(network.tzktExplorerUrl && `${network.tzktExplorerUrl}/${hash}`);
 
   return (
     <Dialog.Footer className="flex flex-col gap-2 pbs-4 inline-full">

@@ -206,11 +206,31 @@ export const royalties = (nft: NFT): Array<{ address: string; share: number }> =
   return shares;
 };
 
-export const metadataUri = (token: Token, network: Network) =>
-  `${tokenUri(token, network)}/metadata`;
+export const tokenUri = ({ contract, tokenId }: Token, network: Network) => {
+  if (!network.tzktExplorerUrl) {
+    return "";
+  }
 
-export const tokenUri = ({ contract, tokenId }: Token, network: Network) =>
-  `${network.tzktExplorerUrl}/${contract}/tokens/${tokenId}`;
+  try {
+    const url = new URL(network.tzktExplorerUrl);
+    if (url.protocol !== "http:" && url.protocol !== "https:") {
+      return "";
+    }
+
+    const basePath = url.pathname.replace(/\/+$/, "");
+    url.pathname = `${basePath}/${encodeURIComponent(contract)}/tokens/${encodeURIComponent(tokenId)}`;
+
+    return url.toString();
+  } catch {
+    return "";
+  }
+};
+
+export const metadataUri = (token: Token, network: Network) => {
+  const uri = tokenUri(token, network);
+
+  return uri ? `${uri}/metadata` : "";
+};
 
 export const getSmallestUnit = (decimals: number): string => {
   if (decimals < 0) {

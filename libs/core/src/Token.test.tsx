@@ -21,6 +21,7 @@ import {
   tokenDecimals,
   tokenNameSafe,
   tokenSymbolSafe,
+  tokenUri,
 } from "./Token";
 
 import { mockFA2Token, mockMnemonicAccount, mockNFTBalance } from ".";
@@ -376,6 +377,25 @@ describe("isPlaceholderNftUri", () => {
   });
 });
 
+describe("tokenUri", () => {
+  it("builds the explorer link and encodes its path segments", () => {
+    const nft = { ...mockNFTBalance(0), contract: "KT1 contract", tokenId: "1/2" };
+    const network = { ...MAINNET, tzktExplorerUrl: "https://explorer.example.com/tzkt/" };
+
+    expect(tokenUri(nft, network)).toBe(
+      "https://explorer.example.com/tzkt/KT1%20contract/tokens/1%2F2"
+    );
+  });
+
+  it("returns an empty string when the explorer URL is missing or unsafe", () => {
+    const nft = mockNFTBalance(0);
+
+    expect(tokenUri(nft, { ...MAINNET, tzktExplorerUrl: undefined })).toBe("");
+    expect(tokenUri(nft, { ...MAINNET, tzktExplorerUrl: "javascript:alert(1)" })).toBe("");
+    expect(tokenUri(nft, { ...MAINNET, tzktExplorerUrl: "not-a-url" })).toBe("");
+  });
+});
+
 describe("metadataUri", () => {
   it("returns a tzkt link", () => {
     const nft = mockNFTBalance(0);
@@ -386,6 +406,10 @@ describe("metadataUri", () => {
     expect(metadataUri(nft, GHOSTNET)).toEqual(
       "https://ghostnet.tzkt.io/KT1QuofAgnsWffHzLA7D78rxytJruGHDe7XG/tokens/mockId0/metadata"
     );
+  });
+
+  it("returns an empty string when the explorer URL is invalid", () => {
+    expect(metadataUri(mockNFTBalance(0), { ...MAINNET, tzktExplorerUrl: undefined })).toBe("");
   });
 });
 
