@@ -1,6 +1,6 @@
 import { useSelectedNetwork } from "@amami/state";
 import { type ComponentProps, type PropsWithChildren } from "react";
-import { compact } from "@amami/utils";
+import { safeExternalUrl } from "../../utils/helpers";
 
 // Following types prevent passing both hash and id props
 type OperationHashProps = {
@@ -31,16 +31,16 @@ export const TzktLink = ({
   ...props
 }: PropsWithChildren<Props & ComponentProps<"a">>) => {
   const { tzktExplorerUrl } = useSelectedNetwork();
-  let url = tzktExplorerUrl;
+  let url: string | undefined = safeExternalUrl(tzktExplorerUrl);
 
   if (hash) {
-    url = compact([tzktExplorerUrl, hash, counter]).join("/");
+    url = safeExternalUrl(tzktExplorerUrl, counter === undefined ? [hash] : [hash, counter]);
   } else if (migrationId) {
-    url = `${url}/migrations/${migrationId}`;
+    url = safeExternalUrl(tzktExplorerUrl, ["migrations", migrationId]);
   } else if (originationId) {
-    url = `${url}/originations/${originationId}`;
+    url = safeExternalUrl(tzktExplorerUrl, ["originations", originationId]);
   } else if (transactionId) {
-    url = `${url}/transactions/${transactionId}`;
+    url = safeExternalUrl(tzktExplorerUrl, ["transactions", transactionId]);
   } else {
     console.warn("No id provided to TzktLink");
   }

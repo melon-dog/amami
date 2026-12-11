@@ -198,8 +198,16 @@ export const royalties = (nft: NFT): Array<{ address: string; share: number }> =
 export const metadataUri = (token: Token, network: Network) =>
   `${tokenUri(token, network)}/metadata`;
 
-export const tokenUri = ({ contract, tokenId }: Token, network: Network) =>
-  `${network.tzktExplorerUrl}/${contract}/tokens/${tokenId}`;
+export const tokenUri = ({ contract, tokenId }: Token, network: Network) => {
+  try {
+    const url = new URL(network.tzktExplorerUrl);
+    if (url.protocol !== "https:" && url.protocol !== "http:") return "";
+    url.pathname = `${url.pathname.replace(/\/+$/, "")}/${encodeURIComponent(contract)}/tokens/${encodeURIComponent(String(tokenId))}`;
+    return url.toString();
+  } catch {
+    return "";
+  }
+};
 
 export const getSmallestUnit = (decimals: number): string => {
   if (decimals < 0) {

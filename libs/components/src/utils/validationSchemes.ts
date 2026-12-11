@@ -2,14 +2,20 @@ import { PROHIBITED_CHARACTERS } from "@amami/state";
 import { type Network } from "@amami/tezos";
 import { z } from "zod";
 
-const URL_REGEX =
-  /^(https?:\/\/)?(www\.)?([a-zA-Z0-9_-]+(\.[a-zA-Z0-9_-]+)+)(\/[a-zA-Z0-9_-]+)*(\/?|\?[a-zA-Z0-9_-]+=?[a-zA-Z0-9_-]*(&[a-zA-Z0-9_-]+=?[a-zA-Z0-9_-]*)*)?(#[a-zA-Z0-9_-]+)?$/;
+const isValidUrl = (value: string) => {
+  try {
+    const url = new URL(value);
+    return url.hostname.length > 0 && (url.protocol === "http:" || url.protocol === "https:");
+  } catch {
+    return false;
+  }
+};
 
 const urlScheme = (urlType: string) =>
   z
     .string()
     .min(1, { error: `${urlType} URL is required` })
-    .regex(URL_REGEX, { error: `Enter a valid ${urlType} URL` })
+    .refine(isValidUrl, { error: `Enter a valid ${urlType} URL` })
     .startsWith("https://", { error: `${urlType} URL must be secure and start with 'https://'` });
 
 export const getNetworkValidationScheme = (availableNetworks: Network[], network?: Network) =>
