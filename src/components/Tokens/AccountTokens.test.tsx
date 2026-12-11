@@ -9,6 +9,7 @@ describe("<AccountTokens />", () => {
     render(<AccountTokens account={account} tokens={[mockFA12Token(0, account)]} />);
     expect(screen.getByTestId("header")).toHaveTextContent("test label");
     expect(screen.getByTestId("account-tokens")).toHaveClass("bg-gray-900");
+    expect(screen.getAllByTestId("token-tile")[0]).toHaveClass("pbs-4");
   });
 
   it("renders all tokens", () => {
@@ -20,9 +21,7 @@ describe("<AccountTokens />", () => {
 
     expect(screen.getAllByTestId("token-tile")[0]).toHaveTextContent("Klondike2");
     expect(screen.getAllByTestId("token-tile")[0]).toHaveTextContent("1.23456");
-    expect(screen.getAllByTestId("token-tile")[0].querySelector(".font-mono")).toHaveTextContent(
-      "1.23456"
-    );
+    expect(screen.getAllByTestId("token-balance")[0]).toHaveTextContent("1.23456");
 
     expect(screen.getAllByTestId("token-tile")[1]).toHaveTextContent("FA1.2");
     expect(screen.getAllByTestId("token-tile")[1]).toHaveTextContent("123,456");

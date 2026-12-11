@@ -20,11 +20,13 @@ export const AddressPill = memo(
     mode = "default",
     onRemove,
     className,
+    pkhDisplayLength,
     ...props
   }: {
     address: Address | TzktAlias;
     mode?: AddressPillMode;
     onRemove?: () => void;
+    pkhDisplayLength?: number;
   } & ComponentProps<"div">) => {
     const { isPopoverOpen, showIcons, addressKind, addressAlias, address, onClick } =
       useAddressPill({ mode, rawAddress });
@@ -84,8 +86,8 @@ export const AddressPill = memo(
                   className="mx-1 text-sm"
                   addressKind={addressKind}
                   alias={addressAlias}
-
                   data-testid="address-pill-text"
+                  pkhDisplayLength={pkhDisplayLength}
                   showPkh={!showIcons}
                   style={{ color: "var(--pill-text)" }}
                 />

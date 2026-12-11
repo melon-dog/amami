@@ -12,10 +12,14 @@ import { AddressPill } from "../AddressPill/AddressPill";
 import { SendButton } from "../SendButton";
 
 export const AccountTokenRow = ({
+  hasAccountHeader,
+  isFirst,
   isLast,
   onSend,
   token,
 }: {
+  hasAccountHeader: boolean;
+  isFirst: boolean;
   isLast: boolean;
   onSend: () => void;
   token: FA12TokenBalance | FA2TokenBalance;
@@ -24,10 +28,11 @@ export const AccountTokenRow = ({
     className={cn(
       `
         grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)_minmax(0,0.8fr)_auto]
-        items-center gap-4 border-be py-4
+        items-center gap-4 border-be pbe-4
         @max-3xl:grid-cols-[minmax(0,1fr)_auto] @max-3xl:gap-x-3
         @max-3xl:gap-y-2
       `,
+      isFirst && !hasAccountHeader ? "pbs-0" : "pbs-4",
       isLast ? "border-transparent" : "border-gray-700"
     )}
     data-testid="token-tile"
@@ -51,7 +56,7 @@ export const AccountTokenRow = ({
     ">
       <AddressPill address={parseContractPkh(token.contract)} className="
         inline-full
-      " />
+      " pkhDisplayLength={17} />
     </div>
     <h2
       className="

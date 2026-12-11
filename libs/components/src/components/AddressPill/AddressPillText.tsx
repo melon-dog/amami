@@ -8,13 +8,31 @@ import { type AddressKind } from "./types";
 export const AddressPillText = ({
   addressKind: { pkh, label },
   showPkh,
+  pkhDisplayLength,
   alias,
   className,
   ...props
-}: { addressKind: AddressKind; showPkh: boolean; alias?: string } & ComponentProps<"p">) => {
+}: {
+  addressKind: AddressKind;
+  showPkh: boolean;
+  pkhDisplayLength?: number;
+  alias?: string;
+} & ComponentProps<"p">) => {
   const getContactName = useGetContactName();
   const formattedPkh = formatPkh(pkh);
   const nameOrLabel = getContactName(pkh) || label || alias;
+
+  if (pkhDisplayLength !== undefined) {
+    return (
+      <p
+        {...props}
+        className={`whitespace-nowrap font-mono font-normal ${className ?? ""}`}
+        title={pkh}
+      >
+        {truncateMiddle(pkh, pkhDisplayLength)}
+      </p>
+    );
+  }
 
   if (showPkh) {
     return (

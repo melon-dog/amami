@@ -49,6 +49,8 @@ export const AccountTokens = ({
       >
         {tokens.map((token, index) => (
           <AccountTokenRow
+            hasAccountHeader={showAccountHeader}
+            isFirst={index === 0}
             isLast={index === tokens.length - 1}
             key={fullId(token)}
             onSend={() => openWith(<SendTokenFormPage sender={account} token={token} />)}
