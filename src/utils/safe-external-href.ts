@@ -20,9 +20,31 @@ const isUnsafeHrefCharacter = (character: string) => {
 export const safeExternalHref = (href?: string | null): string | undefined => {
   const value = href?.trim();
 
-  if (!value || !SAFE_HREF.test(value) || Array.from(value).some(isUnsafeHrefCharacter)) {
+  if (
+    !value
+    || value.includes("\\")
+    || !SAFE_HREF.test(value)
+    || Array.from(value).some(isUnsafeHrefCharacter)
+  ) {
     return undefined;
   }
 
-  return value;
+  if (value.startsWith("/")) {
+    return value;
+  }
+
+  try {
+    const url = new URL(value);
+
+    if (
+      (url.protocol !== "http:" && url.protocol !== "https:" && url.protocol !== "mailto:")
+      || (url.protocol !== "mailto:" && (!url.hostname || url.username || url.password))
+    ) {
+      return undefined;
+    }
+
+    return value;
+  } catch {
+    return undefined;
+  }
 };

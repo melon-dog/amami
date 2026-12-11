@@ -32,4 +32,9 @@ describe("safeExternalHref", () => {
     expect(safeExternalHref(undefined)).toBeUndefined();
     expect(safeExternalHref(null)).toBeUndefined();
   });
+
+  it("drops malformed URLs", () => {
+    expect(safeExternalHref("https://")).toBeUndefined();
+    expect(safeExternalHref("https:\\\\example.com")).toBeUndefined();
+  });
 });
