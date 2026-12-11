@@ -1,14 +1,14 @@
+import { createHash } from "node:crypto";
 import path from "path";
 import process from "process";
 
 import babel from "@rolldown/plugin-babel";
 import tailwindcss from "@tailwindcss/vite";
 import react, { reactCompilerPreset } from "@vitejs/plugin-react";
-import { loadEnv, type Plugin } from "vite";
+import { loadEnv, type Plugin, type ResolvedConfig } from "vite";
 import { defineConfig } from "vitest/config";
 import { ViteMinifyPlugin } from "vite-plugin-minify";
 import { nodePolyfills } from "vite-plugin-node-polyfills";
-import sri from "vite-plugin-sri";
 
 /// <reference types="vitest/config" />
 
@@ -23,6 +23,87 @@ const cspPlugin = (): Plugin => ({
     },
   },
 });
+
+const SRI_LINK_RELS = new Set(["stylesheet", "modulepreload", "preload"]);
+
+const getHtmlAttr = (attrs: string, name: string): string | undefined => {
+  const match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(
+    attrs
+  );
+
+  return match?.[1] ?? match?.[2] ?? match?.[3];
+};
+
+const hasHtmlAttr = (attrs: string, name: string): boolean =>
+  new RegExp(`\\b${name}(?:\\s*=|\\s|$)`, "i").test(attrs);
+
+const sriPlugin = (algorithm = "sha384"): Plugin => {
+  let config: ResolvedConfig;
+
+  return {
+    name: "sri",
+    apply: "build",
+    configResolved(resolvedConfig) {
+      config = resolvedConfig;
+    },
+    transformIndexHtml: {
+      order: "post",
+      handler(html, ctx) {
+        if (!ctx.bundle) {
+          return html;
+        }
+
+        const bundle = ctx.bundle;
+
+        return html.replace(
+          /<(script|link)\b((?:[^>"']|"[^"]*"|'[^']*')*?)(\s*\/?)>/gi,
+          (fullMatch, rawTag: string, attrs: string, closing: string) => {
+            const tag = rawTag.toLowerCase();
+
+            if (hasHtmlAttr(attrs, "integrity")) {
+              return fullMatch;
+            }
+
+            if (tag === "link") {
+              const rel = getHtmlAttr(attrs, "rel")?.toLowerCase().split(/\s+/) ?? [];
+
+              if (!rel.some(token => SRI_LINK_RELS.has(token))) {
+                return fullMatch;
+              }
+            }
+
+            const resourceUrl = getHtmlAttr(attrs, tag === "script" ? "src" : "href");
+
+            if (
+              !resourceUrl ||
+              /^(?:[a-z][a-z\d+.-]*:)?\/\//i.test(resourceUrl) ||
+              resourceUrl.startsWith("data:")
+            ) {
+              return fullMatch;
+            }
+
+            const fileName = resourceUrl.startsWith(config.base)
+              ? resourceUrl.slice(config.base.length)
+              : resourceUrl.replace(/^\.?\//, "");
+            const entry =
+              bundle[fileName] ?? Object.values(bundle).find(item => item.fileName === fileName);
+
+            if (!entry) {
+              config.logger.warn(`cannot find ${fileName} in output bundle.`);
+              return fullMatch;
+            }
+
+            const content = entry.type === "asset" ? entry.source : entry.code;
+            const hash = createHash(algorithm).update(content).digest("base64");
+            const crossorigin = hasHtmlAttr(attrs, "crossorigin") ? "" : ' crossorigin="anonymous"';
+
+            return `<${rawTag}${attrs}${crossorigin} integrity="${algorithm}-${hash}"${closing}>`;
+          }
+        );
+      },
+    },
+  };
+};
 
 const libs = [
   "components",
@@ -63,7 +144,7 @@ export default ({ mode }: { mode: "development" | "production" | "test" }) => {
       tailwindcss(),
       react(),
       babel({ presets: [reactCompilerPreset()] }),
-      !isTest && sri({ algorithm: "sha384" }),
+      !isTest && sriPlugin("sha384"),
       !isTest && ViteMinifyPlugin(),
     ].filter(Boolean),
     build: {

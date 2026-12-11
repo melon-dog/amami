@@ -116,7 +116,6 @@
     "vite": "^8.4.2",
     "vite-plugin-minify": "^4.0.0",
     "vite-plugin-node-polyfills": "^0.28.0",
-    "vite-plugin-sri": "^0.0.2",
     "vitest": "^5.1.2",
     "vitest-canvas-mock": "^1.2.0"
   },
