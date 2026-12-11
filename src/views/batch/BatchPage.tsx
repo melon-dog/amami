@@ -9,7 +9,10 @@ import { NoItems } from "../../components/NoItems";
 import { CSV_SPECS_URL } from "../specs/constants";
 
 const FilterController = ({ batchPending }: { batchPending: number }) => (
-  <div className="my-4 flex items-center">
+  // 11px margins keep this 36px-tall row ending at 58px from the page top,
+  // matching the 16 + 26 + 16 filter row of the other views, and center its
+  // text at the same 19px Y as "Filter by Account".
+  <div className="my-2.75 flex items-center">
     <h2 className="flex-1 text-sm font-semibold text-orange-light">{batchPending} Pending</h2>
     <CSVFileUploader />
     <ExternalLink className="ms-2" href={CSV_SPECS_URL}>
