@@ -1,5 +1,53 @@
 # Changelog
 
+## [0.7.0](https://github.com/melon-dog/amami/compare/v0.6.1...v0.7.0) (2026-12-11)
+
+
+### Features
+
+* **account-drawer:** add configurable end to the linear gradient ([accceda](https://github.com/melon-dog/amami/commit/accceda6da524b75070517e19ea20a237755ae3e9e9ca85945bf822a66352ec6))
+* **account-drawer:** refresh account header and controls ([a1057d2](https://github.com/melon-dog/amami/commit/a1057d20ece1c4b5dc6d1e4f5c4fcedd464acbdfe53cd383aa2e590a2b0cd08b))
+* **accounts:** compact the account list rows ([03cc6fd](https://github.com/melon-dog/amami/commit/03cc6fda76dbe8e2126974a0fd42edf86bcca76f407998f2c9971ab5435b7e67))
+* **accounts:** restore NFT previews in the compact account rows ([f50951f](https://github.com/melon-dog/amami/commit/f50951f049741136a88897bcb1f54c6c2e726818a06e1b6edc6989439bc6e75f))
+* **account:** use monospace for balances ([c568c9a](https://github.com/melon-dog/amami/commit/c568c9ada8fa35a8e2417f7ae313b42b6c839a9b2582dfebfb2fbf56d899ae05))
+* **beacon:** improve signature request review UX ([f84d74b](https://github.com/melon-dog/amami/commit/f84d74b1dbab80546e3cd17c7c394cbf18fad37fe968894dced6041b8ce1fb94))
+* **nfts:** progressively upgrade previews up to a per-view image ceiling. ([9676953](https://github.com/melon-dog/amami/commit/9676953eab77f1d482937111418a360853fbf3e513474e1bbf93d1b7e6f687bb))
+* **nfts:** replace gallery pagination with progressive infinite scroll ([aa9c5bd](https://github.com/melon-dog/amami/commit/aa9c5bde6733ba29b823f9a96412e6dd3fa1483896e354e764b4ce12fc9d46f3))
+* **nfts:** reveal titles on image hover ([914648d](https://github.com/melon-dog/amami/commit/914648daedebff533701729f2a22c1d78282fa5319ac459665c3308be6ee600d))
+* **nfts:** subtly round NFT image corners ([6f556be](https://github.com/melon-dog/amami/commit/6f556bea6b291c9ef7d656003699d45e5caa8b2ea03ddc8dcd31d9852f1ae7bb))
+* **nfts:** target the artifact when placeholder media cids are detected ([226b7ce](https://github.com/melon-dog/amami/commit/226b7cec7da549ce8ad18ac53a2701cf407e99230ac02389f4777073f1de087e))
+* **operations:** redesign shared operation history rows ([473c1b8](https://github.com/melon-dog/amami/commit/473c1b882824aecf7c2ccd9abf84b68c301620273d0759afea5238ac44aecfc4))
+* **send:** refine transaction confirmation UI ([c76c000](https://github.com/melon-dog/amami/commit/c76c0001a93843bcc31485777fe358f7875ca183e6881fe488ae38577c0c99fd))
+* **send:** show submitted operation progress ([4d4d7aa](https://github.com/melon-dog/amami/commit/4d4d7aab19cba766675c84f4ac46ddb10fa549b8290a6e60af40c67f684ef097))
+* **send:** streamline transaction review and form UX ([7eda629](https://github.com/melon-dog/amami/commit/7eda629e25f3c814e558ea8539346004d2459f911d9ef93b70e6621c8619d631))
+* **tokens:** share responsive tokens view across pages ([2828f2c](https://github.com/melon-dog/amami/commit/2828f2c34b652ef659f6754385ea444c442222f42fbcd721a42de556df6febcc))
+
+
+### Bug Fixes
+
+* **account-drawer:** update background styling and offsets ([e06c2f3](https://github.com/melon-dog/amami/commit/e06c2f3277591f8f68c0cf46d44785fbe4954ef5854bebf9adca47b9f2d6aded))
+* **accounts:** open NFT drawer from the account tile preview ([792703c](https://github.com/melon-dog/amami/commit/792703c25a14149cfd2a6c080bb58a09eaa00089d71d812d220cd99f65b4a4f1))
+* **accounts:** open the account NFTs tab from the tile's more link ([d50bac4](https://github.com/melon-dog/amami/commit/d50bac4e6424056199b17d338b9b1b7f0e02e556b80b51ce2ee5ff3c418d0b81))
+* **build:** replace sri plugin with local implementation ([554aa69](https://github.com/melon-dog/amami/commit/554aa6990044fd430804153d1b72eea2db14dff94dee1f895889eae1f150bfb0))
+* **deps:** update jsdom to version 31.2.0 ([9dc7640](https://github.com/melon-dog/amami/commit/9dc76400170204e85463599949ee08c0e4c6ca7fe343df2775a4ae3ffc3d9fae))
+* **electron:** remove ambiguous quantifiers from legacy backup regex ([91875ce](https://github.com/melon-dog/amami/commit/91875ce266eb17864db462b532155563972ca66af611e6c96801a6590b1189cc))
+* **icon:** rename FolderIcon component ([1e72956](https://github.com/melon-dog/amami/commit/1e72956013e73c3c5909469cbc37170c63aea811675af8940d3b731e0abd4fd1))
+* **modal:** smooth resizing and preserve Send width ([b33e2ba](https://github.com/melon-dog/amami/commit/b33e2bacc7d311b82c09524e652e1e5650d779e0cb8e355e0649868bf01ab9c6))
+* **nfts:** preserve account drawer on browser back ([b9e912c](https://github.com/melon-dog/amami/commit/b9e912c3f1780aba337bc499cabcaa2d3cba35f618b35b3672ec4ba0aea3611e))
+* **nfts:** return to account when exiting NFT details ([51017d5](https://github.com/melon-dog/amami/commit/51017d5eec7ae1b735824d40ff79894ea9861a79b5088859a73275e439fd496f))
+* **operations:** show eight skeleton rows while loading ([59cd9eb](https://github.com/melon-dog/amami/commit/59cd9ebed617d569ffcf74f309307286c125b97efa3d60b317a7edf49512ae48))
+* **pwa:** point manifest to the 512 icon ([2ae9ba2](https://github.com/melon-dog/amami/commit/2ae9ba26cb392989db0b5714eb936145d21f5dc8708f4ceea6e7d22b3ee29fed))
+* **tokens:** align drawer rows and refine contract addresses ([8c5513c](https://github.com/melon-dog/amami/commit/8c5513cabe261b4c026e0f6d12914d58adbd023a1ad57cfac5b5ca46e8785d0e))
+* **ui:** drop redundant network label and align tests with current styles ([ac8f1e9](https://github.com/melon-dog/amami/commit/ac8f1e9cda6b01a2456384ed8396521392830ce2b959ec9f5946fc5fc73e07ca))
+* **ui:** validate external link hrefs against an allow-list of schemes ([3cae5de](https://github.com/melon-dog/amami/commit/3cae5de8458d90563533ff88af59511517098bfa806d89272ab973e2b2361a5e))
+* **utils:** block prototype pollution keys in merge and setWith ([7a565d4](https://github.com/melon-dog/amami/commit/7a565d4df6ad508292b52cbea8534a0a951e3b6bd41bddc0e7be4bf8862274af))
+
+
+### Refactors
+
+* **earn:** align the earn tab with the drawer list style ([4a46810](https://github.com/melon-dog/amami/commit/4a46810e0de80e24c734b4cce0e294084df4dd86f907f57901dbff090879b689))
+* **nfts:** load account-tile thumbnails through the shared preview and the ipfs gateway only ([6ee371d](https://github.com/melon-dog/amami/commit/6ee371db88795b3927b3d9bf21f665bbe088bc87be97254cd479962e2e56fbab))
+
 ## [0.6.1](https://github.com/melon-dog/amami/compare/v0.6.0...v0.6.1) (2026-12-10)
 
 
