@@ -2,6 +2,7 @@ import { type Operation } from "@amami/core";
 import { useAccountDelegate } from "@amami/state";
 
 import { AddressPill } from "../AddressPill/AddressPill";
+import { ArrowDownIcon } from "../../assets/icons";
 
 export const OperationRecipient = ({ operation }: { operation: Operation }) => {
   let address;
@@ -40,7 +41,10 @@ export const OperationRecipient = ({ operation }: { operation: Operation }) => {
   }
   return (
     <>
-      <p className="me-1.5 text-gray-450">To:</p>
+      <ArrowDownIcon
+        aria-hidden="true"
+        className="me-1.5 shrink-0 -rotate-90 text-gray-450 block-4 inline-4"
+      />
       <AddressPill address={address} data-testid="recipient" />
     </>
   );
