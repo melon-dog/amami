@@ -148,7 +148,9 @@ export const AccountDrawerDisplay = ({
           onClick={() => openWith(<DelegateNoticeModal account={account} />)}
         />
       </div>
-      {isMultisig && <MultisigApprovers signers={account.signers} />}
+      {isMultisig && (
+        <MultisigApprovers signers={account.signers} threshold={account.threshold} />
+      )}
       <AssetsPanel account={account} initialTab={initialAssetsTab} nfts={nfts} tokens={tokens} />
     </div>
   );
