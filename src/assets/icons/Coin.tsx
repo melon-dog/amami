@@ -10,8 +10,8 @@ export const CoinIcon = (props: IconProps) => (
     viewBox="0 0 24 24"
     {...props}
   >
-    <circle cx="12" cy="12" r="8.5" />
-    <circle cx="12" cy="12" r="5" />
-    <path d="M12 9.75V14.25" />
+    <ellipse cx="12" cy="10.375" rx="7.5" ry="4.25" />
+    <path d="M4.5 10.375v3.25a7.5 4.25 0 0 0 15 0v-3.25" />
+    <ellipse cx="12" cy="10.375" rx="3.5" ry="2" />
   </IconBase>
 );
