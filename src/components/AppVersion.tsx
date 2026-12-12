@@ -14,7 +14,7 @@ export const AppVersion = ({
   return (
     <p className={className ?? "text-gray-450"}>
       <a
-        className="transition-colors hover:text-gray-300"
+        className="font-mono transition-colors hover:text-gray-300"
         href={RELEASE_URL}
         rel="noopener noreferrer"
         target="_blank"
