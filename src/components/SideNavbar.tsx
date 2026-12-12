@@ -63,17 +63,17 @@ export const SideNavbar = () => {
 };
 
 const SELECTED_MENU_ITEM_CLASSES = `
-  bg-gray-800 text-white font-medium
+  rounded-e-md bg-gray-800 text-white font-medium
   hover:bg-gray-800
 `;
 
 const UNSELECTED_MENU_ITEM_CLASSES = `
-  bg-transparent text-gray-400
+  rounded-md bg-transparent text-gray-400
   hover:bg-gray-800 hover:text-white
 `;
 
 const MENU_ITEM_CLASSES = `
-  relative mbe-1 flex items-center justify-start rounded-md p-2.5
+  relative mbe-1 flex items-center justify-start p-2.5
   motion-safe:transition-colors motion-safe:duration-150
 `;
 
@@ -105,8 +105,7 @@ const MenuItem = memo(function MenuItem({
           <span
             aria-hidden="true"
             className="
-              absolute inset-s-0 inset-bs-0 rounded-full bg-green block-full
-              inline-0.5
+              absolute inset-s-0 inset-bs-0 bg-green block-full inline-0.5
             "
           />
         )}
