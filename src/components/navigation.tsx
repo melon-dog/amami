@@ -19,39 +19,59 @@ export type NavItem = {
   isHideable?: boolean;
 };
 
+const NAV_ICON_CLASSES = "block-5 inline-5";
+
 export const MAIN_NAV_ITEMS: NavItem[] = [
-  { icon: <AccountsIcon stroke="currentColor" />, label: "Accounts", to: "/home" },
   {
-    icon: <DiamondIcon stroke="currentColor" />,
+    icon: <AccountsIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    label: "Accounts",
+    to: "/home",
+  },
+  {
+    icon: <DiamondIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
     isHideable: true,
     label: "NFTs",
     to: "/nfts",
   },
   {
-    icon: <RefreshClockIcon className="block-6 inline-6" stroke="currentColor" />,
+    icon: <RefreshClockIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
     isHideable: true,
     label: "Operations",
     to: "/operations",
   },
   {
-    icon: <CoinIcon stroke="currentColor" />,
+    icon: <CoinIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
     isHideable: true,
     label: "Tokens",
     to: "/tokens",
   },
-  { icon: <BatchIcon stroke="currentColor" />, isHideable: true, label: "Batch", to: "/batch" },
+  {
+    icon: <BatchIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    isHideable: true,
+    label: "Batch",
+    to: "/batch",
+  },
 ];
 
 export const SECONDARY_NAV_ITEMS: NavItem[] = [
   {
     className: "mbs-5.5",
-    icon: <AddressBookIcon stroke="currentColor" />,
+    icon: <AddressBookIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
     isHideable: true,
     label: "Address Book",
     to: "/address-book",
   },
-  { icon: <GearIcon stroke="currentColor" />, label: "Settings", to: "/settings" },
-  { icon: <HelpIcon stroke="currentColor" />, isHideable: true, label: "Help", to: "/help" },
+  {
+    icon: <GearIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    label: "Settings",
+    to: "/settings",
+  },
+  {
+    icon: <HelpIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    isHideable: true,
+    label: "Help",
+    to: "/help",
+  },
 ];
 
 export const ALL_NAV_ITEMS = [...MAIN_NAV_ITEMS, ...SECONDARY_NAV_ITEMS];
