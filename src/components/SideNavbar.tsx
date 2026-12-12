@@ -7,6 +7,7 @@ import { Separator, Skeleton, cn } from "@amami/components";
 import { prettyTezAmount } from "@amami/tezos";
 
 import { type ReactElement, memo } from "react";
+import { Link } from "react-router";
 
 import { AppHeaderStrip } from "./AppHeaderStrip";
 import { AppVersion } from "./AppVersion";
@@ -28,7 +29,13 @@ export const SideNavbar = () => {
       style={{ padding: "0 30px 30px", width: "236px" }}
     >
       <AppHeaderStrip topOffset={42}>
-        <div className="flex items-end gap-2.5 block-9.5">
+        <Link
+          className="
+            flex items-end gap-2.5 block-9.5 transition-opacity
+            hover:opacity-80
+          "
+          to="/home"
+        >
           <MakiLogo className="block-9.5 inline-9.5" />
           <p className="
             font-mono text-2xl leading-none font-light tracking-widest
@@ -36,7 +43,7 @@ export const SideNavbar = () => {
           ">
             Amami
           </p>
-        </div>
+        </Link>
       </AppHeaderStrip>
       <div className="flex flex-1 flex-col justify-between">
         <div className="block-full">
