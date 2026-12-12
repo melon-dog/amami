@@ -49,7 +49,13 @@ export const NFTsGrid: FC<{ owner: RawPkh; nfts: NFTBalance[] } & ComponentProps
             to={`/home/${owner}/${fullId(nft)}`}
           >
             <NFTPreview
-              badgeClassName="inset-s-1 inset-bs-1 block-5"
+              badgeClassName="
+                inset-s-1 inset-bs-1 block-5
+                opacity-0
+                group-focus-within:opacity-100
+                group-hover:opacity-100
+                motion-safe:transition-opacity motion-safe:duration-200
+              "
               className="aspect-square inline-full"
               imageClassName="block-full inline-full"
               nft={nft}
