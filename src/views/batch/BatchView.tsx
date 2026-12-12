@@ -53,7 +53,7 @@ const RightHeader = ({
       </Button>
       <Button
         className="
-          font-normal! text-sm text-gray-400 transition-colors
+          text-sm font-normal! text-gray-400 transition-colors
           hover:text-orange
         "
         data-testid="remove-batch"
@@ -213,7 +213,9 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
         <AccountIdentity account={sender}>{actionsBlock}</AccountIdentity>
       </div>
       <div
-        className={cn("flex flex-col bg-gray-900 px-7.5", !showFooter && "rounded-b-lg")}
+        className={cn("flex flex-col bg-gray-900 px-7.5", !showFooter && `
+          rounded-b-lg
+        `)}
       >
         {operations.map((operation, index) => {
           const estimationResult = operationsEstimationResults.at(index);
@@ -242,7 +244,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
 
               <Button
                 className="
-                  shrink-0 font-normal! text-xs text-gray-450 transition-colors
+                  shrink-0 text-xs font-normal! text-gray-450 transition-colors
                   hover:text-orange
                 "
                 disabled={isLoading}

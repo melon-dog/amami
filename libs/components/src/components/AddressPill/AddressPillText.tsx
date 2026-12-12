@@ -28,7 +28,11 @@ export const AddressPillText = ({
     return (
       <p
         {...props}
-        className={`whitespace-nowrap ${baseClassName} ${className ?? ""}`}
+        className={`
+          whitespace-nowrap
+          ${baseClassName}
+          ${className ?? ""}
+        `}
         title={pkh}
       >
         {truncateMiddle(pkh, pkhDisplayLength)}
@@ -38,7 +42,10 @@ export const AddressPillText = ({
 
   if (showPkh) {
     return (
-      <p {...props} className={`${baseClassName} ${className ?? ""}`}>
+      <p {...props} className={`
+        ${baseClassName}
+        ${className ?? ""}
+      `}>
         {formattedPkh}
       </p>
     );

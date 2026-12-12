@@ -21,7 +21,10 @@ export const NFTOwnedCountBadge = ({
   return (
     <p
       className={cn(
-        "absolute z-3 inline rounded-lg bg-[rgba(33,33,33,0.75)] px-2 font-mono text-xs",
+        `
+          absolute z-3 inline rounded-lg bg-[rgba(33,33,33,0.75)] px-2 font-mono
+          text-xs
+        `,
         className
       )}
       data-testid="nft-owned-count"

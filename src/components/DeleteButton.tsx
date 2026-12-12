@@ -11,7 +11,10 @@ type Props = Omit<IconButtonProps, "aria-label" | "children"> & { "aria-label"?:
 export const DeleteButton = ({ className, ...props }: Props) => (
   <IconButton
     aria-label="Delete"
-    className={cn("text-gray-400 hover:text-orange", className)}
+    className={cn(`
+      text-gray-400
+      hover:text-orange
+    `, className)}
     variant="ghost"
     {...props}
   >

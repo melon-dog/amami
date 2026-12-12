@@ -53,7 +53,7 @@ export const InfoModal = ({ account }: { account: LedgerAccount | MnemonicAccoun
                 className="last:border-transparent"
                 key={content}
                 label={title}
-                value={<span className="break-all font-mono">{content}</span>}
+                value={<span className="font-mono break-all">{content}</span>}
               />
             );
           })}

@@ -69,9 +69,7 @@ const OperationsListContent = ({
   return (
     <div
       {...containerProps}
-      className="
-        flex-1 animate-content-in overflow-y-scroll pe-6 min-block-0
-      "
+      className="flex-1 animate-content-in overflow-y-scroll pe-6 min-block-0"
       data-testid="operations-list"
     >
       <div className="mbe-5 rounded-lg bg-gray-900 px-5">

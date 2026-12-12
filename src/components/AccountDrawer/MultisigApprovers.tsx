@@ -22,7 +22,9 @@ export const MultisigApprovers = ({
         ">
           Approvers
         </h2>
-        <Capsule className="me-3 rounded-md bg-gray-800 px-2 py-0.5 text-gray-300">
+        <Capsule className="
+          me-3 rounded-md bg-gray-800 px-2 py-0.5 text-gray-300
+        ">
           {threshold} of {signers.length}
         </Capsule>
         <Accordion.ItemIndicator />

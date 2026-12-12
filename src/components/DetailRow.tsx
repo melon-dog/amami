@@ -19,6 +19,8 @@ export const DetailRow = ({
     `}
   >
     <h2 className="text-sm text-gray-400">{label}</h2>
-    <div className="flex items-center gap-3 text-sm font-medium text-white min-inline-0">{value}</div>
+    <div className="
+      flex items-center gap-3 text-sm font-medium text-white min-inline-0
+    ">{value}</div>
   </div>
 );
