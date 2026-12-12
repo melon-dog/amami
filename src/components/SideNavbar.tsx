@@ -31,8 +31,8 @@ export const SideNavbar = () => {
         <div className="flex items-end gap-2.5 block-9.5">
           <MakiLogo className="block-9.5 inline-9.5" />
           <p className="
-            font-mono leading-none font-light tracking-widest text-gray-300
-            uppercase
+            font-mono text-2xl leading-none font-light tracking-widest
+            text-gray-300 uppercase
           ">
             Amami
           </p>
