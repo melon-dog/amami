@@ -63,25 +63,21 @@ export const SideNavbar = () => {
 };
 
 const SELECTED_MENU_ITEM_CLASSES = `
-  bg-gray-600
-  hover:bg-gray-500
-`;
-
-const UNSELECTED_MENU_ITEM_CLASSES = `
-  bg-transparent
+  bg-gray-800 text-white font-medium
   hover:bg-gray-800
 `;
 
+const UNSELECTED_MENU_ITEM_CLASSES = `
+  bg-transparent text-gray-400
+  hover:bg-gray-800 hover:text-white
+`;
+
 const MENU_ITEM_CLASSES = `
-  mbe-2 flex items-center justify-start rounded-sm p-2.5
+  relative mbe-1 flex items-center justify-start rounded-md p-2.5
   motion-safe:transition-colors motion-safe:duration-150
 `;
 
-const MENU_ITEM_CONTENT_CLASSES = `
-  flex items-center
-  motion-safe:transition-transform motion-safe:duration-150
-  motion-safe:group-hover:translate-x-1
-`;
+const MENU_ITEM_CONTENT_CLASSES = "flex items-center";
 
 const MenuItem = memo(function MenuItem({
   icon,
@@ -97,15 +93,23 @@ const MenuItem = memo(function MenuItem({
   const isSelected = useIsActiveNavItem(to);
 
   return (
-    <a aria-current={isSelected ? "page" : undefined} className="group" href={`#${to}`}>
+    <a aria-current={isSelected ? "page" : undefined} href={`#${to}`}>
       <div
         className={cn(
           MENU_ITEM_CLASSES,
           isSelected ? SELECTED_MENU_ITEM_CLASSES : UNSELECTED_MENU_ITEM_CLASSES,
           className
         )}
-        style={{ width: "176px" }}
       >
+        {isSelected && (
+          <span
+            aria-hidden="true"
+            className="
+              absolute inset-s-0 inset-bs-0 rounded-full bg-green block-full
+              inline-0.5
+            "
+          />
+        )}
         <span className={MENU_ITEM_CONTENT_CLASSES}>
           {icon}
           <p className="ms-2.5 text-sm">{label}</p>
@@ -120,7 +124,7 @@ const TotalBalance = () => {
 
   return (
     <div className="mbs-6 mbe-9.25" data-testid="total-balance">
-      <p className="mbe-1 text-sm">Balance</p>
+      <p className="mbe-1 text-xs uppercase tracking-wide text-gray-450">Balance</p>
       <div className="min-block-12.5">
         {balance ? (
           <TezRecapDisplay balance={balance.mutez} dollarBalance={balance.usd} />
