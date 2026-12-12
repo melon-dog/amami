@@ -12,8 +12,8 @@ export const LegalLink = ({ children, href }: PropsWithChildren<{ href: string }
   return (
     <a
       className="
-        text-blue underline underline-offset-2
-        hover:text-blue-light
+        text-green underline underline-offset-2
+        hover:text-green-light
       "
       href={href}
       rel={isExternal ? "noopener noreferrer" : undefined}

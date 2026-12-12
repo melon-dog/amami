@@ -89,7 +89,7 @@ describe("<SignPayloadRequestModal />", () => {
     render(<SignPayloadRequestModal request={jsonRequest} signer={account} />, { store });
 
     await waitFor(() => expect(screen.getByText('"name"')).toBeVisible());
-    expect(screen.getByText('"name"')).toHaveClass("text-blue-light");
+    expect(screen.getByText('"name"')).toHaveClass("text-gray-300");
     expect(screen.getByText("2")).toHaveClass("text-orange-light");
   });
 

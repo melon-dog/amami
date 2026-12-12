@@ -14,6 +14,6 @@ describe("ButtonLink", () => {
 
     expect(link).toHaveAttribute("href", "https://example.com");
     expect(link).toHaveAttribute("target", "_blank");
-    expect(link).toHaveClass("bg-blue", "rounded-md");
+    expect(link).toHaveClass("bg-green/10", "rounded-md");
   });
 });

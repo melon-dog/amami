@@ -56,7 +56,7 @@ describe("<JsonHighlight />", () => {
       </pre>
     );
 
-    expect(screen.getByText('"name"')).toHaveClass("text-blue-light");
+    expect(screen.getByText('"name"')).toHaveClass("text-gray-300");
     expect(screen.getByText('"Tezzardz"')).toHaveClass("text-green");
     expect(screen.getByText("2")).toHaveClass("text-orange-light");
     expect(screen.getByText("true")).toHaveClass("text-orange");

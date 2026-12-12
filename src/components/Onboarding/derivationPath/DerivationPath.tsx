@@ -164,7 +164,7 @@ export const DerivationPath = ({
 
         <ExternalLink className="mbs-8 justify-center" href={DERIVATION_PATH_URL}>
           <p className="
-            text-sm font-semibold text-blue underline
+            text-sm font-semibold text-green underline
             hover:underline
           ">
             What's a Derivation Path?

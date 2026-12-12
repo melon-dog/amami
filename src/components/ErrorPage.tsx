@@ -38,8 +38,8 @@ export const ErrorPage = () => {
           <div className="flex flex-col gap-4 inline-full">
             <a
               className="
-                mbs-3.5 block fill-blue text-blue
-                hover:fill-blue-light hover:text-blue-light
+                mbs-3.5 block fill-green text-green
+                hover:fill-green-light hover:text-green-light
               "
               onClick={refresh}
             >

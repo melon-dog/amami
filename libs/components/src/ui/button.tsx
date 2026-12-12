@@ -48,11 +48,11 @@ const circleSizeClasses: Record<ButtonSize, string> = {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "rounded-md bg-blue text-white hover:bg-blue-light disabled:bg-gray-500 disabled:text-gray-450",
+    "rounded-md border border-green/40 bg-green/10 text-green hover:border-green/60 hover:bg-green/20 disabled:border-gray-600 disabled:bg-transparent disabled:text-gray-450",
   solid:
-    "rounded-md bg-blue text-white hover:bg-blue-light disabled:bg-gray-500 disabled:text-gray-450",
+    "rounded-md border border-green/40 bg-green/10 text-green hover:border-green/60 hover:bg-green/20 disabled:border-gray-600 disabled:bg-transparent disabled:text-gray-450",
   secondary:
-    "rounded-md border border-green text-white hover:bg-green disabled:border-gray-500 disabled:text-gray-450",
+    "rounded-md border border-gray-500 bg-transparent text-gray-200 hover:border-gray-600 hover:bg-gray-600 disabled:text-gray-450",
   tertiary:
     "rounded-md border border-gray-500 bg-transparent hover:border-gray-600 hover:bg-gray-600 disabled:text-gray-450",
   surface:
