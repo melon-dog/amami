@@ -5,7 +5,6 @@ import { SectionsCategory } from "./SectionsCategory";
 
 export const PreferencesDrawerBody = () => (
   <div className="flex flex-col block-full">
-    <h2 className="mbe-6 text-xl font-semibold">Preferences</h2>
     <PreferencesCategory title="Appearance">
       <AnimationsCard />
     </PreferencesCategory>
@@ -24,7 +23,11 @@ const PreferencesCategory = ({
   children,
 }: PropsWithChildren<{ title: string; description?: string }>) => (
   <div className="mbe-6">
-    <h3 className="mbe-3 text-sm font-semibold text-gray-400">{title}</h3>
+    <h3 className="
+      mbe-2 text-xs font-semibold tracking-[0.08em] text-gray-450 uppercase
+    ">
+      {title}
+    </h3>
     {description && <p className="mbe-3 text-sm text-gray-400">{description}</p>}
     {children}
   </div>

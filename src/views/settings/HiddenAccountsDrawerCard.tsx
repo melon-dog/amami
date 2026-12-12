@@ -1,8 +1,9 @@
 import { Drawer, Portal, useDisclosure } from "@amami/components";
 
+import { SettingsDrawerHeader } from "./SettingsDrawerHeader";
+
 import { HiddenAccountsDrawerBody } from "./HiddenAccountsDrawerBody";
 import { SettingsCardWithDrawerIcon } from "../../components/ClickableCard";
-import { DrawerTopButtons } from "../../components/DrawerTopButtons";
 
 export const HiddenAccountsDrawerCard = () => {
   const { open: isDrawerOpen, onClose: closeDrawer, onOpen: openDrawer } = useDisclosure();
@@ -29,7 +30,7 @@ export const HiddenAccountsDrawerCard = () => {
           <Drawer.Positioner>
             <Drawer.Content>
               <Drawer.Body data-testid="drawer-body">
-                <DrawerTopButtons onClose={closeDrawer} />
+                <SettingsDrawerHeader onClose={closeDrawer} title="Hidden accounts" />
                 <HiddenAccountsDrawerBody />
               </Drawer.Body>
             </Drawer.Content>

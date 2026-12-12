@@ -391,7 +391,7 @@ const SwitchControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement
       <span
         className={cn(
           `
-            relative inline-flex shrink-0 rounded-full bg-gray-450 p-0.5
+            relative inline-flex shrink-0 rounded-full bg-gray-600 p-0.5
             transition-colors block-5 inline-9
           `,
           context?.checked && "bg-green",
@@ -412,7 +412,7 @@ const SwitchThumb = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>
     return (
       <span
         className={cn(
-          "block rounded-full bg-black transition-transform block-4 inline-4",
+          "block rounded-full bg-white transition-transform block-4 inline-4",
           context?.checked && "translate-x-4",
           className
         )}

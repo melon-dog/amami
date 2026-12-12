@@ -25,8 +25,7 @@ describe("<NetworkSettingsDrawerBody />", () => {
 
     expect(screen.getByTestId("network-mainnet").parentElement).toHaveClass(
       "flex",
-      "flex-col",
-      "gap-2"
+      "flex-col"
     );
   });
 

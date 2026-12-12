@@ -1,13 +1,13 @@
 import { errorsActions, useAppSelector } from "@amami/state";
-import { type ErrorContext } from "@amami/utils";
+import { type ErrorContext, formatDateTime } from "@amami/utils";
 import { Button, Drawer, Portal, Separator, useDisclosure } from "@amami/components";
 
 import { nanoid } from "@reduxjs/toolkit";
 import { useDispatch } from "react-redux";
 
+import { SettingsDrawerHeader } from "./SettingsDrawerHeader";
 import { OutlineExclamationCircleIcon } from "../../assets/icons";
 import { SettingsCardWithDrawerIcon } from "../../components/ClickableCard";
-import { DrawerTopButtons } from "../../components/DrawerTopButtons";
 
 export const ErrorLogsDrawerCard = () => {
   const { open, onClose: closeDrawer, onOpen } = useDisclosure();
@@ -30,7 +30,7 @@ export const ErrorLogsDrawerCard = () => {
           <Drawer.Positioner>
             <Drawer.Content>
               <Drawer.Body>
-                <DrawerTopButtons onClose={closeDrawer} />
+                <SettingsDrawerHeader onClose={closeDrawer} title="Error Logs" />
                 <ErrorLogsDrawerBody />
               </Drawer.Body>
             </Drawer.Content>
@@ -49,10 +49,8 @@ const ErrorLogsDrawerBody = () => {
 
   return (
     <div className="flex flex-col block-full">
-      <div className="mbe-5 flex items-center justify-between block-12.5">
-        <h2 className="text-xl font-semibold">Error Logs</h2>
-
-        <div>
+      <div className="mbe-4 flex items-center justify-end gap-2">
+        <div className="flex items-center gap-2">
           <a
             download="AmamiErrorLogs.json"
             href={`data:application/json;charset=utf-8,${encodeURIComponent(
@@ -61,7 +59,7 @@ const ErrorLogsDrawerBody = () => {
           >
             <Button variant="tertiary">Download error logs</Button>
           </a>
-          <Button className="ms-2" onClick={clearErrors} variant="warning">
+          <Button onClick={clearErrors} variant="warning">
             Clear All
           </Button>
         </div>
@@ -81,7 +79,9 @@ const ErrorLogRow = ({ errorLog }: { errorLog: ErrorContext }) => (
         <OutlineExclamationCircleIcon className="me-2 mbs-px" />
         <div className="flex flex-col">
           <h2 className="text-sm font-semibold break-all">{errorLog.description}</h2>
-          <p className="text-sm text-gray-400">{errorLog.timestamp}</p>
+          <p className="text-sm text-gray-400">
+            {formatDateTime(new Date(errorLog.timestamp))}
+          </p>
         </div>
       </div>
     </div>

@@ -26,19 +26,8 @@ export const NetworkSettingsDrawerBody = () => {
   };
   return (
     <div className="flex flex-col">
-      <div className="flex items-center justify-between">
-        <h2 className="text-xl font-semibold">Network Settings</h2>
-        <Button
-          className="pe-0"
-          onClick={() => openWith(<UpsertNetworkModal />)}
-          variant="CTAWithIcon"
-        >
-          <p className="text-sm">Add Network</p>
-          <PlusIcon className="ms-1 block-4.5 inline-4.5" stroke="currentcolor" />
-        </Button>
-      </div>
       <RadioGroup.Root
-        className="mbs-15"
+        className="mbs-2"
         onValueChange={details => {
           if (details.value) {
             selectNetwork(details.value);
@@ -47,18 +36,18 @@ export const NetworkSettingsDrawerBody = () => {
         value={network.name}
         variant="primary"
       >
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col">
           {availableNetworks.map(network => (
             <Fragment key={network.name}>
               <Separator className="border-gray-700" />
               <div className="flex justify-between" data-testid={`network-${network.name}`}>
-                <RadioGroup.Item className="block-25" value={network.name}>
+                <RadioGroup.Item className="flex-1 py-2" value={network.name}>
                   <RadioGroup.ItemHiddenInput />
                   <RadioGroup.ItemIndicator />
                   <RadioGroup.ItemText>
-                    <div className="ms-4 flex flex-col">
+                    <div className="ms-4 flex flex-col min-inline-0">
                       <h2 className="mbe-1 text-sm font-semibold">{network.name}</h2>
-                      <p className="text-gray-400">{network.rpcUrl}</p>
+                      <p className="truncate text-sm text-gray-400">{network.rpcUrl}</p>
                     </div>
                   </RadioGroup.ItemText>
                 </RadioGroup.Item>
@@ -87,6 +76,19 @@ export const NetworkSettingsDrawerBody = () => {
           ))}
         </div>
       </RadioGroup.Root>
+      <Button
+        className="
+          mbs-4 border border-dashed border-gray-500 bg-black inline-full
+          block-12
+        "
+        onClick={() => openWith(<UpsertNetworkModal />)}
+        variant="outline"
+      >
+        <p className="flex items-center gap-1 text-sm font-normal text-gray-400">
+          <PlusIcon className="shrink-0 block-3.5 inline-3.5" stroke="currentcolor" />
+          Add Network
+        </p>
+      </Button>
     </div>
   );
 };

@@ -1,8 +1,8 @@
 import { Drawer, Portal, useDisclosure } from "@amami/components";
 
 import { NetworkSettingsDrawerBody } from "./NetworkSettingsDrawerBody";
+import { SettingsDrawerHeader } from "../SettingsDrawerHeader";
 import { SettingsCardWithDrawerIcon } from "../../../components/ClickableCard";
-import { DrawerTopButtons } from "../../../components/DrawerTopButtons";
 
 export const NetworkSettingsDrawerCard = () => {
   const { open: isDrawerOpen, onClose: closeDrawer, onOpen: openDrawer } = useDisclosure();
@@ -29,7 +29,7 @@ export const NetworkSettingsDrawerCard = () => {
           <Drawer.Positioner>
             <Drawer.Content>
               <Drawer.Body>
-                <DrawerTopButtons onClose={closeDrawer} />
+                <SettingsDrawerHeader onClose={closeDrawer} title="Network Settings" />
                 <NetworkSettingsDrawerBody />
               </Drawer.Body>
             </Drawer.Content>

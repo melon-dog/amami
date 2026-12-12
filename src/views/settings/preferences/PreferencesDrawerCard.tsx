@@ -1,8 +1,8 @@
 import { Drawer, Portal, useDisclosure } from "@amami/components";
 
 import { PreferencesDrawerBody } from "./PreferencesDrawerBody";
+import { SettingsDrawerHeader } from "../SettingsDrawerHeader";
 import { SettingsCardWithDrawerIcon } from "../../../components/ClickableCard";
-import { DrawerTopButtons } from "../../../components/DrawerTopButtons";
 
 export const PreferencesDrawerCard = () => {
   const { open: isDrawerOpen, onClose: closeDrawer, onOpen: openDrawer } = useDisclosure();
@@ -29,7 +29,7 @@ export const PreferencesDrawerCard = () => {
           <Drawer.Positioner>
             <Drawer.Content>
               <Drawer.Body>
-                <DrawerTopButtons onClose={closeDrawer} />
+                <SettingsDrawerHeader onClose={closeDrawer} title="Preferences" />
                 <PreferencesDrawerBody />
               </Drawer.Body>
             </Drawer.Content>

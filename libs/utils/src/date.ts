@@ -58,6 +58,9 @@ export const formatDistance = (
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
+export const formatDateTime = (date: Date): string =>
+  new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short" }).format(date);
+
 export const format = (date: Date, pattern: string): string => {
   if (pattern === "dd MMM yyyy") {
     return `${String(date.getDate()).padStart(2, "0")} ${MONTHS[date.getMonth()]} ${date.getFullYear()}`;
