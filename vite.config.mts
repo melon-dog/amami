@@ -163,6 +163,7 @@ export default ({ mode }: { mode: "development" | "production" | "test" }) => {
     test: {
       globals: true,
       environment: "jsdom",
+      silent: "passed-only",
       testTimeout: 20_000,
       hookTimeout: 20_000,
       clearMocks: true,
