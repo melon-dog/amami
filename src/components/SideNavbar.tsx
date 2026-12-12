@@ -28,9 +28,14 @@ export const SideNavbar = () => {
       style={{ padding: "0 30px 30px", width: "236px" }}
     >
       <AppHeaderStrip topOffset={42}>
-        <div className="flex items-center gap-2.5 block-9.5">
-          <MakiLogo className="rounded-lg bg-white block-9.5 inline-9.5" />
-          <p className="text-lg font-semibold tracking-tight">Amami</p>
+        <div className="flex items-end gap-2.5 block-9.5">
+          <MakiLogo className="block-9.5 inline-9.5" />
+          <p className="
+            font-mono leading-none font-light tracking-widest text-gray-300
+            uppercase
+          ">
+            Amami
+          </p>
         </div>
       </AppHeaderStrip>
       <div className="flex flex-1 flex-col justify-between">
@@ -132,7 +137,7 @@ const TotalBalance = () => {
 
   return (
     <div className="mbs-4" data-testid="total-balance">
-      <p className="mbe-1 text-xs uppercase tracking-wide text-gray-450">Balance</p>
+      <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase">Balance</p>
       <div className="min-block-12.5">
         {balance ? (
           <TezRecapDisplay balance={balance.mutez} dollarBalance={balance.usd} />
@@ -160,7 +165,7 @@ const StakedTotal = () => {
 
   return (
     <div className="mbs-4 mbe-9.25" data-testid="total-staked">
-      <p className="mbe-1 text-xs uppercase tracking-wide text-gray-450">Staked</p>
+      <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase">Staked</p>
       <div className="min-block-5">
         {staked !== null ? (
           <p className="truncate font-mono text-sm text-gray-300">{prettyTezAmount(staked)}</p>
