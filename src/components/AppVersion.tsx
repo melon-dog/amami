@@ -1,5 +1,7 @@
 import packageInfo from "../../package.json";
 
+const RELEASE_URL = `https://github.com/melon-dog/amami/releases/tag/v${packageInfo.version}`;
+
 export const AppVersion = ({
   className,
   short = false,
@@ -9,5 +11,16 @@ export const AppVersion = ({
 }) => {
   const versionInfo = short ? packageInfo.version : `Amami v${packageInfo.version}`;
 
-  return <p className={className ?? "text-gray-450"}>{versionInfo}</p>;
+  return (
+    <p className={className ?? "text-gray-450"}>
+      <a
+        className="transition-colors hover:text-gray-300"
+        href={RELEASE_URL}
+        rel="noopener noreferrer"
+        target="_blank"
+      >
+        {versionInfo}
+      </a>
+    </p>
+  );
 };
