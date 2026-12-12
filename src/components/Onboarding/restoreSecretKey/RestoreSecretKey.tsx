@@ -42,7 +42,11 @@ export const RestoreSecretKey = ({ goToStep }: { goToStep: (step: OnboardingStep
     });
 
   return (
-    <ModalContentWrapper icon={<KeyIcon className="block-6 inline-6" />} title="Insert Secret Key">
+    <ModalContentWrapper
+      icon={<KeyIcon className="block-6 inline-6" />}
+      subtitle="Paste the secret key of the account you want to import. If it is encrypted, you will be asked for its password."
+      title="Insert Secret Key"
+    >
       <FormProvider {...form}>
         <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
           <Field.Root invalid={!!errors.secretKey}>

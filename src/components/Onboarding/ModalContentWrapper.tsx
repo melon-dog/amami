@@ -1,7 +1,5 @@
 import { type ReactElement } from "react";
 
-import { CircleIcon } from "../CircleIcon";
-
 type Props = {
   title: string;
   subtitle?: string;
@@ -11,14 +9,17 @@ type Props = {
 
 export const ModalContentWrapper = ({ children, icon, title, subtitle }: Props) => (
   <div className="flex flex-col items-center gap-0 max-block-[83vh]">
-    <div className="mbe-4">
-      <CircleIcon icon={icon} size="48px" />
-    </div>
-    <div className="mbe-8 flex flex-col items-center justify-center inline-85">
-      <h2 className="text-xl/6.5 font-semibold">{title}</h2>
-      {subtitle && (
-        <p className="mbs-2.5 text-center text-sm/4.5 text-gray-400">{subtitle}</p>
-      )}
+    <div className="mbe-8 flex items-start gap-3 text-start inline-full">
+      <div className="
+        flex shrink-0 items-center justify-center rounded-lg bg-gray-800
+        block-11 inline-11
+      ">
+        {icon}
+      </div>
+      <div className="flex-1 min-inline-0">
+        <h2 className="text-xl/tight font-semibold">{title}</h2>
+        {subtitle && <p className="mbs-1.5 text-sm/normal text-gray-400">{subtitle}</p>}
+      </div>
     </div>
     {children}
   </div>

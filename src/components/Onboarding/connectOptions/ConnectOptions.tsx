@@ -8,7 +8,11 @@ import { type OnboardingStep } from "../OnboardingStep";
 export const ConnectOptions = ({ goToStep }: { goToStep: (step: OnboardingStep) => void }) => {
   const accountsExist = useImplicitAccounts().length > 0;
   return (
-    <ModalContentWrapper icon={<LinkIcon />} title="Connect or Import Account">
+    <ModalContentWrapper
+      icon={<LinkIcon />}
+      subtitle="Import an existing wallet or connect your Ledger device."
+      title="Connect or Import Account"
+    >
       <div className="flex flex-col gap-4 inline-full">
         <Button className="inline-full" onClick={_ => goToStep({ type: "restoreMnemonic" })} size="lg">
           Import with Seed Phrase

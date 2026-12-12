@@ -10,11 +10,11 @@ import { FormProvider, useFieldArray, useForm, useWatch } from "react-hook-form"
 import { type FormValues } from "./FormValues";
 import { getDuplicateSignerIndices } from "./getDuplicateSignerIndices";
 import { SignTransactionFormPage } from "./SignTransactionFormPage";
-import { TrashIcon } from "../../../assets/icons";
+import { KeyIcon, TrashIcon } from "../../../assets/icons";
 import { OwnedImplicitAccountsAutocomplete } from "../../AddressAutocomplete";
 import { FormErrorMessage } from "../../FormErrorMessage";
 import { ModalBackButton } from "../../ModalBackButton";
-import { FormPageHeader } from "../FormPageHeader";
+import { FlowPageHeading } from "../FormPageHeader";
 import {
   useHandleOnSubmitFormActions,
   useOpenSignPageFormAction,
@@ -96,11 +96,13 @@ export const SelectApproversFormPage = (
 
           <form className="flex flex-1 flex-col min-block-0" onSubmit={handleSubmit(onSubmit)}>
             <div className="shrink-0">
-              <FormPageHeader
+              <FlowPageHeading
+                icon={<KeyIcon />}
                 subTitle="Select the participants of the contract and choose the minimum number of approvals."
                 title="Select Approvers"
               />
             </div>
+            <Dialog.CloseTrigger aria-label="Close" />
 
             <Dialog.Body className="
               flex-1 overflow-x-hidden overflow-y-auto pe-2 min-block-0

@@ -16,8 +16,9 @@ import {
 import { FormProvider, useForm } from "react-hook-form";
 
 import { SelectApproversFormPage } from "./SelectApproversFormPage";
+import { EditAccountIcon } from "../../../assets/icons";
 import { FormErrorMessage } from "../../FormErrorMessage";
-import { FormPageHeader } from "../FormPageHeader";
+import { FlowPageHeading } from "../FormPageHeader";
 
 type FormValues = {
   name: string;
@@ -54,10 +55,14 @@ export const NameMultisigFormPage = ({ name }: { name?: string }) => {
       <Dialog.Positioner>
         <Dialog.Content>
           <form onSubmit={handleSubmit(openSelectApproversFormPage)}>
-            <FormPageHeader
-              subTitle="Name your account. The account name will only appear in your local Amami app."
-              title="Account Name"
-            />
+            <div className="shrink-0">
+              <FlowPageHeading
+                icon={<EditAccountIcon />}
+                subTitle="Name your account. The account name will only appear in your local Amami app."
+                title="Account Name"
+              />
+            </div>
+            <Dialog.CloseTrigger aria-label="Close" />
 
             <Dialog.Body>
               <Field.Root invalid={!!errors.name}>
