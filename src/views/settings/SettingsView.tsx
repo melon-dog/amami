@@ -1,4 +1,4 @@
-import { Button, useDynamicModalActions } from "@amami/components";
+import { useDynamicModalActions } from "@amami/components";
 import { useIsPasswordSet } from "@amami/state";
 
 import { type PropsWithChildren } from "react";
@@ -10,7 +10,7 @@ import { NetworkSettingsDrawerCard } from "./network/NetworkSettingsDrawerCard";
 import { PreferencesDrawerCard } from "./preferences/PreferencesDrawerCard";
 import { DownloadIcon } from "../../assets/icons";
 import { ChangePasswordForm } from "../../components/ChangePassword/ChangePasswordForm";
-import { ClickableCard, SettingsCardWithDrawerIcon } from "../../components/ClickableCard";
+import { SettingsButtonRow, SettingsCardWithDrawerIcon } from "../../components/ClickableCard";
 import { useOffboardingModal } from "../../components/Offboarding/useOffboardingModal";
 import { useSaveBackup } from "../../utils/useSaveBackup";
 
@@ -40,15 +40,11 @@ const BackupSection = () => {
 
   return (
     <SectionContainer title="Backup">
+      <SettingsButtonRow onClick={onOpen}>
+        <h2 className="text-sm leading-[1.2] font-semibold">Download backup file</h2>
+        <DownloadIcon className="block-4 inline-4" />
+      </SettingsButtonRow>
       {content}
-      <ClickableCard isSelected={false} onClick={onOpen}>
-        <div className="flex items-center justify-between">
-          <h2 className="text-sm leading-[1.2] font-semibold">Download backup file</h2>
-          <Button className="block-9.5 inline-9.5" onClick={onOpen} unstyled>
-            <DownloadIcon className="block-4 inline-4" />
-          </Button>
-        </div>
-      </ClickableCard>
     </SectionContainer>
   );
 };
@@ -79,12 +75,12 @@ const AdvancedSection = () => {
 };
 
 const SectionContainer = ({ title, children }: PropsWithChildren<{ title: string }>) => (
-  <div className="mbs-2">
-    <div className="flex">
-      <div className="inline-137.5">
-        <h2 className="mbe-4 text-lg leading-[1.2] font-semibold">{title}</h2>
-        {children}
-      </div>
-    </div>
+  <div className="mbe-6 max-inline-137.5">
+    <h2 className="
+      mbe-2 text-xs font-semibold tracking-[0.08em] text-gray-450 uppercase
+    ">
+      {title}
+    </h2>
+    <div className="overflow-hidden rounded-lg bg-gray-900">{children}</div>
   </div>
 );
