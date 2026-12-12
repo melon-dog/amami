@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/melon-dog/amami/compare/v0.9.0...v0.9.1) (2026-12-12)
+
+
+### Bug Fixes
+
+* **ui:** replace nested interactive elements with button links ([2c5fdea](https://github.com/melon-dog/amami/commit/2c5fdeadf1d330f7eab1748ff65b19949e38847091954b807ee8ce2ed92cd3dc))
+
 ## [0.9.0](https://github.com/melon-dog/amami/compare/v0.8.0...v0.9.0) (2026-12-12)
 
 
