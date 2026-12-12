@@ -23,30 +23,30 @@ const NAV_ICON_CLASSES = "block-5 inline-5";
 
 export const MAIN_NAV_ITEMS: NavItem[] = [
   {
-    icon: <AccountsIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    icon: <AccountsIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     label: "Accounts",
     to: "/home",
   },
   {
-    icon: <DiamondIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    icon: <DiamondIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "NFTs",
     to: "/nfts",
   },
   {
-    icon: <RefreshClockIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    icon: <RefreshClockIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Operations",
     to: "/operations",
   },
   {
-    icon: <CoinIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    icon: <CoinIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Tokens",
     to: "/tokens",
   },
   {
-    icon: <BatchIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    icon: <BatchIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Batch",
     to: "/batch",
@@ -56,18 +56,18 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
 export const SECONDARY_NAV_ITEMS: NavItem[] = [
   {
     className: "mbs-5.5",
-    icon: <AddressBookIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    icon: <AddressBookIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Address Book",
     to: "/address-book",
   },
   {
-    icon: <GearIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    icon: <GearIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     label: "Settings",
     to: "/settings",
   },
   {
-    icon: <HelpIcon className={NAV_ICON_CLASSES} stroke="currentColor" />,
+    icon: <HelpIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Help",
     to: "/help",
