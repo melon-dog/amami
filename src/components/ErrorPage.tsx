@@ -1,5 +1,5 @@
 import { useImplicitAccounts } from "@amami/state";
-import { Button } from "@amami/components";
+import { Button, ButtonLink } from "@amami/components";
 
 import { useOffboardingModal } from "./Offboarding/useOffboardingModal";
 import { ModalContentWrapper } from "./Onboarding/ModalContentWrapper";
@@ -60,19 +60,15 @@ export const ErrorPage = () => {
               </Button>
             )}
 
-            <Button className="rounded-sm inline-full" size="lg">
-              <a
-                className="
-                  inline-full
-                  hover:no-underline
-                "
-                href={`mailto:JackTezos@proton.me?subject=Amami feedback&body=${feedbackEmailBodyTemplate}`}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                Report Error
-              </a>
-            </Button>
+            <ButtonLink
+              className="rounded-sm inline-full"
+              href={`mailto:JackTezos@proton.me?subject=Amami feedback&body=${feedbackEmailBodyTemplate}`}
+              rel="noopener noreferrer"
+              size="lg"
+              target="_blank"
+            >
+              Report Error
+            </ButtonLink>
 
             {isLoggedIn && (
               <Button

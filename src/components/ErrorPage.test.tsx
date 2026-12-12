@@ -40,10 +40,8 @@ describe("ErrorPage", () => {
       ).toBeVisible();
       // Refresh link
       expect(screen.getByRole("heading", { name: "Refresh" })).toBeVisible();
-      // Action buttons
-      const actionButtons = screen.getAllByRole("button");
-      expect(actionButtons.map(button => button.textContent)).toEqual(["Report Error"]);
-      actionButtons.forEach(button => expect(button).toBeVisible());
+      // Action link
+      expect(screen.getByRole("link", { name: "Report Error" })).toBeVisible();
     });
 
     it("renders the feedback email link correctly", () => {
@@ -88,10 +86,10 @@ describe("ErrorPage", () => {
       const actionButtons = screen.getAllByRole("button");
       expect(actionButtons.map(button => button.textContent)).toEqual([
         "Save Backup",
-        "Report Error",
         "Off-board Wallet",
       ]);
       actionButtons.forEach(button => expect(button).toBeVisible());
+      expect(screen.getByRole("link", { name: "Report Error" })).toBeVisible();
     });
 
     it("calls saveBackup function when 'Save Backup' button is clicked", async () => {

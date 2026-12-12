@@ -1,8 +1,7 @@
 import { errorsActions, useAppSelector } from "@amami/state";
 import { type ErrorContext, formatDateTime } from "@amami/utils";
-import { Button, Drawer, Portal, Separator, useDisclosure } from "@amami/components";
+import { Button, ButtonLink, Drawer, Portal, Separator, useDisclosure } from "@amami/components";
 
-import { nanoid } from "@reduxjs/toolkit";
 import { useDispatch } from "react-redux";
 
 import { SettingsDrawerHeader } from "./SettingsDrawerHeader";
@@ -51,21 +50,22 @@ const ErrorLogsDrawerBody = () => {
     <div className="flex flex-col block-full">
       <div className="mbe-4 flex items-center justify-end gap-2">
         <div className="flex items-center gap-2">
-          <a
+          <ButtonLink
             download="AmamiErrorLogs.json"
             href={`data:application/json;charset=utf-8,${encodeURIComponent(
               JSON.stringify(errors)
             )}`}
+            variant="tertiary"
           >
-            <Button variant="tertiary">Download error logs</Button>
-          </a>
+            Download error logs
+          </ButtonLink>
           <Button onClick={clearErrors} variant="warning">
             Clear All
           </Button>
         </div>
       </div>
-      {errors.map(error => (
-        <ErrorLogRow key={nanoid()} errorLog={error} />
+      {errors.map((error, index) => (
+        <ErrorLogRow key={`${error.timestamp}-${index}`} errorLog={error} />
       ))}
     </div>
   );
