@@ -4,6 +4,7 @@ import { formatPkh, truncateMiddle } from "@amami/tezos";
 import { type ComponentProps, useEffect, useRef, useState } from "react";
 
 import { FileCopyIcon } from "../assets/icons";
+import { CopiedNotice } from "./CopiedNotice";
 
 export const CopyableAddress = ({
   pkh,
@@ -106,12 +107,7 @@ const CopyableText = ({
             />
           </Button>
           <Popover.Positioner>
-            <Popover.Content className="bg-white">
-              <Popover.Arrow className="bg-white" />
-              <Popover.Body>
-                <p className="text-sm text-black">Copied</p>
-              </Popover.Body>
-            </Popover.Content>
+            <CopiedNotice />
           </Popover.Positioner>
         </Popover.Root>
       )}

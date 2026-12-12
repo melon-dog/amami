@@ -1,4 +1,13 @@
 import {
+  type Placement,
+  autoUpdate,
+  flip,
+  offset,
+  shift,
+  useFloating,
+} from "@floating-ui/react";
+import {
+  type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
   type MouseEvent as ReactMouseEvent,
@@ -7,18 +16,23 @@ import {
   createContext,
   forwardRef,
   isValidElement,
+  useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
+import { createPortal } from "react-dom";
 
+import { useTopLayerElement } from "./top-layer";
 import { cn } from "./utils";
 
 type PopoverContextValue = {
   close: () => void;
+  floatingStyles: CSSProperties;
   open: boolean;
   placement: string;
+  setFloating: (node: HTMLElement | null) => void;
   setOpen: (open: boolean) => void;
 };
 
@@ -53,6 +67,28 @@ const PopoverRoot = forwardRef<HTMLDivElement, PopoverRootProps>(function Popove
   const open = openProp ?? internalOpen;
   const resolvedPlacement = placement ?? positioning?.placement ?? "bottom-start";
 
+  const { refs, floatingStyles } = useFloating({
+    open,
+    placement: resolvedPlacement as Placement,
+    strategy: "fixed",
+    middleware: [offset(6), flip({ padding: 8 }), shift({ padding: 8 })],
+    whileElementsMounted: autoUpdate,
+  });
+
+  const setRootRef = useCallback(
+    (node: HTMLDivElement | null) => {
+      rootRef.current = node;
+      refs.setReference(node);
+
+      if (typeof ref === "function") {
+        ref(node);
+      } else if (ref) {
+        ref.current = node;
+      }
+    },
+    [ref, refs]
+  );
+
   const setOpen = (nextOpen: boolean) => {
     if (openProp === undefined) {
       setInternalOpen(nextOpen);
@@ -67,10 +103,12 @@ const PopoverRoot = forwardRef<HTMLDivElement, PopoverRootProps>(function Popove
     }
 
     const onPointerDown = (event: MouseEvent) => {
-      if (rootRef.current && !rootRef.current.contains(event.target as Node)) {
-        if (closeOnInteractOutside) {
-          setOpen(false);
-        }
+      const target = event.target as Node;
+      const isInside =
+        rootRef.current?.contains(target) || refs.floating.current?.contains(target);
+
+      if (!isInside && closeOnInteractOutside) {
+        setOpen(false);
       }
     };
 
@@ -93,24 +131,14 @@ const PopoverRoot = forwardRef<HTMLDivElement, PopoverRootProps>(function Popove
     <PopoverContext.Provider
       value={{
         close: () => setOpen(false),
+        floatingStyles,
         open,
         placement: resolvedPlacement,
+        setFloating: refs.setFloating,
         setOpen,
       }}
     >
-      <div
-        className={cn("relative inline-flex", className)}
-        ref={node => {
-          rootRef.current = node;
-
-          if (typeof ref === "function") {
-            ref(node);
-          } else if (ref) {
-            ref.current = node;
-          }
-        }}
-        {...props}
-      >
+      <div className={cn("relative inline-flex", className)} ref={setRootRef} {...props}>
         {children}
       </div>
     </PopoverContext.Provider>
@@ -154,30 +182,32 @@ const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(functi
 });
 
 const PopoverPositioner = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
-  function PopoverPositioner({ className, ...props }, ref) {
+  function PopoverPositioner({ className, style, ...props }, ref) {
     const context = useContext(PopoverContext);
-    const placement = context?.placement ?? "bottom-start";
-    const blockPlacement = placement.startsWith("top")
-      ? "inset-be-full mbe-1"
-      : "inset-bs-full mbs-1";
-    const inlinePlacement = placement.endsWith("end")
-      ? "inset-e-0"
-      : placement.endsWith("start")
-        ? "inset-s-0"
-        : "inset-s-1/2 -translate-x-1/2";
+    const topLayerElement = useTopLayerElement();
 
-    return (
+    if (!context || typeof document === "undefined") {
+      return null;
+    }
+
+    return createPortal(
       <div
-        className={cn(
-          "absolute z-50",
-          blockPlacement,
-          inlinePlacement,
-          className
-        )}
-        hidden={!context?.open}
-        ref={ref}
+        className={cn("z-50", className)}
+        data-placement={context.placement}
+        hidden={!context.open}
+        ref={node => {
+          context.setFloating(node);
+
+          if (typeof ref === "function") {
+            ref(node);
+          } else if (ref) {
+            ref.current = node;
+          }
+        }}
+        style={{ ...context.floatingStyles, ...style }}
         {...props}
-      />
+      />,
+      topLayerElement ?? document.body
     );
   }
 );

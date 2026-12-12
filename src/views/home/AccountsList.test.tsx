@@ -46,9 +46,10 @@ describe("<AccountsList />", () => {
       const mnemonicGroup = screen.getByTestId(
         `account-group-Seedphrase ${mnemonic.seedFingerPrint}`
       );
-      const { getByTestId } = within(mnemonicGroup);
-      fireEvent.click(getByTestId("popover-cta"));
-      await act(() => user.click(getByTestId("popover-remove")));
+      fireEvent.click(within(mnemonicGroup).getByTestId("popover-cta"));
+      await act(() =>
+        user.click(within(screen.getByRole("dialog")).getByTestId("popover-remove"))
+      );
 
       expect(screen.getByTestId("description")).toHaveTextContent(
         "Are you sure you want to remove all accounts derived from Seedphrase mockPrin?"
@@ -63,12 +64,11 @@ describe("<AccountsList />", () => {
       expect(screen.getAllByTestId(/account-group-seedphrase/i)).toHaveLength(2);
       const seedPhrase1 = screen.getAllByTestId(/account-group-seedphrase/i)[0];
 
-      const { getByTestId, getByRole } = within(seedPhrase1);
-      const cta = getByTestId(/^popover-cta$/i);
+      const cta = within(seedPhrase1).getByTestId(/^popover-cta$/i);
       fireEvent.click(cta);
-      await waitFor(() => expect(getByRole("dialog")).toHaveTextContent("Remove"));
+      await waitFor(() => expect(screen.getByRole("dialog")).toHaveTextContent("Remove"));
 
-      const removeBtn = getByRole("button", { name: /^remove$/i });
+      const removeBtn = screen.getByRole("button", { name: /^remove$/i });
 
       await act(() => user.click(removeBtn));
 
@@ -145,7 +145,9 @@ describe("<AccountsList />", () => {
 
     fireEvent.click(screen.getByTestId("popover-cta"));
 
-    expect(screen.getByRole("dialog").parentElement).toHaveClass("inset-e-0");
+    const positioner = screen.getByRole("dialog").parentElement;
+    expect(positioner).toHaveAttribute("data-placement", "bottom-end");
+    expect(positioner).toHaveStyle({ position: "fixed" });
   });
 
   it("doesn't display hidden accounts", () => {

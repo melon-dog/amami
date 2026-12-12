@@ -13,6 +13,7 @@ import { type CSSProperties, type ComponentProps, memo } from "react";
 
 import { LeftIcon } from "./LeftIcon";
 import { RightIcon } from "./RightIcon";
+import { CopiedNotice } from "../CopiedNotice";
 
 export const AddressPill = memo(
   ({
@@ -97,12 +98,7 @@ export const AddressPill = memo(
               </Button>
             </Popover.Trigger>
             <Popover.Positioner>
-              <Popover.Content className="bg-white">
-                <Popover.Arrow className="bg-white" />
-                <Popover.Body>
-                  <p className="text-sm text-black">Copied</p>
-                </Popover.Body>
-              </Popover.Content>
+              <CopiedNotice />
             </Popover.Positioner>
           </Popover.Root>
           {showIcons && address.type !== "smart_rollup" && (
