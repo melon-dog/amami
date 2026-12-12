@@ -138,8 +138,7 @@ export const AccountTile = memo(function AccountTile({
                 to={`/home/${pkh}?tab=nfts`}
               >
                 <div className="
-                  pointer-none rounded-sm border border-transparent bg-gray-600
-                  block-8
+                  rounded-sm border border-transparent bg-gray-600 block-8
                   hover:border-green/60
                   motion-safe:transition-opacity motion-safe:duration-150
                 ">
