@@ -22,8 +22,8 @@ export const NFTOwnedCountBadge = ({
     <p
       className={cn(
         `
-          absolute z-3 inline rounded-lg bg-[rgba(33,33,33,0.75)] px-2 font-mono
-          text-xs
+          absolute z-3 inline-flex items-center rounded-lg
+          bg-[rgba(33,33,33,0.75)] px-2 font-mono text-xs
         `,
         className
       )}

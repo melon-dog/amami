@@ -31,7 +31,7 @@ export const NFTCard = memo(function NFTCard({
       tabIndex={onSelect ? 0 : undefined}
     >
       <NFTPreview
-        badgeClassName="inset-s-2.5 inset-bs-2.5 block-6 pbs-px"
+        badgeClassName="inset-s-2.5 inset-bs-2.5 block-6"
         className="aspect-square inline-full"
         imageClassName="block-full inline-full"
         isSelected={isSelected}
