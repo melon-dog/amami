@@ -9,7 +9,7 @@ export const AppVersion = ({
   className?: string;
   short?: boolean;
 }) => {
-  const versionInfo = short ? packageInfo.version : `Amami v${packageInfo.version}`;
+  const versionInfo = short ? packageInfo.version : `v${packageInfo.version}`;
 
   return (
     <p className={className ?? "text-gray-450"}>
