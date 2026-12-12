@@ -101,7 +101,7 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
       <IconButton
         className={cn(
           `
-            mx-2 rounded-md text-gray-400 transition-colors block-8 inline-8
+            ms-2 me-8 rounded-md text-gray-400 transition-colors block-8 inline-8
             hover:bg-gray-800/70 hover:text-white
           `,
           (showUpdatedJustNow || isManualRefetching) && "pointer-events-none"
