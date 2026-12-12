@@ -37,7 +37,7 @@ describe("<TopBar />", () => {
         store.dispatch(assetsActions.setLastTimeUpdated(new Date().toUTCString()));
       });
 
-      expect(screen.queryByText("Updated just now")).not.toBeInTheDocument();
+      expect(screen.getByText("Updated just now")).toHaveClass("opacity-0");
       expect(screen.getByTestId("refetch-button")).toBeEnabled();
     });
 
@@ -55,8 +55,8 @@ describe("<TopBar />", () => {
         store.dispatch(assetsActions.setIsLoading(false));
       });
 
-      expect(screen.getByTestId("refetch-button")).toBeEnabled();
-      expect(screen.getByText("Updated just now")).toBeInTheDocument();
+      expect(screen.getByTestId("refetch-button")).toBeDisabled();
+      expect(screen.getByText("Updated just now")).toHaveClass("opacity-100");
     });
 
     it("shows 'Updated just now' after a manual refetch finishes", () => {
@@ -84,7 +84,7 @@ describe("<TopBar />", () => {
           vi.advanceTimersByTime(3500);
         });
 
-        expect(screen.queryByText("Updated just now")).not.toBeInTheDocument();
+        expect(screen.getByText("Updated just now")).toHaveClass("opacity-0");
       } finally {
         vi.clearAllTimers();
         vi.useRealTimers();

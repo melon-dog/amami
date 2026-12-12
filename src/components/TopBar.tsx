@@ -1,8 +1,8 @@
 import {
   Button,
   IconButton,
+  cn,
   useDynamicModalActions,
-  useMediaQuery,
 } from "@amami/components";
 import { assetsActions, useAppDispatch, useIsLoading, useLastTimeUpdated } from "@amami/state";
 
@@ -27,9 +27,8 @@ import { CheckIcon } from "../assets/icons/CheckIcon";
 
 const UpdateButton = memo(function UpdateButton() {
   const lastTimeUpdated = useLastTimeUpdated();
-  const [isSmallSize] = useMediaQuery(["(max-width: 1200px)"]);
 
-  if (isSmallSize || lastTimeUpdated === null) {
+  if (lastTimeUpdated === null) {
     return null;
   }
 
@@ -55,7 +54,6 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
   const dispatch = useAppDispatch();
   const [showUpdatedJustNow, setShowUpdatedJustNow] = useState(false);
   const [isManualRefetching, setIsManualRefetching] = useState(false);
-  const [changeOpacity, setChangeOpacity] = useState(false);
 
   const onManualRefetchDone = useCallback(() => {
     setIsManualRefetching(false);
@@ -67,15 +65,9 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
       return;
     }
 
-    const startFadeIn = setTimeout(() => setChangeOpacity(true), 0);
-    const checkIcon = setTimeout(() => setChangeOpacity(false), 2000);
-    const updateJustNow = setTimeout(() => setShowUpdatedJustNow(false), 3500);
+    const timeout = setTimeout(() => setShowUpdatedJustNow(false), 1500);
 
-    return () => {
-      clearTimeout(startFadeIn);
-      clearTimeout(checkIcon);
-      clearTimeout(updateJustNow);
-    };
+    return () => clearTimeout(timeout);
   }, [showUpdatedJustNow]);
 
   const onClick = () => {
@@ -84,41 +76,62 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
   };
 
   const showLastTimeUpdated = differenceInMinutes(new Date(), new Date(lastTimeUpdated)) >= 2;
-  const transition = {
-    opacity: changeOpacity ? 1 : 0,
-    transition: "opacity 2s ease-in-out",
-  };
 
   return (
     <>
       {isManualRefetching && <ManualRefetchWatcher onDone={onManualRefetchDone} />}
-      <p
-        className="inline text-sm text-gray-400"
-        style={showUpdatedJustNow ? transition : undefined}
-      >
-        {showUpdatedJustNow && "Updated just now"}
-        {showLastTimeUpdated &&
-          `Updated ${formatDistance(new Date(lastTimeUpdated), new Date())} ago`}
-      </p>
+      <div className="relative hidden text-xs text-gray-450 md:block">
+        <span
+          className={cn(
+            "transition-opacity duration-200",
+            showLastTimeUpdated && !showUpdatedJustNow ? "opacity-100" : "opacity-0"
+          )}
+        >
+          {`Updated ${formatDistance(new Date(lastTimeUpdated), new Date())} ago`}
+        </span>
+        <span
+          className={cn(
+            "absolute inset-e-0 inset-bs-0 text-end transition-opacity duration-200",
+            showUpdatedJustNow ? "opacity-100" : "opacity-0"
+          )}
+        >
+          Updated just now
+        </span>
+      </div>
       <IconButton
-        className="
-          ms-2 me-9
-          active:bg-green active:text-white
-        "
+        className={cn(
+          `
+            mx-2 rounded-md text-gray-400 transition-colors block-8 inline-8
+            hover:bg-gray-800/70 hover:text-white
+          `,
+          (showUpdatedJustNow || isManualRefetching) && "pointer-events-none"
+        )}
         aria-label="refetch"
         data-testid="refetch-button"
+        disabled={showUpdatedJustNow}
         loading={isManualRefetching}
         onClick={onClick}
-        style={{
-          backgroundColor: showUpdatedJustNow ? "var(--color-green)" : "var(--color-gray-500)",
-        }}
-        variant="circle_without_hover_color"
+        variant="unstyled"
       >
-        {showUpdatedJustNow ? (
-          <CheckIcon style={transition} />
-        ) : (
-          <FetchingIcon className="text-white" />
-        )}
+        <span className="grid place-items-center block-6 inline-6">
+          <FetchingIcon
+            className={cn(
+              "col-start-1 row-start-1 transition-opacity duration-200",
+              showUpdatedJustNow ? "opacity-0" : "opacity-100 delay-200"
+            )}
+            stroke="currentColor"
+          />
+          <CheckIcon
+            className={cn(
+              `
+                col-start-1 row-start-1 text-green transition-opacity
+                duration-200
+              `,
+              showUpdatedJustNow ? "opacity-100" : "opacity-0"
+            )}
+            stroke="currentColor"
+          />
+        </span>
       </IconButton>
     </>
   );
