@@ -1,5 +1,45 @@
 # Changelog
 
+## [0.9.0](https://github.com/melon-dog/amami/compare/v0.8.0...v0.9.0) (2026-12-12)
+
+
+### Features
+
+* **ui:** link the app version to its github release ([7cc0eb7](https://github.com/melon-dog/amami/commit/7cc0eb7663247429318db94f1dde2ee83f96f1188e023c18872dd571a671f0ab))
+
+
+### Bug Fixes
+
+* **nfts:** center the owned count badge text ([423469f](https://github.com/melon-dog/amami/commit/423469f3cc1898a0ed7d4721aa434ad0e311fcf6363f6df895ee7639a1cacb5e))
+* **nfts:** reveal the owned count badge on hover in the grids ([2daeeb1](https://github.com/melon-dog/amami/commit/2daeeb1ba894f2e4c3c31c5f8767ecb209f6cf726214de4b5b878da63ea8214b))
+* **operations:** let the operations list reach the bottom of the page ([5832dc2](https://github.com/melon-dog/amami/commit/5832dc2286037ff11e9f0555584e666b00dadaadeb73c7af017924a5d2f94396))
+* **sidebar:** link the brand header to the accounts section ([d579f80](https://github.com/melon-dog/amami/commit/d579f80b81a5cf225d46226d5b474cd02f4b732bdc8230d989935906c6c9a17d))
+* **ui:** position popovers with floating-ui and portal them into the top layer ([e6b7742](https://github.com/melon-dog/amami/commit/e6b7742bda3a600a32b17d7c0680a47e67918fcf0ab00c2d9d858abbdbd233e4))
+* **ui:** render the app version in monospace ([ddc1c06](https://github.com/melon-dog/amami/commit/ddc1c06532b480815604eca7ead1d0bd3119fa8d5ce27e566f1bee8b857d04c1))
+* **ui:** space the refetch control from the top bar actions ([1133aa6](https://github.com/melon-dog/amami/commit/1133aa6e8ca2e53f520f62530fe40fe208477670006e356c84822feeae28e01a))
+
+
+### Refactors
+
+* **help:** group the help links into flat row panels ([98f30d2](https://github.com/melon-dog/amami/commit/98f30d25fc5221f60f79b5e18e5dd4a9761b97ef57d9f1ba07a57d9557266b61))
+* **settings:** add a persisted dollar amounts toggle ([e7c0f00](https://github.com/melon-dog/amami/commit/e7c0f0093dc5f2f95a40835e77b3186901c4e9999aeda610b471fadb419bc3e7))
+* **settings:** group the settings list into flat row panels ([faef89e](https://github.com/melon-dog/amami/commit/faef89ecfc860c0dc6eeb03ce6765fe880140e8e6807ef3fea702928c25c7c99))
+* **settings:** tighten the drawer rows, logs and toggles ([de1eb6f](https://github.com/melon-dog/amami/commit/de1eb6fd35e21e06187e6273244f5a151712ae749b0a6653a62dd3a9a5eb3c87))
+* **ui:** align the side navigation with the shared visual language ([d3e096d](https://github.com/melon-dog/amami/commit/d3e096d9e4f74b9b5c399c22f148840183d6bb7202f25f07a9d0a679dfe0fddc))
+* **ui:** drop the app name from the version label ([0be0142](https://github.com/melon-dog/amami/commit/0be0142615d966f7fc3af0e7e6719f6634d19c61a8b4394c8487a6bf00c678c0))
+* **ui:** enlarge the sidebar wordmark ([9c06208](https://github.com/melon-dog/amami/commit/9c0620811cfa7845f06f4d38f3099e47933d733ba374c3b90e6eb9ae3c3a2301))
+* **ui:** flatten the multisig approvers section ([5b3177d](https://github.com/melon-dog/amami/commit/5b3177d295e3a7d2fe58bcb7e11c2136d5d0d023ff5f116cdf6ecb2b30abd91d))
+* **ui:** lighten the side navigation icons ([ae8b879](https://github.com/melon-dog/amami/commit/ae8b879dd46b9b5023903d884558356bf18ac282d02a6061b38cc71c8fbba383))
+* **ui:** modernize the onboarding and multisig modals ([6764724](https://github.com/melon-dog/amami/commit/6764724673ac4667a5ad2b08dbca8b2568c6c721ec4a8cbea8bf0e610319feda))
+* **ui:** polish the sidebar brand row and network selector ([c717206](https://github.com/melon-dog/amami/commit/c717206adfca4aa62393172969c5fa3f61f928e4eff65f78b886b1d56f87c532))
+* **ui:** redraw the tokens icon as a centered coin in perspective ([a52b05e](https://github.com/melon-dog/amami/commit/a52b05e9bccd34d7600c12f30c1c044e28c2f48659c41145a581b747e5cdb315))
+* **ui:** refine the sidebar brand lockup ([09ccb30](https://github.com/melon-dog/amami/commit/09ccb30ac51675010f199c7d8b39df2b5ed6f324bf2a064fd5efffe95fcba1eb))
+* **ui:** replace the blue accent with a subtle green ([74f4ff0](https://github.com/melon-dog/amami/commit/74f4ff09dae4cbdf010cf6d4a9ddaee5fa9ea91b773d458c86cf814315f39a9f))
+* **ui:** rework the sidebar header and network indicator ([2e5c61c](https://github.com/melon-dog/amami/commit/2e5c61cc5ab22fd1fcdcabdd7fae8ab5d3c4bfe6605ca536db5ca915a5a96bcb))
+* **ui:** soften the top bar refetch control ([e636f57](https://github.com/melon-dog/amami/commit/e636f57ee07146beb7362dd20a3d275e0568461000a14105f7530fe333d9b9f1))
+* **ui:** square the active navigation indicator and its item edge ([0531f9c](https://github.com/melon-dog/amami/commit/0531f9c6cbb9baeeb7aff284334c72a482b4de8b1c83c8237326affc978b5455))
+* **ui:** thin the side navigation icon strokes ([6d49d9f](https://github.com/melon-dog/amami/commit/6d49d9ffcce04a6228ac9aa80c9553b7c3b4677a9d6fc5508f42a27c563b35bd))
+
 ## [0.8.0](https://github.com/melon-dog/amami/compare/v0.7.1...v0.8.0) (2026-12-11)
 
 
