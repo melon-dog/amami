@@ -28,7 +28,10 @@ export const SideNavbar = () => {
       style={{ padding: "0 30px 30px", width: "236px" }}
     >
       <AppHeaderStrip topOffset={42}>
-        <MakiLogo className="rounded-lg bg-white block-9.5 inline-9.5" />
+        <div className="flex items-center gap-2.5 block-9.5">
+          <MakiLogo className="rounded-lg bg-white block-9.5 inline-9.5" />
+          <p className="text-lg font-semibold tracking-tight">Amami</p>
+        </div>
       </AppHeaderStrip>
       <div className="flex flex-1 flex-col justify-between">
         <div className="block-full">

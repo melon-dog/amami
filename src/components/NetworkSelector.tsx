@@ -15,6 +15,7 @@ export const NetworkSelector = () => {
 
   return (
     <Popover.Root
+      className="inline-full"
       onOpenChange={e => {
         if (e.open) {
           onOpen();
@@ -30,8 +31,8 @@ export const NetworkSelector = () => {
       <Popover.Trigger asChild>
         <button
           className="
-            inline-flex items-center gap-1.5 rounded-md bg-gray-800 px-2 py-1
-            font-mono text-xs text-gray-300 transition-colors
+            flex inline-full items-center gap-1.5 rounded-md bg-gray-800 px-2
+            py-1 font-mono text-xs text-gray-300 transition-colors
             hover:bg-gray-700 hover:text-white
           "
           data-testid="network-selector"
@@ -45,9 +46,9 @@ export const NetworkSelector = () => {
           />
           {capitalize(currentNetwork.name)}
           {open ? (
-            <ChevronUpIcon className="block-3.5 inline-3.5" stroke="currentcolor" />
+            <ChevronUpIcon className="ms-auto block-3.5 inline-3.5" stroke="currentcolor" />
           ) : (
-            <ChevronDownIcon className="block-3.5 inline-3.5" stroke="currentcolor" />
+            <ChevronDownIcon className="ms-auto block-3.5 inline-3.5" stroke="currentcolor" />
           )}
         </button>
       </Popover.Trigger>
