@@ -1,5 +1,5 @@
 import { useAvailableNetworks, useSelectNetwork, useSelectedNetwork } from "@amami/state";
-import { Button, Popover, Separator, useDisclosure } from "@amami/components";
+import { Button, Popover, Separator, cn, useDisclosure } from "@amami/components";
 
 import { capitalize } from "@amami/utils";
 import { Fragment } from "react";
@@ -11,6 +11,7 @@ export const NetworkSelector = () => {
   const availableNetworks = useAvailableNetworks();
   const selectNetwork = useSelectNetwork();
   const { onOpen, onClose, open } = useDisclosure();
+  const isMainnet = currentNetwork.name === "mainnet";
 
   return (
     <Popover.Root
@@ -27,19 +28,28 @@ export const NetworkSelector = () => {
       }}
     >
       <Popover.Trigger asChild>
-        <Button
-          className="text-sm font-semibold text-green"
+        <button
+          className="
+            inline-flex items-center gap-1.5 rounded-md bg-gray-800 px-2 py-1
+            font-mono text-xs text-gray-300 transition-colors
+            hover:bg-gray-700 hover:text-white
+          "
           data-testid="network-selector"
-          unstyled
+          type="button"
         >
+          <span
+            className={cn(
+              "rounded-full block-1.5 inline-1.5",
+              isMainnet ? "bg-green" : "bg-purple"
+            )}
+          />
           {capitalize(currentNetwork.name)}
-
           {open ? (
-            <ChevronUpIcon className="-mbs-0.5" stroke="currentcolor" />
+            <ChevronUpIcon className="block-3.5 inline-3.5" stroke="currentcolor" />
           ) : (
-            <ChevronDownIcon className="-mbs-0.5" stroke="currentcolor" />
+            <ChevronDownIcon className="block-3.5 inline-3.5" stroke="currentcolor" />
           )}
-        </Button>
+        </button>
       </Popover.Trigger>
       <Popover.Positioner>
         <Popover.Content className="-mbs-2.5">

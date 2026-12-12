@@ -1,5 +1,10 @@
-import { useHiddenSections, useSpendableBalanceOfAllAccounts } from "@amami/state";
+import {
+  useHiddenSections,
+  useSpendableBalanceOfAllAccounts,
+  useStakedBalanceOfAllAccounts,
+} from "@amami/state";
 import { Separator, Skeleton, cn } from "@amami/components";
+import { prettyTezAmount } from "@amami/tezos";
 
 import { type ReactElement, memo } from "react";
 
@@ -23,15 +28,16 @@ export const SideNavbar = () => {
       style={{ padding: "0 30px 30px", width: "236px" }}
     >
       <AppHeaderStrip topOffset={42}>
-        <div className="flex items-center justify-between block-9.5">
-          <MakiLogo className="rounded-lg bg-white block-9.5 inline-9.5" />
-          <NetworkSelector />
-        </div>
+        <MakiLogo className="rounded-lg bg-white block-9.5 inline-9.5" />
       </AppHeaderStrip>
       <div className="flex flex-1 flex-col justify-between">
         <div className="block-full">
           <UpdateAppButton />
+          <div className="mbs-4 flex">
+            <NetworkSelector />
+          </div>
           <TotalBalance />
+          <StakedTotal />
           <div>
             {MAIN_NAV_ITEMS.filter(item => isVisible(item.to)).map(item => (
               <MenuItem
@@ -122,7 +128,7 @@ const TotalBalance = () => {
   const balance = useSpendableBalanceOfAllAccounts();
 
   return (
-    <div className="mbs-6 mbe-9.25" data-testid="total-balance">
+    <div className="mbs-4" data-testid="total-balance">
       <p className="mbe-1 text-xs uppercase tracking-wide text-gray-450">Balance</p>
       <div className="min-block-12.5">
         {balance ? (
@@ -140,6 +146,23 @@ const TotalBalance = () => {
               <Skeleton className="rounded-sm block-3 inline-16" />
             </div>
           </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+const StakedTotal = () => {
+  const staked = useStakedBalanceOfAllAccounts();
+
+  return (
+    <div className="mbs-4 mbe-9.25" data-testid="total-staked">
+      <p className="mbe-1 text-xs uppercase tracking-wide text-gray-450">Staked</p>
+      <div className="min-block-5">
+        {staked !== null ? (
+          <p className="truncate font-mono text-sm text-gray-300">{prettyTezAmount(staked)}</p>
+        ) : (
+          <Skeleton className="rounded-sm block-4 inline-16" />
         )}
       </div>
     </div>

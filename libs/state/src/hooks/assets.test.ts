@@ -7,6 +7,7 @@ import {
   useGetAccountDelegate,
   useIsBlockFinalised,
   useSpendableBalanceOfAllAccounts,
+  useStakedBalanceOfAllAccounts,
 } from "./assets";
 import { accountsActions, assetsActions } from "../slices";
 import { type AmamiStore, makeStore } from "../store";
@@ -64,6 +65,27 @@ describe("useSpendableBalanceOfAllAccounts", () => {
     const { result } = renderHook(() => useSpendableBalanceOfAllAccounts(), { store });
 
     expect(result.current).toEqual({ mutez: "1000000", usd: undefined });
+  });
+});
+
+describe("useStakedBalanceOfAllAccounts", () => {
+  it("returns null if there are no staked balances", () => {
+    const { result } = renderHook(() => useStakedBalanceOfAllAccounts(), { store });
+
+    expect(result.current).toBeNull();
+  });
+
+  it("returns the total staked balance of the visible accounts", () => {
+    addTestAccount(store, mockMnemonicAccount(0));
+    store.dispatch(
+      assetsActions.updateAccountStates([
+        rawAccountFixture({ address: mockImplicitAddress(0).pkh, stakedBalance: 3000000 }),
+      ])
+    );
+
+    const { result } = renderHook(() => useStakedBalanceOfAllAccounts(), { store });
+
+    expect(result.current).toEqual("3000000");
   });
 });
 
