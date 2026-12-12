@@ -77,6 +77,7 @@ describe("useStakedBalanceOfAllAccounts", () => {
 
   it("returns the total staked balance of the visible accounts", () => {
     addTestAccount(store, mockMnemonicAccount(0));
+    store.dispatch(assetsActions.updateConversionRate(0.5));
     store.dispatch(
       assetsActions.updateAccountStates([
         rawAccountFixture({ address: mockImplicitAddress(0).pkh, stakedBalance: 3000000 }),
@@ -85,7 +86,7 @@ describe("useStakedBalanceOfAllAccounts", () => {
 
     const { result } = renderHook(() => useStakedBalanceOfAllAccounts(), { store });
 
-    expect(result.current).toEqual("3000000");
+    expect(result.current).toEqual({ mutez: "3000000", usd: BigNumber("1.5") });
   });
 });
 

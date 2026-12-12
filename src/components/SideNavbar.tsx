@@ -1,10 +1,11 @@
 import {
   useHiddenSections,
+  useShowDollarAmounts,
   useSpendableBalanceOfAllAccounts,
   useStakedBalanceOfAllAccounts,
 } from "@amami/state";
 import { Separator, Skeleton, cn } from "@amami/components";
-import { prettyTezAmount } from "@amami/tezos";
+import { formatUsdAmount, prettyTezAmount } from "@amami/tezos";
 
 import { type ReactElement, memo } from "react";
 import { Link } from "react-router";
@@ -141,13 +142,17 @@ const MenuItem = memo(function MenuItem({
 
 const TotalBalance = () => {
   const balance = useSpendableBalanceOfAllAccounts();
+  const showDollarAmounts = useShowDollarAmounts();
 
   return (
     <div className="mbs-4" data-testid="total-balance">
       <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase">Balance</p>
-      <div className="min-block-12.5">
+      <div className={showDollarAmounts ? "min-block-12.5" : "min-block-6"}>
         {balance ? (
-          <TezRecapDisplay balance={balance.mutez} dollarBalance={balance.usd} />
+          <TezRecapDisplay
+            balance={balance.mutez}
+            dollarBalance={showDollarAmounts ? balance.usd : undefined}
+          />
         ) : (
           <div
             aria-label="Loading total balance"
@@ -169,15 +174,28 @@ const TotalBalance = () => {
 
 const StakedTotal = () => {
   const staked = useStakedBalanceOfAllAccounts();
+  const showDollarAmounts = useShowDollarAmounts();
 
   return (
     <div className="mbs-4 mbe-9.25" data-testid="total-staked">
       <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase">Staked</p>
-      <div className="min-block-5">
+      <div className={showDollarAmounts ? "min-block-10" : "min-block-5"}>
         {staked !== null ? (
-          <p className="truncate font-mono text-sm text-gray-300">{prettyTezAmount(staked)}</p>
+          <>
+            <p className="truncate font-mono text-sm text-gray-300">
+              {prettyTezAmount(staked.mutez)}
+            </p>
+            {showDollarAmounts && staked.usd && (
+              <p className="mbs-0.5 truncate font-mono text-xs text-gray-450">
+                {formatUsdAmount(staked.usd)}
+              </p>
+            )}
+          </>
         ) : (
-          <Skeleton className="rounded-sm block-4 inline-16" />
+          <>
+            <Skeleton className="rounded-sm block-4 inline-16" />
+            <Skeleton className="mbs-1.5 rounded-sm block-3 inline-12" />
+          </>
         )}
       </div>
     </div>

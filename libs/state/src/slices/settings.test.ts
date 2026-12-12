@@ -11,10 +11,12 @@ describe("settingsSlice", () => {
     expect(makeSettingsInitialState(true)).toEqual({
       animationsEnabled: true,
       hiddenSections: [],
+      showDollarAmounts: true,
     });
     expect(makeSettingsInitialState(false)).toEqual({
       animationsEnabled: false,
       hiddenSections: [],
+      showDollarAmounts: true,
     });
   });
 
@@ -26,6 +28,16 @@ describe("settingsSlice", () => {
     store.dispatch(settingsActions.setAnimationsEnabled(true));
 
     expect(store.getState().settings.animationsEnabled).toBe(true);
+  });
+
+  it("can toggle dollar amounts", () => {
+    store.dispatch(settingsActions.setShowDollarAmounts(false));
+
+    expect(store.getState().settings.showDollarAmounts).toBe(false);
+
+    store.dispatch(settingsActions.setShowDollarAmounts(true));
+
+    expect(store.getState().settings.showDollarAmounts).toBe(true);
   });
 
   it("hides and shows sections idempotently", () => {

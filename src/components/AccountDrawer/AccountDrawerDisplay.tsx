@@ -5,7 +5,7 @@ import {
   type FA2TokenBalance,
   type NFTBalance,
 } from "@amami/core";
-import { useAccountBalance, useTezToDollar } from "@amami/state";
+import { useAccountBalance, useShowDollarAmounts, useTezToDollar } from "@amami/state";
 import { mutezToTez } from "@amami/tezos";
 
 import { type ReactElement } from "react";
@@ -78,6 +78,7 @@ export const AccountDrawerDisplay = ({
   const pkh = account.address.pkh;
   const balance = useAccountBalance(pkh);
   const tezToDollar = useTezToDollar();
+  const showDollarAmounts = useShowDollarAmounts();
   const dollarBalance =
     balance === undefined ? undefined : tezToDollar(mutezToTez(balance).toFixed());
 
@@ -118,7 +119,11 @@ export const AccountDrawerDisplay = ({
           </div>
           {balance !== undefined && (
             <div className="flex items-baseline gap-2 min-inline-0">
-              <TezRecapDisplay balance={balance} compact dollarBalance={dollarBalance} />
+              <TezRecapDisplay
+                balance={balance}
+                compact
+                dollarBalance={showDollarAmounts ? dollarBalance : undefined}
+              />
             </div>
           )}
         </div>

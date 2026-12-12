@@ -1,12 +1,14 @@
 import { type PropsWithChildren } from "react";
 
 import { AnimationsCard } from "./AnimationsCard";
+import { DollarAmountsCard } from "./DollarAmountsCard";
 import { SectionsCategory } from "./SectionsCategory";
 
 export const PreferencesDrawerBody = () => (
   <div className="flex flex-col block-full">
     <PreferencesCategory title="Appearance">
       <AnimationsCard />
+      <DollarAmountsCard />
     </PreferencesCategory>
     <PreferencesCategory
       description="Choose which sections appear in the sidebar."

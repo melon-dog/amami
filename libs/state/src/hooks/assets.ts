@@ -277,13 +277,13 @@ export const useSpendableBalanceOfAllAccounts = () => {
 export const useBakerList = (): Delegate[] => useAppSelector(state => state.assets.bakers);
 
 /**
- * @returns Total staked balance across all visible accounts in mutez,
- *          or null if there are no staked balances (not fetched yet, for example)
+ * @returns Total staked balance across all visible accounts in both mutez and
+ *          USD, or null if there are no staked balances (not fetched yet, for example)
  */
 export const useStakedBalanceOfAllAccounts = () => {
   const visiblePkhs = useVisibleAccountPkhs();
 
-  return useAppSelector(state => {
+  const mutez = useAppSelector(state => {
     let hasBalance = false;
     let total = BigNumber(0);
 
@@ -298,6 +298,21 @@ export const useStakedBalanceOfAllAccounts = () => {
 
     return hasBalance ? total.toFixed() : null;
   });
+  const rate = useAppSelector(state => state.assets.conversionRate);
+
+  return useMemo(() => {
+    if (mutez === null) {
+      return null;
+    }
+
+    const usdBalance = rate
+      ? BigNumber(mutezToTez(mutez).toFixed())
+        .multipliedBy(rate)
+        .decimalPlaces(2, BigNumber.ROUND_UP)
+      : undefined;
+
+    return { mutez, usd: usdBalance };
+  }, [mutez, rate]);
 };
 
 export const useGetBaker = () => {

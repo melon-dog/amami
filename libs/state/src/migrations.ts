@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 17;
+export const VERSION = 18;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -114,6 +114,10 @@ export const mainStoreMigrations = {
         connection.scopes = [];
         connection.networkName = connection.networkType;
       });
+    }),
+  18: (state: any) =>
+    produce(state, (draft: any) => {
+      draft.settings.showDollarAmounts = true;
     }),
 } as any;
 

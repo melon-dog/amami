@@ -3,6 +3,7 @@ import { createSlice } from "@reduxjs/toolkit";
 type State = {
   animationsEnabled: boolean;
   hiddenSections: string[];
+  showDollarAmounts: boolean;
 };
 
 const prefersReducedMotion = () =>
@@ -11,10 +12,12 @@ const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export const makeSettingsInitialState = (
-  animationsEnabled = !prefersReducedMotion()
+  animationsEnabled = !prefersReducedMotion(),
+  showDollarAmounts = true
 ): State => ({
   animationsEnabled,
   hiddenSections: [],
+  showDollarAmounts,
 });
 
 const initialState = makeSettingsInitialState();
@@ -26,6 +29,9 @@ export const settingsSlice = createSlice({
     reset: () => initialState,
     setAnimationsEnabled: (state, { payload }: { payload: boolean }) => {
       state.animationsEnabled = payload;
+    },
+    setShowDollarAmounts: (state, { payload }: { payload: boolean }) => {
+      state.showDollarAmounts = payload;
     },
     setSectionVisible: (
       state,

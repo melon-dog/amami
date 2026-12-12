@@ -234,6 +234,12 @@ describe("migrations", () => {
         },
       });
     });
+
+    test("18", () => {
+      expect(mainStoreMigrations[18]({ settings: {} })).toEqual({
+        settings: { showDollarAmounts: true },
+      });
+    });
   });
 
   describe("account migrations", () => {
