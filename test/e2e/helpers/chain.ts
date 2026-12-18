@@ -3,7 +3,10 @@ import path from "node:path";
 
 import { expect } from "@playwright/test";
 
-export const SHADOWNET_RPC = "https://rpc.shadownet.teztnets.com";
+import { fetchWithRetry } from "./http";
+
+export const SHADOWNET_RPC = "https://shadownet.smartpy.io";
+export const OFFICIAL_SHADOWNET_RPC = "https://rpc.shadownet.teztnets.com";
 
 export type ChainFixtures = {
   fa12: string;
@@ -27,11 +30,35 @@ export const writeChainFixtures = (fixtures: ChainFixtures) =>
   writeFileSync(FIXTURES_FILE, JSON.stringify(fixtures, null, 2));
 
 const getCounter = async (pkh: string): Promise<number> => {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `${SHADOWNET_RPC}/chains/main/blocks/head/context/contracts/${pkh}/counter`
   );
+  if (!response.ok) {
+    throw new Error(`Could not read counter for ${pkh}: ${response.status}`);
+  }
 
   return Number(await response.json());
+};
+
+export const getShadownetChainId = async (): Promise<string> => {
+  const response = await fetchWithRetry(`${SHADOWNET_RPC}/chains/main/chain_id`);
+  if (!response.ok) {
+    throw new Error(`Could not read Shadownet chain ID: ${response.status}`);
+  }
+
+  return (await response.json()) as string;
+};
+
+export const getShadownetBranch = async (): Promise<string> => {
+  const response = await fetchWithRetry(
+    `${SHADOWNET_RPC}/chains/main/blocks/head/header`
+  );
+  if (!response.ok) {
+    throw new Error(`Could not read Shadownet head header: ${response.status}`);
+  }
+  const header = (await response.json()) as { hash: string };
+
+  return header.hash;
 };
 
 /**

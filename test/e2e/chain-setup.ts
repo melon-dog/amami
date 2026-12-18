@@ -5,10 +5,8 @@ import { InMemorySigner } from "@taquito/signer";
 import { MichelsonMap, TezosToolkit } from "@taquito/taquito";
 import { stringToBytes } from "@taquito/utils";
 
-import { readChainFixtures, writeChainFixtures } from "./helpers/chain";
+import { SHADOWNET_RPC, readChainFixtures, writeChainFixtures } from "./helpers/chain";
 import { SEED, derivePkh } from "./helpers/wallet";
-
-const RPC = "https://rpc.shadownet.teztnets.com";
 
 // Pinned CIDs: the NFT artwork and the contract metadata.
 const ARTIFACT_CID = "bafybeic2sdtk2yxidwrwvywaikogmammu427rkux5wgn2c3yeqmtoa7u4u";
@@ -33,7 +31,7 @@ export default async function chainSetup() {
     return;
   }
 
-  const tezos = new TezosToolkit(RPC);
+  const tezos = new TezosToolkit(SHADOWNET_RPC);
   tezos.setSignerProvider(
     InMemorySigner.fromMnemonic({
       mnemonic: SEED,
@@ -49,7 +47,7 @@ export default async function chainSetup() {
 
   const originate = async (code: OriginateCode, storage: unknown) => {
     const operation = await tezos.contract.originate({ code, storage });
-    await operation.confirmation(1);
+    await operation.confirmation(1, 180);
     const contract = await operation.contract();
 
     return contract.address;
@@ -89,7 +87,7 @@ export default async function chainSetup() {
       },
     },
   });
-  await transfer.confirmation(1);
+  await transfer.confirmation(1, 180);
 
   // FA2: a fungible token (id 0) and an NFT (id 1) on the test account.
   const ledger = new MichelsonMap();

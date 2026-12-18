@@ -2,7 +2,7 @@ import { type MichelsonV1Expression } from "@taquito/rpc";
 import { InMemorySigner } from "@taquito/signer";
 import { TezosToolkit } from "@taquito/taquito";
 
-import { SHADOWNET_RPC } from "./chain";
+import { SHADOWNET_RPC, runAndWaitForCounter } from "./chain";
 import { SEED, derivePkh } from "./wallet";
 
 const getSeedToolkit = (fromIndex: number) => {
@@ -27,13 +27,14 @@ const transferContractCall = async ({
   fromIndex: number;
   value: MichelsonV1Expression;
 }) => {
-  const tezos = getSeedToolkit(fromIndex);
-  const operation = await tezos.contract.transfer({
-    to: contract,
-    amount: 0,
-    parameter: { entrypoint: "transfer", value },
+  await runAndWaitForCounter(derivePkh(fromIndex), async () => {
+    const tezos = getSeedToolkit(fromIndex);
+    await tezos.contract.transfer({
+      to: contract,
+      amount: 0,
+      parameter: { entrypoint: "transfer", value },
+    });
   });
-  await operation.confirmation(1);
 };
 
 /**

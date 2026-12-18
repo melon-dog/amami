@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "../../helpers/test-fixtures";
 import { signOperation } from "../../helpers/actions";
 import { selectNetwork, waitForBalance } from "../../helpers/app";
 import { importBlsAccount, openAccountDrawer } from "../../helpers/native-multisig";

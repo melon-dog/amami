@@ -1,5 +1,6 @@
-import { type Page, expect, test } from "@playwright/test";
+import { type Page } from "@playwright/test";
 
+import { expect, test } from "../../helpers/test-fixtures";
 import { deriveAccount, sendTez, signOperation } from "../../helpers/actions";
 import { selectNetwork, waitForBalance } from "../../helpers/app";
 import { runAndWaitForCounter } from "../../helpers/chain";

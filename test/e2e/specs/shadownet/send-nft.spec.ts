@@ -1,10 +1,9 @@
-import { type APIRequestContext, expect, test } from "@playwright/test";
-
+import { expect, test } from "../../helpers/test-fixtures";
 import { signOperation } from "../../helpers/actions";
 import { selectNetwork, waitForBalance } from "../../helpers/app";
 import { readChainFixtures } from "../../helpers/chain";
 import { importMnemonic } from "../../helpers/onboarding";
-import { TZKT_API } from "../../helpers/tzkt";
+import { getTokenBalance } from "../../helpers/tzkt";
 import { transferFA2 } from "../../helpers/token";
 import { SEED, derivePkh } from "../../helpers/wallet";
 
@@ -14,19 +13,6 @@ test.skip(!SEED || !fixtures, "requires E2E_WALLET_SEED and the chain setup");
 
 const NFT_TOKEN_ID = "1";
 
-const getTokenBalance = async (
-  request: APIRequestContext,
-  { account, contract }: { account: string; contract: string }
-): Promise<number> => {
-  const response = await request.get(
-    `${TZKT_API}/v1/tokens/balances?account=${account}&token.contract=${contract}` +
-      `&token.tokenId=${NFT_TOKEN_ID}`
-  );
-  const balances = await response.json();
-
-  return Number(balances[0]?.balance ?? 0);
-};
-
 test("sends an NFT", async ({ page, request }) => {
   test.setTimeout(300_000);
   const contract = fixtures!.fa2;
@@ -34,10 +20,10 @@ test("sends an NFT", async ({ page, request }) => {
   const recipient = derivePkh(1);
 
   // Keep the spec re-runnable: bring the NFT back if a previous run sent it.
-  if ((await getTokenBalance(request, { account: wallet, contract })) === 0) {
+  if ((await getTokenBalance(request, { account: wallet, contract, tokenId: NFT_TOKEN_ID })) === 0) {
     await transferFA2({ contract, fromIndex: 1, to: wallet, tokenId: NFT_TOKEN_ID, amount: "1" });
     await expect
-      .poll(() => getTokenBalance(request, { account: wallet, contract }), { timeout: 120_000 })
+      .poll(() => getTokenBalance(request, { account: wallet, contract, tokenId: NFT_TOKEN_ID }), { timeout: 120_000 })
       .toBe(1);
   }
 
@@ -67,6 +53,6 @@ test("sends an NFT", async ({ page, request }) => {
   await signOperation(page);
 
   await expect
-    .poll(() => getTokenBalance(request, { account: recipient, contract }), { timeout: 120_000 })
+    .poll(() => getTokenBalance(request, { account: recipient, contract, tokenId: NFT_TOKEN_ID }), { timeout: 120_000 })
     .toBe(1);
 });

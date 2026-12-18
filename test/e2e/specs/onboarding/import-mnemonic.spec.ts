@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "../../helpers/test-fixtures";
 import { importMnemonic } from "../../helpers/onboarding";
 
 // Fixed, valid BIP39 phrases so failures are reproducible (test-only seeds).

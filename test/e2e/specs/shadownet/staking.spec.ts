@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "../../helpers/test-fixtures";
 import { backToHome, delegate, stake, unstake } from "../../helpers/actions";
 import { selectNetwork, waitForBalance } from "../../helpers/app";
 import { importMnemonic } from "../../helpers/onboarding";

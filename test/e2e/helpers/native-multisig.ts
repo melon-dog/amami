@@ -1,7 +1,9 @@
 import { type Browser, type BrowserContext, type Page, expect } from "@playwright/test";
 import { InMemorySigner } from "@taquito/signer";
 
-import { SHADOWNET_RPC } from "./chain";
+import { OFFICIAL_SHADOWNET_RPC } from "./chain";
+import { fetchWithRetry } from "./http";
+import { installRpcProxy } from "./rpc-proxy";
 import { PASSWORD, openOnboarding, submitMasterPassword } from "./onboarding";
 import { SEED } from "./wallet";
 
@@ -43,19 +45,30 @@ const deriveParticipant = async (secretKey: string): Promise<BlsParticipant> => 
 
 let setupPromise: Promise<NativeMultisigSetup> | undefined;
 
-export const getNativeMultisigSetup = () => {
-  setupPromise ??= (async () => {
-    const [key1, key2] = [
-      process.env.E2E_NATIVE_MULTISIG_KEY_1,
-      process.env.E2E_NATIVE_MULTISIG_KEY_2,
-    ];
-    if (!key1 || !key2) {
-      throw new Error("Missing native multisig BLS keys in .env");
-    }
+const createNativeMultisigSetup = async (): Promise<NativeMultisigSetup> => {
+  const [key1, key2] = [
+    process.env.E2E_NATIVE_MULTISIG_KEY_1,
+    process.env.E2E_NATIVE_MULTISIG_KEY_2,
+  ];
+  if (!key1 || !key2) {
+    throw new Error("Missing native multisig BLS keys in .env");
+  }
 
-    const participant1 = await deriveParticipant(key1);
-    const participant2 = await deriveParticipant(key2);
-    const response = await fetch(`${SHADOWNET_RPC}/bls/aggregate_public_keys`, {
+  const participant1 = await deriveParticipant(key1);
+  const participant2 = await deriveParticipant(key2);
+  const envAddress = process.env.E2E_NATIVE_MULTISIG_ADDRESS;
+  const envPublicKey = process.env.E2E_NATIVE_MULTISIG_PUBLIC_KEY;
+  if (envAddress && envPublicKey) {
+    return {
+      participants: [participant1, participant2],
+      address: envAddress,
+      publicKey: envPublicKey,
+    };
+  }
+
+  const response = await fetchWithRetry(
+    `${OFFICIAL_SHADOWNET_RPC}/bls/aggregate_public_keys`,
+    {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify(
@@ -64,22 +77,32 @@ export const getNativeMultisigSetup = () => {
           proof,
         }))
       ),
-    });
-    if (!response.ok) {
-      throw new Error(`Could not aggregate multisig public keys: ${response.status}`);
     }
-    const aggregate: { public_key: string; public_key_hash: string } | null =
-      await response.json();
-    if (!aggregate) {
-      throw new Error("The node could not aggregate the multisig public keys");
-    }
+  );
+  if (!response.ok) {
+    throw new Error(`Could not aggregate multisig public keys: ${response.status}`);
+  }
+  const aggregate: { public_key: string; public_key_hash: string } | null =
+    await response.json();
+  if (!aggregate) {
+    throw new Error("The node could not aggregate the multisig public keys");
+  }
 
-    return {
-      participants: [participant1, participant2],
-      address: aggregate.public_key_hash,
-      publicKey: aggregate.public_key,
-    };
-  })();
+  return {
+    participants: [participant1, participant2],
+    address: aggregate.public_key_hash,
+    publicKey: aggregate.public_key,
+  };
+};
+
+export const getNativeMultisigSetup = (): Promise<NativeMultisigSetup> => {
+  if (setupPromise) {
+    return setupPromise;
+  }
+  setupPromise = createNativeMultisigSetup().catch(error => {
+    setupPromise = undefined;
+    throw error;
+  });
 
   return setupPromise;
 };
@@ -94,6 +117,7 @@ export const createWalletContext = async (
   await context.grantPermissions(["clipboard-read", "clipboard-write"], {
     origin: APP_URL,
   });
+  await installRpcProxy(context);
 
   return { context, page: await context.newPage() };
 };

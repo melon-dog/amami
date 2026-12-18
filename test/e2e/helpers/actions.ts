@@ -14,7 +14,22 @@ export const signOperation = async (
   page: Page,
   buttonName: string | RegExp = /Confirm Transaction|Submit Batch/
 ) => {
-  await page.getByTestId("password").fill(PASSWORD);
+  const password = page.getByTestId("password");
+
+  // When estimation fails because the public RPC is temporarily unavailable
+  // (e.g. 503), the form stays open with its Preview button enabled. Retry
+  // Preview until the sign page opens instead of timing out on the password.
+  await expect(async () => {
+    if (!(await password.isVisible())) {
+      const preview = page.getByRole("button", { name: "Preview" });
+      if ((await preview.isVisible()) && (await preview.isEnabled())) {
+        await preview.click();
+      }
+    }
+    await expect(password).toBeVisible({ timeout: 10_000 });
+  }).toPass({ timeout: 180_000 });
+
+  await password.fill(PASSWORD);
   await page.getByRole("dialog").getByRole("button", { name: buttonName }).click();
 
   // Estimation + injection can take >10s against a slow public RPC.

@@ -1,5 +1,6 @@
-import { type BrowserContext, type Page, expect, test } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
 
+import { expect, test } from "../../helpers/test-fixtures";
 import { selectNetwork } from "../../helpers/app";
 import { readChainFixtures } from "../../helpers/chain";
 import {
@@ -69,7 +70,7 @@ const truncateMiddle = (value: string, length = 36) => {
   return `${value.slice(0, start)}…${value.slice(-end)}`;
 };
 
-let context: BrowserContext;
+let context: BrowserContext | undefined;
 let page: Page;
 let setup: NativeMultisigSetup;
 
@@ -82,7 +83,7 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async () => {
-  await context.close();
+  await context?.close();
 });
 
 test.beforeEach(() => {

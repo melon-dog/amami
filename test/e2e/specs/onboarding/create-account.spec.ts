@@ -1,5 +1,4 @@
-import { expect, test } from "@playwright/test";
-
+import { expect, test } from "../../helpers/test-fixtures";
 import { openOnboarding, submitMasterPassword } from "../../helpers/onboarding";
 
 test("creates a new wallet without the dev bypass", async ({ page }) => {

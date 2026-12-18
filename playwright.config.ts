@@ -8,6 +8,12 @@ if (existsSync(".env")) {
   loadEnvFile(".env");
 }
 
+// The public Shadownet RPC occasionally answers transient 502/503/504 errors.
+// Let Taquito retry those requests with backoff in the Node helpers instead of
+// failing a spec on the first hiccup (workers inherit these variables).
+process.env.TAQUITO_HTTP_RETRY_COUNT ??= "6";
+process.env.TAQUITO_HTTP_RETRY_BASE_MS ??= "1000";
+
 const BASE_URL = "http://127.0.0.1:3100";
 
 export default defineConfig({
@@ -26,6 +32,9 @@ export default defineConfig({
     video: "retain-on-failure",
   },
   expect: { timeout: 10_000 },
+  // beforeAll hooks use the project timeout; the public RPC helpers retry
+  // transient 503s, so keep enough headroom for their backoff.
+  timeout: 60_000,
   projects: [
     {
       name: "browser",

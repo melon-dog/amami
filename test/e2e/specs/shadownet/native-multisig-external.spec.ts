@@ -1,5 +1,6 @@
-import { type BrowserContext, type Page, expect, test } from "@playwright/test";
+import { type BrowserContext, type Page } from "@playwright/test";
 
+import { expect, test } from "../../helpers/test-fixtures";
 import { selectNetwork } from "../../helpers/app";
 import { readChainFixtures } from "../../helpers/chain";
 import {
@@ -50,8 +51,8 @@ const PARTICIPANT_2_NAME = "External Participant";
 const MULTISIG_NAME = "Native Multisig External E2E";
 const PARTICIPANT_MULTISIG_NAME = "Native Multisig";
 
-let user1Context: BrowserContext;
-let user2Context: BrowserContext;
+let user1Context: BrowserContext | undefined;
+let user2Context: BrowserContext | undefined;
 let user1Page: Page;
 let user2Page: Page;
 let setup: NativeMultisigSetup;
@@ -72,8 +73,8 @@ test.beforeAll(async ({ browser }) => {
 });
 
 test.afterAll(async () => {
-  await user1Context.close();
-  await user2Context.close();
+  await user1Context?.close();
+  await user2Context?.close();
 });
 
 test.beforeEach(() => {

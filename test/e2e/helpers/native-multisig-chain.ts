@@ -2,7 +2,8 @@ import { expect } from "@playwright/test";
 import { InMemorySigner } from "@taquito/signer";
 import { TezosToolkit } from "@taquito/taquito";
 
-import { SHADOWNET_RPC, readChainFixtures } from "./chain";
+import { SHADOWNET_RPC, readChainFixtures, runAndWaitForCounter } from "./chain";
+import { fetchWithRetry, isRetryableStatus } from "./http";
 import { transferFA12, transferFA2 } from "./token";
 import { TZKT_API } from "./tzkt";
 import { SEED, derivePkh } from "./wallet";
@@ -25,8 +26,11 @@ const getSeedToolkit = (fromIndex = 0) => {
 };
 
 export const getTezBalance = async (pkh: string): Promise<number> => {
-  const response = await fetch(`${TZKT_API}/v1/accounts/${pkh}`);
+  const response = await fetchWithRetry(`${TZKT_API}/v1/accounts/${pkh}`);
   if (!response.ok) {
+    if (isRetryableStatus(response.status)) {
+      throw new Error(`TzKT account request failed (${response.status})`);
+    }
     return 0;
   }
   const account = await response.json();
@@ -39,11 +43,14 @@ export const getTokenBalanceRaw = async (
   contract: string,
   tokenId: string
 ): Promise<number> => {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `${TZKT_API}/v1/tokens/balances?account=${pkh}&token.contract=${contract}` +
       `&token.tokenId=${tokenId}`
   );
   if (!response.ok) {
+    if (isRetryableStatus(response.status)) {
+      throw new Error(`TzKT token balance request failed (${response.status})`);
+    }
     return 0;
   }
   const balances = await response.json();
@@ -60,11 +67,12 @@ export const transferTezFromSeed = async ({
   amountMutez: number;
   fromIndex?: number;
 }) => {
-  const operation = await getSeedToolkit(fromIndex).contract.transfer({
-    to,
-    amount: amountMutez / 1_000_000,
+  await runAndWaitForCounter(derivePkh(fromIndex), async () => {
+    await getSeedToolkit(fromIndex).contract.transfer({
+      to,
+      amount: amountMutez / 1_000_000,
+    });
   });
-  await operation.confirmation(1);
 };
 
 export const fundNativeMultisig = async (
@@ -97,9 +105,12 @@ const ensureNftAt = async (address: string, contract: string) => {
     return;
   }
 
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `${TZKT_API}/v1/tokens/balances?token.contract=${contract}&token.tokenId=1`
   );
+  if (!response.ok) {
+    throw new Error(`TzKT NFT holders request failed (${response.status})`);
+  }
   const balances: Array<{ account: { address: string }; balance: string }> =
     await response.json();
   const holder = balances.find(({ balance }) => Number(balance) > 0)?.account.address;
@@ -131,6 +142,73 @@ const ensureNftAt = async (address: string, contract: string) => {
     .toBe(1);
 };
 
+const SEED_TOKEN_RESERVE = 10;
+
+/**
+ * Keeps the seed wallet (the account imported by the specs) supplied with a
+ * token fixture. Previous runs may have moved tokens to other accounts derived
+ * from the same seed, so gather them back before a spec needs to transfer.
+ */
+export const ensureSeedTokenBalance = async ({
+  standard,
+  contract,
+  tokenId = "0",
+  minRaw = SEED_TOKEN_RESERVE,
+}: {
+  standard: "fa12" | "fa2";
+  contract: string;
+  tokenId?: string;
+  minRaw?: number;
+}) => {
+  const seed = derivePkh(0);
+  const seedBalance = await getTokenBalanceRaw(seed, contract, tokenId);
+  if (seedBalance >= minRaw) {
+    return;
+  }
+
+  const holders: Array<{ index: number; balance: number }> = [];
+  for (let index = 1; index <= 20; index += 1) {
+    const balance = await getTokenBalanceRaw(derivePkh(index), contract, tokenId);
+    if (balance > 0) {
+      holders.push({ index, balance });
+    }
+  }
+  holders.sort((a, b) => b.balance - a.balance);
+
+  let missing = minRaw - seedBalance;
+  for (const { index, balance } of holders) {
+    if (missing <= 0) {
+      break;
+    }
+    const holder = derivePkh(index);
+    if ((await getTezBalance(holder)) < 100_000) {
+      await transferTezFromSeed({ to: holder, amountMutez: 200_000 });
+    }
+    const amount = Math.min(balance, missing);
+    if (standard === "fa12") {
+      await transferFA12({
+        contract,
+        fromIndex: index,
+        to: seed,
+        amount: String(amount),
+      });
+    } else {
+      await transferFA2({
+        contract,
+        fromIndex: index,
+        to: seed,
+        tokenId,
+        amount: String(amount),
+      });
+    }
+    missing -= amount;
+  }
+
+  await expect
+    .poll(() => getTokenBalanceRaw(seed, contract, tokenId), { timeout: 120_000 })
+    .toBeGreaterThanOrEqual(minRaw);
+};
+
 export const prepareNativeMultisigTokens = async (address: string) => {
   const fixtures = readChainFixtures();
   if (!fixtures) {
@@ -140,6 +218,7 @@ export const prepareNativeMultisigTokens = async (address: string) => {
   if (
     (await getTokenBalanceRaw(address, fixtures.fa12, "0")) < TOKEN_MIN_BALANCE
   ) {
+    await ensureSeedTokenBalance({ standard: "fa12", contract: fixtures.fa12 });
     await transferFA12({
       contract: fixtures.fa12,
       fromIndex: 0,
@@ -151,6 +230,11 @@ export const prepareNativeMultisigTokens = async (address: string) => {
   if (
     (await getTokenBalanceRaw(address, fixtures.fa2, "0")) < TOKEN_MIN_BALANCE
   ) {
+    await ensureSeedTokenBalance({
+      standard: "fa2",
+      contract: fixtures.fa2,
+      tokenId: "0",
+    });
     await transferFA2({
       contract: fixtures.fa2,
       fromIndex: 0,
@@ -164,10 +248,13 @@ export const prepareNativeMultisigTokens = async (address: string) => {
 };
 
 export const getManagerKey = async (pkh: string): Promise<string | null> => {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `${SHADOWNET_RPC}/chains/main/blocks/head/context/contracts/${pkh}/manager_key`
   );
   if (!response.ok) {
+    if (isRetryableStatus(response.status)) {
+      throw new Error(`Could not read manager key for ${pkh}: ${response.status}`);
+    }
     return null;
   }
   const managerKey = await response.json().catch(() => null);
@@ -182,10 +269,13 @@ export const waitForMultisigRevealed = async (pkh: string, publicKey: string) =>
 };
 
 export const hasFinalizableUnstake = async (pkh: string): Promise<boolean> => {
-  const response = await fetch(
+  const response = await fetchWithRetry(
     `${SHADOWNET_RPC}/chains/main/blocks/head/context/contracts/${pkh}/unstake_requests`
   );
   if (!response.ok) {
+    if (isRetryableStatus(response.status)) {
+      throw new Error(`Could not read unstake requests for ${pkh}: ${response.status}`);
+    }
     return false;
   }
   const data = await response.json().catch(() => null);

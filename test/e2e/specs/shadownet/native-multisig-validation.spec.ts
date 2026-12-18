@@ -1,9 +1,11 @@
-import { type Browser, type Page, expect, test } from "@playwright/test";
+import { type Browser, type Page } from "@playwright/test";
+
 import { LocalForger } from "@taquito/local-forging";
 import { OpKind, type OperationContents } from "@taquito/rpc";
 
+import { expect, test } from "../../helpers/test-fixtures";
 import { selectNetwork } from "../../helpers/app";
-import { SHADOWNET_RPC } from "../../helpers/chain";
+import { getShadownetBranch, getShadownetChainId } from "../../helpers/chain";
 import {
   type NativeMultisigSetup,
   createWalletContext,
@@ -33,23 +35,6 @@ const withPage = async (
   } finally {
     await context.close();
   }
-};
-
-const getShadownetChainId = async (): Promise<string> => {
-  const response = await fetch(`${SHADOWNET_RPC}/chains/main/chain_id`);
-  if (!response.ok) {
-    throw new Error(`Could not read Shadownet chain ID: ${response.status}`);
-  }
-  return (await response.json()) as string;
-};
-
-const getShadownetBranch = async (): Promise<string> => {
-  const response = await fetch(`${SHADOWNET_RPC}/chains/main/blocks/head/header`);
-  if (!response.ok) {
-    throw new Error(`Could not read Shadownet head header: ${response.status}`);
-  }
-  const header = (await response.json()) as { hash: string };
-  return header.hash;
 };
 
 const buildInvite = (
@@ -441,7 +426,6 @@ test("rejects signing requests that contain a contract origination", async ({
     await expect(page.getByTestId("signing-request-review")).toHaveCount(0);
   });
 });
-
 
 test("rejects resuming a saved setup when the RPC chain changed", async ({
   browser,
