@@ -1,5 +1,6 @@
 import { FormLabel } from "../../FormLabel";
 import {
+  getCurve,
   isBlsSecretKey,
   isEncryptedSecretKeyPrefix,
   useAsyncActionHandler,
@@ -41,6 +42,9 @@ export const RestoreSecretKey = ({ goToStep }: { goToStep: (step: OnboardingStep
   }) =>
     handleAsyncAction(async () => {
       const unencryptedSecretKey = await decryptSecretKey(rawSecretKey.trim(), password);
+      // Reject post-quantum secret keys as standalone accounts: tz5/tz6/tz7 keys
+      // belong in a stateful Vienna account keyring instead.
+      getCurve(unencryptedSecretKey);
       goToStep({
         type: "nameAccount",
         account: { type: "secret_key", secretKey: unencryptedSecretKey },

@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 23;
+export const VERSION = 24;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -222,6 +222,9 @@ export const mainStoreMigrations = {
         }
       );
     }),
+  // Vienna stateful-account support: keyring material is stored per account
+  // and key name, encrypted like the other wallet secrets.
+  24: identity,
 } as any;
 
 export const accountsMigrations = {
@@ -284,4 +287,8 @@ export const accountsMigrations = {
   21: identity,
   22: identity,
   23: identity,
+  24: (state: any) =>
+    produce(state, (draft: any) => {
+      draft.keyringSecretKeys ??= {};
+    }),
 } as any;

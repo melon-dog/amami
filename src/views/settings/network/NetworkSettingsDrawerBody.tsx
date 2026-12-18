@@ -46,12 +46,25 @@ export const NetworkSettingsDrawerBody = () => {
                   <RadioGroup.ItemIndicator />
                   <RadioGroup.ItemText>
                     <div className="ms-4 flex flex-col min-inline-0">
-                      <h2 className="mbe-1 text-sm font-semibold">{network.name}</h2>
+                      <h2 className="mbe-1 flex items-center gap-2 text-sm font-semibold">
+                        {network.name}
+                        {network.experimental && (
+                          <span
+                            className="
+                              rounded-sm border border-purple px-1 text-[10px]
+                              font-normal uppercase text-purple
+                            "
+                            data-testid="experimental-network-badge"
+                          >
+                            Experimental
+                          </span>
+                        )}
+                      </h2>
                       <p className="truncate text-sm text-gray-400">{network.rpcUrl}</p>
                     </div>
                   </RadioGroup.ItemText>
                 </RadioGroup.Item>
-                {!isDefault(network) && (
+                {!isDefault(network) && !network.experimental && (
                   <div className="flex items-center justify-center" data-testid="popover-menu">
                     <PopoverMenu>
                       <Button

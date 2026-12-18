@@ -1,4 +1,5 @@
 import { Button } from "@amami/components";
+import { useSelectedNetwork } from "@amami/state";
 
 import { KeyIcon, LinkIcon, WalletPlusIcon } from "../../../assets/icons";
 import { ModalContentWrapper } from "../ModalContentWrapper";
@@ -8,8 +9,11 @@ export const ConnectOrCreate = ({
   goToStep,
 }: {
   goToStep: (step: OnboardingStep) => void;
-}) => (
-  <ModalContentWrapper
+}) => {
+  const isExperimentalNetwork = !!useSelectedNetwork().experimental;
+
+  return (
+    <ModalContentWrapper
     icon={<WalletPlusIcon />}
     subtitle="Create a new wallet, import an existing one, or generate a tz4 address."
     title="Add Account"
@@ -42,6 +46,19 @@ export const ConnectOrCreate = ({
       >
         Generate tz4 address
       </Button>
+      {isExperimentalNetwork && (
+        <Button
+          className="cursor-pointer inline-full"
+          data-testid="create-tza-account-button"
+          leftIcon={<KeyIcon className="block-4 inline-4" stroke="currentColor" />}
+          onClick={_ => goToStep({ type: "createTzaAccount" })}
+          size="lg"
+          variant="tertiary"
+        >
+          Create tza account (Experimental)
+        </Button>
+      )}
     </div>
   </ModalContentWrapper>
-);
+  );
+};

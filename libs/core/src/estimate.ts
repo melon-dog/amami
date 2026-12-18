@@ -1,9 +1,21 @@
-import { type Network, makeToolkit } from "@amami/tezos";
+import {
+  DEFAULT_FEE_PER_BYTE_MUTEZ,
+  type Network,
+  isValidTzaPkh,
+  makeToolkit,
+  parseFeePerByteMutez,
+  taquitoUnaccountedSignatureBytes,
+} from "@amami/tezos";
 
 import { type AccountOperations, type EstimatedAccountOperations } from "./AccountOperations";
-import { estimateToEstimation } from "./estimateUtils";
+import {
+  applySignatureFeeAdjustment,
+  estimateToEstimation,
+  getSignerScheme,
+} from "./estimateUtils";
 import { operationsToBatchParams } from "./helpers";
 import { estimateNativeMultisig } from "./nativeMultisig";
+import { estimateTzaOperations } from "./viennaExecution";
 
 /**
  * Estimates (and simulates the execution of) the operations.
@@ -28,21 +40,46 @@ export const estimate = async (
     network,
   });
   const chainId = await tezosToolkit.rpc.getChainId();
+  if (isValidTzaPkh(operations.signer.address.pkh)) {
+    return estimateTzaOperations(operations, network, tezosToolkit, chainId);
+  }
   const batchParams = operationsToBatchParams(operations);
   const estimates = await tezosToolkit.estimate.batch(batchParams);
+  const signerScheme = getSignerScheme(operations.signer);
+  const extraSignatureBytes = signerScheme
+    ? taquitoUnaccountedSignatureBytes(signerScheme)
+    : 0;
+  let feePerByteMutez = DEFAULT_FEE_PER_BYTE_MUTEZ;
+
+  if (extraSignatureBytes > 0) {
+    try {
+      const filter = await tezosToolkit.rpc.getMempoolFilter({ include_default: true });
+      feePerByteMutez = parseFeePerByteMutez(filter.minimal_nanotez_per_byte);
+    } catch {
+      // Fall back to the 1 mutez/byte default when mempool/filter is unavailable.
+    }
+  }
 
   let revealEstimate = undefined;
   // taquito automatically adds a reveal operation (sometimes)
   // if an account is not revealed yet
   if (estimates.length > batchParams.length) {
-    revealEstimate = estimateToEstimation(estimates.shift()!);
+    revealEstimate = applySignatureFeeAdjustment(
+      [estimateToEstimation(estimates.shift()!)],
+      signerScheme,
+      feePerByteMutez
+    )[0];
   }
 
   return {
     ...operations,
     network,
     chainId,
-    estimates: estimates.map(estimateToEstimation),
+    estimates: applySignatureFeeAdjustment(
+      estimates.map(estimateToEstimation),
+      signerScheme,
+      feePerByteMutez
+    ),
     revealEstimate,
   };
 };

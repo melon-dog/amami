@@ -1,4 +1,4 @@
-import { type Network, type RawPkh } from "@amami/tezos";
+import { type Network, type RawPkh, getTzktApiUrl } from "@amami/tezos";
 import { identity, pickBy } from "@amami/utils";
 
 import { type TzktAlias } from "./types";
@@ -243,7 +243,7 @@ export const getDelegatorRewards = async (
   withRateLimit(async () => {
     const params = new URLSearchParams(getRewardsQuery(query) as any);
     const response = await fetch(
-      `${network.tzktApiUrl}/v1/rewards/delegators/${address}?${params}`
+      `${getTzktApiUrl(network)}/v1/rewards/delegators/${address}?${params}`
     );
 
     return response.json();
@@ -257,7 +257,7 @@ export const getStakerRewards = async (
   withRateLimit(async () => {
     const params = new URLSearchParams(getRewardsQuery(query) as any);
     const response = await fetch(
-      `${network.tzktApiUrl}/v1/rewards/stakers/${address}?${params}`
+      `${getTzktApiUrl(network)}/v1/rewards/stakers/${address}?${params}`
     );
 
     return response.json();

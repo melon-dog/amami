@@ -5,10 +5,14 @@ import TransportWebUSB from "@ledgerhq/hw-transport-webusb";
 import { DerivationType, LedgerSigner } from "@taquito/ledger-signer";
 import { Parser } from "@taquito/michel-codec";
 import { type Curves, InMemorySigner } from "@taquito/signer";
-import { TezosToolkit } from "@taquito/taquito";
+import { RpcReadAdapter, TezosToolkit } from "@taquito/taquito";
 import { PrefixV2, getPkhfromPk } from "@taquito/utils";
 
 import { FakeSigner } from "./fakeSigner";
+import {
+  ViennaSigner,
+  attachViennaSigningContext,
+} from "./vienna/executionContext";
 import {
   type Network,
   type PublicKeyPair,
@@ -116,8 +120,35 @@ export const makeSigner = async (config: SignerConfig) => {
   }
 };
 
+class StatefulReadAdapter extends RpcReadAdapter {
+  isAccountRevealed(): Promise<boolean> {
+    return Promise.resolve(true);
+  }
+}
+
 export const makeToolkit = async (config: SignerConfig) => {
   const toolkit = new TezosToolkit(config.network.rpcUrl);
+  if (
+    config.stateful &&
+    (config.type === "mnemonic" || config.type === "secret_key")
+  ) {
+    const stateful = config.stateful;
+    toolkit.setSignerProvider(
+      new ViennaSigner({
+        accountPkh: stateful.accountPkh,
+        publicKey: stateful.keyPublicKey,
+        scheme: stateful.scheme,
+        secretKey: config.secretKey,
+      })
+    );
+    toolkit.setReadProvider(new StatefulReadAdapter(toolkit.rpc));
+    attachViennaSigningContext(toolkit, {
+      ...stateful,
+      secretKey: config.secretKey,
+    });
+    return toolkit;
+  }
+
   const signer = await makeSigner(config);
   toolkit.setSignerProvider(signer);
 

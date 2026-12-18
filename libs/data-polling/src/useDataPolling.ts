@@ -1,4 +1,5 @@
-import { assetsActions, useAppDispatch } from "@amami/state";
+import { assetsActions, useAppDispatch, useSelectedNetwork } from "@amami/state";
+import { hasIndexer } from "@amami/tezos";
 import { fromUnixTime, max } from "@amami/utils";
 import { useEffect, useRef } from "react";
 
@@ -14,6 +15,7 @@ import { usePollUnstakeRequests } from "./usePollUnstakeRequests";
 
 export const useDataPolling = () => {
   const dispatch = useAppDispatch();
+  const network = useSelectedNetwork();
   const lastUpdatedMinute = useRef<number | null>(null);
 
   const accountStates = usePollAccountStates();
@@ -33,7 +35,8 @@ export const useDataPolling = () => {
 
   const isFetching = pollers.some(poller => poller.isFetching);
   const lastUpdatedAt = max(pollers.map(poller => poller.dataUpdatedAt));
-  const isInitialized = accountStates.isFetched && tokenBalances.isFetched;
+  const isInitialized =
+    accountStates.isFetched && (!hasIndexer(network) || tokenBalances.isFetched);
 
   useEffect(() => {
     dispatch(assetsActions.setIsLoading(isFetching));

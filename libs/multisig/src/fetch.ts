@@ -1,4 +1,4 @@
-import { type Network, type RawPkh } from "@amami/tezos";
+import { type Network, type RawPkh, getTzktApiUrl } from "@amami/tezos";
 import { withRateLimit } from "@amami/tzkt";
 import { contractsGet, contractsGetCount } from "@tzkt/sdk-api";
 import { range, sortBy } from "@amami/utils";
@@ -16,7 +16,7 @@ const LIMIT = 10000;
 
 export const getMultisigContractsCount = (network: Network) =>
   withRateLimit(() =>
-    contractsGetCount(MULTISIG_QUERY as any, { baseUrl: network.tzktApiUrl })
+    contractsGetCount(MULTISIG_QUERY as any, { baseUrl: getTzktApiUrl(network) })
   );
 
 export const getAllMultisigContracts = async (network: Network, count?: number) => {
@@ -34,7 +34,7 @@ export const getAllMultisigContracts = async (network: Network, count?: number) 
             select: { fields: [["id", "address", "storage"].join(",")] },
           },
           {
-            baseUrl: network.tzktApiUrl,
+            baseUrl: getTzktApiUrl(network),
           }
         )
       )
@@ -59,7 +59,7 @@ export const getExistingContracts = (pkhs: RawPkh[], network: Network): Promise<
         limit: Math.min(LIMIT, pkhs.length),
       },
       {
-        baseUrl: network.tzktApiUrl,
+        baseUrl: getTzktApiUrl(network),
       }
     )
   ) as any as Promise<RawPkh[]>;
@@ -74,7 +74,7 @@ export const getPendingOperationsForMultisigs = async (
       return Promise.resolve([]);
     }
 
-    const url = `${network.tzktApiUrl}/v1/bigmaps/keys?active=true&bigmap.in=${bigMaps.join(
+    const url = `${getTzktApiUrl(network)}/v1/bigmaps/keys?active=true&bigmap.in=${bigMaps.join(
       ","
     )}&limit=10000`;
     return fetch(url).then(res => res.json());

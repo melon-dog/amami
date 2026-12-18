@@ -1,5 +1,21 @@
-import { type Estimation } from "@amami/tezos";
+import {
+  type Estimation,
+  type ImplicitPkhScheme,
+  getImplicitScheme,
+  getSchemeFromPublicKey,
+  taquitoUnaccountedSignatureBytes,
+} from "@amami/tezos";
 import { type Estimate } from "@taquito/taquito";
+
+import { type ImplicitAccount } from "./Account";
+
+/** Scheme of the key that signs for an account (keyring default, else address/pk). */
+export const getSignerScheme = (
+  signer: ImplicitAccount
+): ImplicitPkhScheme | undefined =>
+  signer.keyring?.keys.find(key => key.name === "default")?.scheme ??
+  getImplicitScheme(signer.address.pkh) ??
+  getSchemeFromPublicKey(signer.pk);
 
 export const estimateToEstimation = (estimate: Estimate): Estimation => ({
   storageLimit: estimate.storageLimit,
@@ -10,3 +26,36 @@ export const estimateToEstimation = (estimate: Estimate): Estimation => ({
   // though totalCost doesn't work well for simple tez transfers and suggestedFeeMutez is more accurate
   fee: Math.max(estimate.suggestedFeeMutez, estimate.totalCost),
 });
+
+/**
+ * Adds the protocol fee for signature bytes Taquito's estimator did not
+ * account for (SLH-DSA-SHA2-128s / tz6), splitting the cost across the batch
+ * estimates the same way Taquito splits operation size.
+ */
+export const applyExtraBytesFeeAdjustment = (
+  estimations: Estimation[],
+  extraBytes: number,
+  feePerByteMutez: number
+): Estimation[] => {
+  if (extraBytes <= 0 || estimations.length === 0) {
+    return estimations;
+  }
+  const feeDelta = Math.ceil((extraBytes * feePerByteMutez) / estimations.length);
+  return estimations.map(estimation => ({
+    ...estimation,
+    fee: estimation.fee + feeDelta,
+  }));
+};
+
+export const applySignatureFeeAdjustment = (
+  estimations: Estimation[],
+  scheme: ImplicitPkhScheme | undefined,
+  feePerByteMutez: number
+): Estimation[] =>
+  scheme
+    ? applyExtraBytesFeeAdjustment(
+        estimations,
+        taquitoUnaccountedSignatureBytes(scheme),
+        feePerByteMutez
+      )
+    : estimations;

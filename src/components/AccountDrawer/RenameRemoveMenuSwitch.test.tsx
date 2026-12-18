@@ -17,9 +17,11 @@ import {
   batchesActions,
   makeStore,
   mockToast,
+  networksActions,
 } from "@amami/state";
 import {
   MAINNET,
+  QUANTUMNET,
   mockBlsAddressB,
   mockBlsProofB,
   mockBlsPublicKeyB,
@@ -30,6 +32,8 @@ import { NativeMultisigRequestWizardModal } from "../SendFlow/Multisig/Wizard/Na
 import { NativeMultisigReadyModal } from "../SendFlow/Multisig/Wizard/NativeMultisigReadyModal";
 import { NativeMultisigSetupWizardModal } from "../SendFlow/Multisig/Wizard/NativeMultisigSetupWizardModal";
 import { AccountInfoModal } from "./AccountInfo/AccountInfoModal";
+import { KeyringManagerModal } from "../StatefulAccounts/KeyringManagerModal";
+import { UpgradeAccountModal } from "../StatefulAccounts/UpgradeAccountModal";
 import {
   act,
   dynamicModalContextMock,
@@ -373,4 +377,62 @@ describe("<RenameRemoveMenuSwitch />", () => {
       );
     }
   );
+  it("offers managing the keyring of stateful accounts", async () => {
+    const user = userEvent.setup();
+    const account = {
+      ...mockSecretKeyAccount(1),
+      keyring: {
+        keys: [
+          { name: "default", scheme: "ed25519" as const, publicKey: "edpk1" },
+          {
+            name: "rescue_key",
+            scheme: "slh-dsa-sha2-128s" as const,
+            publicKey: "SLpk1",
+          },
+        ],
+      },
+    };
+    addTestAccount(store, account);
+    dynamicModalContextMock.openWith.mockClear();
+
+    render(<RenameRemoveMenuSwitch account={account} />, { store });
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+    await act(() => user.click(screen.getByTestId("popover-manage-keyring")));
+
+    expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
+      <KeyringManagerModal account={account} />,
+      { size: "md" }
+    );
+  });
+
+  it("offers upgrading eligible accounts on experimental networks", async () => {
+    const user = userEvent.setup();
+    store.dispatch(networksActions.setCurrent(QUANTUMNET));
+    const account = mockSecretKeyAccount(1);
+    addTestAccount(store, account);
+    dynamicModalContextMock.openWith.mockClear();
+
+    render(<RenameRemoveMenuSwitch account={account} />, { store });
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+    await act(() => user.click(screen.getByTestId("popover-upgrade-stateful")));
+
+    expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
+      <UpgradeAccountModal account={account} />,
+      { size: "sm" }
+    );
+  });
+
+  it("does not offer upgrading outside experimental networks", async () => {
+    const user = userEvent.setup();
+    const account = mockSecretKeyAccount(1);
+    addTestAccount(store, account);
+
+    render(<RenameRemoveMenuSwitch account={account} />, { store });
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+
+    expect(
+      screen.queryByTestId("popover-upgrade-stateful")
+    ).not.toBeInTheDocument();
+  });
+
 });

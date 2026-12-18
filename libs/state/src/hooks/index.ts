@@ -22,3 +22,4 @@ export * from "./staking";
 export * from "./tokens";
 export * from "./visibleAccounts";
 export * from "./WalletConnect";
+export * from "./vienna";

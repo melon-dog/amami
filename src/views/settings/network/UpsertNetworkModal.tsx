@@ -41,7 +41,14 @@ export const UpsertNetworkModal = ({ network }: { network?: Network }) => {
     handleSubmit,
   } = useForm<NetworkFormValues>({
     mode: "onTouched",
-    defaultValues: network as unknown as NetworkFormValues | undefined,
+    defaultValues: network
+      ? ({
+          ...network,
+          tzktApiUrl: network.tzktApiUrl ?? "",
+          tzktExplorerUrl: network.tzktExplorerUrl ?? "",
+          buyTezUrl: network.buyTezUrl ?? "",
+        } as NetworkFormValues)
+      : undefined,
     resolver: zodResolver(getNetworkValidationScheme(availableNetworks, network)),
   });
 

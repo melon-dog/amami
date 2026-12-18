@@ -1,0 +1,102 @@
+import { type ImplicitAccount } from "@amami/core";
+import { type Keyring } from "@amami/pq-crypto";
+import {
+  generateViennaKeyMaterial,
+  useGetKeyringSecretKey,
+  useSaveAccountKeyring,
+  useSelectedNetwork,
+} from "@amami/state";
+import {
+  type KeyringSecretEntry,
+  type ViennaKeyScheme,
+  submitKeyringChangeOperation,
+  waitForViennaOperation,
+} from "@amami/tezos";
+import { TezosToolkit } from "@taquito/taquito";
+import { CustomError } from "@amami/utils";
+
+export const useRotateDefaultKey = () => {
+  const network = useSelectedNetwork();
+  const getKeyringSecretKey = useGetKeyringSecretKey();
+  const saveAccountKeyring = useSaveAccountKeyring();
+
+  return async ({
+    account,
+    keyring,
+    password,
+    secrets,
+  }: {
+    account: ImplicitAccount;
+    keyring: Keyring;
+    password: string;
+    secrets?: Record<string, string>;
+  }): Promise<Keyring> => {
+    const defaultEntry = keyring.keys.find(key => key.name === "default");
+    if (!defaultEntry) {
+      throw new CustomError('The keyring has no "default" key.');
+    }
+    if (defaultEntry.scheme === "slh-dsa-sha2-128s") {
+      return keyring;
+    }
+    const previousDefaultSecret =
+      secrets?.default ??
+      (await getKeyringSecretKey(account, "default", password));
+    const newDefault = await generateViennaKeyMaterial(
+      "default",
+      "slh-dsa-sha2-128s"
+    );
+    const entries: KeyringSecretEntry[] = [];
+    for (const key of keyring.keys) {
+      if (key.name === "default") {
+        entries.push({
+          name: "default",
+          scheme: newDefault.scheme as ViennaKeyScheme,
+          publicKey: newDefault.publicKey,
+          secretKey: newDefault.secretKey,
+        });
+      } else {
+        entries.push({
+          name: key.name,
+          scheme: key.scheme as ViennaKeyScheme,
+          publicKey: key.publicKey,
+          secretKey:
+            secrets?.[key.name] ??
+            (await getKeyringSecretKey(account, key.name, password)),
+        });
+      }
+    }
+
+    const toolkit = new TezosToolkit(network.rpcUrl);
+    const submitted = await submitKeyringChangeOperation({
+      rpc: toolkit.rpc,
+      source: account.address.pkh,
+      keyring,
+      signer: {
+        keyName: "default",
+        scheme: defaultEntry.scheme as ViennaKeyScheme,
+        secretKey: previousDefaultSecret,
+      },
+      change: { kind: "set_keys", keys: entries },
+    });
+    await waitForViennaOperation(toolkit.rpc, submitted.opHash);
+
+    const updatedKeyring: Keyring = {
+      keys: keyring.keys.map(key =>
+        key.name === "default"
+          ? {
+              name: "default",
+              scheme: newDefault.scheme,
+              publicKey: newDefault.publicKey,
+            }
+          : key
+      ),
+    };
+    await saveAccountKeyring({
+      pkh: account.address.pkh,
+      keyring: updatedKeyring,
+      password,
+      addedSecrets: { default: newDefault.secretKey },
+    });
+    return updatedKeyring;
+  };
+};

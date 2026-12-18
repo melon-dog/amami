@@ -1,4 +1,5 @@
 import { assetsActions, useAppDispatch, useSelectedNetwork } from "@amami/state";
+import { hasIndexer } from "@amami/tezos";
 import { getBakers } from "@amami/tzkt";
 import { useQuery } from "@tanstack/react-query";
 import { hoursToMilliseconds } from "@amami/utils";
@@ -16,8 +17,11 @@ export const usePollBakers = () => {
   const query = useQuery({
     queryKey: ["bakers", dispatch, network],
     queryFn: () => getBakers(network),
-    retry: false, // retries are handled by the underlying functions
-    refetchInterval: BAKERS_REFRESH_RATE,
+    retry: hasIndexer(network) ? false : 2,
+    refetchInterval: query =>
+      !hasIndexer(network) && query.state.status === "error"
+        ? 60_000
+        : BAKERS_REFRESH_RATE,
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: false,
   });

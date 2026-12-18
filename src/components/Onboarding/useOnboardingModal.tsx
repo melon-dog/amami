@@ -15,6 +15,7 @@ import { RestoreBackupFile } from "./restoreBackupFile/RestoreBackupFile";
 import { RestoreLedger } from "./restoreLedger/RestoreLedger";
 import { RestoreMnemonic } from "./restoreMnemonic/RestoreMnemonic";
 import { RestoreSecretKey } from "./restoreSecretKey/RestoreSecretKey";
+import { CreateTzaAccount } from "../StatefulAccounts/CreateTzaAccount";
 import { ShowSeedphrase } from "./showSeedphrase/ShowSeedphrase";
 import { ShowTz4Backup } from "./showTz4Backup/ShowTz4Backup";
 import { VerifySeedphrase } from "./verifySeedphrase/VerifySeedphrase";
@@ -101,6 +102,8 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
         );
       case "restoreSecretKey":
         return <RestoreSecretKey goToStep={safeGoToStep} />;
+      case "createTzaAccount":
+        return <CreateTzaAccount onClose={closeModal} />;
     }
   };
 

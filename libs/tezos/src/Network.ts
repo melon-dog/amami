@@ -1,4 +1,6 @@
-import { type Network } from "./types";
+import { CustomError } from "@amami/utils";
+
+import { type Network, type NetworkName } from "./types";
 
 export const MAINNET: Network = {
   name: "mainnet",
@@ -14,6 +16,35 @@ export const SHADOWNET: Network = {
   tzktApiUrl: "https://api.shadownet.tzkt.io",
   tzktExplorerUrl: "https://shadownet.tzkt.io",
   buyTezUrl: "https://faucet.shadownet.teztnets.com/",
+};
+
+/**
+ * Quantumnet is the experimental post-quantum test network. It is developer-only:
+ * it stays outside {@link DefaultNetworks}, has no TzKT indexer and is only
+ * exposed by the UI in development builds.
+ */
+export const QUANTUMNET: Network = {
+  name: "quantumnet",
+  rpcUrl: "https://quantumnet.pqpark.dal.nomadic-labs.com/rpc",
+  buyTezUrl: "https://quantumnet-faucet.pqpark.dal.nomadic-labs.com/",
+  experimental: true,
+};
+
+export class NetworkIndexerUnavailableError extends CustomError {
+  constructor(networkName: NetworkName) {
+    super(`Network "${networkName}" has no TzKT indexer configured.`);
+    this.name = "NetworkIndexerUnavailableError";
+  }
+}
+
+export const hasIndexer = (network: Network): boolean =>
+  typeof network.tzktApiUrl === "string" && network.tzktApiUrl.length > 0;
+
+export const getTzktApiUrl = (network: Network): string => {
+  if (!network.tzktApiUrl) {
+    throw new NetworkIndexerUnavailableError(network.name);
+  }
+  return network.tzktApiUrl;
 };
 
 /**

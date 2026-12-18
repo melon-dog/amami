@@ -1,13 +1,18 @@
 import { type Curves } from "@taquito/signer";
 
+import { type StatefulSignerConfig } from "./vienna/executionContext";
+
 export type NetworkName = string; // must be unique
 
 export type Network = {
   name: NetworkName;
   rpcUrl: string;
-  tzktApiUrl: string;
+  /** Missing or empty when the network has no TzKT indexer (RPC-only). */
+  tzktApiUrl?: string;
   tzktExplorerUrl?: string;
   buyTezUrl?: string;
+  /** Developer-only network, not part of DefaultNetworks and marked in the UI. */
+  experimental?: boolean;
 };
 
 export type RawPkh = string;
@@ -43,7 +48,11 @@ export type Estimation = {
 };
 export type ExecuteParams = Estimation;
 
-export type SignerConfig = { network: Network } & (
+export type SignerConfig = {
+  network: Network;
+  /** Vienna stateful-account signing options (named-key `For_auth` operations). */
+  stateful?: StatefulSignerConfig;
+} & (
   | { type: "ledger"; account: { derivationPath: string; curve: Curves } }
   | { type: "mnemonic"; secretKey: string }
   | { type: "secret_key"; secretKey: string }

@@ -46,4 +46,23 @@ describe("<RenameRemoveMenu />", () => {
     expect(mockOnHide).toHaveBeenCalled();
     expect(screen.queryByText("Remove")).not.toBeInTheDocument();
   });
+  it("runs keyring management and upgrade actions", async () => {
+    const user = userEvent.setup();
+    const onManageKeyring = vi.fn();
+    const onUpgradeToStateful = vi.fn();
+    render(
+      <RenameRemoveMenu
+        onRename={vi.fn()}
+        onManageKeyring={onManageKeyring}
+        onUpgradeToStateful={onUpgradeToStateful}
+      />
+    );
+
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+    await act(() => user.click(screen.getByTestId("popover-manage-keyring")));
+    expect(onManageKeyring).toHaveBeenCalled();
+    await act(() => user.click(screen.getByTestId("popover-upgrade-stateful")));
+    expect(onUpgradeToStateful).toHaveBeenCalled();
+  });
+
 });

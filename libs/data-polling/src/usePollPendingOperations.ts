@@ -6,7 +6,7 @@ import {
   useMultisigAccounts,
   useSelectedNetwork,
 } from "@amami/state";
-import { BLOCK_TIME } from "@amami/tezos";
+import { BLOCK_TIME, hasIndexer } from "@amami/tezos";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
 
@@ -30,6 +30,7 @@ export const usePollPendingOperations = () => {
     select: operations => operations.flat(),
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: false,
+    enabled: hasIndexer(network),
   });
 
   const pendingOperations = query.data;

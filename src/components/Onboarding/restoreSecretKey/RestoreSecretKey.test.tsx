@@ -1,4 +1,5 @@
 import { mockToast } from "@amami/state";
+import { encodeSecretKey, getScheme } from "@amami/pq-crypto";
 import {
   mockBlsEncryptedSecretKey,
   mockBlsEncryptedSecretKeyPassword,
@@ -221,4 +222,33 @@ describe("<RestoreSecretKey />", () => {
       isClosable: true,
     });
   });
+  it("rejects standalone post-quantum secret keys", async () => {
+    const goToStepMock = vi.fn();
+    const pair = getScheme("ml-dsa-44").keygen(new Uint8Array(32).fill(7));
+    const mdsk = encodeSecretKey("ml-dsa-44", {
+      sk: pair.secretKey,
+      pk: pair.publicKey,
+    });
+    render(<RestoreSecretKey goToStep={goToStepMock} />);
+
+    fireEvent.change(screen.getByTestId("secret-key"), {
+      target: { value: mdsk },
+    });
+    fireEvent.blur(screen.getByTestId("secret-key"));
+    await waitFor(() =>
+      expect(screen.getByTestId("restore-continue-button")).toBeEnabled()
+    );
+    fireEvent.click(screen.getByTestId("restore-continue-button"));
+
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: "Invalid secret key",
+          status: "error",
+        })
+      )
+    );
+    expect(goToStepMock).not.toHaveBeenCalled();
+  });
+
 });

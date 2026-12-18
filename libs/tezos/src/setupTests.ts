@@ -5,5 +5,8 @@ Object.defineProperties(global, {
   crypto: { value: webcrypto, writable: true },
   TextDecoder: { value: TextDecoder, writable: true },
   TextEncoder: { value: TextEncoder, writable: true },
-  fetch: { value: vi.fn(), writable: true },
 });
+
+// `vi.stubGlobal` keeps the real fetch restorable with `vi.unstubAllGlobals()`
+// for the opt-in Quantumnet integration test.
+vi.stubGlobal("fetch", vi.fn());

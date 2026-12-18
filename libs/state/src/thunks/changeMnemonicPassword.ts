@@ -9,6 +9,10 @@ export const changeMnemonicPassword = createAsyncThunk<
   {
     newEncryptedMnemonics: Record<string, EncryptedData | undefined>;
     newEncryptedSecretKeys: Record<RawPkh, EncryptedData | undefined>;
+    newEncryptedKeyringSecretKeys: Record<
+      RawPkh,
+      Record<string, EncryptedData | undefined>
+    >;
   },
   {
     currentPassword: string;
@@ -22,14 +26,19 @@ export const changeMnemonicPassword = createAsyncThunk<
     );
   }
 
-  const { seedPhrases, secretKeys } = getState().accounts;
+  const { seedPhrases, secretKeys, keyringSecretKeys } = getState().accounts;
 
-  if (Object.keys(seedPhrases).length === 0 && Object.keys(secretKeys).length === 0) {
+  if (
+    Object.keys(seedPhrases).length === 0 &&
+    Object.keys(secretKeys).length === 0 &&
+    Object.keys(keyringSecretKeys).length === 0
+  ) {
     throw new CustomError("No local keys to update.");
   }
 
   const initialSeedPhrases = { ...seedPhrases };
   const initialSecretKeys = { ...secretKeys };
+  const initialKeyringSecretKeys = { ...keyringSecretKeys };
 
   const newEncryptedMnemonics = await Promise.all(
     Object.entries(seedPhrases).map(async ([fingerprint, currentEncryptedMnemonic]) => {
@@ -64,6 +73,34 @@ export const changeMnemonicPassword = createAsyncThunk<
     })
   );
 
+  const newEncryptedKeyringSecretKeys = Object.fromEntries(
+    await Promise.all(
+      Object.entries(keyringSecretKeys).map(async ([pkh, secretsValue]) => {
+        const secrets = secretsValue as
+          | Record<string, EncryptedData | undefined>
+          | undefined;
+        if (!secrets) {
+          return [pkh, {}];
+        }
+        const reencrypted = await Promise.all(
+          Object.entries(secrets).map(async ([keyName, currentEncryptedSecret]) => {
+            if (!currentEncryptedSecret) {
+              return [keyName, undefined];
+            }
+            try {
+              const secretKey = await decrypt(currentEncryptedSecret, currentPassword);
+              const newEncryptedSecretKey = await encrypt(secretKey, newPassword);
+              return [keyName, newEncryptedSecretKey];
+            } catch (err: any) {
+              throw new CustomError(err.message);
+            }
+          })
+        );
+        return [pkh, fromPairs(reencrypted)];
+      })
+    )
+  ) as Record<RawPkh, Record<string, EncryptedData | undefined>>;
+
   const currentAccounts = getState().accounts;
   const areMapsUnchanged = (
     before: Record<string, unknown>,
@@ -80,7 +117,8 @@ export const changeMnemonicPassword = createAsyncThunk<
 
   if (
     !areMapsUnchanged(initialSeedPhrases, currentAccounts.seedPhrases) ||
-    !areMapsUnchanged(initialSecretKeys, currentAccounts.secretKeys)
+    !areMapsUnchanged(initialSecretKeys, currentAccounts.secretKeys) ||
+    !areMapsUnchanged(initialKeyringSecretKeys, currentAccounts.keyringSecretKeys)
   ) {
     throw new CustomError(
       "Accounts changed while the password was being updated. Please try again."
@@ -90,5 +128,6 @@ export const changeMnemonicPassword = createAsyncThunk<
   return {
     newEncryptedMnemonics: fromPairs(newEncryptedMnemonics),
     newEncryptedSecretKeys: fromPairs(newEncryptedSecretKeys),
+    newEncryptedKeyringSecretKeys,
   };
 });

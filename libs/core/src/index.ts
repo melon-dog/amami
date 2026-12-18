@@ -11,6 +11,7 @@ export * from "./nativeMultisig";
 export * from "./nativeMultisigPackets";
 export * from "./Operation";
 export * from "./testUtils";
+export * from "./viennaExecution";
 export * from "./Token";
 export * from "./TokenBalance";
 export * from "./beaconUtils";

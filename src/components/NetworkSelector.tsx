@@ -76,6 +76,17 @@ export const NetworkSelector = () => {
                     unstyled
                   >
                     {capitalize(network.name)}
+                    {network.experimental && (
+                      <span
+                        className="
+                          ms-2 rounded-sm border border-purple px-1 text-[10px]
+                          uppercase text-purple
+                        "
+                        data-testid="experimental-network-badge"
+                      >
+                        Experimental
+                      </span>
+                    )}
                   </Button>
                   {index < availableNetworks.length - 1 && <Separator />}
                 </Fragment>

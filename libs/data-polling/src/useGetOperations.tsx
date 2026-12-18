@@ -7,7 +7,7 @@ import {
   useAppDispatch,
   useSelectedNetwork,
 } from "@amami/state";
-import { BLOCK_TIME, type Network, type RawPkh } from "@amami/tezos";
+import { BLOCK_TIME, type Network, type RawPkh, hasIndexer } from "@amami/tezos";
 import {
   type TokenTransferOperation,
   type TzktCombinedOperation,
@@ -76,7 +76,7 @@ export const useGetOperations = (accounts: Account[], isEnabled = true): UseGetO
   // sorted so the cache key doesn't depend on the order accounts were selected in
   const addresses = accounts.map(account => account.address.pkh).sort();
   const addressesKey = addresses.join(",");
-  const canFetch = isEnabled && addresses.length > 0;
+  const canFetch = isEnabled && addresses.length > 0 && hasIndexer(network);
   const queryKey = useMemo(() => ["operations", network, addressesKey], [network, addressesKey]);
 
   const {

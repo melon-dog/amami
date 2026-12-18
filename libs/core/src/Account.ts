@@ -1,3 +1,4 @@
+import { type Keyring } from "@amami/pq-crypto";
 import { type BigmapId, type ContractAddress, type ImplicitAddress } from "@amami/tezos";
 import { type Curves } from "@taquito/signer";
 
@@ -6,6 +7,10 @@ import { type NativeMultisigAccount } from "./NativeMultisigTypes";
 export type MnemonicAccount = {
   label: string;
   curve: Curves;
+  /** Vienna keyring once this tz1-tz4 account is upgraded to a stateful account. */
+  keyring?: Keyring;
+  /** Local salt used to derive a counterfactual tza address (hex). */
+  keyringSalt?: string;
   derivationPath: string;
   derivationPathTemplate: string;
   type: "mnemonic";
@@ -18,6 +23,10 @@ export type MnemonicAccount = {
 export type LedgerAccount = {
   label: string;
   curve: Curves;
+  /** Vienna keyring once this tz1-tz4 account is upgraded to a stateful account. */
+  keyring?: Keyring;
+  /** Local salt used to derive a counterfactual tza address (hex). */
+  keyringSalt?: string;
   derivationPath: string;
   derivationPathTemplate: string | undefined;
   type: "ledger";
@@ -30,6 +39,10 @@ export type SecretKeyCurve = Curves | "bls";
 export type SecretKeyAccount = {
   label: string;
   curve: SecretKeyCurve;
+  /** Vienna keyring once this tz1-tz4 account is upgraded to a stateful account. */
+  keyring?: Keyring;
+  /** Local salt used to derive a counterfactual tza address (hex). */
+  keyringSalt?: string;
   type: "secret_key";
   address: ImplicitAddress;
   pk: string;

@@ -9,7 +9,7 @@ import {
   useImplicitAccounts,
   useSelectedNetwork,
 } from "@amami/state";
-import { BLOCK_TIME } from "@amami/tezos";
+import { BLOCK_TIME, hasIndexer } from "@amami/tezos";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 
@@ -44,6 +44,7 @@ export const usePollMultisigs = () => {
     refetchInterval: BLOCK_TIME,
     refetchIntervalInBackground: false,
     refetchOnWindowFocus: true,
+    enabled: hasIndexer(network),
   });
 
   const multisigs = query.data;

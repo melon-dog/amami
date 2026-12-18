@@ -3,6 +3,7 @@ import {
   type AmamiStore,
   makeStore,
   mockToast,
+  useGetKeyringSecretKey,
   useGetSecretKey,
 } from "@amami/state";
 import { SHADOWNET, SIGNER_MISMATCH_ERROR, makeToolkit } from "@amami/tezos";
@@ -17,6 +18,7 @@ import { act, fireEvent, render, screen, userEvent, waitFor } from "../../mocks/
 vi.mock("@amami/state", async () => ({
   ...(await vi.importActual("@amami/state")),
   useGetSecretKey: vi.fn(),
+  useGetKeyringSecretKey: vi.fn(),
 }));
 
 vi.mock("@amami/tezos", async () => ({
@@ -56,6 +58,9 @@ describe("<SignButton />", () => {
 
   beforeEach(() => {
     vi.mocked(useGetSecretKey).mockReturnValue(() => Promise.resolve("secretKey"));
+    vi.mocked(useGetKeyringSecretKey).mockReturnValue(
+      () => Promise.resolve("selectedSecret")
+    );
   });
 
   it("signs when the toolkit signer matches the account", async () => {
@@ -171,4 +176,58 @@ describe("<SignButton />", () => {
     fireEvent.click(screen.getByLabelText("Close"));
     expect(onOpenChange).toHaveBeenCalledWith({ open: false });
   });
+  it("signs with the selected keyring key and passes stateful config to the toolkit", async () => {
+    const onSubmit = vi.fn();
+    const getKeyringSecretKey = vi.fn().mockResolvedValue("selectedSecret");
+    vi.mocked(useGetKeyringSecretKey).mockReturnValue(getKeyringSecretKey);
+    const statefulAccount = {
+      ...mockMnemonicAccount(0),
+      keyring: {
+        keys: [
+          { name: "default", scheme: "ed25519" as const, publicKey: account.pk },
+          { name: "pq", scheme: "ml-dsa-44" as const, publicKey: "mdpk-pq" },
+          {
+            name: "rescue_key",
+            scheme: "slh-dsa-sha2-128s" as const,
+            publicKey: "SLpk-rescue",
+          },
+        ],
+      },
+    };
+    vi.mocked(makeToolkit).mockResolvedValue({
+      signer: { publicKey: vi.fn().mockResolvedValue("mdpk-pq") },
+    } as any);
+
+    render(
+      <OuterForm>
+        <SignButton signer={statefulAccount} onSubmit={onSubmit} />
+      </OuterForm>,
+      { store }
+    );
+
+    const user = userEvent.setup();
+    await act(() => user.click(screen.getByTestId("vienna-key-select-input")));
+    await act(() => user.click(screen.getByText("pq (ml-dsa-44)")));
+    await sign();
+
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(getKeyringSecretKey).toHaveBeenCalledWith(
+      statefulAccount,
+      "pq",
+      "Password"
+    );
+    expect(makeToolkit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        type: "mnemonic",
+        secretKey: "selectedSecret",
+        stateful: expect.objectContaining({
+          accountPkh: statefulAccount.address.pkh,
+          keyName: "pq",
+          scheme: "ml-dsa-44",
+          keyPublicKey: "mdpk-pq",
+        }),
+      })
+    );
+  });
+
 });

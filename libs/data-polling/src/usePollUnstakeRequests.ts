@@ -1,5 +1,5 @@
 import { assetsActions, useAllAccounts, useAppDispatch, useSelectedNetwork } from "@amami/state";
-import { BLOCK_TIME } from "@amami/tezos";
+import { BLOCK_TIME, hasIndexer } from "@amami/tezos";
 import { getPendingUnstakeRequests } from "@amami/tzkt";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -21,6 +21,7 @@ export const usePollUnstakeRequests = () => {
     refetchInterval: BLOCK_TIME,
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: false,
+    enabled: hasIndexer(network),
   });
 
   const unstakeRequests = query.data;

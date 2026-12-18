@@ -1,4 +1,5 @@
-import { makeStore } from "@amami/state";
+import { makeStore, networksActions } from "@amami/state";
+import { QUANTUMNET } from "@amami/tezos";
 import { getBakers } from "@amami/tzkt";
 
 import { renderHook, waitFor } from "./testUtils";
@@ -32,5 +33,23 @@ describe("usePollBakers", () => {
     renderHook(() => usePollBakers(), { store });
 
     await waitFor(() => expect(store.getState().assets.bakers).toEqual(mockBakers));
+  });
+
+  it("polls bakers on RPC-only networks", async () => {
+    const store = makeStore();
+    store.dispatch(networksActions.setCurrent(QUANTUMNET));
+    const mockBakers = [
+      {
+        address: "tz1KkkHxdHByHRB7x1qMUthmU38fUmCrwnZW",
+        name: "Unknown baker",
+        stakingBalance: 100,
+      },
+    ];
+    vi.mocked(getBakers).mockResolvedValue(mockBakers);
+
+    renderHook(() => usePollBakers(), { store });
+
+    await waitFor(() => expect(store.getState().assets.bakers).toEqual(mockBakers));
+    expect(getBakers).toHaveBeenCalledWith(QUANTUMNET);
   });
 });

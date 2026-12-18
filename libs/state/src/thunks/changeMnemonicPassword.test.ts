@@ -254,4 +254,41 @@ describe("changeMnemonicPassword", () => {
     );
     expect(store.getState().accounts.secretKeys[secretAccount.address.pkh]).toBeUndefined();
   });
+  it("re-encrypts keyring secret keys with the new password", async () => {
+    const pkh = "tz1KeyringSecretTest";
+    const rescueSecret = "SLsk-rescue-secret";
+    const pqSecret = "mdsk-pq-secret";
+    addTestAccount(store, mockSecretKeyAccount(9));
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        pkh,
+        keyName: "pq",
+        encryptedSecretKey: await encrypt(pqSecret, currentPassword),
+      })
+    );
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        pkh,
+        keyName: "rescue_key",
+        encryptedSecretKey: await encrypt(rescueSecret, currentPassword),
+      })
+    );
+
+    const action = await store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/fulfilled");
+    const encrypted = store.getState().accounts.keyringSecretKeys[pkh]!;
+    await expect(decrypt(encrypted.pq as EncryptedData, newPassword)).resolves.toEqual(
+      pqSecret
+    );
+    await expect(
+      decrypt(encrypted.rescue_key as EncryptedData, newPassword)
+    ).resolves.toEqual(rescueSecret);
+    expect(action.payload.newEncryptedKeyringSecretKeys).toEqual({
+      [pkh]: encrypted,
+    });
+  });
+
 });

@@ -1,6 +1,7 @@
 import { getBakerParametersAtCycle, getBakerStory } from "@amami/baking-bad";
 import { type Account } from "@amami/core";
 import { useCurrentCycle, useSelectedNetwork } from "@amami/state";
+import { hasIndexer } from "@amami/tezos";
 import {
   type RewardCycle,
   getCycleRewards,
@@ -74,7 +75,7 @@ export const useAccountRewards = (
     // the delegated/staked balance and the baker parameters, which explains
     // why nothing was paid
     select: ({ pages }) => pages.flatMap(page => page.cycles),
-    enabled: isEnabled,
+    enabled: isEnabled && hasIndexer(network),
     retry: 2,
     staleTime: REWARDS_STALE_TIME,
     refetchOnWindowFocus: false,

@@ -1,5 +1,5 @@
 import { useIsBlockFinalised } from "@amami/state";
-import { BLOCK_TIME, type Network } from "@amami/tezos";
+import { BLOCK_TIME, type Network, hasIndexer } from "@amami/tezos";
 import { type TzktOperationStatus, getOperationsByHash } from "@amami/tzkt";
 import { useReactQueryErrorHandler } from "@amami/data-polling";
 import { useQuery } from "@tanstack/react-query";
@@ -63,6 +63,7 @@ export const useOperationProgress = (hash: string, network: Network) => {
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: true,
     retry: false,
+    enabled: hasIndexer(network),
   });
   const operationLevel = query.data?.[0]?.level ?? 0;
   const isFinalised = useIsBlockFinalised(operationLevel);
@@ -71,6 +72,8 @@ export const useOperationProgress = (hash: string, network: Network) => {
   handleError(query.error);
 
   return {
-    state: getOperationProgressState(query.data, isFinalised, query.isError),
+    state: hasIndexer(network)
+      ? getOperationProgressState(query.data, isFinalised, query.isError)
+      : "unavailable",
   };
 };

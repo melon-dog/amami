@@ -1,6 +1,6 @@
-import { rawAccountFixture } from "@amami/core";
-import { makeStore } from "@amami/state";
-import { mockImplicitAddress } from "@amami/tezos";
+import { mockImplicitAccount, rawAccountFixture } from "@amami/core";
+import { addTestAccount, makeStore, networksActions } from "@amami/state";
+import { QUANTUMNET, mockImplicitAddress } from "@amami/tezos";
 import { getAccounts } from "@amami/tzkt";
 
 import { renderHook, waitFor } from "./testUtils";
@@ -57,5 +57,32 @@ describe("usePollAccountStates", () => {
         },
       })
     );
+  });
+
+  it("polls account balances on RPC-only networks", async () => {
+    const store = makeStore();
+    const account = mockImplicitAccount(0);
+    addTestAccount(store, account);
+    store.dispatch(networksActions.setCurrent(QUANTUMNET));
+    vi.mocked(getAccounts).mockResolvedValue([
+      rawAccountFixture({
+        address: account.address.pkh,
+        balance: 5_000_000,
+        stakedBalance: 100_000,
+        unstakedBalance: 0,
+        delegate: null,
+      }),
+    ]);
+
+    renderHook(() => usePollAccountStates(), { store });
+
+    await waitFor(() =>
+      expect(store.getState().assets.accountStates[account.address.pkh]).toEqual({
+        balance: 4_900_000,
+        stakedBalance: 100_000,
+        delegate: null,
+      })
+    );
+    expect(getAccounts).toHaveBeenCalledWith([account.address.pkh], QUANTUMNET);
   });
 });

@@ -51,6 +51,7 @@ const workflow = vi.hoisted(() => ({
 }));
 
 vi.mock("@taquito/taquito", () => ({
+  RpcReadAdapter: class {},
   TezosToolkit: class {
     rpc = rpc;
     prepareFor = vi.fn(() => workflow);

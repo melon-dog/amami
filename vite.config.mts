@@ -112,6 +112,7 @@ const libs = [
   "crypto",
   "data-polling",
   "multisig",
+  "pq-crypto",
   "state",
   "tezos",
   "tzkt",
@@ -255,6 +256,14 @@ export default ({ mode }: { mode: "development" | "production" | "test" }) => {
             name: "multisig",
             include: ["libs/multisig/**/*.test.{ts,tsx}"],
             setupFiles: ["./libs/multisig/src/setupTests.ts"],
+          },
+        },
+        {
+          extends: true,
+          test: {
+            name: "pq-crypto",
+            include: ["libs/pq-crypto/**/*.test.{ts,tsx}"],
+            setupFiles: ["./libs/pq-crypto/src/setupTests.ts"],
           },
         },
         {

@@ -1,4 +1,5 @@
 import { GHOSTNET, makeToolkit, mockBlsProof } from "@amami/tezos";
+import { encodeBase58Check } from "@amami/utils";
 
 import { makeAccountOperations } from "./AccountOperations";
 import { estimate } from "./estimate";
@@ -166,5 +167,143 @@ describe("estimate", () => {
         }),
       })
     );
+  });
+});
+
+describe("estimate fee adjustment for post-quantum signatures", () => {
+  const tz6 = encodeBase58Check(
+    Uint8Array.of(0x06, 0xa1, 0xab),
+    new Uint8Array(20).fill(1)
+  );
+  const slhAccount = {
+    ...mockImplicitAccount(1),
+    address: { type: "implicit" as const, pkh: tz6 },
+  };
+  const slhOperations = makeAccountOperations(slhAccount, slhAccount, [mockTezOperation(0)]);
+
+  it("adds the SLH-DSA signature bytes missing from Taquito's opSize", async () => {
+    vi.mocked(makeToolkit).mockImplementation(
+      () =>
+        ({
+          rpc: {
+            getChainId: vi.fn().mockResolvedValue("NetX"),
+            getMempoolFilter: vi
+              .fn()
+              .mockResolvedValue({ minimal_nanotez_per_byte: ["1000", "1"] }),
+          },
+          estimate: {
+            batch: vi.fn().mockResolvedValue([transactionEstimateResult]),
+          },
+        }) as any
+    );
+
+    const result = await estimate(slhOperations, GHOSTNET);
+
+    expect(result.estimates).toEqual([executeParams({ fee: 289 + 7794, gasLimit: 169 })]);
+  });
+
+  it("uses the keyring default key scheme for stateful accounts", async () => {
+    const tza = encodeBase58Check(
+      Uint8Array.of(0x06, 0xa1, 0xf1),
+      new Uint8Array(20).fill(2)
+    );
+    const statefulAccount = {
+      ...mockImplicitAccount(1),
+      address: { type: "implicit" as const, pkh: tza },
+      keyring: {
+        keys: [
+          { name: "default", scheme: "slh-dsa-sha2-128s" as const, publicKey: "SLpk1" },
+          { name: "rescue_key", scheme: "slh-dsa-sha2-128s" as const, publicKey: "SLpk2" },
+        ],
+      },
+    };
+    const statefulOperations = makeAccountOperations(
+      statefulAccount,
+      statefulAccount,
+      [mockTezOperation(0)]
+    );
+    vi.mocked(makeToolkit).mockImplementation(
+      () =>
+        ({
+          rpc: {
+            getChainId: vi.fn().mockResolvedValue("NetX"),
+            getMempoolFilter: vi
+              .fn()
+              .mockResolvedValue({ minimal_nanotez_per_byte: ["1000", "1"] }),
+          },
+          estimate: {
+            batch: vi.fn().mockResolvedValue([transactionEstimateResult]),
+          },
+        }) as any
+    );
+
+    const result = await estimate(statefulOperations, GHOSTNET);
+
+    expect(result.estimates).toEqual([
+      executeParams({ fee: 10000 + 7794, gasLimit: 10000, storageLimit: 1000 }),
+    ]);
+  });
+
+  it("falls back to the signer public key scheme for tza accounts without keyring metadata", async () => {
+    const tza = encodeBase58Check(
+      Uint8Array.of(0x06, 0xa1, 0xf1),
+      new Uint8Array(20).fill(3)
+    );
+    const account = {
+      ...mockImplicitAccount(1),
+      address: { type: "implicit" as const, pkh: tza },
+      pk: "SLpk1",
+    };
+    const operations = makeAccountOperations(account, account, [mockTezOperation(0)]);
+    vi.mocked(makeToolkit).mockImplementation(
+      () =>
+        ({
+          rpc: {
+            getChainId: vi.fn().mockResolvedValue("NetX"),
+            getMempoolFilter: vi
+              .fn()
+              .mockResolvedValue({ minimal_nanotez_per_byte: ["1000", "1"] }),
+          },
+          estimate: {
+            batch: vi.fn().mockResolvedValue([transactionEstimateResult]),
+          },
+        }) as any
+    );
+
+    const result = await estimate(operations, GHOSTNET);
+
+    expect(result.estimates).toEqual([
+      executeParams({ fee: 10000 + 7794, gasLimit: 10000, storageLimit: 1000 }),
+    ]);
+  });
+
+  it("splits the signature fee delta across batch estimates", async () => {
+    const batch = makeAccountOperations(slhAccount, slhAccount, [
+      mockTezOperation(0),
+      mockTezOperation(1),
+    ]);
+    vi.mocked(makeToolkit).mockImplementation(
+      () =>
+        ({
+          rpc: {
+            getChainId: vi.fn().mockResolvedValue("NetX"),
+            getMempoolFilter: vi
+              .fn()
+              .mockResolvedValue({ minimal_nanotez_per_byte: ["1000", "1"] }),
+          },
+          estimate: {
+            batch: vi
+              .fn()
+              .mockResolvedValue([transactionEstimateResult, transactionEstimateResult]),
+          },
+        }) as any
+    );
+
+    const result = await estimate(batch, GHOSTNET);
+
+    expect(result.estimates).toEqual([
+      executeParams({ fee: 289 + 3897, gasLimit: 169 }),
+      executeParams({ fee: 289 + 3897, gasLimit: 169 }),
+    ]);
   });
 });

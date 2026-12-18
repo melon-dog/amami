@@ -449,6 +449,13 @@ describe("migrations", () => {
     expect(accountsMigrations[19](state)).toEqual(state);
   });
 
+  test("24 initializes keyring secret storage", () => {
+    expect(accountsMigrations[24]({ items: [] })).toEqual({
+      items: [],
+      keyringSecretKeys: {},
+    });
+  });
+
   test("all migrations can run on a minimal accounts state", async () => {
     let state: any = { items: [] };
     for (let version = 0; version <= VERSION; version++) {
@@ -457,6 +464,7 @@ describe("migrations", () => {
 
     expect(state.items).toEqual([]);
     expect(state.hiddenAccounts).toEqual([]);
+    expect(state.keyringSecretKeys).toEqual({});
   });
 
   test("8", () => {

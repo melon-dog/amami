@@ -1,4 +1,11 @@
-import { type Network, type RawPkh } from "@amami/tezos";
+import {
+  type Network,
+  type RawPkh,
+  getRpcAccountStates,
+  getRpcDelegates,
+  getTzktApiUrl,
+  hasIndexer,
+} from "@amami/tezos";
 import {
   type Delegate,
   type OffsetParameter,
@@ -18,6 +25,7 @@ import { identity, pickBy, sortBy } from "@amami/utils";
 import {
   type DelegationOperation,
   type OriginationOperation,
+  type RawTzktAccount,
   type RawTzktBlock,
   type RawTzktTokenBalance,
   type RawTzktTokenTransfer,
@@ -29,14 +37,30 @@ import {
 } from "./types";
 import { withRateLimit } from "./withRateLimit";
 
-export const getAccounts = async (pkhs: string[], network: Network) => {
+export const getAccounts = async (
+  pkhs: string[],
+  network: Network
+): Promise<RawTzktAccount[]> => {
   if (pkhs.length === 0) {
     return [];
   }
 
+  if (!hasIndexer(network)) {
+    const accountStates = await getRpcAccountStates(pkhs, network);
+    return accountStates.map(({ address, balance, stakedBalance, unstakedBalance, delegate }) => ({
+      address,
+      balance,
+      stakedBalance,
+      unstakedBalance,
+      rollupBonds: 0,
+      smartRollupBonds: 0,
+      delegate: delegate ? { address: delegate } : null,
+    }));
+  }
+
   return withRateLimit(() =>
     fetch(
-      `${network.tzktApiUrl}/v1/accounts?${new URLSearchParams({
+      `${getTzktApiUrl(network)}/v1/accounts?${new URLSearchParams({
         ["address.in"]: pkhs.join(","),
         ["select.fields"]:
           "address,balance,delegate,stakedBalance,unstakedBalance,rollupBonds,smartRollupBonds",
@@ -58,7 +82,7 @@ export const getTokenBalances = async (pkhs: string[], network: Network) => {
         limit: 10000,
       },
       {
-        baseUrl: network.tzktApiUrl,
+        baseUrl: getTzktApiUrl(network),
       }
     )
   ) as Promise<RawTzktTokenBalance[]>;
@@ -81,7 +105,7 @@ export const getDelegations = async (
     operationsGetDelegations(
       { sender: { in: [addresses.join(",")] }, ...options },
       {
-        baseUrl: network.tzktApiUrl,
+        baseUrl: getTzktApiUrl(network),
       }
     )
   ) as Promise<DelegationOperation[]>;
@@ -107,7 +131,7 @@ export const getTransactions = async (
         ...options,
       },
       {
-        baseUrl: network.tzktApiUrl,
+        baseUrl: getTzktApiUrl(network),
       }
     )
   ) as Promise<TransactionOperation[]>;
@@ -130,7 +154,7 @@ export const getOriginations = async (
     operationsGetOriginations(
       { sender: { in: [addresses.join(",")] }, ...options },
       {
-        baseUrl: network.tzktApiUrl,
+        baseUrl: getTzktApiUrl(network),
       }
     )
   ) as Promise<OriginationOperation[]>;
@@ -162,7 +186,7 @@ export const getStakingOperations = async (
       identity
     );
     const response = await fetch(
-      `${network.tzktApiUrl}/v1/operations/staking?${new URLSearchParams(params as any)}`
+      `${getTzktApiUrl(network)}/v1/operations/staking?${new URLSearchParams(params as any)}`
     );
     const data = await response.json();
     return data.map(
@@ -225,7 +249,7 @@ export const getRelatedTokenTransfers = async (transactionIds: number[], network
         limit: 10000,
         sort: { asc: "id" },
       },
-      { baseUrl: network.tzktApiUrl }
+      { baseUrl: getTzktApiUrl(network) }
     )
   ) as Promise<RawTzktTokenTransfer[]>;
 };
@@ -256,7 +280,7 @@ export const getTokenTransfers = async (
         ...options,
       },
       {
-        baseUrl: network.tzktApiUrl,
+        baseUrl: getTzktApiUrl(network),
       }
     );
     // other operations have the type field, but token transfers don't
@@ -277,7 +301,7 @@ export const getLatestBlock = async (network: Network): Promise<RawTzktBlock> =>
         sort: { desc: "id" },
       },
       {
-        baseUrl: network.tzktApiUrl,
+        baseUrl: getTzktApiUrl(network),
       }
     );
     return { level: block.level!, cycle: block.cycle! };
@@ -285,8 +309,17 @@ export const getLatestBlock = async (network: Network): Promise<RawTzktBlock> =>
 
 export const getBakers = async (
   network: Network
-): Promise<{ name: string; address: RawPkh; stakingBalance: number }[]> =>
-  withRateLimit(() =>
+): Promise<{ name: string; address: RawPkh; stakingBalance: number }[]> => {
+  if (!hasIndexer(network)) {
+    const delegates = await getRpcDelegates(network);
+    return delegates.map(({ address, stakingBalance }) => ({
+      name: "Unknown baker",
+      address,
+      stakingBalance,
+    }));
+  }
+
+  return withRateLimit(() =>
     delegatesGet(
       {
         // sorting by stakingBalance was removed from the TzKT API —
@@ -297,7 +330,7 @@ export const getBakers = async (
         select: { fields: ["address,alias,stakingBalance"] },
       },
       {
-        baseUrl: network.tzktApiUrl,
+        baseUrl: getTzktApiUrl(network),
       }
     ).then(delegates =>
       delegates.map((delegate: Delegate) => ({
@@ -307,6 +340,7 @@ export const getBakers = async (
       }))
     )
   );
+};
 
 export const getPendingUnstakeRequests = async (
   network: Network,
@@ -318,7 +352,7 @@ export const getPendingUnstakeRequests = async (
     }
 
     const requests = await fetch(
-      `${network.tzktApiUrl}/v1/staking/unstake_requests?${new URLSearchParams({
+      `${getTzktApiUrl(network)}/v1/staking/unstake_requests?${new URLSearchParams({
         limit: "10000",
         "staker.in": addresses.join(","),
         type: "unstake",
@@ -336,4 +370,4 @@ export const getPendingUnstakeRequests = async (
   });
 
 export const getOperationsByHash = (hash: string, network: Network) =>
-  withRateLimit(() => operationsGetByHash(hash, {}, { baseUrl: network.tzktApiUrl }));
+  withRateLimit(() => operationsGetByHash(hash, {}, { baseUrl: getTzktApiUrl(network) }));

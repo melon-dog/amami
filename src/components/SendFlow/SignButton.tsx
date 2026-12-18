@@ -4,23 +4,33 @@ import {
   type MnemonicAccount,
   type SecretKeyAccount,
 } from "@amami/core";
-import { useAsyncActionHandler, useGetSecretKey, useSelectedNetwork } from "@amami/state";
+import {
+  useAsyncActionHandler,
+  useGetKeyringSecretKey,
+  useGetSecretKey,
+  useSelectedNetwork,
+} from "@amami/state";
 import {
   type Network,
   SIGNER_MISMATCH_ERROR,
   type SignerConfig,
+  type StatefulSignerConfig,
+  type ViennaKeyScheme,
   assertSignerPkh,
   makeToolkit,
 } from "@amami/tezos";
 import { Button, Field, useDialogCloseGuard } from "@amami/components";
+import { CustomError } from "@amami/utils";
 
 import { type TezosToolkit } from "@taquito/taquito";
 import type { BatchWalletOperation } from "@taquito/taquito/dist/types/wallet/batch-operation";
+import { useEffect, useState } from "react";
 import { FormProvider, useForm, useFormContext, useFormState } from "react-hook-form";
 
 import { FormErrorMessage } from "../FormErrorMessage";
 import { useToast } from "../../hooks/useToast";
 import { PasswordInput } from "../PasswordInput";
+import { Select } from "../Select";
 
 export const SignButton = ({
   signer,
@@ -53,10 +63,42 @@ export const SignButton = ({
   const isButtonDisabled = isDisabled || !isPasswordValid || !isOuterFormValid;
 
   const getSecretKey = useGetSecretKey();
+  const getKeyringSecretKey = useGetKeyringSecretKey();
+  const [selectedKeyName, setSelectedKeyName] = useState("default");
   const toast = useToast();
   const { isLoading: internalIsLoading, handleAsyncAction } = useAsyncActionHandler();
   const isLoading = internalIsLoading || externalIsLoading;
   const setCloseBlocked = useDialogCloseGuard();
+
+  const isStatefulSigning =
+    !!signer.keyring &&
+    (signer.type === "mnemonic" || signer.type === "secret_key");
+  const signableKeys =
+    isStatefulSigning && signer.keyring
+      ? signer.keyring.keys.filter(key => key.name !== "rescue_key")
+      : [];
+  const selectedKey = signableKeys.find(key => key.name === selectedKeyName) ??
+    signableKeys.find(key => key.name === "default");
+  const keySelectorOptions = signableKeys.map(key => ({
+    label: `${key.name} (${key.scheme})`,
+    value: key.name,
+  }));
+
+  useEffect(() => {
+    setSelectedKeyName("default");
+  }, [signer.address.pkh]);
+
+  const statefulSigningConfig = (): StatefulSignerConfig | undefined =>
+    isStatefulSigning && selectedKey && signer.keyring
+      ? {
+          accountPkh: signer.address.pkh,
+          accountPublicKey: signer.pk,
+          keyring: signer.keyring,
+          keyName: selectedKey.name,
+          scheme: selectedKey.scheme as ViennaKeyScheme,
+          keyPublicKey: selectedKey.publicKey,
+        }
+      : undefined;
 
   const runSigningAction = async <T,>(action: () => Promise<T>): Promise<T | void> => {
     setCloseBlocked(true);
@@ -70,24 +112,54 @@ export const SignButton = ({
 
   const makeVerifiedToolkit = async (config: SignerConfig) => {
     const tezosToolkit = await makeToolkit(config);
-    await assertSignerPkh(tezosToolkit.signer, signer.address.pkh);
+    if (config.stateful) {
+      const publicKey = await tezosToolkit.signer.publicKey();
+      if (publicKey !== config.stateful.keyPublicKey) {
+        throw new CustomError(SIGNER_MISMATCH_ERROR);
+      }
+    } else {
+      await assertSignerPkh(tezosToolkit.signer, signer.address.pkh);
+    }
 
     return tezosToolkit;
+  };
+
+  const getSigningSecretKey = async (password: string) => {
+    if (isStatefulSigning && selectedKey) {
+      return getKeyringSecretKey(signer, selectedKey.name, password);
+    }
+    return getSecretKey(signer as MnemonicAccount | SecretKeyAccount, password);
   };
 
   const onMnemonicSign = ({ password }: { password: string }) =>
     runSigningAction(() =>
       handleAsyncAction(async () => {
-        const secretKey = await getSecretKey(signer as MnemonicAccount, password);
-        return onSubmit(await makeVerifiedToolkit({ type: "mnemonic", secretKey, network }));
+        const secretKey = await getSigningSecretKey(password);
+        const stateful = statefulSigningConfig();
+        return onSubmit(
+          await makeVerifiedToolkit({
+            type: "mnemonic",
+            secretKey,
+            network,
+            ...(stateful ? { stateful } : {}),
+          })
+        );
       })
     );
 
   const onSecretKeySign = ({ password }: { password: string }) =>
     runSigningAction(() =>
       handleAsyncAction(async () => {
-        const secretKey = await getSecretKey(signer as SecretKeyAccount, password);
-        return onSubmit(await makeVerifiedToolkit({ type: "secret_key", secretKey, network }));
+        const secretKey = await getSigningSecretKey(password);
+        const stateful = statefulSigningConfig();
+        return onSubmit(
+          await makeVerifiedToolkit({
+            type: "secret_key",
+            secretKey,
+            network,
+            ...(stateful ? { stateful } : {}),
+          })
+        );
       })
     );
 
@@ -126,6 +198,25 @@ export const SignButton = ({
       return (
         <div className="inline-full">
           <FormProvider {...form}>
+            {isStatefulSigning && selectedKey && (
+              <Field.Root className="my-4" data-testid="vienna-key-field">
+                <label
+                  className="mbe-3 block text-base font-semibold text-white"
+                  htmlFor="vienna-signing-key"
+                >
+                  Signing key
+                </label>
+                <Select
+                  onChange={setSelectedKeyName}
+                  options={keySelectorOptions}
+                  selected={{
+                    label: `${selectedKey.name} (${selectedKey.scheme})`,
+                    value: selectedKey.name,
+                  }}
+                  testId="vienna-key-select"
+                />
+              </Field.Root>
+            )}
             <Field.Root className="my-4" invalid={!!errors.password}>
               <PasswordInput data-testid="password" inputName="password" />
               {errors.password && <FormErrorMessage>{errors.password.message}</FormErrorMessage>}

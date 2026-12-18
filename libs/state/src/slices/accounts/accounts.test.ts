@@ -6,6 +6,8 @@ import {
   mockSecretKeyAccount,
 } from "@amami/core";
 
+import { mockImplicitAddress } from "@amami/tezos";
+
 import { accountsActions } from "./accounts";
 import { type AmamiStore, makeStore } from "../../store";
 import { addTestAccount } from "../../testUtils";
@@ -23,6 +25,7 @@ describe("accountsSlice", () => {
       hiddenAccounts: [],
       seedPhrases: {},
       secretKeys: {},
+      keyringSecretKeys: {},
       password: "",
     });
   });
@@ -143,6 +146,7 @@ describe("accountsSlice", () => {
         hiddenAccounts: [],
         seedPhrases: { mockPrint1: {}, mockPrint2: {} },
         secretKeys: {},
+        keyringSecretKeys: {},
         password: "",
       });
 
@@ -153,6 +157,7 @@ describe("accountsSlice", () => {
         hiddenAccounts: [],
         seedPhrases: { mockPrint2: {} },
         secretKeys: {},
+        keyringSecretKeys: {},
         password: "",
       });
     });
@@ -360,5 +365,73 @@ describe("accountsSlice", () => {
         store.getState().accounts.items.find(account => account.label === "new ledger label")
       ).toEqual({ ...ledger, label: "new ledger label" });
     });
+  });
+});
+
+describe("keyring metadata", () => {
+  const account = mockMnemonicAccount(0, { label: "Keyring account" });
+  const pkh = account.address.pkh;
+  const keyring = {
+    keys: [
+      { name: "default", scheme: "ed25519" as const, publicKey: "edpk1" },
+      { name: "rescue_key", scheme: "slh-dsa-sha2-128s" as const, publicKey: "SLpk1" },
+    ],
+  };
+
+  beforeEach(() => {
+    addTestAccount(store, account);
+  });
+
+  it("sets, updates and removes the keyring metadata of an account", () => {
+    expect(store.getState().accounts.items[0].keyring).toBeUndefined();
+
+    store.dispatch(accountsActions.setAccountKeyring({ pkh, keyring }));
+    expect(store.getState().accounts.items[0].keyring).toEqual(keyring);
+
+    const updated = {
+      keys: [
+        ...keyring.keys,
+        { name: "pq", scheme: "ml-dsa-44" as const, publicKey: "mdpk1" },
+      ],
+    };
+    store.dispatch(accountsActions.setAccountKeyring({ pkh, keyring: updated }));
+    expect(store.getState().accounts.items[0].keyring).toEqual(updated);
+
+    store.dispatch(accountsActions.removeAccountKeyring({ pkh }));
+    expect(store.getState().accounts.items[0].keyring).toBeUndefined();
+
+    expect(() =>
+      store.dispatch(
+        accountsActions.removeAccountKeyring({ pkh: "tz1MissingAccount" as any })
+      )
+    ).not.toThrow();
+    expect(() =>
+      store.dispatch(
+        accountsActions.setAccountKeyring({ pkh: "tz1MissingAccount" as any, keyring })
+      )
+    ).toThrow("Cannot set the keyring of unknown account tz1MissingAccount.");
+  });
+});
+
+describe("keyring secret keys", () => {
+  const pkh = mockImplicitAddress(0).pkh;
+  const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
+
+  it("stores and removes encrypted keyring material per account and key name", () => {
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        pkh,
+        keyName: "pq",
+        encryptedSecretKey,
+      })
+    );
+    expect(store.getState().accounts.keyringSecretKeys).toEqual({
+      [pkh]: { pq: encryptedSecretKey },
+    });
+
+    store.dispatch(accountsActions.removeKeyringSecretKey({ pkh, keyName: "pq" }));
+    expect(store.getState().accounts.keyringSecretKeys).toEqual({ [pkh]: {} });
+
+    store.dispatch(accountsActions.removeKeyringSecretKey({ pkh, keyName: "missing" }));
   });
 });

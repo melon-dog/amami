@@ -5,7 +5,7 @@ import {
   useAppDispatch,
   useSelectedNetwork,
 } from "@amami/state";
-import { BLOCK_TIME } from "@amami/tezos";
+import { BLOCK_TIME, hasIndexer } from "@amami/tezos";
 import { getTokenBalances } from "@amami/tzkt";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect } from "react";
@@ -28,6 +28,7 @@ export const usePollTokenBalances = () => {
     select: tokenBalances => tokenBalances.flat(),
     refetchIntervalInBackground: true,
     refetchOnWindowFocus: false,
+    enabled: hasIndexer(network),
   });
 
   const tokenBalances = query.data;

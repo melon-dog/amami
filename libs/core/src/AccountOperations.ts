@@ -6,7 +6,7 @@ import { type NativeMultisigAccount, isNativeMultisigAccount } from "./NativeMul
 import { type Account, type ImplicitAccount, type MultisigAccount } from "./Account";
 import { type Operation } from "./Operation";
 
-type ProposalOperations = {
+export type ProposalOperations = {
   type: "proposal";
   operations: Operation[];
   sender: MultisigAccount;

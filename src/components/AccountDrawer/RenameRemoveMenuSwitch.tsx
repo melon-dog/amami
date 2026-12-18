@@ -6,9 +6,14 @@ import {
   useImplicitAccounts,
   useRemoveAccount,
   useRemoveNativeMultisigAccount,
+  useSelectedNetwork,
   useVisibleAccounts,
 } from "@amami/state";
-import { type RawPkh } from "@amami/tezos";
+import {
+  type RawPkh,
+  getSchemeFromPublicKey,
+  isStandaloneImplicitAccountPkh,
+} from "@amami/tezos";
 import { useNavigate } from "react-router";
 
 import { ConfirmationModal } from "../ConfirmationModal";
@@ -26,6 +31,8 @@ import { RenameRemoveMenu } from "../RenameRemoveMenu";
 import { useToast } from "../../hooks/useToast";
 import { getOffboardingRemovalDescription } from "../../utils/accountRemovalDescription";
 import { offboardKeepingSettings } from "../../utils/offboard";
+import { KeyringManagerModal } from "../StatefulAccounts/KeyringManagerModal";
+import { UpgradeAccountModal } from "../StatefulAccounts/UpgradeAccountModal";
 
 export const RenameRemoveMenuSwitch = ({
   account,
@@ -35,6 +42,7 @@ export const RenameRemoveMenuSwitch = ({
   onCloseDrawer?: () => void;
 }) => {
   const { openWith } = useDynamicModalActions();
+  const network = useSelectedNetwork();
   const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const toast = useToast();
@@ -46,6 +54,30 @@ export const RenameRemoveMenuSwitch = ({
   const removeAccount = useRemoveAccount();
   const removeNativeMultisigAccount = useRemoveNativeMultisigAccount();
   const onShowAccountInfo = () => openWith(<AccountInfoModal account={account} />);
+  const implicitAccount =
+    account.type === "multisig" ? undefined : account;
+  const scheme = implicitAccount ? getSchemeFromPublicKey(implicitAccount.pk) : undefined;
+  const onManageKeyring =
+    implicitAccount?.keyring
+      ? () =>
+          openWith(<KeyringManagerModal account={implicitAccount} />, {
+            size: "md",
+          })
+      : undefined;
+  const canUpgradeToStateful =
+    !!network.experimental &&
+    !!implicitAccount &&
+    !implicitAccount.keyring &&
+    (implicitAccount.type === "mnemonic" || implicitAccount.type === "secret_key") &&
+    isStandaloneImplicitAccountPkh(implicitAccount.address.pkh) &&
+    !!scheme &&
+    scheme !== "bls48";
+  const onUpgradeToStateful = canUpgradeToStateful
+    ? () =>
+        openWith(<UpgradeAccountModal account={implicitAccount} />, {
+          size: "sm",
+        })
+    : undefined;
   const nativeAccount =
     account.type === "multisig" && isNativeMultisigAccount(account)
       ? account
@@ -166,9 +198,11 @@ export const RenameRemoveMenuSwitch = ({
       onContinueSetup={onContinueSetup}
       onHide={onHide}
       onRemove={onRemove}
+      onManageKeyring={onManageKeyring}
       onRename={() => openWith(<RenameAccountModal account={account} />)}
       onShareReadyJson={onShareReadyJson}
       onShowAccountInfo={onShowAccountInfo}
+      onUpgradeToStateful={onUpgradeToStateful}
       signMultisigRequest={signMultisigRequest}
     />
   );

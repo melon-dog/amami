@@ -6,6 +6,7 @@ import {
   type SecretKeyAccount,
 } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
+import { type Keyring } from "@amami/pq-crypto";
 import { type RawPkh } from "@amami/tezos";
 import { CustomError, remove } from "@amami/utils";
 import { createSlice } from "@reduxjs/toolkit";
@@ -18,6 +19,7 @@ export const accountsInitialState: AccountsState = {
   hiddenAccounts: [],
   seedPhrases: {},
   secretKeys: {},
+  keyringSecretKeys: {},
   password: "",
 };
 
@@ -32,10 +34,15 @@ export const accountsSlice = createSlice({
   initialState: accountsInitialState,
   extraReducers: builder => {
     builder.addCase(changeMnemonicPassword.fulfilled, (state, action) => {
-      const { newEncryptedMnemonics, newEncryptedSecretKeys } = action.payload;
+      const {
+        newEncryptedMnemonics,
+        newEncryptedSecretKeys,
+        newEncryptedKeyringSecretKeys,
+      } = action.payload;
       // Only update the encrypted data in the store if the password change was successful. The accounts remain unchanged.
       state.seedPhrases = newEncryptedMnemonics;
       state.secretKeys = newEncryptedSecretKeys;
+      state.keyringSecretKeys = newEncryptedKeyringSecretKeys;
     });
   },
   reducers: {
@@ -57,6 +64,7 @@ export const accountsSlice = createSlice({
         state.current = undefined;
       }
       delete state.seedPhrases[fingerPrint];
+      removedPkhs.forEach(pkh => delete state.keyringSecretKeys[pkh]);
     },
     // Do not call this directly, use useRemoveNonMnemonic from setAccountDataHooks
     removeNonMnemonicAccounts: (
@@ -74,6 +82,7 @@ export const accountsSlice = createSlice({
       if (payload.accountType === "secret_key") {
         state.secretKeys = {};
       }
+      removedPkhs.forEach(pkh => delete state.keyringSecretKeys[pkh]);
     },
     // Do not call this directly, use useRemoveAccount from setAccountDataHooks
     removeAccount: (
@@ -85,6 +94,7 @@ export const accountsSlice = createSlice({
       if (payload.type === "secret_key") {
         delete state.secretKeys[payload.address.pkh];
       }
+      delete state.keyringSecretKeys[payload.address.pkh];
     },
     // Do not call this directly, use the RenameAccount thunk
     renameAccount: (
@@ -140,6 +150,51 @@ export const accountsSlice = createSlice({
       }: { payload: { encryptedSecretKey: EncryptedData; pkh: RawPkh } }
     ) => {
       state.secretKeys[pkh] = encryptedSecretKey;
+    },
+    addKeyringSecretKey: (
+      state,
+      {
+        payload: { pkh, keyName, encryptedSecretKey },
+      }: {
+        payload: {
+          pkh: RawPkh;
+          keyName: string;
+          encryptedSecretKey: EncryptedData;
+        };
+      }
+    ) => {
+      state.keyringSecretKeys[pkh] = {
+        ...state.keyringSecretKeys[pkh],
+        [keyName]: encryptedSecretKey,
+      };
+    },
+    removeKeyringSecretKey: (
+      state,
+      { payload }: { payload: { pkh: RawPkh; keyName: string } }
+    ) => {
+      const keyringSecrets = state.keyringSecretKeys[payload.pkh] as
+        | Record<string, EncryptedData | undefined>
+        | undefined;
+      if (keyringSecrets) {
+        delete keyringSecrets[payload.keyName];
+      }
+    },
+    /** Stores or updates the public keyring metadata of an account. */
+    setAccountKeyring: (
+      state,
+      { payload }: { payload: { pkh: RawPkh; keyring: Keyring } }
+    ) => {
+      const account = state.items.find(item => item.address.pkh === payload.pkh);
+      if (!account) {
+        throw new CustomError(`Cannot set the keyring of unknown account ${payload.pkh}.`);
+      }
+      account.keyring = payload.keyring;
+    },
+    removeAccountKeyring: (state, { payload }: { payload: { pkh: RawPkh } }) => {
+      const account = state.items.find(item => item.address.pkh === payload.pkh);
+      if (account) {
+        delete account.keyring;
+      }
     },
     setCurrent: (state, { payload: address }: { payload: RawPkh | undefined }) => {
       state.current = address;

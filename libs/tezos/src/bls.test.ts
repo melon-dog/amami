@@ -32,6 +32,7 @@ const rpc = vi.hoisted(() => ({
 }));
 
 vi.mock("@taquito/taquito", () => ({
+  RpcReadAdapter: class {},
   TezosToolkit: class {
     rpc = rpc;
   },

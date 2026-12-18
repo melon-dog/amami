@@ -82,7 +82,7 @@ describe("<UpsertNetworkModal />", () => {
   describe("URL fields validation", () => {
     const urlFields = [
       { label: "RPC URL", required: true },
-      { label: "Tzkt API URL", required: true },
+      { label: "Tzkt API URL", required: false },
       { label: "Tzkt Explorer URL", required: true },
       { label: "Buy tez URL", required: false },
     ];
@@ -149,11 +149,11 @@ describe("<UpsertNetworkModal />", () => {
       });
     });
 
-    it("validates Tzkt API URL field presence", async () => {
+    it("allows an empty Tzkt API URL for RPC-only networks", async () => {
       render(<UpsertNetworkModal />, { store });
       fireEvent.blur(screen.getByLabelText("Tzkt API URL"));
       await waitFor(() => {
-        expect(screen.getByText("Tzkt API URL is required")).toBeInTheDocument();
+        expect(screen.queryByText("Tzkt API URL is required")).not.toBeInTheDocument();
       });
     });
 
@@ -176,7 +176,7 @@ describe("<UpsertNetworkModal />", () => {
       await act(() => user.clear(screen.getByLabelText("Buy tez URL")));
       await act(() => user.type(screen.getByLabelText("Name"), customNetwork.name));
       await act(() => user.type(screen.getByLabelText("RPC URL"), customNetwork.rpcUrl));
-      await act(() => user.type(screen.getByLabelText("Tzkt API URL"), customNetwork.tzktApiUrl));
+      await act(() => user.type(screen.getByLabelText("Tzkt API URL"), customNetwork.tzktApiUrl!));
       await act(() =>
         user.type(screen.getByLabelText("Tzkt Explorer URL"), customNetwork.tzktExplorerUrl!)
       );

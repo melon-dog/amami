@@ -1,4 +1,4 @@
-import { DefaultNetworks, mockImplicitAddress } from "@amami/tezos";
+import { DefaultNetworks, QUANTUMNET, mockImplicitAddress } from "@amami/tezos";
 import {
   blocksGet,
   operationsGetByHash,
@@ -13,6 +13,7 @@ import { sortBy } from "@amami/utils";
 
 import {
   getAccounts,
+  getBakers,
   getCombinedOperations,
   getDelegations,
   getLatestBlock,
@@ -589,5 +590,72 @@ describe("tezos utils fetch", () => {
         });
       });
     });
+  });
+});
+
+describe("getAccounts on RPC-only networks", () => {
+  it("maps RPC balances and delegate into account states without calling TzKT", async () => {
+    const pkh = mockImplicitAddress(0).pkh;
+    const fetchMock = vi.mocked(global.fetch).mockImplementation(async input => {
+      const url = String(input);
+      const body = url.endsWith("/balance")
+        ? "1400000"
+        : url.endsWith("/staked_balance")
+          ? "100000"
+          : url.endsWith("/delegate")
+            ? mockImplicitAddress(1).pkh
+            : null;
+      return {
+        status: 200,
+        ok: true,
+        json: async () => body,
+      } as Response;
+    });
+
+    await expect(getAccounts([pkh], QUANTUMNET)).resolves.toEqual([
+      {
+        address: pkh,
+        balance: 1500000,
+        stakedBalance: 100000,
+        unstakedBalance: 0,
+        rollupBonds: 0,
+        smartRollupBonds: 0,
+        delegate: { address: mockImplicitAddress(1).pkh },
+      },
+    ]);
+    expect(fetchMock).toHaveBeenCalledWith(
+      `${QUANTUMNET.rpcUrl}/chains/main/blocks/head/context/contracts/${pkh}/balance`
+    );
+    expect(operationsGetTransactions).not.toHaveBeenCalled();
+  });
+});
+
+describe("getBakers on RPC-only networks", () => {
+  it("maps active RPC delegates to unknown baker entries", async () => {
+    vi.mocked(global.fetch).mockImplementation(async input => {
+      const url = String(input);
+      if (url.endsWith("/context/delegates?active=true")) {
+        return {
+          status: 200,
+          ok: true,
+          json: async () => [mockImplicitAddress(0).pkh, mockImplicitAddress(1).pkh],
+        } as Response;
+      }
+      const power = url.endsWith(`/${mockImplicitAddress(0).pkh}`) ? "500" : "900";
+      return { status: 200, ok: true, json: async () => ({ current_voting_power: power }) } as Response;
+    });
+
+    await expect(getBakers(QUANTUMNET)).resolves.toEqual([
+      {
+        name: "Unknown baker",
+        address: mockImplicitAddress(1).pkh,
+        stakingBalance: 900,
+      },
+      {
+        name: "Unknown baker",
+        address: mockImplicitAddress(0).pkh,
+        stakingBalance: 500,
+      },
+    ]);
   });
 });

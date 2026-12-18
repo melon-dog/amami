@@ -1,5 +1,5 @@
 import { Field, IconButton } from "@amami/components";
-import { type RawPkh, isValidImplicitPkh } from "@amami/tezos";
+import { type RawPkh, isAccountSourcePkh } from "@amami/tezos";
 
 import { type FieldErrors, useFormContext } from "react-hook-form";
 
@@ -61,7 +61,7 @@ export const ApproverInput = ({
             suggestionsPlacement="auto"
             style={{ width: "100%" }}
             validate={(signer: RawPkh) =>
-              isValidImplicitPkh(signer) ? undefined : "Signer must be valid TZ address"
+              isAccountSourcePkh(signer) ? undefined : "Signer must be valid TZ address"
             }
           />
         </div>

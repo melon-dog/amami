@@ -1,10 +1,12 @@
 /* istanbul ignore file */
 import { type TezosToolkit } from "@taquito/taquito";
 import type { BatchWalletOperation } from "@taquito/taquito/dist/types/wallet/batch-operation";
+import { getViennaSigningContext } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 
 import { type EstimatedAccountOperations } from "./AccountOperations";
 import { operationsToWalletParams } from "./helpers";
+import { executeViennaOperations } from "./viennaExecution";
 
 export const executeOperations = async (
   operations: EstimatedAccountOperations,
@@ -24,6 +26,11 @@ export const executeOperations = async (
     throw new CustomError(
       "The network changed after this transaction was estimated. Please review and estimate it again."
     );
+  }
+
+  const signing = getViennaSigningContext(tezosToolkit);
+  if (signing) {
+    return executeViennaOperations(operations, tezosToolkit, signing);
   }
 
   const params = operationsToWalletParams(operations);

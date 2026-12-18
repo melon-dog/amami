@@ -1,4 +1,5 @@
-import { type AmamiStore, makeStore } from "@amami/state";
+import { type AmamiStore, makeStore, networksActions } from "@amami/state";
+import { QUANTUMNET } from "@amami/tezos";
 
 import { renderHook } from "./testUtils";
 import { useDataPolling } from "./useDataPolling";
@@ -122,6 +123,20 @@ describe("useDataPolling", () => {
       renderHook(() => useDataPolling(), { store });
 
       expect(store.getState().assets.isInitialized).toBe(false);
+    });
+
+    it("is true once account states are fetched on RPC-only networks", () => {
+      setAllPollers(true);
+      usePollTokenBalancesMock.mockReturnValue({
+        isFetching: false,
+        dataUpdatedAt: 1,
+        isFetched: false,
+      } as any);
+      store.dispatch(networksActions.setCurrent(QUANTUMNET));
+
+      renderHook(() => useDataPolling(), { store });
+
+      expect(store.getState().assets.isInitialized).toBe(true);
     });
   });
 

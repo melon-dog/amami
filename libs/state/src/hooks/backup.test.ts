@@ -116,6 +116,35 @@ describe("prepareBackup", () => {
     expect(JSON.parse(preparedAccounts.secretKeys)).toEqual(secretKeys);
   });
 
+  it("preserves account keyrings and encrypted keyring secret keys", () => {
+    const accounts = getAccountsState();
+    const items = JSON.parse(accounts.items);
+    const keyring = {
+      keys: [
+        { name: "default", scheme: "ml-dsa-44", publicKey: "mdpk1" },
+        { name: "rescue_key", scheme: "slh-dsa-sha2-128s", publicKey: "SLpk1" },
+      ],
+    };
+    const keyringItem = { ...items[0], keyring };
+    const keyringSecretKeys = {
+      [keyringItem.address.pkh]: {
+        default: { iv: "00", salt: "00", data: "00" },
+        rescue_key: { iv: "01", salt: "01", data: "01" },
+      },
+    };
+    const prepared = prepareBackup(
+      withAccounts({
+        ...accounts,
+        items: JSON.stringify([keyringItem]),
+        keyringSecretKeys: JSON.stringify(keyringSecretKeys),
+      })
+    );
+    const preparedAccounts = JSON.parse(prepared["persist:accounts"]);
+
+    expect(JSON.parse(preparedAccounts.items)).toEqual([keyringItem]);
+    expect(JSON.parse(preparedAccounts.keyringSecretKeys)).toEqual(keyringSecretKeys);
+  });
+
   it("preserves tz2 and tz3 accounts with their curve", () => {
     const accounts = getAccountsState();
     const items = [

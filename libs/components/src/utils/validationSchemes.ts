@@ -34,7 +34,7 @@ export const getNetworkValidationScheme = (availableNetworks: Network[], network
           error: "Network with this name already exists",
         }),
     rpcUrl: urlScheme("RPC"),
-    tzktApiUrl: urlScheme("Tzkt API"),
+    tzktApiUrl: urlScheme("Tzkt API").or(z.literal("")),
     tzktExplorerUrl: urlScheme("Tzkt Explorer"),
     buyTezUrl: urlScheme("Buy tez").or(z.literal("")),
   });

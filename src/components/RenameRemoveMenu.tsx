@@ -20,6 +20,8 @@ export const RenameRemoveMenu = ({
   onShareReadyJson,
   onContinueSetup,
   signMultisigRequest,
+  onManageKeyring,
+  onUpgradeToStateful,
 }: {
   onRename: () => void;
   onRemove?: () => void;
@@ -28,6 +30,8 @@ export const RenameRemoveMenu = ({
   onShareReadyJson?: () => void;
   onContinueSetup?: () => void;
   signMultisigRequest?: SignMultisigRequestAction;
+  onManageKeyring?: () => void;
+  onUpgradeToStateful?: () => void;
 }) => {
   const itemHeight =
     onRemove ||
@@ -35,7 +39,9 @@ export const RenameRemoveMenu = ({
     onShowAccountInfo ||
     onShareReadyJson ||
     onContinueSetup ||
-    signMultisigRequest
+    signMultisigRequest ||
+    onManageKeyring ||
+    onUpgradeToStateful
       ? "24px"
       : "28px";
 
@@ -91,6 +97,28 @@ export const RenameRemoveMenu = ({
                 onClick={signMultisigRequest.onClick}
                 testId="popover-sign-multisig-request"
                 title={signMultisigRequest.disabled ? signMultisigRequest.hint : undefined}
+              />
+            </>
+          )}
+          {onManageKeyring && (
+            <>
+              <Separator className="my-1" />
+              <MenuItem
+                height={itemHeight}
+                label="Manage keyring"
+                onClick={onManageKeyring}
+                testId="popover-manage-keyring"
+              />
+            </>
+          )}
+          {onUpgradeToStateful && (
+            <>
+              <Separator className="my-1" />
+              <MenuItem
+                height={itemHeight}
+                label="Upgrade to stateful account"
+                onClick={onUpgradeToStateful}
+                testId="popover-upgrade-stateful"
               />
             </>
           )}
