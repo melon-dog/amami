@@ -16,12 +16,15 @@ import {
 } from "@amami/state";
 import {
   type ViennaKeyScheme,
+  getRpcChainId,
   getSchemeFromPublicKey,
   submitUpgradeAccountOperation,
+  upgradeAcknowledgmentStatement,
   waitForViennaOperation,
 } from "@amami/tezos";
 import { TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
+import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { ReloadIcon } from "../../assets/icons";
@@ -40,6 +43,38 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const toast = useToast();
+  const [upgradeMaterial, setUpgradeMaterial] = useState<{
+    rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
+    chainId: string;
+  }>();
+  const [materialError, setMaterialError] = useState<string>();
+  const [materialAttempt, setMaterialAttempt] = useState(0);
+
+  useEffect(() => {
+    let cancelled = false;
+    setUpgradeMaterial(undefined);
+    setMaterialError(undefined);
+    void Promise.all([
+      generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"),
+      getRpcChainId(network.rpcUrl),
+    ])
+      .then(([rescueKey, chainId]) => {
+        if (!cancelled) {
+          setUpgradeMaterial({ rescueKey, chainId });
+        }
+      })
+      .catch(error => {
+        if (!cancelled) {
+          setMaterialError(
+            error instanceof Error ? error.message : String(error)
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [network.rpcUrl, materialAttempt]);
+
   const form = useForm<{ password: string }>({
     mode: "onTouched",
     defaultValues: { password: "" },
@@ -65,13 +100,15 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
           "This account is already a stateful account on the selected network."
         );
       }
+      if (!upgradeMaterial) {
+        throw new CustomError(
+          "The upgrade material is not ready. Retry once the node responds."
+        );
+      }
+      const { rescueKey } = upgradeMaterial;
       const secretKey = await getSecretKey(
         account as MnemonicAccount | SecretKeyAccount,
         password
-      );
-      const rescueKey = await generateViennaKeyMaterial(
-        "rescue_key",
-        "slh-dsa-sha2-128s"
       );
       const interimKeyring = {
         keys: [
@@ -142,6 +179,47 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 This experimental flow needs a Vienna-capable node (currently available on
                 experimental networks only).
               </p>
+              {upgradeMaterial ? (
+                <div
+                  className="mbs-4 rounded-md border border-gray-600 bg-gray-800 p-3"
+                  data-testid="upgrade-acknowledgment"
+                >
+                  <p className="mbe-1 text-xs text-gray-400">
+                    You will sign this exact acknowledgment statement:
+                  </p>
+                  <p className="m-0 font-mono text-xs break-words text-gray-200">
+                    {upgradeAcknowledgmentStatement({
+                      account: account.address.pkh,
+                      chainId: upgradeMaterial.chainId,
+                      rescuePublicKey: upgradeMaterial.rescueKey.publicKey,
+                    })}
+                  </p>
+                </div>
+              ) : materialError ? (
+                <div
+                  className="mbs-4 flex items-center justify-between gap-2 rounded-md border border-orange/50 bg-gray-800 p-3"
+                  data-testid="upgrade-material-error"
+                >
+                  <p className="m-0 text-xs text-orange-light">
+                    Unable to prepare the upgrade: {materialError}
+                  </p>
+                  <Button
+                    data-testid="retry-upgrade-material"
+                    onClick={() => setMaterialAttempt(value => value + 1)}
+                    size="xs"
+                    variant="outline"
+                  >
+                    Retry
+                  </Button>
+                </div>
+              ) : (
+                <p
+                  className="mbs-4 text-xs text-gray-400"
+                  data-testid="upgrade-material-loading"
+                >
+                  Preparing the rescue key and chain id…
+                </p>
+              )}
               <Field.Root className="mbs-4" invalid={!!errors.password}>
                 <PasswordInput
                   data-testid="password"
@@ -157,7 +235,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               <Button
                 className="inline-full"
                 data-testid="upgrade-account-submit"
-                disabled={!isValid || isLoading}
+                disabled={!isValid || isLoading || !upgradeMaterial}
                 loading={isLoading}
                 size="lg"
                 type="submit"

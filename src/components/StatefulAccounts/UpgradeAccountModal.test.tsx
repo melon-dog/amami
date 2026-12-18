@@ -19,14 +19,17 @@ import {
 
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
+  getRpcChainId: vi.fn().mockResolvedValue("NetX"),
   submitUpgradeAccountOperation: vi.fn().mockResolvedValue({ opHash: "ooUpgrade" }),
   submitKeyringChangeOperation: vi.fn().mockResolvedValue({ opHash: "ooRotate" }),
   waitForViennaOperation: vi.fn().mockResolvedValue(undefined),
 }));
 
 import {
+  getRpcChainId,
   submitKeyringChangeOperation,
   submitUpgradeAccountOperation,
+  upgradeAcknowledgmentStatement,
   waitForViennaOperation,
 } from "@amami/tezos";
 
@@ -42,6 +45,8 @@ beforeEach(async () => {
   store = makeStore();
   vi.mocked(submitUpgradeAccountOperation).mockClear();
   vi.mocked(submitUpgradeAccountOperation).mockResolvedValue({ opHash: "ooUpgrade" } as any);
+  vi.mocked(getRpcChainId).mockClear();
+  vi.mocked(getRpcChainId).mockResolvedValue("NetX");
   vi.mocked(submitKeyringChangeOperation).mockClear();
   vi.mocked(submitKeyringChangeOperation).mockResolvedValue({ opHash: "ooRotate" } as any);
   vi.mocked(waitForViennaOperation).mockClear();
@@ -67,6 +72,13 @@ describe("<UpgradeAccountModal />", () => {
   it("upgrades the account, keeps the current default key and stores the encrypted rescue key", async () => {
     const user = userEvent.setup();
     render(<UpgradeAccountModal account={account} />, { store });
+    const acknowledgment = await screen.findByTestId("upgrade-acknowledgment");
+    expect(acknowledgment).toHaveTextContent(
+      "Tezos: upgrade account tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb on chain NetX"
+    );
+    expect(acknowledgment).toHaveTextContent(
+      "The rescue key cannot recover a lost key."
+    );
 
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
     await act(() => user.tab());
@@ -87,6 +99,18 @@ describe("<UpgradeAccountModal />", () => {
           publicKey: expect.stringMatching(/^SLpk/),
           secretKey: expect.stringMatching(/^SLsk/),
         }),
+      })
+    );
+    const rescuePublicKey = (
+      vi.mocked(submitUpgradeAccountOperation).mock.calls[0][0].rescueKey
+        .publicKey
+    );
+    expect(acknowledgment.textContent).toContain(rescuePublicKey);
+    expect(acknowledgment.textContent).toContain(
+      upgradeAcknowledgmentStatement({
+        account: ED_PKH,
+        chainId: "NetX",
+        rescuePublicKey,
       })
     );
     expect(waitForViennaOperation).toHaveBeenCalledWith(
@@ -118,5 +142,24 @@ describe("<UpgradeAccountModal />", () => {
       expect(await decrypt(secrets.rescue_key, PASSWORD)).toMatch(/^SLsk/);
     }
     await waitFor(() => expect(dynamicModalContextMock.onClose).toHaveBeenCalled());
+  });
+
+  it("disables upgrading until the node chain id is available and retries", async () => {
+    vi.mocked(getRpcChainId).mockRejectedValueOnce(new Error("RPC unavailable"));
+    const user = userEvent.setup();
+    render(<UpgradeAccountModal account={account} />, { store });
+
+    expect(await screen.findByTestId("upgrade-material-error")).toHaveTextContent(
+      "RPC unavailable"
+    );
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    expect(screen.getByTestId("upgrade-account-submit")).toBeDisabled();
+
+    await act(() => user.click(screen.getByTestId("retry-upgrade-material")));
+    await screen.findByTestId("upgrade-acknowledgment");
+    await waitFor(() =>
+      expect(screen.getByTestId("upgrade-account-submit")).toBeEnabled()
+    );
   });
 });
