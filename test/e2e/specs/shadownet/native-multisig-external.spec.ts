@@ -239,7 +239,6 @@ test("signs an operation externally and rejects invalid shares", async () => {
     ) as HTMLElement;
     const stepper = document.querySelector('[data-testid="wizard-stepper"]') as HTMLElement;
     const body = document.querySelector('[data-testid="wizard-scroll-body"]') as HTMLElement;
-    const firstContent = body.firstElementChild as HTMLElement;
     const style = getComputedStyle(modal);
     return {
       contentWidth:
@@ -247,7 +246,7 @@ test("signs an operation externally and rejects invalid shares", async () => {
       topWidth: top.offsetWidth,
       stepperWidth: stepper.offsetWidth,
       contentTopGap:
-        firstContent.getBoundingClientRect().top -
+        body.getBoundingClientRect().top -
         stepper.getBoundingClientRect().bottom,
     };
   });
