@@ -179,6 +179,7 @@ export const usePendingKeyringSecret = () => {
         keyName,
         encryptedSecretKey,
         publicKey,
+        stagedAt: Date.now(),
       })
     );
   };

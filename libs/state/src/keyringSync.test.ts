@@ -14,6 +14,7 @@ vi.mock("@amami/tezos", async () => ({
 }));
 
 import {
+  PENDING_KEYRING_SECRET_TTL_MS,
   resetKeyringSyncCache,
   syncAccountKeyring,
 } from "./keyringSync";
@@ -115,6 +116,81 @@ describe("syncAccountKeyring", () => {
       store.getState().accounts.pendingKeyringSecrets[VNET.name]?.[
         account.address.pkh
       ]?.rescue_key
+    ).toBeUndefined();
+  });
+
+  it("discards stale pending secrets but keeps recent pending operations", async () => {
+    const { store, account } = setupStore();
+    rpcMocks.getRpcKeyringState.mockResolvedValue(statefulRpc());
+    const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
+    store.dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyName: "stale",
+        publicKey: "edpk1stale",
+        encryptedSecretKey,
+        stagedAt: Date.now() - PENDING_KEYRING_SECRET_TTL_MS - 1,
+      })
+    );
+    store.dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyName: "inflight",
+        publicKey: "edpk1inflight",
+        encryptedSecretKey,
+        stagedAt: Date.now(),
+      })
+    );
+
+    await syncAccountKeyring(
+      { dispatch: store.dispatch as any, getState: store.getState },
+      account,
+      VNET
+    );
+
+    const pending =
+      store.getState().accounts.pendingKeyringSecrets[VNET.name]?.[
+        account.address.pkh
+      ];
+    expect(pending?.stale).toBeUndefined();
+    expect(pending?.inflight).toEqual({
+      publicKey: "edpk1inflight",
+      encryptedSecretKey,
+      stagedAt: expect.any(Number),
+    });
+  });
+
+  it("clears pending secrets when the chain reports a non-stateful account", async () => {
+    const { store, account } = setupStore();
+    rpcMocks.getRpcKeyringState.mockResolvedValue({
+      keys: null,
+      authenticatorHash: null,
+      rescueKey: null,
+      managerKey: null,
+    });
+    store.dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyName: "added",
+        publicKey: "edpk1added",
+        encryptedSecretKey: { iv: "00", salt: "00", data: "00" },
+        stagedAt: Date.now(),
+      })
+    );
+
+    await syncAccountKeyring(
+      { dispatch: store.dispatch as any, getState: store.getState },
+      account,
+      VNET
+    );
+
+    expect(
+      store.getState().accounts.pendingKeyringSecrets[VNET.name]?.[
+        account.address.pkh
+      ]?.added
     ).toBeUndefined();
   });
 

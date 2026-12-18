@@ -14,6 +14,8 @@ export type ScopedKeyring = {
 export type PendingKeyringSecret = {
   encryptedSecretKey: EncryptedData;
   publicKey: string;
+  /** Secret creation timestamp for stale pending-secret cleanup. */
+  stagedAt?: number;
 };
 
 /** Encrypted counterfactual `tza` material persisted before funding/initialization. */

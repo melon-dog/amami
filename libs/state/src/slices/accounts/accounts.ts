@@ -204,6 +204,7 @@ export const accountsSlice = createSlice({
           keyName,
           encryptedSecretKey,
           publicKey,
+          stagedAt,
         },
       }: {
         payload: {
@@ -212,6 +213,7 @@ export const accountsSlice = createSlice({
           keyName: string;
           encryptedSecretKey: EncryptedData;
           publicKey: string;
+          stagedAt?: number;
         };
       }
     ) => {
@@ -220,7 +222,7 @@ export const accountsSlice = createSlice({
         (state.pendingKeyringSecrets[networkName] = {});
       networkPending[pkh] = {
         ...networkPending[pkh],
-        [keyName]: { encryptedSecretKey, publicKey },
+        [keyName]: { encryptedSecretKey, publicKey, stagedAt },
       };
     },
     discardPendingKeyringSecret: (

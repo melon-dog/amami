@@ -44,6 +44,9 @@ const withKeyring = (
 
 const inFlight = new Map<string, Promise<KeyringSyncResult>>();
 
+/** Old staged secrets not matching chain state are discarded after this TTL. */
+export const PENDING_KEYRING_SECRET_TTL_MS = 60 * 60 * 1000;
+
 /** Test helper: forget in-flight sync requests. */
 export const resetKeyringSyncCache = () => inFlight.clear();
 
@@ -88,6 +91,18 @@ const syncAccountKeyringUncached = async (
   if (rpcState.keys === null && rpcState.authenticatorHash === null) {
     if (getState().accounts.keyrings[networkName]?.[pkh]) {
       dispatch(accountsActions.removeAccountKeyring({ networkName, pkh }));
+    }
+    const pending = getState().accounts.pendingKeyringSecrets[networkName]?.[pkh];
+    if (pending) {
+      for (const keyName of Object.keys(pending)) {
+        dispatch(
+          accountsActions.discardPendingKeyringSecret({
+            networkName,
+            pkh,
+            keyName,
+          })
+        );
+      }
     }
     return {
       status: "legacy",
@@ -140,14 +155,27 @@ const syncAccountKeyringUncached = async (
   ]?.[pkh];
   if (pendingForAccount) {
     for (const [keyName, pending] of Object.entries(pendingForAccount)) {
+      if (!pending) {
+        continue;
+      }
       if (
-        pending &&
         keys.some(
           key => key.name === keyName && key.publicKey === pending.publicKey
         )
       ) {
         dispatch(
           accountsActions.promotePendingKeyringSecret({
+            networkName,
+            pkh,
+            keyName,
+          })
+        );
+      } else if (
+        pending.stagedAt !== undefined &&
+        Date.now() - pending.stagedAt > PENDING_KEYRING_SECRET_TTL_MS
+      ) {
+        dispatch(
+          accountsActions.discardPendingKeyringSecret({
             networkName,
             pkh,
             keyName,
