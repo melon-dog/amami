@@ -4,9 +4,11 @@ import {
   accountsActions,
   addTestAccount,
   makeStore,
+  mockToast,
 } from "@amami/state";
 import { decrypt, encrypt } from "@amami/crypto";
 
+import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 import { UpgradeAccountModal } from "./UpgradeAccountModal";
 import {
   act,
@@ -42,6 +44,7 @@ let store: AmamiStore;
 let account: SecretKeyAccount;
 
 beforeEach(async () => {
+  mockToast.mockClear();
   store = makeStore();
   vi.mocked(submitUpgradeAccountOperation).mockClear();
   vi.mocked(submitUpgradeAccountOperation).mockResolvedValue({ opHash: "ooUpgrade" } as any);
@@ -78,6 +81,9 @@ describe("<UpgradeAccountModal />", () => {
     );
     expect(acknowledgment).toHaveTextContent(
       "The rescue key cannot recover a lost key."
+    );
+    expect(screen.getByTestId("upgrade-backup-reminder")).toHaveTextContent(
+      "Download a new Amami backup afterward so the new rescue key is included."
     );
 
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
@@ -142,6 +148,12 @@ describe("<UpgradeAccountModal />", () => {
       expect(await decrypt(secrets.rescue_key, PASSWORD)).toMatch(/^SLsk/);
     }
     await waitFor(() => expect(dynamicModalContextMock.onClose).toHaveBeenCalled());
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: expect.stringContaining(KEYRING_BACKUP_NOTICE),
+        status: "success",
+      })
+    );
   });
 
   it("disables upgrading until the node chain id is available and retries", async () => {

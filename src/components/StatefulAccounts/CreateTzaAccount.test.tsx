@@ -3,6 +3,7 @@ import {
   accountsActions,
   generateTzaAccountMaterial,
   makeStore,
+  mockToast,
   prepareTzaAccount,
 } from "@amami/state";
 
@@ -13,6 +14,7 @@ vi.mock("@amami/state", async () => ({
 }));
 
 import { CreateTzaAccount } from "./CreateTzaAccount";
+import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 import {
   act,
   render,
@@ -34,6 +36,7 @@ const PASSWORD = "password123";
 let store: AmamiStore;
 
 beforeEach(() => {
+  mockToast.mockClear();
   store = makeStore();
   syncAccountKeyringMock.mockReset();
   syncAccountKeyringMock.mockImplementation(async (account: any) => ({
@@ -67,6 +70,17 @@ describe("<CreateTzaAccount />", () => {
       "slh-dsa-sha2-128s"
     );
     expect(screen.queryByTestId("tza-key-pq")).not.toBeInTheDocument();
+    expect(screen.getByTestId("tza-backup-reminder")).toHaveTextContent(
+      "Download a new Amami backup to include this draft and its rescue key."
+    );
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: expect.stringContaining(
+          `Encrypted tza draft saved for this network. Fund the address before initializing. ${KEYRING_BACKUP_NOTICE}`
+        ),
+        status: "success",
+      })
+    );
 
     const draft = store.getState().accounts.tzaDrafts.mainnet;
     expect(draft).toBeDefined();
@@ -80,6 +94,14 @@ describe("<CreateTzaAccount />", () => {
     await act(() => user.click(screen.getByTestId("initialize-tza-account")));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: expect.stringContaining(
+          `tza account created! ${KEYRING_BACKUP_NOTICE}`
+        ),
+        status: "success",
+      })
+    );
     expect(submitInitAccountOperation).toHaveBeenCalledWith(
       expect.objectContaining({
         keys: expect.arrayContaining([
@@ -139,6 +161,14 @@ describe("<CreateTzaAccount />", () => {
     await act(() => user.click(screen.getByTestId("initialize-tza-account")));
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(mockToast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        description: expect.stringContaining(
+          `Recovered the already initialized tza account. ${KEYRING_BACKUP_NOTICE}`
+        ),
+        status: "success",
+      })
+    );
     expect(submitInitAccountOperation).not.toHaveBeenCalled();
     expect(store.getState().accounts.tzaDrafts.mainnet).toBeUndefined();
     const stored = store.getState().accounts.items.find(

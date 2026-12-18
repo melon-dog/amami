@@ -32,6 +32,7 @@ import { useToast } from "../../hooks/useToast";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
+import { withKeyringBackupNotice } from "./keyringBackupNotice";
 
 export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) => {
   const { onClose } = useDynamicModalContext();
@@ -156,8 +157,9 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
       });
       await syncAccountKeyring(account, network).catch(() => undefined);
       toast({
-        description:
-          "Account upgraded to a stateful Vienna account with an SLH-DSA rescue key.",
+        description: withKeyringBackupNotice(
+          "Account upgraded to a stateful Vienna account with an SLH-DSA rescue key."
+        ),
         status: "success",
       });
       onClose();
@@ -179,15 +181,26 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 This experimental flow needs a Vienna-capable node (currently available on
                 experimental networks only).
               </p>
+              <p
+                className="mbs-3 text-xs text-gray-400"
+                data-testid="upgrade-backup-reminder"
+              >
+                This upgrade creates a new SLH-DSA rescue key. Download a new Amami
+                backup afterward so the new rescue key is included.
+              </p>
               {upgradeMaterial ? (
                 <div
-                  className="mbs-4 rounded-md border border-gray-600 bg-gray-800 p-3"
+                  className="
+                    mbs-4 rounded-md border border-gray-600 bg-gray-800 p-3
+                  "
                   data-testid="upgrade-acknowledgment"
                 >
                   <p className="mbe-1 text-xs text-gray-400">
                     You will sign this exact acknowledgment statement:
                   </p>
-                  <p className="m-0 font-mono text-xs break-words text-gray-200">
+                  <p className="
+                    m-0 font-mono text-xs wrap-break-word text-gray-200
+                  ">
                     {upgradeAcknowledgmentStatement({
                       account: account.address.pkh,
                       chainId: upgradeMaterial.chainId,
@@ -197,7 +210,10 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 </div>
               ) : materialError ? (
                 <div
-                  className="mbs-4 flex items-center justify-between gap-2 rounded-md border border-orange/50 bg-gray-800 p-3"
+                  className="
+                    mbs-4 flex items-center justify-between gap-2 rounded-md
+                    border border-orange/50 bg-gray-800 p-3
+                  "
                   data-testid="upgrade-material-error"
                 >
                   <p className="m-0 text-xs text-orange-light">

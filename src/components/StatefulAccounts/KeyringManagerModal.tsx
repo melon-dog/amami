@@ -17,7 +17,8 @@ import { useToast } from "../../hooks/useToast";
 import { ModalHeader } from "../ModalHeader";
 import { getKeyringActionCopy } from "./keyringActionCopy";
 import { type KeyringListAction } from "./keyringActions";
-import { KeyringPasswordConfirmation } from "./KeyringPasswordConfirmation";
+import { withKeyringBackupNotice } from "./keyringBackupNotice";
+import { KeyringPasswordModal } from "./KeyringPasswordModal";
 import { KeyringSchemeList } from "./KeyringSchemeList";
 import { KeyringSyncStatusBanners } from "./KeyringSyncStatus";
 import { useKeyringMutations } from "./useKeyringMutations";
@@ -89,52 +90,58 @@ export const KeyringManagerModal = ({
       setKeyring(updated);
       setPendingAction(undefined);
       await refreshKeyring(false).catch(() => undefined);
-      toast({ description: message, status: "success" });
+      toast({
+        description: withKeyringBackupNotice(message),
+        status: "success",
+      });
     });
 
   return (
-    <Dialog.Positioner>
-      <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
-        <Dialog.CloseTrigger aria-label="Close" />
-        <ModalHeader
-          icon={<KeyIcon className="block-6 inline-6" />}
-          subtitle={`Stateful account keyring for ${account.label}`}
-          title="Manage keyring"
-        />
-        <Dialog.Body className="mbs-6 overflow-y-auto min-block-0">
-          <div className="flex flex-col gap-5">
-            <KeyringSyncStatusBanners
-              hasCachedKeyring={keyring.keys.length > 0}
-              isReadOnly={isReadOnly}
-              onRetry={() =>
-                void refreshKeyring().catch(() => undefined)
-              }
-              syncError={syncError}
-              syncStatus={syncStatus}
-            />
-            <KeyringSchemeList
-              disabled={isDisabled || isLoading}
-              keyring={keyring}
-              onAction={action => {
-                if (isDisabled) {
-                  return;
+    <>
+      <Dialog.Positioner>
+        <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
+          <Dialog.CloseTrigger aria-label="Close" />
+          <ModalHeader
+            icon={<KeyIcon className="block-6 inline-6" />}
+            subtitle={`Stateful account keyring for ${account.label}`}
+            title="Manage keyring"
+          />
+          <Dialog.Body className="mbs-6 overflow-y-auto min-block-0">
+            <div className="flex flex-col gap-5">
+              <KeyringSyncStatusBanners
+                hasCachedKeyring={keyring.keys.length > 0}
+                isReadOnly={isReadOnly}
+                onRetry={() =>
+                  void refreshKeyring().catch(() => undefined)
                 }
-                setPendingAction(action);
-              }}
-            />
-            {actionCopy && (
-              <KeyringPasswordConfirmation
-                confirmLabel={actionCopy.confirmLabel}
-                isLoading={isLoading}
-                onCancel={() => setPendingAction(undefined)}
-                onConfirm={onConfirmAction}
-                testId={actionCopy.testId}
-                title={actionCopy.title}
+                syncError={syncError}
+                syncStatus={syncStatus}
               />
-            )}
-          </div>
-        </Dialog.Body>
-      </Dialog.Content>
-    </Dialog.Positioner>
+              <KeyringSchemeList
+                disabled={isDisabled || isLoading}
+                keyring={keyring}
+                onAction={action => {
+                  if (isDisabled) {
+                    return;
+                  }
+                  setPendingAction(action);
+                }}
+              />
+            </div>
+          </Dialog.Body>
+        </Dialog.Content>
+      </Dialog.Positioner>
+      {actionCopy && (
+        <KeyringPasswordModal
+          confirmLabel={actionCopy.confirmLabel}
+          isLoading={isLoading}
+          key={actionCopy.testId}
+          onCancel={() => setPendingAction(undefined)}
+          onConfirm={onConfirmAction}
+          testId={actionCopy.testId}
+          title={actionCopy.title}
+        />
+      )}
+    </>
   );
 };

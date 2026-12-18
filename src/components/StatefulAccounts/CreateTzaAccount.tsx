@@ -28,10 +28,15 @@ import { CopyableText } from "../CopyableText";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalContentWrapper } from "../Onboarding/ModalContentWrapper";
 import { PasswordInput } from "../PasswordInput";
+import { withKeyringBackupNotice } from "./keyringBackupNotice";
 
 const TZA_ACCOUNT_LABEL = "tza Account";
 
-export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
+export const CreateTzaAccount = ({
+  onClose,
+}: {
+  onClose: () => void;
+}) => {
   const network = useSelectedNetwork();
   const draft = useTzaDraft();
   const getNextAvailableAccountLabels = useGetNextAvailableAccountLabels();
@@ -64,8 +69,9 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
       });
       saveDraft(prepared);
       toast({
-        description:
-          "Encrypted tza draft saved for this network. Fund the address before initializing.",
+        description: withKeyringBackupNotice(
+          "Encrypted tza draft saved for this network. Fund the address before initializing."
+        ),
         status: "success",
       });
     });
@@ -99,7 +105,9 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
         await savePreparedTzaAccount(draft);
         await syncAccountKeyring(draft.account, network).catch(() => undefined);
         toast({
-          description: "Recovered the already initialized tza account.",
+          description: withKeyringBackupNotice(
+            "Recovered the already initialized tza account."
+          ),
           status: "success",
         });
         onClose();
@@ -115,7 +123,10 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
       await waitForViennaOperation(toolkit.rpc, submitted.opHash);
       await savePreparedTzaAccount(draft);
       await syncAccountKeyring(draft.account, network).catch(() => undefined);
-      toast({ description: "tza account created!", status: "success" });
+      toast({
+        description: withKeyringBackupNotice("tza account created!"),
+        status: "success",
+      });
       onClose();
     });
 
@@ -155,6 +166,12 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
                 faucet can fund a tza address directly; otherwise send from a funded
                 account. If you lose this draft or your wallet password after funding,
                 the funds are locked forever.
+              </p>
+              <p
+                className="mbs-2 text-xs text-gray-400"
+                data-testid="tza-backup-reminder"
+              >
+                Download a new Amami backup to include this draft and its rescue key.
               </p>
               <p className="mbe-1 text-xs text-gray-450">Counterfactual tza address</p>
               <div
