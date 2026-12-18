@@ -19,10 +19,14 @@ export const BeaconPayloadPreview = ({
   payload,
   parsedPayload,
   parsingError,
+  validationError,
+  validationWarning,
 }: {
   payload: string;
   parsedPayload: string;
   parsingError: boolean;
+  validationError?: string;
+  validationWarning?: string;
 }) => {
   const [showRaw, setShowRaw] = useState(false);
   const jsonPayload = showRaw ? null : parseJsonPayload(parsedPayload);
@@ -76,7 +80,25 @@ export const BeaconPayloadPreview = ({
           <WarningIcon aria-hidden="true" className="
             mbs-0.5 shrink-0 block-4 inline-4
           " />
-          <p>We couldn’t decode this message. Signing is disabled for your safety.</p>
+          <p>
+            {validationError
+              ? `${validationError} Signing is disabled for your safety.`
+              : "We couldn’t decode this message. Signing is disabled for your safety."}
+          </p>
+        </div>
+      )}
+      {validationWarning && (
+        <div
+          className="
+            mbs-3 flex items-start gap-2 rounded-lg border border-gray-600
+            bg-gray-800 p-3 text-sm text-gray-300
+          "
+          data-testid="beacon-payload-warning"
+        >
+          <WarningIcon aria-hidden="true" className="
+            mbs-0.5 shrink-0 block-4 inline-4
+          " />
+          <p>{validationWarning}</p>
         </div>
       )}
     </section>

@@ -1,6 +1,10 @@
 import { SigningType } from "@tezos-x/octez.connect-wallet";
 
-import { decodeBeaconPayload, getSigningTypeFromPayload } from "./decodeBeaconPayload";
+import {
+  decodeBeaconPayload,
+  getSigningTypeFromPayload,
+  validateBeaconSignPayload,
+} from "./decodeBeaconPayload";
 
 describe("decodeBeaconPayload", () => {
   const emptyPayload = "";
@@ -107,6 +111,48 @@ describe("decodeBeaconPayload", () => {
     expect(getSigningTypeFromPayload(emptyPayload)).toEqual(SigningType.RAW);
     expect(decodeBeaconPayload(emptyPayload, SigningType.RAW)).toEqual({
       result: emptyPayload,
+    });
+  });
+});
+
+describe("validateBeaconSignPayload", () => {
+  it("accepts valid operation, micheline and raw payloads", () => {
+    expect(
+      validateBeaconSignPayload(SigningType.OPERATION, "0300000000000000000000000000")
+    ).toEqual({});
+    expect(
+      validateBeaconSignPayload(SigningType.MICHELINE, "05010000004254657a6f73")
+    ).toEqual({});
+    expect(validateBeaconSignPayload(SigningType.RAW, "54657374")).toEqual({});
+  });
+
+  it("rejects raw payloads that could decode to operations and malformed hex", () => {
+    expect(validateBeaconSignPayload(SigningType.RAW, "03abcd")).toEqual({
+      error:
+        'A payload starting with "03" is an operation and must use signing type "operation"',
+    });
+    expect(validateBeaconSignPayload(SigningType.RAW, "03ab trailing")).toEqual(
+      expect.objectContaining({
+        error: expect.stringContaining('starting with "03"'),
+      })
+    );
+    expect(
+      validateBeaconSignPayload(SigningType.OPERATION, "0301ZZZZ")
+    ).toEqual(
+      expect.objectContaining({
+        error: expect.stringContaining("must be hex"),
+      })
+    );
+    expect(validateBeaconSignPayload("unknown", "54657374")).toEqual(
+      expect.objectContaining({
+        error: expect.stringContaining("Unsupported signing type"),
+      })
+    );
+  });
+
+  it("warns about consensus watermarks under raw signing", () => {
+    expect(validateBeaconSignPayload(SigningType.RAW, "11abcd")).toEqual({
+      warning: expect.stringContaining('watermark byte "11"'),
     });
   });
 });

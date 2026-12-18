@@ -132,4 +132,41 @@ describe("<SignPayloadRequestModal />", () => {
       })
     );
   });
+
+  it("refuses a raw payload that starts like an operation", async () => {
+    render(
+      <SignPayloadRequestModal
+        request={{ ...request, payload: "03abcd" }}
+        signer={account}
+      />,
+      { store }
+    );
+
+    expect(await screen.findByText(/starting with "03"/)).toBeVisible();
+    expect(screen.getByText(/Signing is disabled/)).toBeVisible();
+    expect(screen.getByRole("button", { name: "Sign" })).toBeDisabled();
+  });
+
+  it("warns about consensus watermarks but keeps signing available", async () => {
+    const user = userEvent.setup();
+    render(
+      <SignPayloadRequestModal
+        request={{ ...request, payload: "1168656c6c6f" }}
+        signer={account}
+      />,
+      { store }
+    );
+
+    expect(await screen.findByTestId("beacon-payload-warning")).toHaveTextContent(
+      'watermark byte "11"'
+    );
+    const password = screen.getByLabelText("Password");
+    fireEvent.change(password, { target: { value: "123123123" } });
+    fireEvent.blur(password);
+    await waitFor(
+      () => expect(screen.getByRole("button", { name: "Sign" })).toBeEnabled(),
+      { timeout: 3000 }
+    );
+    await act(() => user.tab());
+  });
 });

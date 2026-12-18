@@ -4,10 +4,15 @@ import {
   type SignPayloadResponseInput,
 } from "@tezos-x/octez.connect-wallet";
 import { Dialog, useDynamicModalActions } from "@amami/components";
-import { type ImplicitAccount, decodeBeaconPayload } from "@amami/core";
+import {
+  type ImplicitAccount,
+  decodeBeaconPayload,
+  validateBeaconSignPayload,
+} from "@amami/core";
 import { WalletClient } from "@amami/state";
 
 import { type TezosToolkit } from "@taquito/taquito";
+import { CustomError } from "@amami/utils";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { useToast } from "../../hooks/useToast";
@@ -32,8 +37,18 @@ export const SignPayloadRequestModal = ({
     request.payload,
     request.signingType
   );
+  const validation = validateBeaconSignPayload(
+    request.signingType,
+    request.payload
+  );
+  const hasInvalidPayload = !!parsingError || !!validation.error;
 
   const sign = async (tezosToolkit: TezosToolkit) => {
+    if (hasInvalidPayload) {
+      throw new CustomError(
+        validation.error ?? "The Beacon signing payload is invalid."
+      );
+    }
     const result = await tezosToolkit.signer.sign(request.payload);
 
     const response: SignPayloadResponseInput = {
@@ -69,15 +84,17 @@ export const SignPayloadRequestModal = ({
             <div className="mbs-6">
               <BeaconPayloadPreview
                 parsedPayload={parsedPayload}
-                parsingError={!!parsingError}
+                parsingError={hasInvalidPayload}
                 payload={request.payload}
+                validationError={validation.error}
+                validationWarning={validation.warning}
               />
             </div>
           </Dialog.Body>
 
           <Dialog.Footer className="shrink-0 pbs-4!">
             <SignButton
-              isDisabled={!!parsingError}
+              isDisabled={hasInvalidPayload}
               onSubmit={sign}
               signer={signer}
               text="Sign"

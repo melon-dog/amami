@@ -1,9 +1,44 @@
 import { SigningType } from "@tezos-x/octez.connect-wallet";
+import {
+  SignPayloadConsistencyError,
+  assertSignPayloadConsistent,
+} from "@tezos-x/octez.connect-utils";
 import { CODEC, type ProtocolsHash, Uint8ArrayConsumer, getCodec } from "@taquito/local-forging";
 import { DefaultProtocol, type MichelsonData, unpackData } from "@taquito/michel-codec";
 import { bytesToString, hex2buf } from "@taquito/utils";
 
 import { CustomError } from "../../utils/src/ErrorContext";
+
+export type BeaconPayloadValidation = {
+  error?: string;
+  warning?: string;
+};
+
+/**
+ * Validates that a Beacon sign-payload request's payload matches its declared
+ * signing type, rejecting malformed hex, unknown signing types and raw
+ * payloads that would be signed as an operation. Consensus-like watermarks are
+ * surfaced as warnings.
+ */
+export const validateBeaconSignPayload = (
+  signingType: unknown,
+  payload: unknown
+): BeaconPayloadValidation => {
+  let warning: string | undefined;
+  try {
+    assertSignPayloadConsistent(signingType, payload, {
+      onWarning: message => {
+        warning = message;
+      },
+    });
+  } catch (error) {
+    if (error instanceof SignPayloadConsistencyError) {
+      return { error: error.message };
+    }
+    throw error;
+  }
+  return warning ? { warning } : {};
+};
 
 /**
  * Decodes a sign request payload string.
