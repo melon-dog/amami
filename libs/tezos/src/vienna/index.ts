@@ -4,7 +4,6 @@ export * from "./forAuth";
 export * from "./initAccount";
 export * from "./keyring";
 export * from "./keyringBuilder";
-export * from "./keyringBackup";
 export * from "./executionContext";
 export * from "./keyringProof";
 export * from "./operations";

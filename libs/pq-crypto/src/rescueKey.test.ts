@@ -1,18 +1,13 @@
 import { INVALID_SLH_DSA_SEED_ERROR } from "./errors";
 import { encodePublicKey, encodeSecretKey } from "./keyCodec";
 import { getScheme } from "./registry";
-import {
-  RESCUE_KEY_FORMAT_VERSION,
-  RESCUE_KEY_SCHEME,
-  deriveRescueKey,
-} from "./rescueKey";
+import { RESCUE_KEY_SCHEME, deriveRescueKey } from "./rescueKey";
 
 const SEED = new Uint8Array(32).fill(0x2a);
 
 describe("Vienna rescue key", () => {
   it("uses the stateless tz6 SLH-DSA-SHA2-128s scheme", () => {
     expect(RESCUE_KEY_SCHEME).toBe("slh-dsa-sha2-128s");
-    expect(RESCUE_KEY_FORMAT_VERSION).toBe(1);
     expect(getScheme(RESCUE_KEY_SCHEME).stateful).toBe(false);
   });
 

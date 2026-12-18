@@ -114,7 +114,10 @@ export const useSaveAccountKeyring = () => {
       );
     }
     dispatch(accountsActions.setAccountKeyring({ networkName, pkh, keyring }));
-    if (removedKeyName) {
+    if (
+      removedKeyName &&
+      !keyring.keys.some(key => key.name === removedKeyName)
+    ) {
       dispatch(
         accountsActions.removeKeyringSecretKey({
           networkName,
@@ -123,33 +126,6 @@ export const useSaveAccountKeyring = () => {
         })
       );
     }
-  };
-};
-
-export const useAddKeyringSecret = () => {
-  const dispatch = useAppDispatch();
-  const network = useSelectedNetwork();
-
-  return async ({
-    pkh,
-    keyName,
-    secretKey,
-    password,
-  }: {
-    pkh: string;
-    keyName: string;
-    secretKey: string;
-    password: string;
-  }) => {
-    const encryptedSecretKey = await encrypt(secretKey, password);
-    dispatch(
-      accountsActions.addKeyringSecretKey({
-        networkName: network.name,
-        pkh,
-        keyName,
-        encryptedSecretKey,
-      })
-    );
   };
 };
 
@@ -206,29 +182,48 @@ export const usePendingKeyringSecret = () => {
    * for inclusion fails ambiguously the secret stays pending so the next RPC
    * sync can reconcile it against chain state.
    */
-  const run = async <T,>(
-    secret: {
-      pkh: string;
-      keyName: string;
-      publicKey: string;
-      secretKey: string;
-      password: string;
-    },
+  type PendingSecret = {
+    pkh: string;
+    keyName: string;
+    publicKey: string;
+    secretKey: string;
+    password: string;
+  };
+
+  const runMany = async <T,>(
+    secrets: PendingSecret[],
     inject: () => Promise<T>,
     waitForInclusion: (submitted: T) => Promise<void>
   ): Promise<T> => {
-    await stage(secret);
+    try {
+      await Promise.all(secrets.map(stage));
+    } catch (error) {
+      for (const secret of secrets) {
+        discard(secret.pkh, secret.keyName);
+      }
+      throw error;
+    }
     let submitted: T;
     try {
       submitted = await inject();
     } catch (error) {
-      discard(secret.pkh, secret.keyName);
+      for (const secret of secrets) {
+        discard(secret.pkh, secret.keyName);
+      }
       throw error;
     }
     await waitForInclusion(submitted);
-    promote(secret.pkh, secret.keyName);
+    for (const secret of secrets) {
+      promote(secret.pkh, secret.keyName);
+    }
     return submitted;
   };
 
-  return { stage, discard, promote, run };
+  const run = <T,>(
+    secret: PendingSecret,
+    inject: () => Promise<T>,
+    waitForInclusion: (submitted: T) => Promise<void>
+  ): Promise<T> => runMany([secret], inject, waitForInclusion);
+
+  return { stage, discard, promote, run, runMany };
 };

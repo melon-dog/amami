@@ -287,6 +287,47 @@ describe("<SignButton />", () => {
     fireEvent.click(screen.getByLabelText("Close"));
     expect(onOpenChange).toHaveBeenCalledWith({ open: false });
   });
+  it("hides the signing key selector when there is only one signable key", async () => {
+    const onSubmit = vi.fn();
+    vi.mocked(makeToolkit).mockResolvedValue({
+      signer: { publicKey: vi.fn().mockResolvedValue(validPublicKey) },
+    } as any);
+    const statefulAccount = {
+      ...account,
+      pk: validPublicKey,
+      keyring: {
+        keys: [
+          {
+            name: "default",
+            scheme: "ed25519" as const,
+            publicKey: validPublicKey,
+          },
+          {
+            name: "rescue_key",
+            scheme: "slh-dsa-sha2-128s" as const,
+            publicKey: validPublicKey,
+          },
+        ],
+      },
+    };
+    render(
+      <OuterForm>
+        <SignButton onSubmit={onSubmit} signer={statefulAccount} />
+      </OuterForm>,
+      { store }
+    );
+
+    expect(screen.queryByTestId("vienna-key-select-input")).not.toBeInTheDocument();
+    expect(screen.getByLabelText("Password")).toBeInTheDocument();
+    await sign();
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledTimes(1));
+    expect(makeToolkit).toHaveBeenCalledWith(
+      expect.objectContaining({
+        stateful: expect.objectContaining({ keyName: "default" }),
+      })
+    );
+  });
+
   it("notifies the parent when the signing key changes for re-estimation", async () => {
     const onSigningKeyChange = vi.fn();
     const statefulAccount = {

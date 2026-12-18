@@ -104,6 +104,15 @@ const syncAccountKeyringUncached = async (
         );
       }
     }
+    const staleSecrets =
+      getState().accounts.keyringSecretKeys[networkName]?.[pkh];
+    if (staleSecrets) {
+      for (const keyName of Object.keys(staleSecrets)) {
+        dispatch(
+          accountsActions.removeKeyringSecretKey({ networkName, pkh, keyName })
+        );
+      }
+    }
     return {
       status: "legacy",
       account: stripEmbeddedKeyring(account),
@@ -180,6 +189,17 @@ const syncAccountKeyringUncached = async (
             pkh,
             keyName,
           })
+        );
+      }
+    }
+  }
+
+  const storedSecrets = getState().accounts.keyringSecretKeys[networkName]?.[pkh];
+  if (storedSecrets) {
+    for (const keyName of Object.keys(storedSecrets)) {
+      if (!keys.some(key => key.name === keyName)) {
+        dispatch(
+          accountsActions.removeKeyringSecretKey({ networkName, pkh, keyName })
         );
       }
     }

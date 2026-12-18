@@ -4,7 +4,6 @@ import { useIsPasswordSet } from "@amami/state";
 import { type PropsWithChildren } from "react";
 
 import { DAppsDrawerCard } from "./DAppsDrawerCard";
-import { RescueKeyImportCard } from "../../components/StatefulAccounts/RescueKeyImportCard";
 import { ErrorLogsDrawerCard } from "./ErrorLogsDrawerCard";
 import { HiddenAccountsDrawerCard } from "./HiddenAccountsDrawerCard";
 import { NetworkSettingsDrawerCard } from "./network/NetworkSettingsDrawerCard";
@@ -58,7 +57,6 @@ const AdvancedSection = () => {
   return (
     <SectionContainer title="Advanced Settings">
       <DAppsDrawerCard />
-      <RescueKeyImportCard />
       <SettingsCardWithDrawerIcon
         left="Off-board Wallet"
         isSelected={false}

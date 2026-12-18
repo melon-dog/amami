@@ -8,7 +8,6 @@ import { type AmamiStore, makeStore } from "../store";
 import { act, addTestAccount, renderHook } from "../testUtils";
 import { useImplicitAccounts } from "./useImplicitAccounts";
 import {
-  useAddKeyringSecret,
   useGetKeyringSecretKey,
   usePendingKeyringSecret,
   useSaveAccountKeyring,
@@ -121,6 +120,45 @@ describe("Vienna state hooks", () => {
     expect(await decrypt(secrets.added as any, PASSWORD)).toBe("added-secret");
   });
 
+  it("does not remove a secret whose name is retained in the updated keyring", async () => {
+    const account = makeStatefulAccount();
+    addTestAccount(store, account);
+    await act(async () => {
+      store.dispatch(
+        accountsActions.addKeyringSecretKey({
+          networkName: "mainnet",
+          pkh: account.address.pkh,
+          keyName: "pq",
+          encryptedSecretKey: await encrypt("pq-secret", PASSWORD),
+        })
+      );
+    });
+    const updatedKeyring: Keyring = {
+      keys: [
+        ...account.keyring!.keys.filter(key => key.name !== "pq"),
+        { name: "pq", scheme: "p256", publicKey: "p2pk1improved" },
+      ],
+    };
+    const { result } = renderHook(() => useSaveAccountKeyring(), { store });
+
+    await act(() =>
+      result.current({
+        pkh: account.address.pkh,
+        keyring: updatedKeyring,
+        password: PASSWORD,
+        addedSecrets: { pq: "new-pq-secret" },
+        removedKeyName: "pq",
+      })
+    );
+
+    const secrets = store.getState().accounts.keyringSecretKeys.mainnet![
+      account.address.pkh
+    ]!;
+    expect(await decrypt(secrets.pq as EncryptedData, PASSWORD)).toBe(
+      "new-pq-secret"
+    );
+  });
+
   it("exposes account keyring metadata only on the network where it is scoped", () => {
     const account = makeStatefulAccount();
     addTestAccount(store, account);
@@ -220,23 +258,69 @@ describe("Vienna state hooks", () => {
     ).toBeUndefined();
   });
 
-  it("encrypts and stores a single keyring secret", async () => {
+  it("stages, promotes and rolls back multiple keyring secrets together", async () => {
     const account = makeStatefulAccount();
-    const { result } = renderHook(() => useAddKeyringSecret(), { store });
-
-    await act(() =>
-      result.current({
+    const { result } = renderHook(() => usePendingKeyringSecret(), { store });
+    const pending = (keyName: string) =>
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[
+        account.address.pkh
+      ]?.[keyName];
+    const stored = (keyName: string) =>
+      store.getState().accounts.keyringSecretKeys.mainnet?.[
+        account.address.pkh
+      ]?.[keyName];
+    const secrets = [
+      {
         pkh: account.address.pkh,
-        keyName: "rescue_key",
-        secretKey: "SLsk-secret",
+        keyName: "first",
+        publicKey: "edpk1first",
+        secretKey: "first-secret",
         password: PASSWORD,
-      })
+      },
+      {
+        pkh: account.address.pkh,
+        keyName: "second",
+        publicKey: "edpk1second",
+        secretKey: "second-secret",
+        password: PASSWORD,
+      },
+    ];
+
+    await act(async () => {
+      await result.current.runMany(
+        secrets,
+        async () => {
+          expect(pending("first")).toBeDefined();
+          expect(pending("second")).toBeDefined();
+          return "opHash";
+        },
+        async () => undefined
+      );
+    });
+    expect(pending("first")).toBeUndefined();
+    expect(pending("second")).toBeUndefined();
+    expect(await decrypt(stored("first") as EncryptedData, PASSWORD)).toBe(
+      "first-secret"
+    );
+    expect(await decrypt(stored("second") as EncryptedData, PASSWORD)).toBe(
+      "second-secret"
     );
 
-    const encrypted =
-      store.getState().accounts.keyringSecretKeys.mainnet![
-        account.address.pkh
-      ]!.rescue_key!;
-    expect(await decrypt(encrypted, PASSWORD)).toBe("SLsk-secret");
+    await act(async () => {
+      await expect(
+        result.current.runMany(
+          secrets.map(secret => ({
+            ...secret,
+            keyName: `failed-${secret.keyName}`,
+          })),
+          async () => {
+            throw new Error("inject failed");
+          },
+          async () => undefined
+        )
+      ).rejects.toThrow("inject failed");
+    });
+    expect(pending("failed-first")).toBeUndefined();
+    expect(pending("failed-second")).toBeUndefined();
   });
 });

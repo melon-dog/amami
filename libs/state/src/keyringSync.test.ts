@@ -180,6 +180,14 @@ describe("syncAccountKeyring", () => {
         stagedAt: Date.now(),
       })
     );
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyName: "added",
+        encryptedSecretKey: { iv: "00", salt: "00", data: "00" },
+      })
+    );
 
     await syncAccountKeyring(
       { dispatch: store.dispatch as any, getState: store.getState },
@@ -192,6 +200,46 @@ describe("syncAccountKeyring", () => {
         account.address.pkh
       ]?.added
     ).toBeUndefined();
+    expect(
+      store.getState().accounts.keyringSecretKeys[VNET.name]?.[
+        account.address.pkh
+      ]?.added
+    ).toBeUndefined();
+  });
+
+  it("removes stale cached keyring secrets that are absent on-chain", async () => {
+    const { store, account } = setupStore();
+    rpcMocks.getRpcKeyringState.mockResolvedValue(statefulRpc());
+    const rescueSecret = { iv: "01", salt: "02", data: "03" };
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyName: "rescue_key",
+        encryptedSecretKey: rescueSecret,
+      })
+    );
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyName: "ed25519",
+        encryptedSecretKey: { iv: "04", salt: "05", data: "06" },
+      })
+    );
+
+    await syncAccountKeyring(
+      { dispatch: store.dispatch as any, getState: store.getState },
+      account,
+      VNET
+    );
+
+    const secrets =
+      store.getState().accounts.keyringSecretKeys[VNET.name]?.[
+        account.address.pkh
+      ];
+    expect(secrets?.rescue_key).toEqual(rescueSecret);
+    expect(secrets?.ed25519).toBeUndefined();
   });
 
   it("treats a null RPC response as non-stateful and clears only that network cache", async () => {

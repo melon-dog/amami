@@ -1,5 +1,4 @@
 export const UNSUPPORTED_SCHEME_ERROR = "Unsupported post-quantum signature scheme:";
-export const INVALID_RESCUE_KEY_EXPORT_ERROR = "Invalid rescue key export file.";
 export const MISSING_LENGTH_ERROR = "Signature scheme does not expose required length:";
 export const INVALID_LENGTH_ERROR = "Invalid post-quantum key material length:";
 export const CODEC_UNSUPPORTED_SCHEME_ERROR = "No Tezos key codec for signature scheme:";

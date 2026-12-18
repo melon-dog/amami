@@ -270,7 +270,7 @@ export const SignButton = ({
       return (
         <div className="inline-full">
           <FormProvider {...form}>
-            {isStatefulSigning && selectedKey && (
+            {isStatefulSigning && selectedKey && signableKeys.length > 1 && (
               <Field.Root className="my-4" data-testid="vienna-key-field">
                 <label
                   className="mbe-3 block text-base font-semibold text-white"

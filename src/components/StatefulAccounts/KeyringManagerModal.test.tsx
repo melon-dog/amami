@@ -4,10 +4,12 @@ import {
   type TzaAccountMaterial,
   generateTzaAccountMaterial,
   makeStore,
+  mockToast,
   prepareTzaAccount,
   savePreparedTzaAccount,
 } from "@amami/state";
 import { decrypt } from "@amami/crypto";
+import { type AccountKeyScheme } from "@amami/pq-crypto";
 
 import { KeyringManagerModal } from "./KeyringManagerModal";
 import {
@@ -32,7 +34,6 @@ vi.mock("@amami/tezos", async () => ({
 }));
 
 import {
-  importKeyringKeyExport,
   submitKeyringChangeOperation,
   waitForViennaOperation,
 } from "@amami/tezos";
@@ -69,6 +70,7 @@ const secretsOf = (store: AmamiStore) => {
 };
 
 beforeEach(() => {
+  mockToast.mockClear();
   syncAccountKeyringMock.mockReset();
   syncAccountKeyringMock.mockImplementation(
     async (account: any, network: any) => {
@@ -92,210 +94,318 @@ beforeEach(() => {
   vi.mocked(waitForViennaOperation).mockResolvedValue(undefined);
 });
 
+const renderModal = async (store: AmamiStore) => {
+  render(<KeyringManagerModal account={prepared.account} />, { store });
+  await waitFor(() =>
+    expect(
+      screen.queryByTestId("keyring-sync-loading")
+    ).not.toBeInTheDocument()
+  );
+};
+
+const confirmPassword = async (
+  user: ReturnType<typeof userEvent.setup>,
+  testId: string
+) => {
+  await act(() =>
+    user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
+  );
+  await act(() => user.tab());
+  await waitFor(() =>
+    expect(screen.getByTestId(`${testId}-confirm`)).toBeEnabled()
+  );
+  await act(() => user.click(screen.getByTestId(`${testId}-confirm`)));
+  await waitFor(() =>
+    expect(screen.queryByTestId(testId)).not.toBeInTheDocument()
+  );
+};
+
+const addSchemeKey = async (
+  user: ReturnType<typeof userEvent.setup>,
+  scheme: AccountKeyScheme
+) => {
+  await act(() =>
+    user.click(screen.getByTestId(`add-keyring-scheme-${scheme}`))
+  );
+  await waitFor(() =>
+    expect(screen.getByTestId("add-keyring-key-confirmation")).toBeInTheDocument()
+  );
+  await confirmPassword(user, "add-keyring-key-confirmation");
+};
+
 describe("<KeyringManagerModal />", () => {
-  it("adds and removes a key while updating encrypted keyring secrets", async () => {
+  it("adds a scheme key without asking for a name and removes it", async () => {
     const user = userEvent.setup();
     const store = await setupStore();
-    render(<KeyringManagerModal account={prepared.account} />, { store });
+    await renderModal(store);
+
+    expect(screen.getByTestId("keyring-scheme-ml-dsa-44")).toHaveTextContent(
+      "default"
+    );
+    expect(screen.getByTestId("keyring-scheme-ml-dsa-44")).toHaveTextContent(
+      "recommended"
+    );
+    expect(
+      screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")
+    ).toHaveTextContent("recommended");
+    expect(screen.getByTestId("keyring-scheme-ed25519")).not.toHaveTextContent(
+      "recommended"
+    );
+    expect(screen.getByTestId("keyring-key-rescue_key")).toHaveTextContent(
+      "rescue"
+    );
+    expect(screen.queryByTestId("add-keyring-scheme-ml-dsa-44")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("set-default-keyring-key-rescue_key")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("remove-keyring-key-rescue_key")).not.toBeInTheDocument();
+
+    await addSchemeKey(user, "ed25519");
+
+    expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
+      expect.objectContaining({
+        source: material.address,
+        change: expect.objectContaining({
+          kind: "add_key",
+          key: expect.objectContaining({
+            name: "ed25519",
+            scheme: "ed25519",
+            publicKey: expect.stringMatching(/^edpk/),
+          }),
+        }),
+      })
+    );
+    expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeDefined();
+    expect(secretsOf(store).ed25519).toBeDefined();
+    expect(await decrypt(secretsOf(store).ed25519!, PASSWORD)).toMatch(/^edsk/);
+
+    await act(() => user.click(screen.getByTestId("remove-keyring-key-ed25519")));
+    await waitFor(() =>
+      expect(screen.getByTestId("remove-keyring-key-confirmation")).toBeInTheDocument()
+    );
+    await confirmPassword(user, "remove-keyring-key-confirmation");
+
+    await waitFor(() =>
+      expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          change: { kind: "remove_key", keyName: "ed25519" },
+        })
+      )
+    );
+    expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeUndefined();
+    expect(secretsOf(store).ed25519).toBeUndefined();
+  });
+
+  it("sets an existing scheme key as default and keeps the previous default under its scheme", async () => {
+    const user = userEvent.setup();
+    const store = await setupStore();
+    await renderModal(store);
+
+    const oldDefault = keyringOf(store)!.keys.find(key => key.name === "default")!;
+    const oldDefaultSecret = material.keys.find(key => key.name === "default")!.secretKey;
+    await addSchemeKey(user, "ed25519");
+    const addedEntry = keyringOf(store)!.keys.find(key => key.name === "ed25519")!;
+    const addedSecret = await decrypt(secretsOf(store).ed25519!, PASSWORD);
+
+    await act(() =>
+      user.click(screen.getByTestId("set-default-keyring-key-ed25519"))
+    );
     await waitFor(() =>
       expect(
-        screen.queryByTestId("keyring-sync-loading")
-      ).not.toBeInTheDocument()
+        screen.getByTestId("set-default-keyring-key-confirmation")
+      ).toBeInTheDocument()
     );
-
-    expect(screen.getByTestId("keyring-key-default")).toBeInTheDocument();
-    expect(screen.getByTestId("keyring-key-rescue_key")).toBeInTheDocument();
-    expect(
-      screen.queryByTestId("remove-keyring-key-default")
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByTestId("remove-keyring-key-rescue_key")
-    ).not.toBeInTheDocument();
-
-    await act(() => user.type(screen.getByTestId("keyring-key-name"), "second"));
-    await act(() => user.tab());
-    await act(() =>
-      user.type(screen.getByTestId("keyring-key-password"), PASSWORD)
-    );
-    await act(() => user.tab());
-    await waitFor(() =>
-      expect(screen.getByTestId("add-keyring-key-submit")).toBeEnabled()
-    );
-    await act(() => user.click(screen.getByTestId("add-keyring-key-submit")));
+    await confirmPassword(user, "set-default-keyring-key-confirmation");
 
     await waitFor(() =>
-      expect(submitKeyringChangeOperation).toHaveBeenCalledWith(
+      expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          source: material.address,
+          keyring: expect.objectContaining({
+            keys: expect.arrayContaining([
+              expect.objectContaining({ name: "ed25519" }),
+            ]),
+          }),
+          signer: expect.objectContaining({
+            keyName: "default",
+            scheme: "ml-dsa-44",
+          }),
           change: expect.objectContaining({
-            kind: "add_key",
-            key: expect.objectContaining({
-              name: "second",
-              scheme: "ed25519",
-            }),
+            kind: "set_keys",
+            keys: expect.arrayContaining([
+              expect.objectContaining({
+                name: "default",
+                scheme: "ed25519",
+                publicKey: addedEntry.publicKey,
+              }),
+              expect.objectContaining({
+                name: "ml-dsa-44",
+                scheme: "ml-dsa-44",
+                publicKey: oldDefault.publicKey,
+              }),
+              expect.objectContaining({
+                name: "rescue_key",
+                scheme: "slh-dsa-sha2-128s",
+              }),
+            ]),
           }),
         })
       )
     );
-    await waitFor(() => {
-      const addedKeyring = keyringOf(store);
-      expect(
-        addedKeyring?.keys.find(key => key.name === "second")
-      ).toBeDefined();
-      expect(addedKeyring?.keys[0].name).toBe("second");
-      expect(secretsOf(store).second).toBeDefined();
-    });
-    const addedSecret = secretsOf(store).second!;
-    expect(await decrypt(addedSecret, PASSWORD)).toMatch(/^edsk/);
 
-    await act(() => user.click(screen.getByTestId("remove-keyring-key-second")));
+    const updated = keyringOf(store)!;
+    expect(updated.keys.find(key => key.name === "default")).toEqual({
+      name: "default",
+      scheme: "ed25519",
+      publicKey: addedEntry.publicKey,
+    });
+    expect(updated.keys.find(key => key.name === "ml-dsa-44")).toEqual({
+      name: "ml-dsa-44",
+      scheme: "ml-dsa-44",
+      publicKey: oldDefault.publicKey,
+    });
+    expect(updated.keys.find(key => key.name === "ed25519")).toBeUndefined();
+    expect(updated.keys.find(key => key.name === "rescue_key")).toBeDefined();
+    expect(await decrypt(secretsOf(store).default!, PASSWORD)).toBe(addedSecret);
+    expect(await decrypt(secretsOf(store)["ml-dsa-44"]!, PASSWORD)).toBe(
+      oldDefaultSecret
+    );
+    expect(secretsOf(store).ed25519).toBeUndefined();
+    expect(screen.getByTestId("keyring-scheme-ed25519")).toHaveTextContent(
+      "default"
+    );
+    expect(screen.getByTestId("set-default-keyring-key-ml-dsa-44")).toBeInTheDocument();
+  });
+
+  it("discards staged secrets and keeps the keyring when default swap injection fails", async () => {
+    const user = userEvent.setup();
+    const store = await setupStore();
+    await renderModal(store);
+    await addSchemeKey(user, "ed25519");
+    const before = keyringOf(store);
+    vi.mocked(submitKeyringChangeOperation).mockRejectedValueOnce(
+      new Error("RPC unavailable")
+    );
+
+    await act(() =>
+      user.click(screen.getByTestId("set-default-keyring-key-ed25519"))
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("set-default-keyring-key-confirmation")
+      ).toBeInTheDocument()
+    );
     await act(() =>
       user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
     );
     await act(() => user.tab());
     await waitFor(() =>
       expect(
-        screen.getByTestId("remove-keyring-key-confirmation-confirm")
+        screen.getByTestId("set-default-keyring-key-confirmation-confirm")
       ).toBeEnabled()
     );
     await act(() =>
-      user.click(screen.getByTestId("remove-keyring-key-confirmation-confirm"))
+      user.click(screen.getByTestId("set-default-keyring-key-confirmation-confirm"))
     );
 
     await waitFor(() =>
-      expect(submitKeyringChangeOperation).toHaveBeenCalledWith(
-        expect.objectContaining({
-          change: { kind: "remove_key", keyName: "second" },
-        })
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({ status: "error" })
       )
     );
-    await waitFor(() => {
-      expect(
-        keyringOf(store)?.keys.find(key => key.name === "second")
-      ).toBeUndefined();
-      expect(secretsOf(store).second).toBeUndefined();
-    });
+    expect(
+      screen.getByTestId("set-default-keyring-key-confirmation")
+    ).toBeInTheDocument();
+    expect(keyringOf(store)).toEqual(before);
+    expect(
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[
+        material.address
+      ]
+    ).toEqual({});
+    expect(screen.getByTestId("keyring-scheme-ml-dsa-44")).toHaveTextContent(
+      "default"
+    );
   });
 
-  it("exports the account rescue key as an encrypted offline JSON backup", async () => {
+  it("keeps both staged secrets pending when set_keys inclusion is ambiguous", async () => {
     const user = userEvent.setup();
     const store = await setupStore();
-    render(<KeyringManagerModal account={prepared.account} />, { store });
+    await renderModal(store);
+    await addSchemeKey(user, "ed25519");
+    const oldDefault = material.keys.find(key => key.name === "default")!;
+    const addedEntry = keyringOf(store)!.keys.find(
+      key => key.name === "ed25519"
+    )!;
+    const before = keyringOf(store);
+    vi.mocked(waitForViennaOperation).mockRejectedValueOnce(
+      new Error("Inclusion timeout")
+    );
+
+    await act(() =>
+      user.click(screen.getByTestId("set-default-keyring-key-ed25519"))
+    );
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("set-default-keyring-key-confirmation")
+      ).toBeInTheDocument()
+    );
+    await act(() =>
+      user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
+    );
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("set-default-keyring-key-confirmation-confirm")
+      ).toBeEnabled()
+    );
+    await act(() =>
+      user.click(
+        screen.getByTestId("set-default-keyring-key-confirmation-confirm")
+      )
+    );
+
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({ status: "error" })
+      )
+    );
+    const pending =
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[
+        material.address
+      ];
+    expect(pending?.default?.publicKey).toBe(addedEntry.publicKey);
+    expect(pending?.["ml-dsa-44"]?.publicKey).toBe(oldDefault.publicKey);
+    expect(keyringOf(store)).toEqual(before);
+  });
+
+  it("disables keyring mutations for Ledger accounts", async () => {
+    const store = await setupStore();
+    const ledgerAccount = { ...prepared.account, type: "ledger" } as any;
+    render(<KeyringManagerModal account={ledgerAccount} />, { store });
+
     await waitFor(() =>
       expect(
         screen.queryByTestId("keyring-sync-loading")
       ).not.toBeInTheDocument()
     );
-
-    await act(() =>
-      user.type(screen.getByTestId("rescue-master-password"), PASSWORD)
-    );
-    await act(() =>
-      user.type(screen.getByTestId("rescue-export-password"), "export-password")
-    );
-    await act(() => user.tab());
-    await waitFor(() =>
-      expect(screen.getByTestId("export-rescue-key")).toBeEnabled()
-    );
-    await act(() => user.click(screen.getByTestId("export-rescue-key")));
-
-    const output = await screen.findByTestId("rescue-key-export-json");
-    const exported = JSON.parse((output as HTMLTextAreaElement).value);
-    const rescueKey = material.keys.find(key => key.name === "rescue_key")!;
-    expect(exported).toEqual(
-      expect.objectContaining({
-        version: 1,
-        scheme: "slh-dsa-sha2-128s",
-        publicKey: rescueKey.publicKey,
-        encryptedSecretKey: expect.objectContaining({
-          iv: expect.any(String),
-          salt: expect.any(String),
-          data: expect.any(String),
-        }),
-      })
-    );
-    expect(exported.label).toBe("Stateful Account rescue key");
-    expect(screen.getByTestId("download-rescue-key")).toHaveAttribute(
-      "download",
-      "AmamiRescueKey.json"
-    );
-  });
-
-  it("exports a non-rescue keyring key as an offline backup", async () => {
-    const user = userEvent.setup();
-    const store = await setupStore();
-    render(<KeyringManagerModal account={prepared.account} />, { store });
-    await waitFor(() =>
-      expect(
-        screen.queryByTestId("keyring-sync-loading")
-      ).not.toBeInTheDocument()
-    );
-
-    await act(() =>
-      user.click(screen.getByTestId("keyring-export-key-select-input"))
-    );
-    await act(() => user.click(screen.getByText("default (ml-dsa-44)")));
-    await act(() =>
-      user.type(screen.getByTestId("rescue-master-password"), PASSWORD)
-    );
-    await act(() =>
-      user.type(screen.getByTestId("rescue-export-password"), "export-password")
-    );
-    await act(() => user.tab());
-    await waitFor(() =>
-      expect(screen.getByTestId("export-rescue-key")).toBeEnabled()
-    );
-    await act(() => user.click(screen.getByTestId("export-rescue-key")));
-
-    const output = await screen.findByTestId("rescue-key-export-json");
-    const exported = JSON.parse((output as HTMLTextAreaElement).value);
-    const defaultKey = material.keys.find(key => key.name === "default")!;
-    expect(exported).toEqual(
-      expect.objectContaining({
-        version: 1,
-        scheme: "ml-dsa-44",
-        publicKey: defaultKey.publicKey,
-        label: "Stateful Account default key",
-      })
-    );
-    expect(screen.getByTestId("download-rescue-key")).toHaveAttribute(
-      "download",
-      "AmamiKeyringKey-default.json"
-    );
-    const imported = await importKeyringKeyExport(
-      JSON.stringify(exported),
-      "export-password"
-    );
-    expect(imported.secretKey).toBe(defaultKey.secretKey);
+    expect(screen.getByTestId("ledger-keyring-readonly")).toBeInTheDocument();
+    expect(screen.getByTestId("add-keyring-scheme-ed25519")).toBeDisabled();
+    expect(screen.getByTestId("rotate-rescue-key")).toBeDisabled();
   });
 
   it("rotates the rescue key with set_keys", async () => {
     const user = userEvent.setup();
     const store = await setupStore();
-    render(<KeyringManagerModal account={prepared.account} />, { store });
-    await waitFor(() =>
-      expect(
-        screen.queryByTestId("keyring-sync-loading")
-      ).not.toBeInTheDocument()
-    );
+    await renderModal(store);
 
     const oldRescueKey = material.keys.find(key => key.name === "rescue_key")!;
     await act(() => user.click(screen.getByTestId("rotate-rescue-key")));
-    await act(() =>
-      user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
-    );
-    await act(() => user.tab());
     await waitFor(() =>
       expect(
-        screen.getByTestId("rotate-rescue-key-confirmation-confirm")
-      ).toBeEnabled()
+        screen.getByTestId("rotate-rescue-key-confirmation")
+      ).toBeInTheDocument()
     );
-    await act(() =>
-      user.click(screen.getByTestId("rotate-rescue-key-confirmation-confirm"))
-    );
+    await confirmPassword(user, "rotate-rescue-key-confirmation");
 
     await waitFor(() =>
-      expect(submitKeyringChangeOperation).toHaveBeenCalledWith(
+      expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
         expect.objectContaining({
           change: expect.objectContaining({
             kind: "set_keys",
@@ -314,129 +424,7 @@ describe("<KeyringManagerModal />", () => {
       expect(rescueKey?.publicKey).not.toBe(oldRescueKey.publicKey);
       expect(rescueKey?.publicKey).toMatch(/^SLpk/);
     });
-    const newRescueSecret = secretsOf(store).rescue_key!;
-    expect(await decrypt(newRescueSecret, PASSWORD)).toMatch(/^SLsk/);
-  });
-
-  it("rotates the default key to a fresh ML-DSA-44 key", async () => {
-    const user = userEvent.setup();
-    const store = await setupStore();
-    const oldDefault = material.keys.find(key => key.name === "default")!;
-    render(<KeyringManagerModal account={prepared.account} />, { store });
-    await waitFor(() =>
-      expect(
-        screen.queryByTestId("keyring-sync-loading")
-      ).not.toBeInTheDocument()
-    );
-
-    await act(() => user.click(screen.getByTestId("rotate-default-key")));
-    await act(() =>
-      user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
-    );
-    await act(() => user.tab());
-    await waitFor(() =>
-      expect(
-        screen.getByTestId("rotate-default-key-confirmation-confirm")
-      ).toBeEnabled()
-    );
-    await act(() =>
-      user.click(screen.getByTestId("rotate-default-key-confirmation-confirm"))
-    );
-
-    await waitFor(
-      () =>
-        expect(submitKeyringChangeOperation).toHaveBeenCalledWith(
-          expect.objectContaining({
-            change: expect.objectContaining({
-              kind: "set_keys",
-              keys: expect.arrayContaining([
-                expect.objectContaining({
-                  name: "default",
-                  scheme: "ml-dsa-44",
-                }),
-              ]),
-            }),
-          })
-        ),
-      { timeout: 10_000 }
-    );
-    await waitFor(() => {
-      const defaultKey = keyringOf(store)?.keys.find(
-        key => key.name === "default"
-      );
-      expect(defaultKey?.scheme).toBe("ml-dsa-44");
-      expect(defaultKey?.publicKey).not.toBe(oldDefault.publicKey);
-      expect(defaultKey?.publicKey).toMatch(/^mdpk/);
-    }, { timeout: 10_000 });
-    const newDefaultSecret = secretsOf(store).default!;
-    expect(await decrypt(newDefaultSecret, PASSWORD)).toMatch(/^mdsk/);
-  });
-
-  it("rotates the default key to SLH-DSA and removes the old default", async () => {
-    const user = userEvent.setup();
-    const store = await setupStore();
-    const oldDefault = material.keys.find(key => key.name === "default")!;
-    render(<KeyringManagerModal account={prepared.account} />, { store });
-    await waitFor(() =>
-      expect(
-        screen.queryByTestId("keyring-sync-loading")
-      ).not.toBeInTheDocument()
-    );
-
-    await act(() => user.click(screen.getByTestId("rotate-default-key-scheme-input")));
-    await act(() =>
-      user.click(screen.getByText("SLH-DSA-SHA2-128s (maximum security)"))
-    );
-    await act(() => user.click(screen.getByTestId("rotate-default-key")));
-    await act(() =>
-      user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
-    );
-    await act(() => user.tab());
-    await waitFor(() =>
-      expect(
-        screen.getByTestId("rotate-default-key-confirmation-confirm")
-      ).toBeEnabled()
-    );
-    await act(() =>
-      user.click(screen.getByTestId("rotate-default-key-confirmation-confirm"))
-    );
-
-    await waitFor(
-      () =>
-        expect(submitKeyringChangeOperation).toHaveBeenCalledWith(
-          expect.objectContaining({
-            signer: expect.objectContaining({
-              keyName: "default",
-              scheme: "ml-dsa-44",
-            }),
-          change: expect.objectContaining({
-            kind: "set_keys",
-            keys: expect.arrayContaining([
-              expect.objectContaining({
-                name: "default",
-                scheme: "slh-dsa-sha2-128s",
-              }),
-              expect.objectContaining({
-                name: "rescue_key",
-                scheme: "slh-dsa-sha2-128s",
-              }),
-            ]),
-          }),
-        })
-        ),
-      { timeout: 10_000 }
-    );
-    await waitFor(() => expect(waitForViennaOperation).toHaveBeenCalled());
-    await waitFor(() => {
-      const defaultKey = keyringOf(store)?.keys.find(
-        key => key.name === "default"
-      );
-      expect(defaultKey?.scheme).toBe("slh-dsa-sha2-128s");
-      expect(defaultKey?.publicKey).not.toBe(oldDefault.publicKey);
-      expect(defaultKey?.publicKey).toMatch(/^SLpk/);
-    }, { timeout: 10_000 });
-    const newDefaultSecret = secretsOf(store).default!;
-    expect(await decrypt(newDefaultSecret, PASSWORD)).toMatch(/^SLsk/);
+    expect(await decrypt(secretsOf(store).rescue_key!, PASSWORD)).toMatch(/^SLsk/);
   });
 
   it("blocks mutations when the on-chain sync fails and retries on demand", async () => {
@@ -448,13 +436,14 @@ describe("<KeyringManagerModal />", () => {
     expect(await screen.findByTestId("keyring-sync-error")).toHaveTextContent(
       "RPC unavailable"
     );
-    expect(screen.getByTestId("rotate-default-key")).toBeDisabled();
     expect(screen.getByTestId("rotate-rescue-key")).toBeDisabled();
+    expect(screen.getByTestId("add-keyring-scheme-ed25519")).toBeDisabled();
 
     await act(() => user.click(screen.getByTestId("retry-keyring-sync")));
     await waitFor(() =>
       expect(screen.queryByTestId("keyring-sync-error")).not.toBeInTheDocument()
     );
-    expect(screen.getByTestId("rotate-default-key")).toBeEnabled();
+    expect(screen.getByTestId("rotate-rescue-key")).toBeEnabled();
+    expect(screen.getByTestId("add-keyring-scheme-ed25519")).toBeEnabled();
   });
 });
