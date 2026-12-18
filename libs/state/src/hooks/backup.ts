@@ -203,7 +203,9 @@ export const prepareBackup = (backup: unknown): Backup => {
   const root = parseObject(backup["persist:root"]);
 
   const items = parseItems(accounts.items);
-  const supportedItems = items.filter(item => item.type !== "social");
+  const hasScopedKeyringShape =
+    accounts.keyrings !== undefined && accounts.tzaDrafts !== undefined;
+  let supportedItems = items.filter(item => item.type !== "social");
   if (supportedItems.length === 0) {
     throw new CustomError(NO_SUPPORTED_ACCOUNTS_ERROR);
   }
@@ -219,10 +221,23 @@ export const prepareBackup = (backup: unknown): Backup => {
   });
   const hiddenAccounts = parseHiddenAccounts(accounts.hiddenAccounts, socialPkhs);
 
+  if (!hasScopedKeyringShape) {
+    supportedItems = supportedItems.map(item => {
+      const copy = { ...item };
+      delete copy.keyring;
+      delete copy.keyringSalt;
+      return copy;
+    });
+  }
   const normalizedAccounts: Record<string, unknown> = {
     ...accounts,
     items: JSON.stringify(supportedItems),
   };
+  if (!hasScopedKeyringShape) {
+    normalizedAccounts.keyrings = "{}";
+    normalizedAccounts.keyringSecretKeys = "{}";
+    normalizedAccounts.tzaDrafts = "{}";
+  }
   delete normalizedAccounts.defaultAccount;
 
   if (hiddenAccounts !== undefined) {

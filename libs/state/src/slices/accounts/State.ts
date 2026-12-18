@@ -1,6 +1,19 @@
-import { type ImplicitAccount } from "@amami/core";
+import { type ImplicitAccount, type SecretKeyAccount } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
-import { type RawPkh } from "@amami/tezos";
+import { type Keyring } from "@amami/pq-crypto";
+import { type NetworkName, type RawPkh } from "@amami/tezos";
+
+export type ScopedKeyring = {
+  keyring: Keyring;
+  keyringSalt?: string;
+};
+
+/** Encrypted counterfactual `tza` material persisted before funding/initialization. */
+export type PreparedTzaAccount = {
+  account: SecretKeyAccount;
+  encryptedSecretKey: EncryptedData;
+  encryptedKeyringSecretKeys: Record<string, EncryptedData>;
+};
 
 export type AccountsState = {
   items: ImplicitAccount[];
@@ -8,11 +21,18 @@ export type AccountsState = {
   //TODO: Rename to encryptedMnemonics
   seedPhrases: Record<string, EncryptedData | undefined>;
   secretKeys: Record<RawPkh, EncryptedData | undefined>;
+  /** Keyring metadata scoped per network and account. */
+  keyrings: Record<NetworkName, Record<RawPkh, ScopedKeyring | undefined> | undefined>;
   /**
-   * Encrypted keyring key material (mdsk / SLsk) per account and key name.
-   * Present for Vienna stateful accounts that manage keys in the wallet.
+   * Encrypted keyring key material (mdsk / SLsk) per network, account and key
+   * name. Present for Vienna stateful accounts that manage keys in the wallet.
    */
-  keyringSecretKeys: Record<RawPkh, Record<string, EncryptedData | undefined>>;
+  keyringSecretKeys: Record<
+    NetworkName,
+    Record<RawPkh, Record<string, EncryptedData | undefined> | undefined> | undefined
+  >;
+  /** Encrypted `tza` drafts waiting for funding and `Init_account`. */
+  tzaDrafts: Record<NetworkName, PreparedTzaAccount | undefined>;
   current?: RawPkh;
   password?: string;
 };

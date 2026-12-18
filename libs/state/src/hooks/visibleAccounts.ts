@@ -3,11 +3,12 @@ import { type RawPkh } from "@amami/tezos";
 import { useMemo } from "react";
 
 import { useAppSelector } from "./useAppSelector";
+import { useImplicitAccounts } from "./useImplicitAccounts";
 
 export const useHiddenAccounts = () => useAppSelector(s => s.accounts.hiddenAccounts);
 
 export const useVisibleImplicitAccounts = (): ImplicitAccount[] => {
-  const accounts = useAppSelector(s => s.accounts.items);
+  const accounts = useImplicitAccounts();
   const hiddenAccounts = useHiddenAccounts();
 
   return useMemo(() => filterHiddenAccounts(accounts, hiddenAccounts), [accounts, hiddenAccounts]);

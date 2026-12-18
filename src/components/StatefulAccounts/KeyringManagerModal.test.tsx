@@ -41,8 +41,19 @@ beforeAll(async () => {
 
 const setupStore = async (): Promise<AmamiStore> => {
   const store = makeStore();
-  await store.dispatch(savePreparedTzaAccount(prepared) as any);
+  await store.dispatch(savePreparedTzaAccount(prepared, "mainnet") as any);
   return store;
+};
+
+const keyringOf = (store: AmamiStore) =>
+  store.getState().accounts.keyrings.mainnet?.[material.address]?.keyring;
+const secretsOf = (store: AmamiStore) => {
+  const secrets =
+    store.getState().accounts.keyringSecretKeys.mainnet?.[material.address];
+  if (!secrets) {
+    throw new Error("Missing keyring secrets");
+  }
+  return secrets;
 };
 
 beforeEach(() => {
@@ -93,17 +104,14 @@ describe("<KeyringManagerModal />", () => {
       )
     );
     await waitFor(() => {
-      const addedAccount = store.getState().accounts.items[0];
+      const addedKeyring = keyringOf(store);
       expect(
-        addedAccount.keyring?.keys.find(key => key.name === "second")
+        addedKeyring?.keys.find(key => key.name === "second")
       ).toBeDefined();
-      expect(addedAccount.keyring?.keys[0].name).toBe("second");
-      expect(
-        store.getState().accounts.keyringSecretKeys[material.address].second
-      ).toBeDefined();
+      expect(addedKeyring?.keys[0].name).toBe("second");
+      expect(secretsOf(store).second).toBeDefined();
     });
-    const addedSecret =
-      store.getState().accounts.keyringSecretKeys[material.address]!.second!;
+    const addedSecret = secretsOf(store).second!;
     expect(await decrypt(addedSecret, PASSWORD)).toMatch(/^edsk/);
 
     await act(() => user.click(screen.getByTestId("remove-keyring-key-second")));
@@ -128,13 +136,10 @@ describe("<KeyringManagerModal />", () => {
       )
     );
     await waitFor(() => {
-      const updatedAccount = store.getState().accounts.items[0];
       expect(
-        updatedAccount.keyring?.keys.find(key => key.name === "second")
+        keyringOf(store)?.keys.find(key => key.name === "second")
       ).toBeUndefined();
-      expect(
-        store.getState().accounts.keyringSecretKeys[material.address].second
-      ).toBeUndefined();
+      expect(secretsOf(store).second).toBeUndefined();
     });
   });
 
@@ -211,15 +216,13 @@ describe("<KeyringManagerModal />", () => {
       )
     );
     await waitFor(() => {
-      const rescueKey = store
-        .getState()
-        .accounts.items[0]
-        .keyring?.keys.find(key => key.name === "rescue_key");
+      const rescueKey = keyringOf(store)?.keys.find(
+        key => key.name === "rescue_key"
+      );
       expect(rescueKey?.publicKey).not.toBe(oldRescueKey.publicKey);
       expect(rescueKey?.publicKey).toMatch(/^SLpk/);
     });
-    const newRescueSecret =
-      store.getState().accounts.keyringSecretKeys[material.address]!.rescue_key!;
+    const newRescueSecret = secretsOf(store).rescue_key!;
     expect(await decrypt(newRescueSecret, PASSWORD)).toMatch(/^SLsk/);
   });
 
@@ -261,16 +264,14 @@ describe("<KeyringManagerModal />", () => {
       { timeout: 10_000 }
     );
     await waitFor(() => {
-      const account = store.getState().accounts.items[0];
-      const defaultKey = account.keyring?.keys.find(
+      const defaultKey = keyringOf(store)?.keys.find(
         key => key.name === "default"
       );
       expect(defaultKey?.scheme).toBe("ml-dsa-44");
       expect(defaultKey?.publicKey).not.toBe(oldDefault.publicKey);
       expect(defaultKey?.publicKey).toMatch(/^mdpk/);
     }, { timeout: 10_000 });
-    const newDefaultSecret =
-      store.getState().accounts.keyringSecretKeys[material.address]!.default!;
+    const newDefaultSecret = secretsOf(store).default!;
     expect(await decrypt(newDefaultSecret, PASSWORD)).toMatch(/^mdsk/);
   });
 
@@ -325,16 +326,14 @@ describe("<KeyringManagerModal />", () => {
     );
     await waitFor(() => expect(waitForViennaOperation).toHaveBeenCalled());
     await waitFor(() => {
-      const account = store.getState().accounts.items[0];
-      const defaultKey = account.keyring?.keys.find(
+      const defaultKey = keyringOf(store)?.keys.find(
         key => key.name === "default"
       );
       expect(defaultKey?.scheme).toBe("slh-dsa-sha2-128s");
       expect(defaultKey?.publicKey).not.toBe(oldDefault.publicKey);
       expect(defaultKey?.publicKey).toMatch(/^SLpk/);
     }, { timeout: 10_000 });
-    const newDefaultSecret =
-      store.getState().accounts.keyringSecretKeys[material.address]!.default!;
+    const newDefaultSecret = secretsOf(store).default!;
     expect(await decrypt(newDefaultSecret, PASSWORD)).toMatch(/^SLsk/);
   });
 });

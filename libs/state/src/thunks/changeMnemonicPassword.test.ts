@@ -261,6 +261,7 @@ describe("changeMnemonicPassword", () => {
     addTestAccount(store, mockSecretKeyAccount(9));
     store.dispatch(
       accountsActions.addKeyringSecretKey({
+        networkName: "mainnet",
         pkh,
         keyName: "pq",
         encryptedSecretKey: await encrypt(pqSecret, currentPassword),
@@ -268,6 +269,7 @@ describe("changeMnemonicPassword", () => {
     );
     store.dispatch(
       accountsActions.addKeyringSecretKey({
+        networkName: "mainnet",
         pkh,
         keyName: "rescue_key",
         encryptedSecretKey: await encrypt(rescueSecret, currentPassword),
@@ -279,7 +281,7 @@ describe("changeMnemonicPassword", () => {
     );
 
     expect(action.type).toEqual("accounts/changeMnemonicPassword/fulfilled");
-    const encrypted = store.getState().accounts.keyringSecretKeys[pkh]!;
+    const encrypted = store.getState().accounts.keyringSecretKeys.mainnet![pkh]!;
     await expect(decrypt(encrypted.pq as EncryptedData, newPassword)).resolves.toEqual(
       pqSecret
     );
@@ -287,8 +289,46 @@ describe("changeMnemonicPassword", () => {
       decrypt(encrypted.rescue_key as EncryptedData, newPassword)
     ).resolves.toEqual(rescueSecret);
     expect(action.payload.newEncryptedKeyringSecretKeys).toEqual({
-      [pkh]: encrypted,
+      mainnet: { [pkh]: encrypted },
     });
+  });
+
+  it("re-encrypts pending tza drafts with the new password", async () => {
+    const encryptedSecretKey = await encrypt("mdsk-secret", currentPassword);
+    const encryptedRescueKey = await encrypt("SLsk-rescue", currentPassword);
+    const draft = {
+      account: {
+        ...mockSecretKeyAccount(4),
+        keyring: {
+          keys: [
+            { name: "default", scheme: "ml-dsa-44", publicKey: "mdpk1" },
+            { name: "rescue_key", scheme: "slh-dsa-sha2-128s", publicKey: "SLpk1" },
+          ],
+        },
+        keyringSalt: "aabb",
+      },
+      encryptedSecretKey,
+      encryptedKeyringSecretKeys: { rescue_key: encryptedRescueKey },
+    } as any;
+    store.dispatch(
+      accountsActions.saveTzaDraft({ networkName: "mainnet", draft })
+    );
+
+    const action = await store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/fulfilled");
+    const migratedDraft = store.getState().accounts.tzaDrafts.mainnet!;
+    expect(
+      await decrypt(migratedDraft.encryptedSecretKey, newPassword)
+    ).toBe("mdsk-secret");
+    expect(
+      await decrypt(
+        migratedDraft.encryptedKeyringSecretKeys.rescue_key,
+        newPassword
+      )
+    ).toBe("SLsk-rescue");
   });
 
 });

@@ -116,7 +116,51 @@ describe("prepareBackup", () => {
     expect(JSON.parse(preparedAccounts.secretKeys)).toEqual(secretKeys);
   });
 
-  it("preserves account keyrings and encrypted keyring secret keys", () => {
+  it("preserves network-scoped keyrings, encrypted secrets and tza drafts", () => {
+    const accounts = getAccountsState();
+    const items = JSON.parse(accounts.items);
+    const pkh = items[0].address.pkh;
+    const keyring = {
+      keys: [
+        { name: "default", scheme: "ml-dsa-44", publicKey: "mdpk1" },
+        { name: "rescue_key", scheme: "slh-dsa-sha2-128s", publicKey: "SLpk1" },
+      ],
+    };
+    const keyrings = { mainnet: { [pkh]: { keyring, keyringSalt: "aabb" } } };
+    const keyringSecretKeys = {
+      mainnet: {
+        [pkh]: {
+          rescue_key: { iv: "01", salt: "01", data: "01" },
+        },
+      },
+    };
+    const tzaDrafts = {
+      mainnet: {
+        account: { ...items[0], keyring, keyringSalt: "aabb" },
+        encryptedSecretKey: { iv: "00", salt: "00", data: "00" },
+        encryptedKeyringSecretKeys: {
+          rescue_key: { iv: "01", salt: "01", data: "01" },
+        },
+      },
+    };
+    const prepared = prepareBackup(
+      withAccounts({
+        ...accounts,
+        items: JSON.stringify(items),
+        keyrings: JSON.stringify(keyrings),
+        keyringSecretKeys: JSON.stringify(keyringSecretKeys),
+        tzaDrafts: JSON.stringify(tzaDrafts),
+      })
+    );
+    const preparedAccounts = JSON.parse(prepared["persist:accounts"]);
+
+    expect(JSON.parse(preparedAccounts.items)).toEqual(items);
+    expect(JSON.parse(preparedAccounts.keyrings)).toEqual(keyrings);
+    expect(JSON.parse(preparedAccounts.keyringSecretKeys)).toEqual(keyringSecretKeys);
+    expect(JSON.parse(preparedAccounts.tzaDrafts)).toEqual(tzaDrafts);
+  });
+
+  it("clears legacy global keyrings when restoring a pre-scoping V3 backup", () => {
     const accounts = getAccountsState();
     const items = JSON.parse(accounts.items);
     const keyring = {
@@ -125,24 +169,24 @@ describe("prepareBackup", () => {
         { name: "rescue_key", scheme: "slh-dsa-sha2-128s", publicKey: "SLpk1" },
       ],
     };
-    const keyringItem = { ...items[0], keyring };
-    const keyringSecretKeys = {
-      [keyringItem.address.pkh]: {
-        default: { iv: "00", salt: "00", data: "00" },
-        rescue_key: { iv: "01", salt: "01", data: "01" },
-      },
-    };
+    const legacyItem = { ...items[0], keyring, keyringSalt: "aabb" };
     const prepared = prepareBackup(
       withAccounts({
         ...accounts,
-        items: JSON.stringify([keyringItem]),
-        keyringSecretKeys: JSON.stringify(keyringSecretKeys),
+        items: JSON.stringify([legacyItem]),
+        keyringSecretKeys: JSON.stringify({
+          [legacyItem.address.pkh]: {
+            rescue_key: { iv: "00", salt: "00", data: "00" },
+          },
+        }),
       })
     );
     const preparedAccounts = JSON.parse(prepared["persist:accounts"]);
 
-    expect(JSON.parse(preparedAccounts.items)).toEqual([keyringItem]);
-    expect(JSON.parse(preparedAccounts.keyringSecretKeys)).toEqual(keyringSecretKeys);
+    expect(JSON.parse(preparedAccounts.items)).toEqual([items[0]]);
+    expect(JSON.parse(preparedAccounts.keyrings)).toEqual({});
+    expect(JSON.parse(preparedAccounts.keyringSecretKeys)).toEqual({});
+    expect(JSON.parse(preparedAccounts.tzaDrafts)).toEqual({});
   });
 
   it("preserves tz2 and tz3 accounts with their curve", () => {

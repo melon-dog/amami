@@ -98,9 +98,9 @@ describe("<RescueKeyImportModal />", () => {
 
     await waitFor(async () => {
       const restored =
-        store.getState().accounts.keyringSecretKeys[
+        store.getState().accounts.keyringSecretKeys.mainnet?.[
           account.address.pkh
-        ]!.rescue_key;
+        ]?.rescue_key;
       expect(restored).toBeDefined();
       const imported = await importRescueKeyExport(
         JSON.stringify(exported),

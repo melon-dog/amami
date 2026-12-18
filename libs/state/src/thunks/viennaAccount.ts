@@ -7,11 +7,11 @@ import {
   encodeSecretKey,
   getScheme,
 } from "@amami/pq-crypto";
-import { type SecretKeyAccount } from "@amami/core";
-import { type EncryptedData, encrypt } from "@amami/crypto";
+import { type EncryptedData, decrypt, encrypt } from "@amami/crypto";
 import {
   type Bytes,
   type KeyringSecretEntry,
+  type NetworkName,
   bytesToHex,
   deriveTzaAddress,
   generateBlsSecretKey,
@@ -21,6 +21,7 @@ import { CustomError } from "@amami/utils";
 import { generateSecretKey } from "@taquito/signer";
 
 import { accountsActions } from "../slices/accounts";
+import { type PreparedTzaAccount } from "../slices/accounts/State";
 import { type AppDispatch } from "../store";
 
 const randomBytes = (length: number): Bytes => {
@@ -115,12 +116,6 @@ export const generateTzaAccountMaterial = async (): Promise<TzaAccountMaterial> 
   return { address, salt, keys };
 };
 
-export type PreparedTzaAccount = {
-  account: SecretKeyAccount;
-  encryptedSecretKey: EncryptedData;
-  encryptedKeyringSecretKeys: Record<string, EncryptedData>;
-};
-
 export const prepareTzaAccount = async ({
   material,
   label,
@@ -158,10 +153,19 @@ export const prepareTzaAccount = async ({
   };
 };
 
+/**
+ * Saves an initialized `tza` account, its encrypted key material and its
+ * network-scoped keyring metadata, then removes the pending draft.
+ */
 export const savePreparedTzaAccount =
-  (prepared: PreparedTzaAccount) => (dispatch: AppDispatch) => {
+  (prepared: PreparedTzaAccount, networkName: NetworkName) =>
+  (dispatch: AppDispatch) => {
     const pkh = prepared.account.address.pkh;
-    dispatch(accountsActions.addAccount(prepared.account));
+    const { keyring, keyringSalt, ...storedAccount } = prepared.account;
+    if (!keyring) {
+      throw new CustomError("Missing keyring metadata for the tza account.");
+    }
+    dispatch(accountsActions.addAccount(storedAccount));
     dispatch(
       accountsActions.addSecretKey({
         pkh,
@@ -173,14 +177,57 @@ export const savePreparedTzaAccount =
     )) {
       dispatch(
         accountsActions.addKeyringSecretKey({
+          networkName,
           pkh,
           keyName,
           encryptedSecretKey,
         })
       );
     }
+    dispatch(
+      accountsActions.setAccountKeyring({
+        networkName,
+        pkh,
+        keyring,
+        keyringSalt,
+      })
+    );
+    dispatch(accountsActions.removeTzaDraft({ networkName }));
     return Promise.resolve();
   };
+
+/** Decrypts every keyring entry of a persisted `tza` draft for `Init_account`. */
+export const decryptPreparedTzaAccountKeys = async (
+  prepared: PreparedTzaAccount,
+  password: string
+): Promise<KeyringSecretEntry[]> => {
+  const keyring = prepared.account.keyring;
+  if (!keyring) {
+    throw new CustomError("Missing keyring metadata for the tza draft.");
+  }
+  return Promise.all(
+    keyring.keys.map(async key => {
+      const secretKey =
+        key.name === "default"
+          ? await decrypt(prepared.encryptedSecretKey, password)
+          : await decrypt(
+              prepared.encryptedKeyringSecretKeys[key.name] ??
+                (() => {
+                  throw new CustomError(
+                    `Missing encrypted secret for keyring key "${key.name}".`
+                  );
+                })(),
+              password
+            );
+      return {
+        name: key.name,
+        scheme: key.scheme,
+        publicKey: key.publicKey,
+        secretKey,
+      };
+    })
+  );
+};
 
 export const toKeyringSecretEntry = (
   key: ViennaGeneratedKey

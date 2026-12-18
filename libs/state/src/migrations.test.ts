@@ -456,6 +456,24 @@ describe("migrations", () => {
     });
   });
 
+  test("25 clears legacy global keyrings and initializes network-scoped storage", () => {
+    const account = mockMnemonicAccount(0);
+    const migrated = accountsMigrations[25]({
+      items: [{ ...account, keyring: { keys: [] }, keyringSalt: "aabb" }],
+      keyringSecretKeys: {
+        [account.address.pkh]: {
+          rescue_key: { iv: "00", salt: "00", data: "00" },
+        },
+      },
+    });
+    expect(migrated.items[0]).toEqual(account);
+    expect(migrated.items[0].keyring).toBeUndefined();
+    expect(migrated.items[0].keyringSalt).toBeUndefined();
+    expect(migrated.keyrings).toEqual({});
+    expect(migrated.keyringSecretKeys).toEqual({});
+    expect(migrated.tzaDrafts).toEqual({});
+  });
+
   test("all migrations can run on a minimal accounts state", async () => {
     let state: any = { items: [] };
     for (let version = 0; version <= VERSION; version++) {
@@ -464,7 +482,9 @@ describe("migrations", () => {
 
     expect(state.items).toEqual([]);
     expect(state.hiddenAccounts).toEqual([]);
+    expect(state.keyrings).toEqual({});
     expect(state.keyringSecretKeys).toEqual({});
+    expect(state.tzaDrafts).toEqual({});
   });
 
   test("8", () => {

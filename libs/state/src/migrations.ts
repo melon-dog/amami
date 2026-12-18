@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 24;
+export const VERSION = 25;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -225,6 +225,9 @@ export const mainStoreMigrations = {
   // Vienna stateful-account support: keyring material is stored per account
   // and key name, encrypted like the other wallet secrets.
   24: identity,
+  // Keyrings are now scoped per network. Structural changes live in the
+  // accounts store migration.
+  25: identity,
 } as any;
 
 export const accountsMigrations = {
@@ -290,5 +293,21 @@ export const accountsMigrations = {
   24: (state: any) =>
     produce(state, (draft: any) => {
       draft.keyringSecretKeys ??= {};
+    }),
+  // Keyrings are per network/chain state. Drop the legacy global keyring
+  // metadata, encrypted keyring secrets and the old storage shape.
+  25: (state: any) =>
+    produce(state, (draft: any) => {
+      if (Array.isArray(draft.items)) {
+        for (const account of draft.items) {
+          if (account && typeof account === "object") {
+            delete account.keyring;
+            delete account.keyringSalt;
+          }
+        }
+      }
+      draft.keyrings = {};
+      draft.keyringSecretKeys = {};
+      draft.tzaDrafts = {};
     }),
 } as any;

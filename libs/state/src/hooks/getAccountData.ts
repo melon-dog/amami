@@ -20,6 +20,7 @@ import { useDispatch } from "react-redux";
 import { useGetAccountBalance } from "./assets";
 import { useMultisigAccounts } from "./multisig";
 import { useAppSelector } from "./useAppSelector";
+import { useImplicitAccounts } from "./useImplicitAccounts";
 import { useVisibleImplicitAccounts } from "./visibleAccounts";
 import { accountsActions } from "../slices";
 
@@ -27,7 +28,7 @@ export const useSeedPhrases = () => useAppSelector(s => s.accounts.seedPhrases);
 
 const useSecretKeys = () => useAppSelector(s => s.accounts.secretKeys);
 
-export const useImplicitAccounts = () => useAppSelector(s => s.accounts.items);
+export { useImplicitAccounts };
 
 export const useGetImplicitAccountSafe = () => {
   const accounts = useImplicitAccounts();
@@ -77,10 +78,7 @@ export const useGetOwnedAccountSafe = () => {
 };
 
 export const useOwnedAccount = (pkh: string): Account | undefined =>
-  useAppSelector(s =>
-    s.accounts.items.find(a => a.address.pkh === pkh) ??
-    s.multisigs.items.find(a => a.address.pkh === pkh)
-  );
+  useAllAccounts().find(account => account.address.pkh === pkh);
 
 // For cleaner code and ease of use this hook returns an Account
 // Please make sure not to pass in a non-existing address

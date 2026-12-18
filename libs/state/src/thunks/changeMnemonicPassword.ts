@@ -5,14 +5,21 @@ import { createAsyncThunk } from "@reduxjs/toolkit";
 
 import { type AccountsState } from "../slices/accounts/State";
 
+const reencrypt = async (
+  encrypted: EncryptedData,
+  currentPassword: string,
+  newPassword: string
+): Promise<EncryptedData> => {
+  const value = await decrypt(encrypted, currentPassword);
+  return encrypt(value, newPassword);
+};
+
 export const changeMnemonicPassword = createAsyncThunk<
   {
     newEncryptedMnemonics: Record<string, EncryptedData | undefined>;
     newEncryptedSecretKeys: Record<RawPkh, EncryptedData | undefined>;
-    newEncryptedKeyringSecretKeys: Record<
-      RawPkh,
-      Record<string, EncryptedData | undefined>
-    >;
+    newEncryptedKeyringSecretKeys: AccountsState["keyringSecretKeys"];
+    newEncryptedTzaDrafts: AccountsState["tzaDrafts"];
   },
   {
     currentPassword: string;
@@ -26,12 +33,13 @@ export const changeMnemonicPassword = createAsyncThunk<
     );
   }
 
-  const { seedPhrases, secretKeys, keyringSecretKeys } = getState().accounts;
+  const { seedPhrases, secretKeys, keyringSecretKeys, tzaDrafts } = getState().accounts;
 
   if (
     Object.keys(seedPhrases).length === 0 &&
     Object.keys(secretKeys).length === 0 &&
-    Object.keys(keyringSecretKeys).length === 0
+    Object.keys(keyringSecretKeys).length === 0 &&
+    Object.keys(tzaDrafts).length === 0
   ) {
     throw new CustomError("No local keys to update.");
   }
@@ -39,6 +47,7 @@ export const changeMnemonicPassword = createAsyncThunk<
   const initialSeedPhrases = { ...seedPhrases };
   const initialSecretKeys = { ...secretKeys };
   const initialKeyringSecretKeys = { ...keyringSecretKeys };
+  const initialTzaDrafts = { ...tzaDrafts };
 
   const newEncryptedMnemonics = await Promise.all(
     Object.entries(seedPhrases).map(async ([fingerprint, currentEncryptedMnemonic]) => {
@@ -73,33 +82,76 @@ export const changeMnemonicPassword = createAsyncThunk<
     })
   );
 
-  const newEncryptedKeyringSecretKeys = Object.fromEntries(
+  const newEncryptedKeyringSecretKeys = fromPairs(
     await Promise.all(
-      Object.entries(keyringSecretKeys).map(async ([pkh, secretsValue]) => {
-        const secrets = secretsValue as
-          | Record<string, EncryptedData | undefined>
-          | undefined;
-        if (!secrets) {
-          return [pkh, {}];
+      Object.entries(keyringSecretKeys).map(async ([networkName, accountsMap]) => {
+        if (!accountsMap) {
+          return [networkName, undefined];
         }
-        const reencrypted = await Promise.all(
-          Object.entries(secrets).map(async ([keyName, currentEncryptedSecret]) => {
-            if (!currentEncryptedSecret) {
-              return [keyName, undefined];
-            }
-            try {
-              const secretKey = await decrypt(currentEncryptedSecret, currentPassword);
-              const newEncryptedSecretKey = await encrypt(secretKey, newPassword);
-              return [keyName, newEncryptedSecretKey];
-            } catch (err: any) {
-              throw new CustomError(err.message);
-            }
-          })
+        const reencryptedAccounts = fromPairs(
+          await Promise.all(
+            Object.entries(accountsMap).map(async ([pkh, secretsValue]) => {
+              if (!secretsValue) {
+                return [pkh, undefined];
+              }
+              const reencryptedSecrets = fromPairs(
+                await Promise.all(
+                  Object.entries(secretsValue).map(async ([keyName, currentEncryptedSecret]) => {
+                    if (!currentEncryptedSecret) {
+                      return [keyName, undefined];
+                    }
+                    try {
+                      return [
+                        keyName,
+                        await reencrypt(currentEncryptedSecret, currentPassword, newPassword),
+                      ];
+                    } catch (err: any) {
+                      throw new CustomError(err.message);
+                    }
+                  })
+                )
+              );
+              return [pkh, reencryptedSecrets];
+            })
+          )
         );
-        return [pkh, fromPairs(reencrypted)];
+        return [networkName, reencryptedAccounts];
       })
     )
-  ) as Record<RawPkh, Record<string, EncryptedData | undefined>>;
+  ) as AccountsState["keyringSecretKeys"];
+
+  const newEncryptedTzaDrafts = fromPairs(
+    await Promise.all(
+      Object.entries(tzaDrafts).map(async ([networkName, draft]) => {
+        if (!draft) {
+          return [networkName, undefined];
+        }
+        try {
+          const encryptedSecretKey = await reencrypt(
+            draft.encryptedSecretKey,
+            currentPassword,
+            newPassword
+          );
+          const encryptedKeyringSecretKeys = fromPairs(
+            await Promise.all(
+              Object.entries(draft.encryptedKeyringSecretKeys).map(
+                async ([keyName, encryptedSecret]) => [
+                  keyName,
+                  await reencrypt(encryptedSecret, currentPassword, newPassword),
+                ]
+              )
+            )
+          ) as Record<string, EncryptedData>;
+          return [
+            networkName,
+            { ...draft, encryptedSecretKey, encryptedKeyringSecretKeys },
+          ];
+        } catch (err: any) {
+          throw new CustomError(err.message);
+        }
+      })
+    )
+  ) as AccountsState["tzaDrafts"];
 
   const currentAccounts = getState().accounts;
   const areMapsUnchanged = (
@@ -118,7 +170,8 @@ export const changeMnemonicPassword = createAsyncThunk<
   if (
     !areMapsUnchanged(initialSeedPhrases, currentAccounts.seedPhrases) ||
     !areMapsUnchanged(initialSecretKeys, currentAccounts.secretKeys) ||
-    !areMapsUnchanged(initialKeyringSecretKeys, currentAccounts.keyringSecretKeys)
+    !areMapsUnchanged(initialKeyringSecretKeys, currentAccounts.keyringSecretKeys) ||
+    !areMapsUnchanged(initialTzaDrafts, currentAccounts.tzaDrafts)
   ) {
     throw new CustomError(
       "Accounts changed while the password was being updated. Please try again."
@@ -129,5 +182,6 @@ export const changeMnemonicPassword = createAsyncThunk<
     newEncryptedMnemonics: fromPairs(newEncryptedMnemonics),
     newEncryptedSecretKeys: fromPairs(newEncryptedSecretKeys),
     newEncryptedKeyringSecretKeys,
+    newEncryptedTzaDrafts,
   };
 });

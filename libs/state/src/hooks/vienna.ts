@@ -4,19 +4,20 @@ import { type Keyring } from "@amami/pq-crypto";
 import { CustomError } from "@amami/utils";
 
 import { useGetSecretKey } from "./getAccountData";
+import { useSelectedNetwork } from "./network";
 import { useAppDispatch } from "./useAppDispatch";
 import { useAppSelector } from "./useAppSelector";
 import { accountsActions } from "../slices";
-import {
-  type PreparedTzaAccount,
-  savePreparedTzaAccount,
-} from "../thunks/viennaAccount";
+import { type PreparedTzaAccount } from "../slices/accounts/State";
+import { savePreparedTzaAccount } from "../thunks/viennaAccount";
 
-/** Decrypts the secret key for the selected keyring entry. */
+/** Decrypts the secret key for the selected keyring entry on the current network. */
 export const useGetKeyringSecretKey = () => {
+  const network = useSelectedNetwork();
   const accounts = useAppSelector(state => state.accounts.items);
+  const keyrings = useAppSelector(state => state.accounts.keyrings[network.name]);
   const encryptedKeyringSecrets = useAppSelector(
-    state => state.accounts.keyringSecretKeys
+    state => state.accounts.keyringSecretKeys[network.name]
   );
   const encryptedSecretKeys = useAppSelector(
     state => state.accounts.secretKeys
@@ -28,20 +29,18 @@ export const useGetKeyringSecretKey = () => {
     keyName: string,
     password: string
   ): Promise<string> => {
-    const currentAccount =
+    const rawAccount =
       accounts.find(item => item.address.pkh === account.address.pkh) ?? account;
-    const entry = currentAccount.keyring?.keys.find(key => key.name === keyName);
+    const scopedKeyring = keyrings?.[account.address.pkh]?.keyring;
+    const entry = scopedKeyring?.keys.find(key => key.name === keyName);
     if (!entry) {
       throw new CustomError(`Unknown keyring key: ${keyName}`);
     }
-    const keyringSecrets = encryptedKeyringSecrets[account.address.pkh] as
-      | Record<string, typeof encryptedKeyringSecrets[string][string]>
-      | undefined;
-    const encrypted = keyringSecrets?.[keyName];
+    const encrypted = encryptedKeyringSecrets?.[account.address.pkh]?.[keyName];
     if (encrypted) {
       return decrypt(encrypted, password);
     }
-    if (keyName === "default" && currentAccount.type === "secret_key") {
+    if (keyName === "default" && rawAccount.type === "secret_key") {
       const encryptedSecretKey = encryptedSecretKeys[account.address.pkh];
       if (!encryptedSecretKey) {
         throw new CustomError(
@@ -50,8 +49,8 @@ export const useGetKeyringSecretKey = () => {
       }
       return decrypt(encryptedSecretKey, password);
     }
-    if (keyName === "default" && currentAccount.type === "mnemonic") {
-      return getAccountSecretKey(currentAccount as MnemonicAccount, password);
+    if (keyName === "default" && rawAccount.type === "mnemonic") {
+      return getAccountSecretKey(rawAccount as MnemonicAccount, password);
     }
     throw new CustomError(`Missing secret key for keyring key "${keyName}".`);
   };
@@ -59,8 +58,28 @@ export const useGetKeyringSecretKey = () => {
 
 export const useSavePreparedTzaAccount = () => {
   const dispatch = useAppDispatch();
+  const network = useSelectedNetwork();
   return (prepared: PreparedTzaAccount) =>
-    dispatch(savePreparedTzaAccount(prepared));
+    dispatch(savePreparedTzaAccount(prepared, network.name));
+};
+
+export const useTzaDraft = () => {
+  const network = useSelectedNetwork();
+  return useAppSelector(state => state.accounts.tzaDrafts[network.name]);
+};
+
+export const useSaveTzaDraft = () => {
+  const dispatch = useAppDispatch();
+  const network = useSelectedNetwork();
+  return (draft: PreparedTzaAccount) =>
+    dispatch(accountsActions.saveTzaDraft({ networkName: network.name, draft }));
+};
+
+export const useRemoveTzaDraft = () => {
+  const dispatch = useAppDispatch();
+  const network = useSelectedNetwork();
+  return () =>
+    dispatch(accountsActions.removeTzaDraft({ networkName: network.name }));
 };
 
 export type SaveKeyringMutation = {
@@ -73,6 +92,7 @@ export type SaveKeyringMutation = {
 
 export const useSaveAccountKeyring = () => {
   const dispatch = useAppDispatch();
+  const network = useSelectedNetwork();
 
   return async ({
     pkh,
@@ -81,20 +101,23 @@ export const useSaveAccountKeyring = () => {
     addedSecrets,
     removedKeyName,
   }: SaveKeyringMutation) => {
+    const networkName = network.name;
     for (const [keyName, secret] of Object.entries(addedSecrets ?? {})) {
       const encryptedSecretKey = await encrypt(secret, password);
       dispatch(
         accountsActions.addKeyringSecretKey({
+          networkName,
           pkh,
           keyName,
           encryptedSecretKey,
         })
       );
     }
-    dispatch(accountsActions.setAccountKeyring({ pkh, keyring }));
+    dispatch(accountsActions.setAccountKeyring({ networkName, pkh, keyring }));
     if (removedKeyName) {
       dispatch(
         accountsActions.removeKeyringSecretKey({
+          networkName,
           pkh,
           keyName: removedKeyName,
         })
@@ -105,6 +128,7 @@ export const useSaveAccountKeyring = () => {
 
 export const useAddKeyringSecret = () => {
   const dispatch = useAppDispatch();
+  const network = useSelectedNetwork();
 
   return async ({
     pkh,
@@ -120,6 +144,7 @@ export const useAddKeyringSecret = () => {
     const encryptedSecretKey = await encrypt(secretKey, password);
     dispatch(
       accountsActions.addKeyringSecretKey({
+        networkName: network.name,
         pkh,
         keyName,
         encryptedSecretKey,

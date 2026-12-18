@@ -60,11 +60,24 @@ describe("Vienna account material", () => {
       await decrypt(prepared.encryptedKeyringSecretKeys.rescue_key, PASSWORD)
     ).toBe(material.keys.find(key => key.name === "rescue_key")?.secretKey);
 
-    await store.dispatch(savePreparedTzaAccount(prepared) as any);
+    await store.dispatch(savePreparedTzaAccount(prepared, "mainnet") as any);
     const state = store.getState().accounts;
-    expect(state.items).toEqual([prepared.account]);
+    expect(state.items).toEqual([
+      {
+        ...prepared.account,
+        keyring: undefined,
+        keyringSalt: undefined,
+      },
+    ]);
+    expect(state.items[0].keyring).toBeUndefined();
     expect(state.secretKeys[material.address]).toEqual(prepared.encryptedSecretKey);
-    expect(state.keyringSecretKeys[material.address]).toEqual(
+    expect(state.keyrings.mainnet?.[material.address]?.keyring).toEqual(
+      prepared.account.keyring
+    );
+    expect(state.keyrings.mainnet?.[material.address]?.keyringSalt).toBe(
+      prepared.account.keyringSalt
+    );
+    expect(state.keyringSecretKeys.mainnet?.[material.address]).toEqual(
       prepared.encryptedKeyringSecretKeys
     );
   });

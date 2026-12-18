@@ -1,4 +1,10 @@
-import { type AmamiStore, makeStore } from "@amami/state";
+import {
+  type AmamiStore,
+  accountsActions,
+  generateTzaAccountMaterial,
+  makeStore,
+  prepareTzaAccount,
+} from "@amami/state";
 
 import { CreateTzaAccount } from "./CreateTzaAccount";
 import {
@@ -12,9 +18,10 @@ import {
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
   submitInitAccountOperation: vi.fn().mockResolvedValue({ opHash: "ooTza" }),
+  waitForViennaOperation: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { submitInitAccountOperation } from "@amami/tezos";
+import { submitInitAccountOperation, waitForViennaOperation } from "@amami/tezos";
 
 const PASSWORD = "password123";
 
@@ -23,14 +30,22 @@ let store: AmamiStore;
 beforeEach(() => {
   store = makeStore();
   vi.mocked(submitInitAccountOperation).mockClear();
+  vi.mocked(submitInitAccountOperation).mockResolvedValue({ opHash: "ooTza" } as any);
+  vi.mocked(waitForViennaOperation).mockClear();
+  vi.mocked(waitForViennaOperation).mockResolvedValue(undefined);
 });
 
 describe("<CreateTzaAccount />", () => {
-  it("generates material, initializes the tza account and saves encrypted secrets", async () => {
+  it("persists an encrypted draft before funding, then initializes and saves the account", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
     render(<CreateTzaAccount onClose={onClose} />, { store });
 
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("generate-tza-material")).toBeEnabled()
+    );
     await act(() => user.click(screen.getByTestId("generate-tza-material")));
 
     const addressElement = await screen.findByTestId("tza-address");
@@ -42,8 +57,12 @@ describe("<CreateTzaAccount />", () => {
     );
     expect(screen.queryByTestId("tza-key-pq")).not.toBeInTheDocument();
 
-    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
-    await act(() => user.tab());
+    const draft = store.getState().accounts.tzaDrafts.mainnet;
+    expect(draft).toBeDefined();
+    expect(draft?.account.address.pkh).toMatch(/^tza/);
+    expect(store.getState().accounts.items).toHaveLength(0);
+    expect(submitInitAccountOperation).not.toHaveBeenCalled();
+
     await waitFor(() =>
       expect(screen.getByTestId("initialize-tza-account")).toBeEnabled()
     );
@@ -61,15 +80,47 @@ describe("<CreateTzaAccount />", () => {
         ]),
       })
     );
+    expect(waitForViennaOperation).toHaveBeenCalledWith(
+      expect.anything(),
+      "ooTza"
+    );
     const state = store.getState().accounts;
+    expect(state.tzaDrafts.mainnet).toBeUndefined();
     expect(state.items).toHaveLength(1);
     const account = state.items[0];
     expect(account.address.pkh.startsWith("tza")).toBe(true);
-    expect(account.keyring?.keys.map(key => key.name)).toEqual([
-      "default",
-      "rescue_key",
-    ]);
+    expect(account.keyring).toBeUndefined();
+    expect(
+      state.keyrings.mainnet?.[account.address.pkh]?.keyring.keys.map(
+        key => key.name
+      )
+    ).toEqual(["default", "rescue_key"]);
     expect(state.secretKeys[account.address.pkh]).toBeDefined();
-    expect(state.keyringSecretKeys[account.address.pkh]!.rescue_key).toBeDefined();
+    expect(
+      state.keyringSecretKeys.mainnet?.[account.address.pkh]?.rescue_key
+    ).toBeDefined();
+  });
+
+  it("resumes a saved draft and can discard it", async () => {
+    const user = userEvent.setup();
+    const material = await generateTzaAccountMaterial();
+    const draft = await prepareTzaAccount({
+      material,
+      label: "tza Account",
+      password: PASSWORD,
+    });
+    store.dispatch(
+      accountsActions.saveTzaDraft({ networkName: "mainnet", draft })
+    );
+    render(<CreateTzaAccount onClose={vi.fn()} />, { store });
+
+    expect(await screen.findByTestId("tza-address")).toHaveTextContent(
+      material.address
+    );
+    await act(() => user.click(screen.getByTestId("discard-tza-draft")));
+    await waitFor(() =>
+      expect(store.getState().accounts.tzaDrafts.mainnet).toBeUndefined()
+    );
+    expect(screen.getByTestId("generate-tza-material")).toBeInTheDocument();
   });
 });

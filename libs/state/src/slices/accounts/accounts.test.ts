@@ -25,7 +25,9 @@ describe("accountsSlice", () => {
       hiddenAccounts: [],
       seedPhrases: {},
       secretKeys: {},
+      keyrings: {},
       keyringSecretKeys: {},
+      tzaDrafts: {},
       password: "",
     });
   });
@@ -146,7 +148,9 @@ describe("accountsSlice", () => {
         hiddenAccounts: [],
         seedPhrases: { mockPrint1: {}, mockPrint2: {} },
         secretKeys: {},
+        keyrings: {},
         keyringSecretKeys: {},
+        tzaDrafts: {},
         password: "",
       });
 
@@ -157,7 +161,9 @@ describe("accountsSlice", () => {
         hiddenAccounts: [],
         seedPhrases: { mockPrint2: {} },
         secretKeys: {},
+        keyrings: {},
         keyringSecretKeys: {},
+        tzaDrafts: {},
         password: "",
       });
     });
@@ -382,11 +388,15 @@ describe("keyring metadata", () => {
     addTestAccount(store, account);
   });
 
-  it("sets, updates and removes the keyring metadata of an account", () => {
-    expect(store.getState().accounts.items[0].keyring).toBeUndefined();
+  it("sets, updates and removes network-scoped keyring metadata of an account", () => {
+    expect(store.getState().accounts.keyrings.mainnet?.[pkh]).toBeUndefined();
 
-    store.dispatch(accountsActions.setAccountKeyring({ pkh, keyring }));
-    expect(store.getState().accounts.items[0].keyring).toEqual(keyring);
+    store.dispatch(
+      accountsActions.setAccountKeyring({ networkName: "mainnet", pkh, keyring })
+    );
+    expect(store.getState().accounts.keyrings.mainnet?.[pkh]?.keyring).toEqual(
+      keyring
+    );
 
     const updated = {
       keys: [
@@ -394,22 +404,61 @@ describe("keyring metadata", () => {
         { name: "pq", scheme: "ml-dsa-44" as const, publicKey: "mdpk1" },
       ],
     };
-    store.dispatch(accountsActions.setAccountKeyring({ pkh, keyring: updated }));
-    expect(store.getState().accounts.items[0].keyring).toEqual(updated);
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: "mainnet",
+        pkh,
+        keyring: updated,
+      })
+    );
+    expect(store.getState().accounts.keyrings.mainnet?.[pkh]?.keyring).toEqual(
+      updated
+    );
 
-    store.dispatch(accountsActions.removeAccountKeyring({ pkh }));
-    expect(store.getState().accounts.items[0].keyring).toBeUndefined();
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: "vnet",
+        pkh,
+        keyring: { ...keyring, keys: [keyring.keys[0]] },
+      })
+    );
+    expect(store.getState().accounts.keyrings.vnet?.[pkh]?.keyring.keys).toHaveLength(
+      1
+    );
+
+    store.dispatch(
+      accountsActions.removeAccountKeyring({ networkName: "mainnet", pkh })
+    );
+    expect(store.getState().accounts.keyrings.mainnet?.[pkh]).toBeUndefined();
 
     expect(() =>
       store.dispatch(
-        accountsActions.removeAccountKeyring({ pkh: "tz1MissingAccount" as any })
+        accountsActions.removeAccountKeyring({
+          networkName: "mainnet",
+          pkh: "tz1MissingAccount" as any,
+        })
       )
     ).not.toThrow();
     expect(() =>
       store.dispatch(
-        accountsActions.setAccountKeyring({ pkh: "tz1MissingAccount" as any, keyring })
+        accountsActions.setAccountKeyring({
+          networkName: "mainnet",
+          pkh: "tz1MissingAccount" as any,
+          keyring,
+        })
       )
     ).toThrow("Cannot set the keyring of unknown account tz1MissingAccount.");
+  });
+  it("stores and removes tza drafts per network", () => {
+    const draft = { account: { ...mockSecretKeyAccount(1) } } as any;
+    expect(store.getState().accounts.tzaDrafts.mainnet).toBeUndefined();
+    store.dispatch(accountsActions.saveTzaDraft({ networkName: "mainnet", draft }));
+    expect(store.getState().accounts.tzaDrafts.mainnet).toBe(draft);
+    store.dispatch(accountsActions.saveTzaDraft({ networkName: "vnet", draft }));
+    expect(store.getState().accounts.tzaDrafts.vnet).toBe(draft);
+    store.dispatch(accountsActions.removeTzaDraft({ networkName: "mainnet" }));
+    expect(store.getState().accounts.tzaDrafts.mainnet).toBeUndefined();
+    expect(store.getState().accounts.tzaDrafts.vnet).toBe(draft);
   });
 });
 
@@ -420,18 +469,33 @@ describe("keyring secret keys", () => {
   it("stores and removes encrypted keyring material per account and key name", () => {
     store.dispatch(
       accountsActions.addKeyringSecretKey({
+        networkName: "mainnet",
         pkh,
         keyName: "pq",
         encryptedSecretKey,
       })
     );
     expect(store.getState().accounts.keyringSecretKeys).toEqual({
-      [pkh]: { pq: encryptedSecretKey },
+      mainnet: { [pkh]: { pq: encryptedSecretKey } },
     });
 
-    store.dispatch(accountsActions.removeKeyringSecretKey({ pkh, keyName: "pq" }));
-    expect(store.getState().accounts.keyringSecretKeys).toEqual({ [pkh]: {} });
+    store.dispatch(
+      accountsActions.removeKeyringSecretKey({
+        networkName: "mainnet",
+        pkh,
+        keyName: "pq",
+      })
+    );
+    expect(store.getState().accounts.keyringSecretKeys).toEqual({
+      mainnet: { [pkh]: {} },
+    });
 
-    store.dispatch(accountsActions.removeKeyringSecretKey({ pkh, keyName: "missing" }));
+    store.dispatch(
+      accountsActions.removeKeyringSecretKey({
+        networkName: "mainnet",
+        pkh,
+        keyName: "missing",
+      })
+    );
   });
 });

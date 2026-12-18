@@ -1,10 +1,12 @@
 import { type SecretKeyAccount, mockSecretKeyAccount } from "@amami/core";
 import { decrypt, encrypt } from "@amami/crypto";
 import { type Keyring } from "@amami/pq-crypto";
+import { VNET } from "@amami/tezos";
 
-import { accountsActions } from "../slices";
+import { accountsActions, networksActions } from "../slices";
 import { type AmamiStore, makeStore } from "../store";
 import { act, addTestAccount, renderHook } from "../testUtils";
+import { useImplicitAccounts } from "./useImplicitAccounts";
 import {
   useAddKeyringSecret,
   useGetKeyringSecretKey,
@@ -60,6 +62,7 @@ describe("Vienna state hooks", () => {
     );
     store.dispatch(
       accountsActions.addKeyringSecretKey({
+        networkName: "mainnet",
         pkh: account.address.pkh,
         keyName: "pq",
         encryptedSecretKey: await encrypt("pq-secret", PASSWORD),
@@ -83,6 +86,7 @@ describe("Vienna state hooks", () => {
     addTestAccount(store, account);
     store.dispatch(
       accountsActions.addKeyringSecretKey({
+        networkName: "mainnet",
         pkh: account.address.pkh,
         keyName: "pq",
         encryptedSecretKey: await encrypt("old-pq-secret", PASSWORD),
@@ -106,12 +110,38 @@ describe("Vienna state hooks", () => {
       })
     );
 
-    expect(store.getState().accounts.items[0].keyring).toEqual(updatedKeyring);
-    const secrets = store.getState().accounts.keyringSecretKeys[
+    expect(
+      store.getState().accounts.keyrings.mainnet?.[account.address.pkh]?.keyring
+    ).toEqual(updatedKeyring);
+    const secrets = store.getState().accounts.keyringSecretKeys.mainnet![
       account.address.pkh
     ]!;
     expect(secrets.pq).toBeUndefined();
-    expect(await decrypt(secrets.added!, PASSWORD)).toBe("added-secret");
+    expect(await decrypt(secrets.added as any, PASSWORD)).toBe("added-secret");
+  });
+
+  it("exposes account keyring metadata only on the network where it is scoped", () => {
+    const account = makeStatefulAccount();
+    addTestAccount(store, account);
+    const { result } = renderHook(() => useImplicitAccounts(), { store });
+
+    expect(result.current[0].keyring).toEqual(account.keyring);
+
+    act(() => {
+      store.dispatch(networksActions.setCurrent(VNET));
+    });
+    expect(result.current[0].keyring).toBeUndefined();
+  });
+
+  it("does not expose a keyring saved on another network", async () => {
+    const account = makeStatefulAccount();
+    addTestAccount(store, account);
+    store.dispatch(networksActions.setCurrent(VNET));
+    const { result } = renderHook(() => useGetKeyringSecretKey(), { store });
+
+    await expect(result.current(account, "pq", PASSWORD)).rejects.toThrow(
+      "Unknown keyring key: pq"
+    );
   });
 
   it("encrypts and stores a single keyring secret", async () => {
@@ -128,8 +158,9 @@ describe("Vienna state hooks", () => {
     );
 
     const encrypted =
-      store.getState().accounts.keyringSecretKeys[account.address.pkh]!
-        .rescue_key!;
+      store.getState().accounts.keyringSecretKeys.mainnet![
+        account.address.pkh
+      ]!.rescue_key!;
     expect(await decrypt(encrypted, PASSWORD)).toBe("SLsk-secret");
   });
 });

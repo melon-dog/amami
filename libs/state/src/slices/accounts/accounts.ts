@@ -7,11 +7,11 @@ import {
 } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
 import { type Keyring } from "@amami/pq-crypto";
-import { type RawPkh } from "@amami/tezos";
+import { type NetworkName, type RawPkh } from "@amami/tezos";
 import { CustomError, remove } from "@amami/utils";
 import { createSlice } from "@reduxjs/toolkit";
 
-import { type AccountsState } from "./State";
+import { type AccountsState, type PreparedTzaAccount, type ScopedKeyring } from "./State";
 import { changeMnemonicPassword } from "../../thunks/changeMnemonicPassword";
 
 export const accountsInitialState: AccountsState = {
@@ -19,7 +19,9 @@ export const accountsInitialState: AccountsState = {
   hiddenAccounts: [],
   seedPhrases: {},
   secretKeys: {},
+  keyrings: {},
   keyringSecretKeys: {},
+  tzaDrafts: {},
   password: "",
 };
 
@@ -38,11 +40,13 @@ export const accountsSlice = createSlice({
         newEncryptedMnemonics,
         newEncryptedSecretKeys,
         newEncryptedKeyringSecretKeys,
+        newEncryptedTzaDrafts,
       } = action.payload;
       // Only update the encrypted data in the store if the password change was successful. The accounts remain unchanged.
       state.seedPhrases = newEncryptedMnemonics;
       state.secretKeys = newEncryptedSecretKeys;
       state.keyringSecretKeys = newEncryptedKeyringSecretKeys;
+      state.tzaDrafts = newEncryptedTzaDrafts;
     });
   },
   reducers: {
@@ -64,7 +68,7 @@ export const accountsSlice = createSlice({
         state.current = undefined;
       }
       delete state.seedPhrases[fingerPrint];
-      removedPkhs.forEach(pkh => delete state.keyringSecretKeys[pkh]);
+      removedPkhs.forEach(pkh => removeScopedKeyringData(state, pkh));
     },
     // Do not call this directly, use useRemoveNonMnemonic from setAccountDataHooks
     removeNonMnemonicAccounts: (
@@ -82,7 +86,7 @@ export const accountsSlice = createSlice({
       if (payload.accountType === "secret_key") {
         state.secretKeys = {};
       }
-      removedPkhs.forEach(pkh => delete state.keyringSecretKeys[pkh]);
+      removedPkhs.forEach(pkh => removeScopedKeyringData(state, pkh));
     },
     // Do not call this directly, use useRemoveAccount from setAccountDataHooks
     removeAccount: (
@@ -94,7 +98,7 @@ export const accountsSlice = createSlice({
       if (payload.type === "secret_key") {
         delete state.secretKeys[payload.address.pkh];
       }
-      delete state.keyringSecretKeys[payload.address.pkh];
+      removeScopedKeyringData(state, payload.address.pkh);
     },
     // Do not call this directly, use the RenameAccount thunk
     renameAccount: (
@@ -154,47 +158,79 @@ export const accountsSlice = createSlice({
     addKeyringSecretKey: (
       state,
       {
-        payload: { pkh, keyName, encryptedSecretKey },
+        payload: { networkName, pkh, keyName, encryptedSecretKey },
       }: {
         payload: {
+          networkName: NetworkName;
           pkh: RawPkh;
           keyName: string;
           encryptedSecretKey: EncryptedData;
         };
       }
     ) => {
-      state.keyringSecretKeys[pkh] = {
-        ...state.keyringSecretKeys[pkh],
+      const networkSecrets =
+        state.keyringSecretKeys[networkName] ??
+        (state.keyringSecretKeys[networkName] = {});
+      networkSecrets[pkh] = {
+        ...networkSecrets[pkh],
         [keyName]: encryptedSecretKey,
       };
     },
     removeKeyringSecretKey: (
       state,
-      { payload }: { payload: { pkh: RawPkh; keyName: string } }
+      { payload }: { payload: { networkName: NetworkName; pkh: RawPkh; keyName: string } }
     ) => {
-      const keyringSecrets = state.keyringSecretKeys[payload.pkh] as
-        | Record<string, EncryptedData | undefined>
-        | undefined;
+      const keyringSecrets = state.keyringSecretKeys[payload.networkName]?.[
+        payload.pkh
+      ] as Record<string, EncryptedData | undefined> | undefined;
       if (keyringSecrets) {
         delete keyringSecrets[payload.keyName];
       }
     },
-    /** Stores or updates the public keyring metadata of an account. */
+    /** Stores or updates the public keyring metadata of an account on one network. */
     setAccountKeyring: (
       state,
-      { payload }: { payload: { pkh: RawPkh; keyring: Keyring } }
+      {
+        payload,
+      }: {
+        payload: {
+          networkName: NetworkName;
+          pkh: RawPkh;
+          keyring: Keyring;
+          keyringSalt?: string;
+        };
+      }
     ) => {
       const account = state.items.find(item => item.address.pkh === payload.pkh);
       if (!account) {
         throw new CustomError(`Cannot set the keyring of unknown account ${payload.pkh}.`);
       }
-      account.keyring = payload.keyring;
+      const networkKeyrings =
+        state.keyrings[payload.networkName] ?? (state.keyrings[payload.networkName] = {});
+      const previous = networkKeyrings[payload.pkh];
+      const scoped: ScopedKeyring = {
+        keyring: payload.keyring,
+        keyringSalt: payload.keyringSalt ?? previous?.keyringSalt,
+      };
+      networkKeyrings[payload.pkh] = scoped;
     },
-    removeAccountKeyring: (state, { payload }: { payload: { pkh: RawPkh } }) => {
-      const account = state.items.find(item => item.address.pkh === payload.pkh);
-      if (account) {
-        delete account.keyring;
+    removeAccountKeyring: (
+      state,
+      { payload }: { payload: { networkName: NetworkName; pkh: RawPkh } }
+    ) => {
+      const networkKeyrings = state.keyrings[payload.networkName];
+      if (networkKeyrings) {
+        delete networkKeyrings[payload.pkh];
       }
+    },
+    saveTzaDraft: (
+      state,
+      { payload }: { payload: { networkName: NetworkName; draft: PreparedTzaAccount } }
+    ) => {
+      state.tzaDrafts[payload.networkName] = payload.draft;
+    },
+    removeTzaDraft: (state, { payload }: { payload: { networkName: NetworkName } }) => {
+      delete state.tzaDrafts[payload.networkName];
     },
     setCurrent: (state, { payload: address }: { payload: RawPkh | undefined }) => {
       state.current = address;
@@ -235,6 +271,20 @@ export const accountsSlice = createSlice({
     },
   },
 });
+
+const removeScopedKeyringData = (state: AccountsState, pkh: RawPkh) => {
+  for (const networkKeyrings of Object.values(state.keyrings)) {
+    delete networkKeyrings?.[pkh];
+  }
+  for (const networkSecrets of Object.values(state.keyringSecretKeys)) {
+    delete networkSecrets?.[pkh];
+  }
+  for (const [networkName, draft] of Object.entries(state.tzaDrafts)) {
+    if (draft?.account.address.pkh === pkh) {
+      delete state.tzaDrafts[networkName];
+    }
+  }
+};
 
 const withoutPkhs = (pkhs: RawPkh[], pkhsToRemove: RawPkh[]) =>
   pkhs.filter(pkh => !pkhsToRemove.includes(pkh));

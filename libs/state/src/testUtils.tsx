@@ -19,6 +19,21 @@ export const addTestAccount = (store: AmamiStore, account: Account | Multisig) =
     return;
   }
 
+  const implicitAccount = account as any;
+  if (implicitAccount.keyring) {
+    const { keyring, keyringSalt, ...storedAccount } = implicitAccount;
+    store.dispatch(accountsActions.addAccount(storedAccount));
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: store.getState().networks.current.name,
+        pkh: implicitAccount.address.pkh,
+        keyring,
+        keyringSalt,
+      })
+    );
+    return;
+  }
+
   store.dispatch(accountsActions.addAccount(account));
 };
 
