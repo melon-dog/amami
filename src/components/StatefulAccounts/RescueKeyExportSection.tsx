@@ -1,12 +1,15 @@
 import { Button, ButtonLink, Field, Textarea } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
-import { type Keyring, createRescueKeyExportFromSecretKey } from "@amami/pq-crypto";
+import { type Keyring } from "@amami/pq-crypto";
 import { useAsyncActionHandler, useGetKeyringSecretKey } from "@amami/state";
+import { createKeyringKeyExportFromSecretKey } from "@amami/tezos";
+import { CustomError } from "@amami/utils";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { FormErrorMessage } from "../FormErrorMessage";
 import { PasswordInput } from "../PasswordInput";
+import { Select } from "../Select";
 
 type ExportFormValues = { masterPassword: string; exportPassword: string };
 
@@ -19,7 +22,12 @@ export const RescueKeyExportSection = ({
 }) => {
   const getKeyringSecretKey = useGetKeyringSecretKey();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
+  const [selectedKeyName, setSelectedKeyName] = useState(
+    keyring.keys.find(key => key.name === "rescue_key")?.name ??
+      (keyring.keys.length > 0 ? keyring.keys[0].name : "")
+  );
   const [exportJson, setExportJson] = useState<string>();
+  const [exportedKeyName, setExportedKeyName] = useState<string>();
   const form = useForm<ExportFormValues>({
     mode: "onTouched",
     defaultValues: { masterPassword: "", exportPassword: "" },
@@ -29,25 +37,33 @@ export const RescueKeyExportSection = ({
     formState: { errors, isValid },
   } = form;
 
-  const rescueKey = keyring.keys.find(key => key.name === "rescue_key");
+  const selectedKey: (typeof keyring.keys)[number] | undefined =
+    keyring.keys.find(key => key.name === selectedKeyName) ??
+    keyring.keys.find(key => key.name === "rescue_key") ??
+    (keyring.keys.length > 0 ? keyring.keys[0] : undefined);
 
   const onExport = ({ masterPassword, exportPassword }: ExportFormValues) =>
     handleAsyncAction(async () => {
-      if (!rescueKey) {
-        throw new Error("This account has no rescue key.");
+      if (!selectedKey) {
+        throw new CustomError("This account has no keyring keys to export.");
       }
       const secretKey = await getKeyringSecretKey(
         account,
-        "rescue_key",
+        selectedKey.name,
         masterPassword
       );
-      const exported = await createRescueKeyExportFromSecretKey({
+      const exported = await createKeyringKeyExportFromSecretKey({
         secretKey,
-        publicKey: rescueKey.publicKey,
+        scheme: selectedKey.scheme,
+        publicKey: selectedKey.publicKey,
         password: exportPassword,
-        label: `${account.label} rescue key`,
+        label:
+          selectedKey.name === "rescue_key"
+            ? `${account.label} rescue key`
+            : `${account.label} ${selectedKey.name} key`,
       });
       setExportJson(JSON.stringify(exported, null, 2));
+      setExportedKeyName(selectedKey.name);
     });
 
   return (
@@ -57,16 +73,30 @@ export const RescueKeyExportSection = ({
         data-testid="rescue-key-export-form"
         onSubmit={handleSubmit(onExport)}
       >
-        <h3 className="m-0 text-sm font-semibold text-gray-200">Export rescue key</h3>
+        <h3 className="m-0 text-sm font-semibold text-gray-200">Export key backup</h3>
         <p className="m-0 text-xs text-gray-400">
-          The rescue key is encrypted offline with a separate export password.
+          The selected keyring key is encrypted offline with a separate export password.
         </p>
+        {selectedKey && (
+          <Select
+            onChange={setSelectedKeyName}
+            options={keyring.keys.map(key => ({
+              value: key.name,
+              label: `${key.name} (${key.scheme})`,
+            }))}
+            selected={{
+              value: selectedKey.name,
+              label: `${selectedKey.name} (${selectedKey.scheme})`,
+            }}
+            testId="keyring-export-key-select"
+          />
+        )}
         <Field.Root invalid={!!errors.masterPassword}>
           <PasswordInput
             data-testid="rescue-master-password"
             inputName="masterPassword"
             label="Wallet password"
-            placeholder="Unlock the rescue key"
+            placeholder="Unlock the selected key"
           />
           {errors.masterPassword && (
             <FormErrorMessage>{errors.masterPassword.message}</FormErrorMessage>
@@ -90,7 +120,7 @@ export const RescueKeyExportSection = ({
           size="sm"
           type="submit"
         >
-          Create rescue key backup
+          Create key backup
         </Button>
         {exportJson && (
           <div className="flex flex-col gap-2">
@@ -103,12 +133,16 @@ export const RescueKeyExportSection = ({
             <ButtonLink
               className="inline-full"
               data-testid="download-rescue-key"
-              download="AmamiRescueKey.json"
+              download={
+                exportedKeyName === "rescue_key" || !exportedKeyName
+                  ? "AmamiRescueKey.json"
+                  : `AmamiKeyringKey-${exportedKeyName}.json`
+              }
               href={`data:application/json;charset=utf-8,${encodeURIComponent(exportJson)}`}
               size="sm"
               variant="tertiary"
             >
-              Download rescue key backup
+              Download key backup
             </ButtonLink>
           </div>
         )}

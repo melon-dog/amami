@@ -35,6 +35,7 @@ const SEED = new Uint8Array(32).fill(0x55);
 
 let store: AmamiStore;
 let exported: AmamiRescueKeyV1;
+let nonRescueExport: AmamiRescueKeyV1;
 let account: SecretKeyAccount;
 
 beforeAll(async () => {
@@ -42,6 +43,11 @@ beforeAll(async () => {
     seed: SEED,
     password: EXPORT_PASSWORD,
     label: "Rescue",
+  });
+  nonRescueExport = await createRescueKeyExport({
+    seed: new Uint8Array(32).fill(0x66),
+    password: EXPORT_PASSWORD,
+    label: "Extra key",
   });
 });
 
@@ -131,6 +137,66 @@ describe("<RescueKeyImportModal />", () => {
       );
       expect(await decrypt(restored!, WALLET_PASSWORD)).toContain("SLsk");
       expect(imported.publicKey).toBe(exported.publicKey);
+    });
+  });
+
+  it("restores an exported non-rescue keyring key", async () => {
+    const user = userEvent.setup();
+    addTestAccount(store, {
+      ...account,
+      address: { type: "implicit", pkh: "tz1ExtraKeyPkh" },
+      keyring: {
+        keys: [
+          { name: "default", scheme: "ed25519", publicKey: "edpk1" },
+          {
+            name: "backup",
+            scheme: "slh-dsa-sha2-128s",
+            publicKey: nonRescueExport.publicKey,
+          },
+        ],
+      },
+    });
+    render(<RescueKeyImportModal />, { store });
+
+    fireEvent.change(screen.getByTestId("rescue-import-json"), {
+      target: { value: JSON.stringify(nonRescueExport) },
+    });
+    await act(() =>
+      user.type(
+        screen.getByTestId("rescue-import-password"),
+        EXPORT_PASSWORD
+      )
+    );
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("validate-rescue-import")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("validate-rescue-import")));
+
+    const result = await screen.findByTestId("rescue-import-result");
+    expect(result).toHaveTextContent("Valid rescue key");
+    expect(result).toHaveTextContent(nonRescueExport.publicKey);
+
+    await act(() =>
+      user.type(
+        screen.getByTestId("rescue-wallet-password"),
+        WALLET_PASSWORD
+      )
+    );
+    await act(() => user.tab());
+    await act(() =>
+      user.click(
+        screen.getByTestId("restore-keyring-key-tz1ExtraKeyPkh-backup")
+      )
+    );
+
+    await waitFor(async () => {
+      const restored =
+        store.getState().accounts.keyringSecretKeys.mainnet?.[
+          "tz1ExtraKeyPkh"
+        ]?.backup;
+      expect(restored).toBeDefined();
+      expect(await decrypt(restored!, WALLET_PASSWORD)).toContain("SLsk");
     });
   });
 

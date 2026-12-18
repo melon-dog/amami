@@ -31,7 +31,11 @@ vi.mock("@amami/tezos", async () => ({
   waitForViennaOperation: vi.fn().mockResolvedValue(undefined),
 }));
 
-import { submitKeyringChangeOperation, waitForViennaOperation } from "@amami/tezos";
+import {
+  importKeyringKeyExport,
+  submitKeyringChangeOperation,
+  waitForViennaOperation,
+} from "@amami/tezos";
 
 const PASSWORD = "password123";
 let material: TzaAccountMaterial;
@@ -215,6 +219,54 @@ describe("<KeyringManagerModal />", () => {
       "download",
       "AmamiRescueKey.json"
     );
+  });
+
+  it("exports a non-rescue keyring key as an offline backup", async () => {
+    const user = userEvent.setup();
+    const store = await setupStore();
+    render(<KeyringManagerModal account={prepared.account} />, { store });
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("keyring-sync-loading")
+      ).not.toBeInTheDocument()
+    );
+
+    await act(() =>
+      user.click(screen.getByTestId("keyring-export-key-select-input"))
+    );
+    await act(() => user.click(screen.getByText("default (ml-dsa-44)")));
+    await act(() =>
+      user.type(screen.getByTestId("rescue-master-password"), PASSWORD)
+    );
+    await act(() =>
+      user.type(screen.getByTestId("rescue-export-password"), "export-password")
+    );
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("export-rescue-key")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("export-rescue-key")));
+
+    const output = await screen.findByTestId("rescue-key-export-json");
+    const exported = JSON.parse((output as HTMLTextAreaElement).value);
+    const defaultKey = material.keys.find(key => key.name === "default")!;
+    expect(exported).toEqual(
+      expect.objectContaining({
+        version: 1,
+        scheme: "ml-dsa-44",
+        publicKey: defaultKey.publicKey,
+        label: "Stateful Account default key",
+      })
+    );
+    expect(screen.getByTestId("download-rescue-key")).toHaveAttribute(
+      "download",
+      "AmamiKeyringKey-default.json"
+    );
+    const imported = await importKeyringKeyExport(
+      JSON.stringify(exported),
+      "export-password"
+    );
+    expect(imported.secretKey).toBe(defaultKey.secretKey);
   });
 
   it("rotates the rescue key with set_keys", async () => {

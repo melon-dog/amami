@@ -1,9 +1,5 @@
 import { Button, Dialog, Field, Textarea, useDynamicModalContext } from "@amami/components";
-import {
-  RESCUE_KEY_SCHEME,
-  encodeSecretKey,
-  importRescueKeyExport,
-} from "@amami/pq-crypto";
+import { type AccountKeyScheme } from "@amami/pq-crypto";
 import {
   useAddKeyringSecret,
   useAsyncActionHandler,
@@ -12,6 +8,7 @@ import {
   useSyncAccountKeyring,
   useValidateMasterPassword,
 } from "@amami/state";
+import { importKeyringKeyExport } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { ReloadIcon } from "../../assets/icons";
 import { useToast } from "../../hooks/useToast";
@@ -39,6 +36,7 @@ export const RescueKeyImportModal = () => {
   const [imported, setImported] = useState<{
     publicKey: string;
     secretKey: string;
+    scheme: AccountKeyScheme;
   }>();
   const form = useForm<ImportFormValues>({
     mode: "onTouched",
@@ -56,7 +54,7 @@ export const RescueKeyImportModal = () => {
     exportPassword,
   }: ImportFormValues) =>
     handleAsyncAction(async () => {
-      const result = await importRescueKeyExport(backup, exportPassword);
+      const result = await importKeyringKeyExport(backup, exportPassword);
       await Promise.all(
         implicitAccounts.map(account =>
           syncAccountKeyring(account, network).catch(() => undefined)
@@ -64,24 +62,24 @@ export const RescueKeyImportModal = () => {
       );
       setImported({
         publicKey: result.publicKey,
-        secretKey: encodeSecretKey(RESCUE_KEY_SCHEME, {
-          sk: result.keyPair.secretKey,
-          pk: result.keyPair.publicKey,
-        }),
+        secretKey: result.secretKey,
+        scheme: result.scheme,
       });
-      toast({ description: "Rescue key backup decrypted.", status: "success" });
+      toast({ description: "Key backup decrypted.", status: "success" });
     });
 
   const matchingAccounts = imported
-    ? implicitAccounts.filter(account =>
-        account.keyring?.keys.some(
-          key =>
-            key.name === "rescue_key" && key.publicKey === imported.publicKey
-        )
-      )
+    ? implicitAccounts.flatMap(account => {
+        const key = account.keyring?.keys.find(
+          entry =>
+            entry.publicKey === imported.publicKey &&
+            entry.scheme === imported.scheme
+        );
+        return key ? [{ account, keyName: key.name }] : [];
+      })
     : [];
 
-  const onRestore = (pkh: string) =>
+  const onRestore = (pkh: string, keyName: string) =>
     handleAsyncAction(async () => {
       if (!imported) {
         return;
@@ -97,21 +95,22 @@ export const RescueKeyImportModal = () => {
         synced.status !== "synced" ||
         !synced.keyring.keys.some(
           key =>
-            key.name === "rescue_key" &&
-            key.publicKey === imported.publicKey
+            key.name === keyName &&
+            key.publicKey === imported.publicKey &&
+            key.scheme === imported.scheme
         )
       ) {
         throw new CustomError(
-          "The account does not use this rescue key on-chain on the selected network."
+          "The account does not use this key on-chain on the selected network."
         );
       }
       await addKeyringSecret({
         pkh,
-        keyName: "rescue_key",
+        keyName,
         secretKey: imported.secretKey,
         password,
       });
-      toast({ description: "Rescue key restored.", status: "success" });
+      toast({ description: `Key "${keyName}" restored.`, status: "success" });
       onClose();
     });
 
@@ -122,14 +121,14 @@ export const RescueKeyImportModal = () => {
           <Dialog.CloseTrigger aria-label="Close" />
           <ModalHeader
             icon={<ReloadIcon className="block-6 inline-6" />}
-            subtitle="Decrypt an offline AmamiRescueKeyV1 file and verify its SLH-DSA public key."
-            title="Import rescue key"
+            subtitle="Decrypt an offline key backup and verify its public key."
+            title="Import key backup"
           />
           <form onSubmit={handleSubmit(onValidate)}>
             <Dialog.Body className="mbs-6 overflow-y-auto min-block-0">
               <Field.Root invalid={!!errors.backup}>
                 <label className="mbe-1 block text-xs text-gray-400" htmlFor="backup">
-                  Rescue key backup JSON
+                  Key backup JSON
                 </label>
                 <Textarea
                   className="font-mono text-xs min-block-32"
@@ -161,20 +160,24 @@ export const RescueKeyImportModal = () => {
                 size="lg"
                 type="submit"
               >
-                Decrypt rescue key
+                Decrypt key backup
               </Button>
               {imported && (
                 <div
                   className="mbs-4 rounded-md border border-gray-600 bg-gray-800 p-3"
                   data-testid="rescue-import-result"
                 >
-                  <p className="m-0 text-xs text-gray-400">Valid rescue key</p>
+                  <p className="m-0 text-xs text-gray-400">
+                    {imported.scheme === "slh-dsa-sha2-128s"
+                      ? "Valid rescue key"
+                      : `Valid key backup (${imported.scheme})`}
+                  </p>
                   <p className="mbs-1 mb-0 font-mono text-xs break-all text-gray-100">
                     {imported.publicKey}
                   </p>
                   {matchingAccounts.length === 0 ? (
                     <p className="mbs-3 mb-0 text-xs text-gray-400">
-                      No account in this wallet uses this rescue key.
+                      No account in this wallet uses this key.
                     </p>
                   ) : (
                     <div className="mbs-3 flex flex-col gap-2">
@@ -184,16 +187,22 @@ export const RescueKeyImportModal = () => {
                         label="Wallet password"
                         placeholder="Unlock the wallet to restore it"
                       />
-                      {matchingAccounts.map(account => (
+                      {matchingAccounts.map(({ account, keyName }) => (
                         <Button
-                          data-testid={`restore-rescue-key-${account.address.pkh}`}
-                          key={account.address.pkh}
-                          onClick={() => onRestore(account.address.pkh)}
+                          data-testid={
+                            keyName === "rescue_key"
+                              ? `restore-rescue-key-${account.address.pkh}`
+                              : `restore-keyring-key-${account.address.pkh}-${keyName}`
+                          }
+                          key={`${account.address.pkh}-${keyName}`}
+                          onClick={() =>
+                            onRestore(account.address.pkh, keyName)
+                          }
                           size="sm"
                           type="button"
                           variant="tertiary"
                         >
-                          Restore to {account.label}
+                          Restore {keyName} to {account.label}
                         </Button>
                       ))}
                     </div>

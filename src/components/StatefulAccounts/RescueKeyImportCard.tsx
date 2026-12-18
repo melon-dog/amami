@@ -12,7 +12,7 @@ export const RescueKeyImportCard = () => {
       onClick={() => openWith(<RescueKeyImportModal />, { size: "md" })}
     >
       <div className="flex items-center gap-2 text-gray-200">
-        <span className="text-sm font-semibold">Import rescue key</span>
+        <span className="text-sm font-semibold">Import key backup</span>
       </div>
       <ChevronRightIcon className="block-4 inline-4" />
     </SettingsButtonRow>
