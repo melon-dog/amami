@@ -1,22 +1,36 @@
 import {
   DEFAULT_FEE_PER_BYTE_MUTEZ,
+  DEFAULT_FEE_PER_GAS_MUTEZ,
+  DEFAULT_MINIMAL_FEE_MUTEZ,
   type Estimation,
+  type ManagerContent,
   type Network,
+  type OriginationContent,
   type RevealContent,
   type TransactionContent,
   VIENNA_REVEAL_OPERATION_LIMITS,
+  type ViennaKeyScheme,
   type ViennaSigningContext,
+  assertViennaSignedOperationSize,
+  assertViennaUnsignedOperationSize,
   bytesToHex,
+  dummyForAuthSignatureJson,
+  encodeManagerContentsUnsignedBytes,
   encodeSignatureRaw,
-  encodeTransactionsUnsignedBytes,
-  encodeTransactionsWithRevealUnsignedBytes,
+  forAuthSignatureJson,
   getViennaChainContext,
   hexToBytes,
+  isValidMichelson,
   isValidTzaPkh,
   keyringAuthenticatorHash,
+  namedOperationSignatureBytes,
   parseFeePerByteMutez,
+  parseFeePerGasMutez,
+  parseMinimalFeeMutez,
   signForAuthOperation,
+  signatureWireBytes,
 } from "@amami/tezos";
+import { Schema } from "@taquito/michelson-encoder";
 import { type BatchWalletOperation, type TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
 
@@ -27,10 +41,8 @@ import {
 } from "./AccountOperations";
 import {
   type SigningKeySelection,
-  applyExtraBytesFeeAdjustment,
   getSignerScheme,
   namedSignatureFeeBytesFor,
-  plainSignatureFeeBytesFor,
 } from "./estimateUtils";
 import { operationsToWalletParams } from "./helpers";
 import {
@@ -42,11 +54,17 @@ import {
 
 type ParameterValue = NonNullable<TransactionContent["parameters"]>["value"];
 
-export const DEFAULT_TZA_ESTIMATE: Estimation = {
-  fee: 10000,
-  gasLimit: 10000,
-  storageLimit: 1000,
+export const DEFAULT_TZA_FEE_PARAMS = {
+  minimalFeeMutez: DEFAULT_MINIMAL_FEE_MUTEZ,
+  feePerGasMutez: DEFAULT_FEE_PER_GAS_MUTEZ,
+  feePerByteMutez: DEFAULT_FEE_PER_BYTE_MUTEZ,
 };
+
+const TZA_PLAIN_SIMULATION_SIGNATURE =
+  "edsigtkpiSSschcaCt9pUVrpNPf7TTcgvgDEDD6NCEHMy8NNQJCGnMfLZzYoQj74yLjo9wx6MPVV29CvVzgi7qEcEUok3k7AuMg";
+
+const TZA_SIMULATION_GAS_BUFFER_MILLIGAS = 100_000;
+const TZA_SIMULATION_STORAGE_BUFFER = 20;
 
 type NonNativeOperations = ImplicitOperations | ProposalOperations;
 
@@ -72,6 +90,121 @@ const getFeePerByteMutez = async (
   }
 };
 
+const getSimulationFeeParams = async (tezosToolkit: TezosToolkit) => {
+  try {
+    const filter = (await tezosToolkit.rpc.getMempoolFilter({
+      include_default: true,
+    })) as {
+      minimal_fees?: unknown;
+      minimal_nanotez_per_gas_unit?: unknown;
+      minimal_nanotez_per_byte?: unknown;
+    };
+    return {
+      minimalFeeMutez: parseMinimalFeeMutez(filter.minimal_fees),
+      feePerGasMutez: parseFeePerGasMutez(
+        filter.minimal_nanotez_per_gas_unit
+      ),
+      feePerByteMutez: parseFeePerByteMutez(filter.minimal_nanotez_per_byte),
+    };
+  } catch {
+    return DEFAULT_TZA_FEE_PARAMS;
+  }
+};
+
+type SimulationResult = {
+  status?: string;
+  consumed_milligas?: string | number;
+  allocated_destination_contract?: boolean;
+  originated_contracts?: unknown[];
+  paid_storage_size_diff?: string | number;
+  storage_size?: string | number;
+  global_address?: unknown;
+};
+
+const getSimulationResultUsage = (
+  content: any,
+  originationSize: number
+): { consumedMilligas: number; storageBytes: number } => {
+  const operationResult = content?.metadata?.operation_result as
+    | SimulationResult
+    | undefined;
+  const internals = Array.isArray(
+    content?.metadata?.internal_operation_results
+  )
+    ? (content.metadata.internal_operation_results as Array<{
+        result?: SimulationResult;
+      }>)
+    : [];
+  const results = [
+    operationResult,
+    ...internals.map(internal => internal.result),
+  ].filter((result): result is SimulationResult => !!result);
+  if (results.length === 0) {
+    throw new CustomError(
+      "The node returned a simulation result without metadata."
+    );
+  }
+  let consumedMilligas = 0;
+  let storageBytes = 0;
+  for (const result of results) {
+    consumedMilligas += Number(result.consumed_milligas ?? 0);
+    if (result.allocated_destination_contract) {
+      storageBytes += originationSize;
+    }
+    if (Array.isArray(result.originated_contracts)) {
+      storageBytes += result.originated_contracts.length * originationSize;
+    }
+    if (result.paid_storage_size_diff !== undefined) {
+      storageBytes += Number(result.paid_storage_size_diff);
+    }
+    if (
+      result.storage_size !== undefined &&
+      result.global_address !== undefined
+    ) {
+      storageBytes += Number(result.storage_size);
+    }
+  }
+  return { consumedMilligas, storageBytes };
+};
+
+const simulationContentJson = (content: ManagerContent) =>
+  "destination" in content
+    ? {
+        kind: "transaction",
+        source: content.source,
+        fee: String(content.fee),
+        counter: String(content.counter),
+        gas_limit: String(content.gas_limit),
+        storage_limit: String(content.storage_limit),
+        amount: String(content.amount),
+        destination: content.destination,
+        ...(content.parameters ? { parameters: content.parameters } : {}),
+      }
+    : {
+        kind: "origination",
+        source: content.source,
+        fee: String(content.fee),
+        counter: String(content.counter),
+        gas_limit: String(content.gas_limit),
+        storage_limit: String(content.storage_limit),
+        balance: String(content.balance),
+        script: { code: content.code, storage: content.storage },
+      };
+
+const simulationRevealJson = (
+  reveal: RevealContent,
+  proof: string | undefined
+) => ({
+  kind: "reveal",
+  source: reveal.source,
+  fee: String(reveal.fee),
+  counter: String(reveal.counter),
+  gas_limit: String(reveal.gas_limit),
+  storage_limit: String(reveal.storage_limit),
+  public_key: reveal.public_key,
+  ...(proof ? { proof } : {}),
+});
+
 export const estimateTzaOperations = async (
   operations: NonNativeOperations,
   network: Network,
@@ -83,59 +216,252 @@ export const estimateTzaOperations = async (
   const namedSignature = isValidTzaPkh(source) || !!operations.signer.keyring;
   const selectedKeyName = signingKey?.keyName ?? "default";
   const signerScheme = getSignerScheme(operations.signer, signingKey?.scheme);
-  const extraSignatureBytes = signerScheme
-    ? namedSignature
-      ? namedSignatureFeeBytesFor(signerScheme, selectedKeyName)
-      : plainSignatureFeeBytesFor(signerScheme)
-    : 0;
-  const feePerByteMutez =
-    extraSignatureBytes > 0
-      ? await getFeePerByteMutez(tezosToolkit)
-      : DEFAULT_FEE_PER_BYTE_MUTEZ;
+  if (namedSignature && (!signerScheme || !operations.signer.keyring)) {
+    throw new CustomError("Missing keyring key for named-key simulation.");
+  }
+  if (namedSignature && signerScheme === "bls48") {
+    throw new CustomError("Unsupported key scheme for Vienna named-key simulation.");
+  }
 
-  const operationCount =
-    operations.type === "proposal" ? 1 : operations.operations.length;
-  const baseEstimates = Array.from(
-    { length: operationCount },
-    () => ({ ...DEFAULT_TZA_ESTIMATE })
-  );
-  let revealEstimate: Estimation | undefined;
-  if (!isValidTzaPkh(source)) {
+  const rawOperations: Operation[] =
+    operations.type === "proposal"
+      ? [
+          makeMultisigProposeOperation(
+            operations.sender.address as any,
+            operations.operations
+          ),
+        ]
+      : operations.operations;
+  const needsReveal = !isValidTzaPkh(source);
+  let managerKey: unknown;
+  if (needsReveal) {
     try {
-      const managerKey = await tezosToolkit.rpc.getManagerKey(source);
-      if (!managerKey) {
-        revealEstimate = {
-          fee: Number(VIENNA_REVEAL_OPERATION_LIMITS.fee),
-          gasLimit: Number(VIENNA_REVEAL_OPERATION_LIMITS.gas_limit),
-          storageLimit: Number(VIENNA_REVEAL_OPERATION_LIMITS.storage_limit),
-        };
-      }
+      managerKey = await tezosToolkit.rpc.getManagerKey(source);
     } catch {
-      // If the manager key cannot be read, keep the operation estimate only.
+      managerKey = undefined;
     }
   }
+
+  const [context, feeParams, constants] = await Promise.all([
+    getViennaChainContext(
+      tezosToolkit.rpc as unknown as Parameters<typeof getViennaChainContext>[0],
+      source
+    ),
+    getSimulationFeeParams(tezosToolkit),
+    typeof tezosToolkit.rpc.getConstants === "function"
+      ? tezosToolkit.rpc.getConstants().catch(() => undefined)
+      : Promise.resolve(undefined),
+  ]);
+  const constantsRecord = (constants ?? {}) as Record<string, unknown>;
+  const costPerByte =
+    Number(constantsRecord.cost_per_byte) > 0
+      ? Number(constantsRecord.cost_per_byte)
+      : 250;
+  const originationSize =
+    Number(constantsRecord.origination_size) > 0
+      ? Number(constantsRecord.origination_size)
+      : 257;
+  const hardGasPerOperation =
+    Number(constantsRecord.hard_gas_limit_per_operation) > 0
+      ? Number(constantsRecord.hard_gas_limit_per_operation)
+      : 1_040_000;
+  const hardGasPerBlock =
+    Number(constantsRecord.hard_gas_limit_per_block) > 0
+      ? Number(constantsRecord.hard_gas_limit_per_block)
+      : hardGasPerOperation;
+  const hardStoragePerOperation =
+    Number(constantsRecord.hard_storage_limit_per_operation) > 0
+      ? Number(constantsRecord.hard_storage_limit_per_operation)
+      : 60_000;
+
+  let reveal: RevealContent | undefined;
+  let revealEstimate: Estimation | undefined;
+  if (needsReveal && managerKey === null) {
+    reveal = {
+      source,
+      fee: VIENNA_REVEAL_OPERATION_LIMITS.fee,
+      counter: context.counter,
+      gas_limit: VIENNA_REVEAL_OPERATION_LIMITS.gas_limit,
+      storage_limit: VIENNA_REVEAL_OPERATION_LIMITS.storage_limit,
+      public_key: operations.signer.pk,
+    };
+    revealEstimate = {
+      fee: Number(VIENNA_REVEAL_OPERATION_LIMITS.fee),
+      gasLimit: Number(VIENNA_REVEAL_OPERATION_LIMITS.gas_limit),
+      storageLimit: Number(VIENNA_REVEAL_OPERATION_LIMITS.storage_limit),
+    };
+  }
+
+  const contentCount = rawOperations.length + (reveal ? 1 : 0);
+  const placeholderGasLimit = Math.max(
+    1,
+    Math.floor(Math.min(hardGasPerOperation, hardGasPerBlock) / contentCount)
+  );
+  let counter = BigInt(context.counter) + (reveal ? 1n : 0n);
+  const contents = rawOperations.map(operation => {
+    const content = managerContentOf(
+      operation,
+      source,
+      {
+        fee: 0,
+        gasLimit: placeholderGasLimit,
+        storageLimit: hardStoragePerOperation,
+      },
+      counter.toString()
+    );
+    counter += 1n;
+    return content;
+  });
+
+  const simulationSignature =
+    namedSignature && signerScheme
+      ? dummyForAuthSignatureJson({
+          scheme: signerScheme as ViennaKeyScheme,
+          authenticatorHash: keyringAuthenticatorHash(
+            operations.signer.keyring!.keys.map(({ name, publicKey }) => ({
+              name,
+              publicKey,
+            }))
+          ),
+          keyName: selectedKeyName,
+        })
+      : TZA_PLAIN_SIMULATION_SIGNATURE;
+  const proof =
+    operations.signer.type === "secret_key"
+      ? operations.signer.proof
+      : undefined;
+  const simulationContents = [
+    ...(reveal ? [simulationRevealJson(reveal, proof)] : []),
+    ...contents.map(simulationContentJson),
+  ];
+  const simulation = await (
+    tezosToolkit.rpc as unknown as {
+      simulateOperation: (param: unknown) => Promise<unknown>;
+    }
+  ).simulateOperation({
+    operation: {
+      branch: context.branch,
+      contents: simulationContents,
+      signature: simulationSignature,
+    },
+    chain_id: context.chainId,
+  });
+  const simulationResponse = Array.isArray(simulation)
+    ? simulation[0]
+    : simulation;
+  if (
+    !simulationResponse ||
+    !Array.isArray((simulationResponse as { contents?: unknown }).contents)
+  ) {
+    throw new CustomError(
+      "The node returned an invalid simulation response for this operation."
+    );
+  }
+  const resultContents = (simulationResponse as { contents: any[] }).contents;
+  const failures = collectPreapplyFailures([simulationResponse]);
+  if (failures.length > 0) {
+    throw new CustomError(`Operation rejected: ${failures.join("; ")}`);
+  }
+  if (resultContents.length !== simulationContents.length) {
+    throw new CustomError(
+      "The simulation response did not match the submitted operation contents."
+    );
+  }
+
+  const unsignedBytes = encodeManagerContentsUnsignedBytes({
+    branch: context.branch,
+    reveal,
+    contents,
+  });
+  const signatureBytes = namedSignature
+    ? namedOperationSignatureBytes(
+        signerScheme as ViennaKeyScheme,
+        selectedKeyName
+      )
+    : signerScheme && signerScheme !== "bls48"
+      ? signatureWireBytes(signerScheme)
+      : 0;
+  assertViennaUnsignedOperationSize(unsignedBytes, signatureBytes);
+
+  const signedSize = unsignedBytes.length + signatureBytes;
+  const opSizeShare = Math.ceil(signedSize / Math.max(1, contentCount));
+  const transactionResults = resultContents.slice(reveal ? 1 : 0);
+  const estimates = transactionResults.map(content => {
+    const { consumedMilligas, storageBytes } = getSimulationResultUsage(
+      content,
+      originationSize
+    );
+    const gasLimit = Math.min(
+      Math.ceil(
+        (consumedMilligas + TZA_SIMULATION_GAS_BUFFER_MILLIGAS) / 1000
+      ),
+      Math.ceil(hardGasPerOperation)
+    );
+    const storageLimit =
+      storageBytes > 0
+        ? Math.min(
+            storageBytes + TZA_SIMULATION_STORAGE_BUFFER,
+            hardStoragePerOperation
+          )
+        : 0;
+    const operationFee =
+      gasLimit * feeParams.feePerGasMutez +
+      opSizeShare * feeParams.feePerByteMutez;
+    const minimalFeeMutez = Math.ceil(
+      operationFee + feeParams.minimalFeeMutez
+    );
+    const suggestedFeeMutez = Math.ceil(
+      operationFee + feeParams.minimalFeeMutez * 1.2
+    );
+    const burnFeeMutez = Math.ceil(storageLimit * costPerByte);
+    return {
+      fee: Math.max(suggestedFeeMutez, minimalFeeMutez + burnFeeMutez),
+      gasLimit,
+      storageLimit,
+    };
+  });
+
   return {
     ...operations,
     network,
     chainId,
     ...(namedSignature && signerScheme
-      ? { signingKey: { keyName: selectedKeyName, scheme: signerScheme } }
+      ? {
+          signingKey: { keyName: selectedKeyName, scheme: signerScheme },
+        }
       : {}),
     ...(revealEstimate ? { revealEstimate } : {}),
-    estimates: applyExtraBytesFeeAdjustment(
-      baseEstimates,
-      extraSignatureBytes,
-      feePerByteMutez
-    ),
+    estimates,
   };
 };
 
-const transactionContentOf = (
+const originationStorageMicheline = (
+  operation: Extract<Operation, { type: "contract_origination" }>
+): OriginationContent["storage"] => {
+  if (isValidMichelson(operation.storage)) {
+    return operation.storage as OriginationContent["storage"];
+  }
+  const storageSection = operation.code.find(
+    value => "prim" in value && value.prim === "storage"
+  );
+  const storageType =
+    storageSection && "args" in storageSection
+      ? storageSection.args?.[0]
+      : undefined;
+  if (!storageType) {
+    throw new CustomError(
+      "The origination script does not declare a storage type."
+    );
+  }
+  return new Schema(storageType as any).Encode(operation.storage) as OriginationContent["storage"];
+};
+
+const managerContentOf = (
   operation: Operation,
   source: string,
   estimate: Estimation,
   counter: string
-): TransactionContent => {
+): ManagerContent => {
   const base = {
     source,
     fee: estimate.fee,
@@ -205,9 +531,19 @@ const transactionContentOf = (
           value: { prim: "Unit" },
         },
       };
+    case "contract_origination":
+      return {
+        source,
+        fee: estimate.fee,
+        counter,
+        gas_limit: estimate.gasLimit,
+        storage_limit: estimate.storageLimit,
+        balance: "0",
+        code: operation.code as unknown as OriginationContent["code"],
+        storage: originationStorageMicheline(operation),
+      };
     case "delegation":
     case "undelegation":
-    case "contract_origination":
       throw new CustomError(
         `${operation.type} operations are not allowed for tza accounts.`
       );
@@ -301,7 +637,7 @@ const executeTzaOperations = async (
   let counter = BigInt(context.counter);
   const contents = rawOperations.map((operation, index) => {
     const estimate = operations.estimates[index];
-    const content = transactionContentOf(
+    const content = managerContentOf(
       operation,
       source,
       {
@@ -313,7 +649,7 @@ const executeTzaOperations = async (
     counter += 1n;
     return content;
   });
-  const unsignedBytes = encodeTransactionsUnsignedBytes({
+  const unsignedBytes = encodeManagerContentsUnsignedBytes({
     branch: context.branch,
     contents,
   });
@@ -328,6 +664,31 @@ const executeTzaOperations = async (
     scheme: signing.scheme,
     secretKey: signing.secretKey,
   });
+  let originated: string[] = [];
+  if (rawOperations.some(operation => operation.type === "contract_origination")) {
+    const header = await tezosToolkit.rpc.getBlockHeader();
+    const results = await tezosToolkit.rpc.preapplyOperations([
+      {
+        protocol: header.protocol,
+        branch: context.branch,
+        contents: contents.map(simulationContentJson),
+        signature: forAuthSignatureJson({
+          scheme: signing.scheme,
+          signature: signed.signature,
+          authenticatorHash,
+          keyName: signing.keyName,
+        }),
+      } as any,
+    ]);
+    if (!Array.isArray(results)) {
+      throw new CustomError("The node failed to preapply the operation.");
+    }
+    const failures = collectPreapplyFailures(results);
+    if (failures.length > 0) {
+      throw new CustomError(`Operation rejected: ${failures.join("; ")}`);
+    }
+    originated = collectOriginatedContracts(results);
+  }
   const opHash = await tezosToolkit.rpc.injectOperation(
     bytesToHex(signed.signedOperationBytes)
   );
@@ -336,7 +697,7 @@ const executeTzaOperations = async (
     opHash,
     hash: opHash,
     signedBytes: bytesToHex(signed.signedOperationBytes),
-    getOriginatedContractAddresses: () => [] as string[],
+    getOriginatedContractAddresses: () => originated,
   };
 };
 
@@ -364,6 +725,10 @@ export const executeLegacyTzaDestinationOperations = async (
     getViennaChainContext(tezosToolkit.rpc, source),
     tezosToolkit.rpc.getManagerKey(source),
   ]);
+  const proof =
+    operations.signer.type === "secret_key"
+      ? operations.signer.proof
+      : undefined;
   let counter = BigInt(context.counter);
   let reveal: RevealContent | undefined;
   if (!managerKey) {
@@ -378,7 +743,7 @@ export const executeLegacyTzaDestinationOperations = async (
     counter += 1n;
   }
   const contents = rawOperations.map((operation, index) => {
-    const content = transactionContentOf(
+    const content = managerContentOf(
       operation,
       source,
       operations.estimates[index],
@@ -387,23 +752,54 @@ export const executeLegacyTzaDestinationOperations = async (
     counter += 1n;
     return content;
   });
-  const unsignedBytes = encodeTransactionsWithRevealUnsignedBytes({
+  const unsignedBytes = encodeManagerContentsUnsignedBytes({
     branch: context.branch,
     reveal,
     contents,
   });
+  const signerScheme = getSignerScheme(operations.signer);
+  assertViennaUnsignedOperationSize(
+    unsignedBytes,
+    signerScheme && signerScheme !== "bls48"
+      ? signatureWireBytes(signerScheme)
+      : 0
+  );
   const signed = await tezosToolkit.signer.sign(
     bytesToHex(unsignedBytes),
     Uint8Array.of(0x03)
   );
   const signedBytes = signed.sbytes;
+  assertViennaSignedOperationSize(signedBytes);
+  let originated: string[] = [];
+  if (rawOperations.some(operation => operation.type === "contract_origination")) {
+    const header = await tezosToolkit.rpc.getBlockHeader();
+    const results = await tezosToolkit.rpc.preapplyOperations([
+      {
+        protocol: header.protocol,
+        branch: context.branch,
+        contents: [
+          ...(reveal ? [simulationRevealJson(reveal, proof)] : []),
+          ...contents.map(simulationContentJson),
+        ],
+        signature: signed.prefixSig,
+      } as any,
+    ]);
+    if (!Array.isArray(results)) {
+      throw new CustomError("The node failed to preapply the operation.");
+    }
+    const failures = collectPreapplyFailures(results);
+    if (failures.length > 0) {
+      throw new CustomError(`Operation rejected: ${failures.join("; ")}`);
+    }
+    originated = collectOriginatedContracts(results);
+  }
   const opHash = await tezosToolkit.rpc.injectOperation(signedBytes);
 
   return {
     opHash,
     hash: opHash,
     signedBytes,
-    getOriginatedContractAddresses: () => [] as string[],
+    getOriginatedContractAddresses: () => originated,
   };
 };
 

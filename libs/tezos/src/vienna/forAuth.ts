@@ -13,9 +13,14 @@ import {
 import {
   type SecretKeyInput,
   encodeDummySignature,
+  namedOperationSignatureBytes,
   signViennaBytes,
   verifyViennaSignature,
 } from "./signing";
+import {
+  assertViennaSignedOperationSize,
+  assertViennaUnsignedOperationSize,
+} from "./transaction";
 
 export const FOR_AUTH_PREFIX_TAG = 0xfe;
 export const FOR_AUTH_KEYRING_CASE = 0x00;
@@ -201,6 +206,10 @@ export const signForAuthOperation = async ({
   scheme,
   secretKey,
 }: SignForAuthOperationParams): Promise<SignedForAuthOperation> => {
+  assertViennaUnsignedOperationSize(
+    unsignedBytes,
+    namedOperationSignatureBytes(scheme, keyName)
+  );
   const signedBytes = forAuthSigningBytes(unsignedBytes, {
     chainId,
     authenticatorHash,
@@ -217,6 +226,7 @@ export const signForAuthOperation = async ({
     scheme,
     signature,
   });
+  assertViennaSignedOperationSize(signedOperationBytes);
   return {
     signature,
     signedBytes,

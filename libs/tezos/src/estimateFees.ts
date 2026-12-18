@@ -19,6 +19,8 @@ export const ML_DSA_44_WIRE_SIGNATURE_BYTES = 2 + ML_DSA_44_SIGNATURE_BYTES;
 export const SLH_DSA_SHA2_128S_WIRE_SIGNATURE_BYTES = 2 + SLH_DSA_SHA2_128S_SIGNATURE_BYTES;
 
 export const DEFAULT_FEE_PER_BYTE_MUTEZ = 1;
+export const DEFAULT_FEE_PER_GAS_MUTEZ = 0.1;
+export const DEFAULT_MINIMAL_FEE_MUTEZ = 100;
 
 /**
  * Bytes per operation signature that Taquito 25.2 does not include in its
@@ -44,17 +46,28 @@ export const taquitoUnaccountedSignatureBytes = (scheme: ImplicitPkhScheme): num
  * Reads `minimal_nanotez_per_byte` from `mempool/filter` ([numerator, denominator],
  * in nanotez) and converts it to mutez per byte. Falls back to 1 mutez/byte.
  */
-export const parseFeePerByteMutez = (minimalNanotezPerByte: unknown): number => {
-  if (!Array.isArray(minimalNanotezPerByte) || minimalNanotezPerByte.length < 2) {
-    return DEFAULT_FEE_PER_BYTE_MUTEZ;
+const parseMempoolRatioMutez = (ratio: unknown, fallback: number): number => {
+  if (!Array.isArray(ratio) || ratio.length < 2) {
+    return fallback;
   }
-  const numerator = Number(minimalNanotezPerByte[0]);
-  const denominator = Number(minimalNanotezPerByte[1]);
+  const numerator = Number(ratio[0]);
+  const denominator = Number(ratio[1]);
   if (!Number.isFinite(numerator) || !Number.isFinite(denominator) || denominator === 0) {
-    return DEFAULT_FEE_PER_BYTE_MUTEZ;
+    return fallback;
   }
-  const feePerByteMutez = numerator / denominator / 1000;
-  return Number.isFinite(feePerByteMutez) && feePerByteMutez > 0
-    ? feePerByteMutez
-    : DEFAULT_FEE_PER_BYTE_MUTEZ;
+  const value = numerator / denominator / 1000;
+  return Number.isFinite(value) && value > 0 ? value : fallback;
+};
+
+export const parseFeePerByteMutez = (minimalNanotezPerByte: unknown): number =>
+  parseMempoolRatioMutez(minimalNanotezPerByte, DEFAULT_FEE_PER_BYTE_MUTEZ);
+
+export const parseFeePerGasMutez = (minimalNanotezPerGasUnit: unknown): number =>
+  parseMempoolRatioMutez(minimalNanotezPerGasUnit, DEFAULT_FEE_PER_GAS_MUTEZ);
+
+export const parseMinimalFeeMutez = (minimalFees: unknown): number => {
+  const minimalFee = Number(minimalFees);
+  return Number.isFinite(minimalFee) && minimalFee > 0
+    ? minimalFee
+    : DEFAULT_MINIMAL_FEE_MUTEZ;
 };

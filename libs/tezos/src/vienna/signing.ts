@@ -27,6 +27,10 @@ import {
   encodeSignatureRaw,
   publicKeyScheme,
 } from "./codec";
+import {
+  assertViennaSignedOperationSize,
+  assertViennaUnsignedOperationSize,
+} from "./transaction";
 
 export type SecretKeyInput = string | Bytes;
 
@@ -215,6 +219,12 @@ export const namedSignatureFeeBytes = (
   keyName: string
 ): number => extraSignatureFeeBytes(scheme) + forAuthEnvelopeOverheadBytes(scheme, keyName);
 
+/** Exact bytes appended to an unsigned operation by a For_auth signature. */
+export const namedOperationSignatureBytes = (
+  scheme: ViennaKeyScheme,
+  keyName: string
+): number => namedSignatureFeeBytes(scheme, keyName) + 64;
+
 /** Binary signature envelope for a plain (`Signature_alone`) manager operation. */
 export const encodePlainOperationSignature = (
   scheme: ViennaKeyScheme,
@@ -265,14 +275,17 @@ export const signPlainOperation = async ({
   scheme: ViennaKeyScheme;
   secretKey: SecretKeyInput;
 }) => {
+  assertViennaUnsignedOperationSize(unsignedBytes, signatureWireBytes(scheme));
   const signature = await signViennaBytes(scheme, secretKey, unsignedBytes, {
     watermark: Uint8Array.of(0x03),
   });
+  const signedOperationBytes = concatBytesList([
+    unsignedBytes,
+    encodePlainOperationSignature(scheme, signature),
+  ]);
+  assertViennaSignedOperationSize(signedOperationBytes);
   return {
     signature,
-    signedOperationBytes: concatBytesList([
-      unsignedBytes,
-      encodePlainOperationSignature(scheme, signature),
-    ]),
+    signedOperationBytes,
   };
 };

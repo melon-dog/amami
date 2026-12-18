@@ -1,3 +1,6 @@
+import { type MichelsonValue } from "@taquito/local-forging";
+import { CustomError } from "@amami/utils";
+
 import {
   type Bytes,
   concatBytesList,
@@ -8,12 +11,14 @@ import {
 import {
   type OperationParameters,
   encodeContractDestination,
+  encodeLazyExpr,
   encodeOptionalParameters,
   encodeZarith,
 } from "./binary";
 
 export const REVEAL_KIND_TAG = 0x6b;
 export const TRANSACTION_KIND_TAG = 0x6c;
+export const ORIGINATION_KIND_TAG = 0x6d;
 
 export type RevealContent = {
   source: string;
@@ -59,6 +64,62 @@ export const encodeTransactionContent = (content: TransactionContent): Bytes =>
     encodeZarith(content.amount),
     encodeContractDestination(content.destination),
     encodeOptionalParameters(content.parameters),
+  ]);
+
+export type OriginationContent = {
+  source: string;
+  fee: string | number | bigint;
+  counter: string | number | bigint;
+  gas_limit: string | number | bigint;
+  storage_limit: string | number | bigint;
+  balance: string | number | bigint;
+  delegate?: string;
+  code: MichelsonValue;
+  storage: MichelsonValue;
+};
+
+export const encodeOriginationContent = (
+  content: OriginationContent
+): Bytes =>
+  concatBytesList([
+    Uint8Array.of(ORIGINATION_KIND_TAG),
+    encodeAccountHashBytes(content.source),
+    encodeZarith(content.fee),
+    encodeZarith(content.counter),
+    encodeZarith(content.gas_limit),
+    encodeZarith(content.storage_limit),
+    encodeZarith(content.balance),
+    content.delegate
+      ? concatBytesList([
+          Uint8Array.of(0xff),
+          encodeAccountHashBytes(content.delegate),
+        ])
+      : Uint8Array.of(0),
+    encodeLazyExpr(content.code),
+    encodeLazyExpr(content.storage),
+  ]);
+
+export type ManagerContent = TransactionContent | OriginationContent;
+
+const encodeManagerContent = (content: ManagerContent): Bytes =>
+  "destination" in content
+    ? encodeTransactionContent(content)
+    : encodeOriginationContent(content);
+
+/** Unsigned bytes for mixed transaction/origination manager contents, optionally preceded by a Reveal. */
+export const encodeManagerContentsUnsignedBytes = ({
+  branch,
+  reveal,
+  contents,
+}: {
+  branch: string;
+  reveal?: RevealContent;
+  contents: ManagerContent[];
+}): Bytes =>
+  concatBytesList([
+    decodeBlockHash(branch),
+    ...(reveal ? [encodeRevealContent(reveal)] : []),
+    ...contents.map(encodeManagerContent),
   ]);
 
 export type TransactionOperationParams = {
@@ -136,3 +197,33 @@ export const encodeKeyringSelfCallUnsignedBytes = ({
       parameters: { entrypoint, value: parameter },
     },
   });
+
+/** Maximum size of a signed manager operation in Vienna (V027): 64 KiB. */
+export const MAX_VIENNA_OPERATION_BYTES = 64 * 1024;
+
+const assertOperationSize = (size: number): void => {
+  if (size > MAX_VIENNA_OPERATION_BYTES) {
+    throw new CustomError(
+      `The signed operation is ${size} bytes, exceeding the V027 ${MAX_VIENNA_OPERATION_BYTES}-byte limit.`
+    );
+  }
+};
+
+/** Reject an unsigned operation whose encoded size plus its signature exceeds 64 KiB. */
+export const assertViennaUnsignedOperationSize = (
+  unsignedBytes: Bytes,
+  signatureBytes: number
+): void => {
+  assertOperationSize(unsignedBytes.length + signatureBytes);
+};
+
+/** Reject an already signed encoded operation (bytes or hex) exceeding 64 KiB. */
+export const assertViennaSignedOperationSize = (
+  signedBytes: Bytes | string
+): void => {
+  assertOperationSize(
+    typeof signedBytes === "string"
+      ? Math.ceil(signedBytes.length / 2)
+      : signedBytes.length
+  );
+};

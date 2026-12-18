@@ -48,7 +48,7 @@ import {
   toKeyringParameterEntry,
 } from "./keyringBuilder";
 import { verifyKeyringProof } from "./keyringProof";
-import { verifyViennaSignature } from "./signing";
+import { signPlainOperation, verifyViennaSignature } from "./signing";
 import {
   type OperationVector,
   keyForSigner,
@@ -56,6 +56,9 @@ import {
   vectors,
 } from "./testVectors";
 import {
+  MAX_VIENNA_OPERATION_BYTES,
+  assertViennaSignedOperationSize,
+  assertViennaUnsignedOperationSize,
   encodeKeyringSelfCallUnsignedBytes,
   encodeTransactionUnsignedBytes,
 } from "./transaction";
@@ -654,5 +657,43 @@ describe("Vienna keyring builders", () => {
         operationHashFromSignedBytes(signed.signedOperationBytes)
       );
     }
+  });
+
+  it("rejects operations that would exceed the 64 KiB V027 operation limit", async () => {
+    expect(() =>
+      assertViennaUnsignedOperationSize(
+        new Uint8Array(MAX_VIENNA_OPERATION_BYTES),
+        0
+      )
+    ).not.toThrow();
+    expect(() =>
+      assertViennaUnsignedOperationSize(
+        new Uint8Array(MAX_VIENNA_OPERATION_BYTES + 1),
+        0
+      )
+    ).toThrow("exceeding the V027 65536-byte limit");
+    expect(() =>
+      assertViennaSignedOperationSize(
+        "00".repeat(MAX_VIENNA_OPERATION_BYTES + 1)
+      )
+    ).toThrow("exceeding the V027 65536-byte limit");
+
+    await expect(
+      signForAuthOperation({
+        unsignedBytes: new Uint8Array(MAX_VIENNA_OPERATION_BYTES),
+        chainId,
+        authenticatorHash: new Uint8Array(32).fill(0x42),
+        keyName: "default",
+        scheme: "ed25519",
+        secretKey: edKey.secretKey,
+      })
+    ).rejects.toThrow("exceeding the V027 65536-byte limit");
+    await expect(
+      signPlainOperation({
+        unsignedBytes: new Uint8Array(MAX_VIENNA_OPERATION_BYTES),
+        scheme: "ed25519",
+        secretKey: edKey.secretKey,
+      })
+    ).rejects.toThrow("exceeding the V027 65536-byte limit");
   });
 });
