@@ -80,6 +80,31 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
         throw new CustomError("The tza draft is missing its salt.");
       }
       await validateMasterPassword?.(password);
+      const existing = await syncAccountKeyring(draft.account, network);
+      if (existing.status === "synced") {
+        const draftKeys = draft.account.keyring?.keys ?? [];
+        const matches = draftKeys.every(key =>
+          existing.keyring.keys.some(
+            chainKey =>
+              chainKey.name === key.name &&
+              chainKey.publicKey === key.publicKey &&
+              chainKey.scheme === key.scheme
+          )
+        );
+        if (!matches) {
+          throw new CustomError(
+            "This tza address is already initialized with a different keyring."
+          );
+        }
+        await savePreparedTzaAccount(draft);
+        await syncAccountKeyring(draft.account, network).catch(() => undefined);
+        toast({
+          description: "Recovered the already initialized tza account.",
+          status: "success",
+        });
+        onClose();
+        return;
+      }
       const keys = await decryptPreparedTzaAccountKeys(draft, password);
       const toolkit = new TezosToolkit(network.rpcUrl);
       const submitted = await submitInitAccountOperation({

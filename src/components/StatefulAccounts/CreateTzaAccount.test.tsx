@@ -6,6 +6,12 @@ import {
   prepareTzaAccount,
 } from "@amami/state";
 
+const syncAccountKeyringMock = vi.hoisted(() => vi.fn());
+vi.mock("@amami/state", async () => ({
+  ...(await vi.importActual("@amami/state")),
+  useSyncAccountKeyring: () => syncAccountKeyringMock,
+}));
+
 import { CreateTzaAccount } from "./CreateTzaAccount";
 import {
   act,
@@ -29,6 +35,11 @@ let store: AmamiStore;
 
 beforeEach(() => {
   store = makeStore();
+  syncAccountKeyringMock.mockReset();
+  syncAccountKeyringMock.mockImplementation(async (account: any) => ({
+    status: "legacy",
+    account,
+  }));
   vi.mocked(submitInitAccountOperation).mockClear();
   vi.mocked(submitInitAccountOperation).mockResolvedValue({ opHash: "ooTza" } as any);
   vi.mocked(waitForViennaOperation).mockClear();
@@ -99,6 +110,47 @@ describe("<CreateTzaAccount />", () => {
     expect(
       state.keyringSecretKeys.mainnet?.[account.address.pkh]?.rescue_key
     ).toBeDefined();
+  });
+
+  it("recovers a draft whose Init_account was already included before saving", async () => {
+    const user = userEvent.setup();
+    const material = await generateTzaAccountMaterial();
+    const draft = await prepareTzaAccount({
+      material,
+      label: "tza Account",
+      password: PASSWORD,
+    });
+    store.dispatch(
+      accountsActions.saveTzaDraft({ networkName: "mainnet", draft })
+    );
+    syncAccountKeyringMock.mockResolvedValueOnce({
+      status: "synced",
+      account: draft.account,
+      keyring: draft.account.keyring,
+    });
+    const onClose = vi.fn();
+    render(<CreateTzaAccount onClose={onClose} />, { store });
+
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("initialize-tza-account")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("initialize-tza-account")));
+
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    expect(submitInitAccountOperation).not.toHaveBeenCalled();
+    expect(store.getState().accounts.tzaDrafts.mainnet).toBeUndefined();
+    const stored = store.getState().accounts.items.find(
+      item => item.address.pkh === draft.account.address.pkh
+    );
+    expect(stored).toBeDefined();
+    expect(
+      store.getState().accounts.keyringSecretKeys.mainnet?.[
+        draft.account.address.pkh
+      ]?.rescue_key
+    ).toBeDefined();
+    expect(syncAccountKeyringMock).toHaveBeenCalledTimes(2);
   });
 
   it("resumes a saved draft and can discard it", async () => {
