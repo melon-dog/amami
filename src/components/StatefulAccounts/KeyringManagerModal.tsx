@@ -91,7 +91,9 @@ export const KeyringManagerModal = ({
       setPendingAction(undefined);
       await refreshKeyring(false).catch(() => undefined);
       toast({
-        description: withKeyringBackupNotice(message),
+        description: actionCopy?.requiresBackup
+          ? withKeyringBackupNotice(message)
+          : message,
         status: "success",
       });
     });
@@ -138,6 +140,7 @@ export const KeyringManagerModal = ({
           key={actionCopy.testId}
           onCancel={() => setPendingAction(undefined)}
           onConfirm={onConfirmAction}
+          requiresBackup={actionCopy.requiresBackup}
           testId={actionCopy.testId}
           title={actionCopy.title}
         />

@@ -12,6 +12,7 @@ export const KeyringPasswordModal = ({
   title,
   confirmLabel,
   testId,
+  requiresBackup,
   isLoading,
   onCancel,
   onConfirm,
@@ -19,6 +20,7 @@ export const KeyringPasswordModal = ({
   title: string;
   confirmLabel: string;
   testId: string;
+  requiresBackup: boolean;
   isLoading: boolean;
   onCancel: () => void;
   onConfirm: (password: string) => Promise<void>;
@@ -58,15 +60,17 @@ export const KeyringPasswordModal = ({
                 title={title}
               />
               <Dialog.Body>
-                <p
-                  className="
-                    mbs-0 mbe-4 rounded-md border border-gray-700 bg-gray-800
-                    p-3 text-xs text-gray-400
-                  "
-                  data-testid="keyring-backup-reminder"
-                >
-                  {KEYRING_BACKUP_NOTICE}
-                </p>
+                {requiresBackup && (
+                  <p
+                    className="
+                      mbs-0 mbe-4 rounded-md border border-gray-700 bg-gray-800
+                      p-3 text-xs text-gray-400
+                    "
+                    data-testid="keyring-backup-reminder"
+                  >
+                    {KEYRING_BACKUP_NOTICE}
+                  </p>
+                )}
                 <Field.Root invalid={!!errors.password}>
                   <PasswordInput
                     autoFocus

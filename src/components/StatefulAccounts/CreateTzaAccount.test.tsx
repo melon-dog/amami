@@ -96,9 +96,7 @@ describe("<CreateTzaAccount />", () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(mockToast).toHaveBeenCalledWith(
       expect.objectContaining({
-        description: expect.stringContaining(
-          `tza account created! ${KEYRING_BACKUP_NOTICE}`
-        ),
+        description: "tza account created!",
         status: "success",
       })
     );
@@ -163,9 +161,7 @@ describe("<CreateTzaAccount />", () => {
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(mockToast).toHaveBeenCalledWith(
       expect.objectContaining({
-        description: expect.stringContaining(
-          `Recovered the already initialized tza account. ${KEYRING_BACKUP_NOTICE}`
-        ),
+        description: "Recovered the already initialized tza account.",
         status: "success",
       })
     );

@@ -105,9 +105,7 @@ export const CreateTzaAccount = ({
         await savePreparedTzaAccount(draft);
         await syncAccountKeyring(draft.account, network).catch(() => undefined);
         toast({
-          description: withKeyringBackupNotice(
-            "Recovered the already initialized tza account."
-          ),
+          description: "Recovered the already initialized tza account.",
           status: "success",
         });
         onClose();
@@ -123,10 +121,7 @@ export const CreateTzaAccount = ({
       await waitForViennaOperation(toolkit.rpc, submitted.opHash);
       await savePreparedTzaAccount(draft);
       await syncAccountKeyring(draft.account, network).catch(() => undefined);
-      toast({
-        description: withKeyringBackupNotice("tza account created!"),
-        status: "success",
-      });
+      toast({ description: "tza account created!", status: "success" });
       onClose();
     });
 

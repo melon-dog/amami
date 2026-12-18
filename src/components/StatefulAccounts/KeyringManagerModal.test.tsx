@@ -108,13 +108,20 @@ const renderModal = async (store: AmamiStore) => {
 
 const confirmPassword = async (
   user: ReturnType<typeof userEvent.setup>,
-  testId: string
+  testId: string,
+  requiresBackup: boolean
 ) => {
   const confirmation = screen.getByTestId(testId);
   expect(confirmation.closest("dialog")).toHaveAttribute("open");
-  expect(screen.getByTestId("keyring-backup-reminder")).toHaveTextContent(
-    KEYRING_BACKUP_NOTICE
-  );
+  if (requiresBackup) {
+    expect(screen.getByTestId("keyring-backup-reminder")).toHaveTextContent(
+      KEYRING_BACKUP_NOTICE
+    );
+  } else {
+    expect(
+      screen.queryByTestId("keyring-backup-reminder")
+    ).not.toBeInTheDocument();
+  }
   expect(screen.getByTestId("keyring-scheme-list")).toBeInTheDocument();
   await act(() =>
     user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
@@ -139,7 +146,7 @@ const addSchemeKey = async (
   await waitFor(() =>
     expect(screen.getByTestId("add-keyring-key-confirmation")).toBeInTheDocument()
   );
-  await confirmPassword(user, "add-keyring-key-confirmation");
+  await confirmPassword(user, "add-keyring-key-confirmation", true);
 };
 
 describe("<KeyringManagerModal />", () => {
@@ -198,7 +205,7 @@ describe("<KeyringManagerModal />", () => {
     await waitFor(() =>
       expect(screen.getByTestId("remove-keyring-key-confirmation")).toBeInTheDocument()
     );
-    await confirmPassword(user, "remove-keyring-key-confirmation");
+    await confirmPassword(user, "remove-keyring-key-confirmation", false);
 
     await waitFor(() =>
       expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
@@ -209,13 +216,13 @@ describe("<KeyringManagerModal />", () => {
     );
     expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeUndefined();
     expect(secretsOf(store).ed25519).toBeUndefined();
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        description: expect.stringContaining(
-          `Key removed from keyring. ${KEYRING_BACKUP_NOTICE}`
-        ),
-        status: "success",
-      })
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: "Key removed from keyring.",
+          status: "success",
+        })
+      )
     );
   });
 
@@ -314,7 +321,7 @@ describe("<KeyringManagerModal />", () => {
         screen.getByTestId("set-default-keyring-key-confirmation")
       ).toBeInTheDocument()
     );
-    await confirmPassword(user, "set-default-keyring-key-confirmation");
+    await confirmPassword(user, "set-default-keyring-key-confirmation", false);
 
     await waitFor(() =>
       expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
@@ -369,13 +376,13 @@ describe("<KeyringManagerModal />", () => {
       oldDefaultSecret
     );
     expect(secretsOf(store).ed25519).toBeUndefined();
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        description: expect.stringContaining(
-          `Key set as default. ${KEYRING_BACKUP_NOTICE}`
-        ),
-        status: "success",
-      })
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: "Key set as default.",
+          status: "success",
+        })
+      )
     );
     expect(screen.getByTestId("keyring-scheme-ed25519")).toHaveTextContent(
       "default"
@@ -511,7 +518,7 @@ describe("<KeyringManagerModal />", () => {
         screen.getByTestId("rotate-rescue-key-confirmation")
       ).toBeInTheDocument()
     );
-    await confirmPassword(user, "rotate-rescue-key-confirmation");
+    await confirmPassword(user, "rotate-rescue-key-confirmation", true);
 
     await waitFor(() =>
       expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
