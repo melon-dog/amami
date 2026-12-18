@@ -64,7 +64,7 @@ beforeEach(async () => {
 });
 
 describe("<UpgradeAccountModal />", () => {
-  it("upgrades the account and stores the encrypted rescue key", async () => {
+  it("upgrades the account, keeps the current default key and stores the encrypted rescue key", async () => {
     const user = userEvent.setup();
     render(<UpgradeAccountModal account={account} />, { store });
 
@@ -89,58 +89,30 @@ describe("<UpgradeAccountModal />", () => {
         }),
       })
     );
-    await waitFor(
-      () =>
-        expect(submitKeyringChangeOperation).toHaveBeenCalledWith(
-          expect.objectContaining({
-            source: ED_PKH,
-            signer: {
-              keyName: "default",
-              scheme: "ed25519",
-              secretKey: ED_SECRET,
-            },
-            change: expect.objectContaining({
-              kind: "set_keys",
-              keys: expect.arrayContaining([
-                expect.objectContaining({
-                  name: "default",
-                  scheme: "slh-dsa-sha2-128s",
-                }),
-                expect.objectContaining({
-                  name: "rescue_key",
-                  scheme: "slh-dsa-sha2-128s",
-                }),
-              ]),
-            }),
-          })
-        ),
-      { timeout: 10_000 }
-    );
     expect(waitForViennaOperation).toHaveBeenCalledWith(
       expect.anything(),
       "ooUpgrade"
     );
-    expect(waitForViennaOperation).toHaveBeenCalledWith(
-      expect.anything(),
-      "ooRotate"
-    );
+    expect(submitKeyringChangeOperation).not.toHaveBeenCalled();
     await waitFor(() => {
       const storedAccount = store.getState().accounts.items[0];
       expect(storedAccount.keyring?.keys).toHaveLength(2);
       expect(
         storedAccount.keyring?.keys.find(key => key.name === "default")
-          ?.scheme
-      ).toBe("slh-dsa-sha2-128s");
+      ).toEqual({
+        name: "default",
+        scheme: "ed25519",
+        publicKey: ED_PUBLIC,
+      });
       expect(
         storedAccount.keyring?.keys.find(key => key.name === "rescue_key")
           ?.scheme
       ).toBe("slh-dsa-sha2-128s");
-      const secrets = store.getState().accounts.keyringSecretKeys[ED_PKH]!;
-      expect(secrets.default).toBeDefined();
-      expect(secrets.rescue_key).toBeDefined();
     }, { timeout: 10_000 });
     const secrets = store.getState().accounts.keyringSecretKeys[ED_PKH]!;
-    expect(await decrypt(secrets.default!, PASSWORD)).toMatch(/^SLsk/);
+    expect(secrets.default).toBeUndefined();
+    expect(secrets.rescue_key).toBeDefined();
+    expect(await decrypt(secrets.rescue_key!, PASSWORD)).toMatch(/^SLsk/);
     await waitFor(() => expect(dynamicModalContextMock.onClose).toHaveBeenCalled());
   });
 });

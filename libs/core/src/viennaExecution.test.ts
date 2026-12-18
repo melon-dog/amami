@@ -335,7 +335,7 @@ describe("executeViennaOperations", () => {
     attachViennaSigningContext(toolkit, signingContext(TZA));
 
     await expect(executeOperations(operations, toolkit)).rejects.toThrow(
-      "delegation operations are not supported yet for tza accounts."
+      "delegation operations are not allowed for tza accounts."
     );
   });
 });

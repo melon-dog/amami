@@ -1,7 +1,7 @@
 import {
   type Network,
   type RawPkh,
-  isValidImplicitPkh,
+  isAccountSourcePkh,
   parseContractPkh,
   parseImplicitPkh,
 } from "@amami/tezos";
@@ -35,7 +35,7 @@ export const getRelevantMultisigContracts = async (
   return multisigs
     .filter(({ storage: { signers } }) => {
       // For now, we assume the signer is always an implicit account
-      if (!every(signers, isValidImplicitPkh)) {
+      if (!every(signers, isAccountSourcePkh)) {
         return false;
       }
       const intersection = signers.filter(signer => accountPkhs.has(signer));

@@ -5,7 +5,11 @@ import {
   useVisibleAccounts,
   useVisibleImplicitAccounts,
 } from "@amami/state";
-import { isAddressValid, parsePkh } from "@amami/tezos";
+import {
+  isAddressValid,
+  isValidDelegatePkh,
+  parsePkh,
+} from "@amami/tezos";
 import { ACCOUNT_NAME_MAX_LENGTH, Input, InputGroup } from "@amami/components";
 
 import { get } from "@amami/utils";
@@ -26,6 +30,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   isDisabled,
   isLoading = false,
   allowUnknown,
+  isValidNewAddress = isAddressValid,
   inputName,
   onUpdate,
   validate,
@@ -36,7 +41,11 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   style,
   labelSize,
   hideBalance = false,
-}: BaseProps<T, U> & { contacts: Contact[] }) => {
+}: BaseProps<T, U> & {
+  contacts: Contact[];
+  /** Validator used when `allowUnknown` accepts an address not in contacts. */
+  isValidNewAddress?: (value: string) => boolean;
+}) => {
   const {
     register,
     setValue,
@@ -74,10 +83,10 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
 
     const contact = contacts.find(contact => contact.name === newValue || contact.pkh === newValue);
     let newRealValue;
-    if (contact !== undefined) {
+    if (contact !== undefined && isValidNewAddress(contact.pkh)) {
       newRealValue = contact.pkh;
       setHideSuggestions(true);
-    } else if (allowUnknown && isAddressValid(newValue)) {
+    } else if (allowUnknown && isValidNewAddress(newValue)) {
       newRealValue = newValue;
     } else if (keepValid) {
       return;
@@ -247,7 +256,14 @@ export const BakersAutocomplete = <T extends FieldValues, U extends Path<T>>(
     pkh: baker.address,
   }));
 
-  return <AddressAutocomplete {...props} contacts={bakers} hideBalance />;
+  return (
+    <AddressAutocomplete
+      {...props}
+      contacts={bakers}
+      hideBalance
+      isValidNewAddress={isValidDelegatePkh}
+    />
+  );
 };
 
 export const AvailableSignersAutocomplete = <T extends FieldValues, U extends Path<T>>(

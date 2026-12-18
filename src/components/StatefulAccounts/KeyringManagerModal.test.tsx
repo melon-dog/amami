@@ -97,6 +97,7 @@ describe("<KeyringManagerModal />", () => {
       expect(
         addedAccount.keyring?.keys.find(key => key.name === "second")
       ).toBeDefined();
+      expect(addedAccount.keyring?.keys[0].name).toBe("second");
       expect(
         store.getState().accounts.keyringSecretKeys[material.address].second
       ).toBeDefined();
@@ -222,12 +223,67 @@ describe("<KeyringManagerModal />", () => {
     expect(await decrypt(newRescueSecret, PASSWORD)).toMatch(/^SLsk/);
   });
 
+  it("rotates the default key to a fresh ML-DSA-44 key", async () => {
+    const user = userEvent.setup();
+    const store = await setupStore();
+    const oldDefault = material.keys.find(key => key.name === "default")!;
+    render(<KeyringManagerModal account={prepared.account} />, { store });
+
+    await act(() => user.click(screen.getByTestId("rotate-default-key")));
+    await act(() =>
+      user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
+    );
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("rotate-default-key-confirmation-confirm")
+      ).toBeEnabled()
+    );
+    await act(() =>
+      user.click(screen.getByTestId("rotate-default-key-confirmation-confirm"))
+    );
+
+    await waitFor(
+      () =>
+        expect(submitKeyringChangeOperation).toHaveBeenCalledWith(
+          expect.objectContaining({
+            change: expect.objectContaining({
+              kind: "set_keys",
+              keys: expect.arrayContaining([
+                expect.objectContaining({
+                  name: "default",
+                  scheme: "ml-dsa-44",
+                }),
+              ]),
+            }),
+          })
+        ),
+      { timeout: 10_000 }
+    );
+    await waitFor(() => {
+      const account = store.getState().accounts.items[0];
+      const defaultKey = account.keyring?.keys.find(
+        key => key.name === "default"
+      );
+      expect(defaultKey?.scheme).toBe("ml-dsa-44");
+      expect(defaultKey?.publicKey).not.toBe(oldDefault.publicKey);
+      expect(defaultKey?.publicKey).toMatch(/^mdpk/);
+    }, { timeout: 10_000 });
+    const newDefaultSecret =
+      store.getState().accounts.keyringSecretKeys[material.address]!.default!;
+    expect(await decrypt(newDefaultSecret, PASSWORD)).toMatch(/^mdsk/);
+  });
+
   it("rotates the default key to SLH-DSA and removes the old default", async () => {
     const user = userEvent.setup();
     const store = await setupStore();
     const oldDefault = material.keys.find(key => key.name === "default")!;
     render(<KeyringManagerModal account={prepared.account} />, { store });
 
+    await act(() => user.click(screen.getByTestId("rotate-default-key-scheme-input")));
+    await act(() =>
+      user.click(screen.getByText("SLH-DSA-SHA2-128s (maximum security)"))
+    );
     await act(() => user.click(screen.getByTestId("rotate-default-key")));
     await act(() =>
       user.type(screen.getByTestId("keyring-confirm-password"), PASSWORD)
@@ -280,6 +336,5 @@ describe("<KeyringManagerModal />", () => {
     const newDefaultSecret =
       store.getState().accounts.keyringSecretKeys[material.address]!.default!;
     expect(await decrypt(newDefaultSecret, PASSWORD)).toMatch(/^SLsk/);
-    expect(screen.queryByTestId("rotate-default-key")).not.toBeInTheDocument();
   });
 });

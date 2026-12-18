@@ -21,7 +21,7 @@ import {
 } from "@amami/state";
 import {
   MAINNET,
-  QUANTUMNET,
+  VNET,
   mockBlsAddressB,
   mockBlsProofB,
   mockBlsPublicKeyB,
@@ -407,7 +407,7 @@ describe("<RenameRemoveMenuSwitch />", () => {
 
   it("offers upgrading eligible accounts on experimental networks", async () => {
     const user = userEvent.setup();
-    store.dispatch(networksActions.setCurrent(QUANTUMNET));
+    store.dispatch(networksActions.setCurrent(VNET));
     const account = mockSecretKeyAccount(1);
     addTestAccount(store, account);
     dynamicModalContextMock.openWith.mockClear();

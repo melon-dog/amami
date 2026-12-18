@@ -220,6 +220,24 @@ export const encodePlainOperationSignature = (
   }
 };
 
+export const encodeDummySignature = (scheme: ViennaKeyScheme): string => {
+  const size = (() => {
+    switch (scheme) {
+      case "ed25519":
+      case "secp256k1":
+      case "p256":
+        return 64;
+      case "bls":
+        return 96;
+      case "ml-dsa-44":
+        return 2420;
+      case "slh-dsa-sha2-128s":
+        return 7856;
+    }
+  })();
+  return encodeSignatureRaw(scheme, new Uint8Array(size));
+};
+
 export const signPlainOperation = async ({
   unsignedBytes,
   scheme,

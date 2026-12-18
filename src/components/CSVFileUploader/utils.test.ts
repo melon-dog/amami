@@ -6,6 +6,8 @@ import {
   parseContractPkh,
 } from "@amami/tezos";
 
+import { encodeBase58Check } from "@amami/utils";
+
 import { parseOperation } from "./utils";
 import { ghostFA12, ghostTezzard } from "../../mocks/tokens";
 
@@ -29,6 +31,22 @@ describe("csv utils", () => {
       expect(() => fixture(["Invalid pkh", "-1.23456", "", ""])).toThrow(
         "Invalid csv value: recipient"
       );
+    });
+
+    it("rejects tz5/tz6 recipients that cannot receive funds under V027", () => {
+      const tz5 = encodeBase58Check(
+        Uint8Array.of(0x06, 0xa1, 0xa9),
+        new Uint8Array(20).fill(1)
+      );
+      const tz6 = encodeBase58Check(
+        Uint8Array.of(0x06, 0xa1, 0xab),
+        new Uint8Array(20).fill(2)
+      );
+      for (const recipient of [tz5, tz6]) {
+        expect(() => fixture([recipient, "1", "", ""])).toThrow(
+          "Invalid csv value: recipient"
+        );
+      }
     });
 
     it("throws when amount is invalid", () => {

@@ -94,7 +94,10 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
           >
             <p className="text-sm text-gray-400">
               Send tez to this counterfactual address to fund its Init_account, then
-              initialize it with your password.
+              initialize it with your password. The faucet can fund a tza address
+              directly on Vienna testnets; otherwise send from a funded account. Keep
+              this window open until initialized: the salt and keys exist only in memory
+              until then.
             </p>
             <p className="mbe-1 text-xs text-gray-450">Counterfactual tza address</p>
             <div

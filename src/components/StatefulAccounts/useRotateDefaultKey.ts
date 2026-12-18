@@ -1,5 +1,5 @@
 import { type ImplicitAccount } from "@amami/core";
-import { type Keyring } from "@amami/pq-crypto";
+import { type AccountKeyScheme, type Keyring } from "@amami/pq-crypto";
 import {
   generateViennaKeyMaterial,
   useGetKeyringSecretKey,
@@ -15,6 +15,13 @@ import {
 import { TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
 
+export const ROTATE_DEFAULT_KEY_SCHEMES = [
+  "ml-dsa-44",
+  "slh-dsa-sha2-128s",
+] as const satisfies readonly AccountKeyScheme[];
+
+export type RotateDefaultKeyScheme = (typeof ROTATE_DEFAULT_KEY_SCHEMES)[number];
+
 export const useRotateDefaultKey = () => {
   const network = useSelectedNetwork();
   const getKeyringSecretKey = useGetKeyringSecretKey();
@@ -24,27 +31,23 @@ export const useRotateDefaultKey = () => {
     account,
     keyring,
     password,
+    scheme = "ml-dsa-44",
     secrets,
   }: {
     account: ImplicitAccount;
     keyring: Keyring;
     password: string;
+    scheme?: RotateDefaultKeyScheme;
     secrets?: Record<string, string>;
   }): Promise<Keyring> => {
     const defaultEntry = keyring.keys.find(key => key.name === "default");
     if (!defaultEntry) {
       throw new CustomError('The keyring has no "default" key.');
     }
-    if (defaultEntry.scheme === "slh-dsa-sha2-128s") {
-      return keyring;
-    }
     const previousDefaultSecret =
       secrets?.default ??
       (await getKeyringSecretKey(account, "default", password));
-    const newDefault = await generateViennaKeyMaterial(
-      "default",
-      "slh-dsa-sha2-128s"
-    );
+    const newDefault = await generateViennaKeyMaterial("default", scheme);
     const entries: KeyringSecretEntry[] = [];
     for (const key of keyring.keys) {
       if (key.name === "default") {

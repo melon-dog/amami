@@ -1,5 +1,5 @@
 import { type AmamiStore, makeStore, networksActions } from "@amami/state";
-import { QUANTUMNET } from "@amami/tezos";
+import { VNET } from "@amami/tezos";
 
 import { renderHook } from "./testUtils";
 import { useDataPolling } from "./useDataPolling";
@@ -132,7 +132,7 @@ describe("useDataPolling", () => {
         dataUpdatedAt: 1,
         isFetched: false,
       } as any);
-      store.dispatch(networksActions.setCurrent(QUANTUMNET));
+      store.dispatch(networksActions.setCurrent(VNET));
 
       renderHook(() => useDataPolling(), { store });
 

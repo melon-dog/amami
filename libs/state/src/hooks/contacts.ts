@@ -1,4 +1,4 @@
-import { isAddressValid } from "@amami/tezos";
+import { isValidSmartRollupPkh, isValidTransferRecipientPkh } from "@amami/tezos";
 import { useMemo } from "react";
 
 import { useGetOwnedAccountSafe } from "./getAccountData";
@@ -31,7 +31,7 @@ export const useValidateNewContactPkh = () => {
   const getAccount = useGetOwnedAccountSafe();
 
   return (pkh: string) => {
-    if (!isAddressValid(pkh)) {
+    if (!isValidTransferRecipientPkh(pkh) && !isValidSmartRollupPkh(pkh)) {
       return "Invalid address";
     }
     if (getAccount(pkh)) {

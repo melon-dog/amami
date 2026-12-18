@@ -19,16 +19,25 @@ export const SHADOWNET: Network = {
 };
 
 /**
- * Quantumnet is the experimental post-quantum test network. It is developer-only:
- * it stays outside {@link DefaultNetworks}, has no TzKT indexer and is only
- * exposed by the UI in development builds.
+ * Vienna proposal test networks. They are RPC-only experimental presets: they
+ * stay outside {@link DefaultNetworks}, have no TzKT indexer and are marked in
+ * the UI.
  */
-export const QUANTUMNET: Network = {
-  name: "quantumnet",
-  rpcUrl: "https://quantumnet.pqpark.dal.nomadic-labs.com/rpc",
-  buyTezUrl: "https://quantumnet-faucet.pqpark.dal.nomadic-labs.com/",
+export const VNET: Network = {
+  name: "vnet",
+  rpcUrl: "https://vnet-12-18.testnet.nomadic-labs.com/rpc",
+  buyTezUrl: "https://vnet-12-18-faucet.testnet.nomadic-labs.com/",
   experimental: true,
 };
+
+export const VIENNANET: Network = {
+  name: "viennanet",
+  rpcUrl: "https://rpc.viennanet.teztnets.com",
+  buyTezUrl: "https://faucet.viennanet.teztnets.com/",
+  experimental: true,
+};
+
+export const ExperimentalNetworks: Network[] = [VNET, VIENNANET];
 
 export class NetworkIndexerUnavailableError extends CustomError {
   constructor(networkName: NetworkName) {

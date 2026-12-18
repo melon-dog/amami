@@ -1,5 +1,11 @@
 import { type PartialTezosOperation, TezosOperationType } from "@tezos-x/octez.connect-wallet";
-import { isValidImplicitPkh, parseImplicitPkh, parsePkh } from "@amami/tezos";
+import {
+  isValidDelegatePkh,
+  isValidImplicitPkh,
+  isValidTransferRecipientPkh,
+  parseImplicitPkh,
+  parsePkh,
+} from "@amami/tezos";
 import { WalletConnectError, WcErrorCode } from "@amami/utils";
 
 import { type ImplicitAccount } from "./Account";
@@ -51,6 +57,13 @@ export const partialOperationToOperation = (
   switch (partialOperation.kind) {
     case TezosOperationType.TRANSACTION: {
       const { destination, amount, parameters } = partialOperation;
+      if (!isValidTransferRecipientPkh(destination)) {
+        throw new WalletConnectError(
+          `Unsupported destination address: ${destination}`,
+          WcErrorCode.INVALID_PARAMS,
+          null
+        );
+      }
       if (parameters) {
         // if the destination is an implicit account then it's a pseudo operation
         if (isValidImplicitPkh(destination)) {
@@ -76,13 +89,20 @@ export const partialOperationToOperation = (
       return {
         type: "tez",
         amount,
-        recipient: parseImplicitPkh(partialOperation.destination),
+        recipient: parsePkh(partialOperation.destination),
       };
     }
     case TezosOperationType.DELEGATION: {
       const { delegate } = partialOperation;
 
       if (delegate) {
+        if (!isValidDelegatePkh(delegate)) {
+          throw new WalletConnectError(
+            `Unsupported delegate address: ${delegate}`,
+            WcErrorCode.INVALID_PARAMS,
+            null
+          );
+        }
         return {
           type: "delegation",
           sender: signer.address,

@@ -1,4 +1,4 @@
-import { DefaultNetworks, QUANTUMNET, mockImplicitAddress } from "@amami/tezos";
+import { DefaultNetworks, VNET, mockImplicitAddress } from "@amami/tezos";
 import {
   blocksGet,
   operationsGetByHash,
@@ -612,7 +612,7 @@ describe("getAccounts on RPC-only networks", () => {
       } as Response;
     });
 
-    await expect(getAccounts([pkh], QUANTUMNET)).resolves.toEqual([
+    await expect(getAccounts([pkh], VNET)).resolves.toEqual([
       {
         address: pkh,
         balance: 1500000,
@@ -624,7 +624,7 @@ describe("getAccounts on RPC-only networks", () => {
       },
     ]);
     expect(fetchMock).toHaveBeenCalledWith(
-      `${QUANTUMNET.rpcUrl}/chains/main/blocks/head/context/contracts/${pkh}/balance`
+      `${VNET.rpcUrl}/chains/main/blocks/head/context/contracts/${pkh}/balance`
     );
     expect(operationsGetTransactions).not.toHaveBeenCalled();
   });
@@ -645,7 +645,7 @@ describe("getBakers on RPC-only networks", () => {
       return { status: 200, ok: true, json: async () => ({ current_voting_power: power }) } as Response;
     });
 
-    await expect(getBakers(QUANTUMNET)).resolves.toEqual([
+    await expect(getBakers(VNET)).resolves.toEqual([
       {
         name: "Unknown baker",
         address: mockImplicitAddress(1).pkh,

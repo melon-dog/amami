@@ -171,7 +171,7 @@ const transactionContentOf = (
     case "undelegation":
     case "contract_origination":
       throw new CustomError(
-        `${operation.type} operations are not supported yet for tza accounts.`
+        `${operation.type} operations are not allowed for tza accounts.`
       );
   }
 };

@@ -157,6 +157,109 @@ export const getRpcContractCounter = async (
   return String(counter);
 };
 
+/** Reads the fixed upgrader address exposed by a Vienna-capable node. */
+export const getRpcUpgraderAddress = async (rpcUrl: string): Promise<string> => {
+  const baseUrl = rpcUrl.replace(/\/+$/, "");
+  const data = await fetchRpcJson(
+    `${baseUrl}/chains/main/blocks/head/context/upgrader/contract_hash`
+  );
+  if (typeof data !== "string" || !data.startsWith("KT1")) {
+    throw new CustomError("Invalid upgrader contract address returned by RPC.");
+  }
+  return data;
+};
+
+export type RpcKeyringKey = {
+  name: string;
+  publicKey: string;
+};
+
+export type RpcKeyringState = {
+  keys: RpcKeyringKey[] | null;
+  authenticatorHash: string | null;
+  rescueKey: string | null;
+};
+
+const unwrapStringField = (value: unknown, field: string): string | null => {
+  if (typeof value === "string") {
+    return value;
+  }
+  if (typeof value === "object" && value !== null && field in value) {
+    const nested = (value as Record<string, unknown>)[field];
+    if (typeof nested === "string") {
+      return nested;
+    }
+  }
+  return null;
+};
+
+const parseRpcAuthenticatorKeys = (data: unknown): RpcKeyringKey[] | null => {
+  if (data === null) {
+    return null;
+  }
+  if (!Array.isArray(data)) {
+    throw new CustomError("Invalid keyring returned by RPC.");
+  }
+  return data.map(entry => {
+    if (typeof entry !== "object" || entry === null) {
+      throw new CustomError("Invalid keyring entry returned by RPC.");
+    }
+    const record = entry as Record<string, unknown>;
+    const name = record.name;
+    const publicKey =
+      unwrapStringField(record.key, "key") ??
+      unwrapStringField(record.public_key, "public_key");
+    if (typeof name !== "string" || !publicKey) {
+      throw new CustomError("Invalid keyring entry returned by RPC.");
+    }
+    return { name, publicKey };
+  });
+};
+
+const parseRpcAuthenticatorHash = (data: unknown): string | null => {
+  if (data === null) {
+    return null;
+  }
+  const raw = unwrapStringField(data, "hash");
+  if (!raw) {
+    throw new CustomError("Invalid authenticator hash returned by RPC.");
+  }
+  const normalized = raw.startsWith("0x") ? raw.slice(2) : raw;
+  if (!/^[0-9a-fA-F]{64}$/.test(normalized)) {
+    throw new CustomError("Invalid authenticator hash returned by RPC.");
+  }
+  return normalized.toLowerCase();
+};
+
+/**
+ * Reads the on-chain Vienna keyring state of an account using the protocol's
+ * `authenticator_keys`, `authenticator_hash` and `rescue_key` RPCs.
+ */
+export const getRpcKeyringState = async (
+  rpcUrl: string,
+  address: RawPkh
+): Promise<RpcKeyringState> => {
+  const baseUrl = rpcUrl.replace(/\/+$/, "");
+  const endpoint = (suffix: string) =>
+    `${baseUrl}/chains/main/blocks/head/context/contracts/${address}/${suffix}`;
+  const [keys, authenticatorHash, rescueKey] = await Promise.all([
+    fetchRpcEndpoint(endpoint("authenticator_keys")),
+    fetchRpcEndpoint(endpoint("authenticator_hash")),
+    fetchRpcEndpoint(endpoint("rescue_key")),
+  ]);
+  return {
+    keys: keys.found ? parseRpcAuthenticatorKeys(keys.data) : null,
+    authenticatorHash: authenticatorHash.found
+      ? parseRpcAuthenticatorHash(authenticatorHash.data)
+      : null,
+    rescueKey: rescueKey.found
+      ? rescueKey.data === null
+        ? null
+        : unwrapStringField(rescueKey.data, "key")
+      : null,
+  };
+};
+
 export type RpcDelegate = {
   address: RawPkh;
   stakingBalance: number;

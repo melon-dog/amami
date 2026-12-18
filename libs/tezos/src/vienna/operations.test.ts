@@ -21,7 +21,6 @@ import {
 import {
   VIENNA_ACCOUNT_OPERATION_LIMITS,
   VIENNA_REVEAL_OPERATION_LIMITS,
-  VIENNA_UPGRADER_ADDRESS,
   type ViennaRpc,
   getViennaChainContext,
   submitInitAccountOperation,
@@ -41,6 +40,7 @@ import { encodeKeyringSelfCallUnsignedBytes } from "./transaction";
 const ED_SECRET = "edsk3QoqBuvdamxouPhin7swCvkQNgq4jP5KZPbwWNnwdZpSpJiEbq";
 const ED_PUBLIC = "edpkvGfYw3LyB1UcCahKQk4rF2tvbMUk8GFiTuMjL75uGXrpvKXhjn";
 const ED_PKH = "tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb";
+const UPGRADER = "KT1UpgradeToStatefuLAccountNow2YZN5k";
 const TZA_PKH = "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik";
 const BRANCH = encodeBase58Check(
   BLOCK_HASH_PREFIX,
@@ -88,13 +88,53 @@ const makeRpc = (counter = "0", managerKey: string | null = ED_PUBLIC) => {
     getChainId: vi.fn().mockResolvedValue(CHAIN_ID),
     getContract: vi.fn().mockResolvedValue({ counter }),
     getManagerKey: vi.fn().mockResolvedValue(managerKey),
+    getRpcUrl: vi.fn().mockReturnValue("https://rpc.example"),
     injectOperation,
   } as unknown as ViennaRpc;
   return { rpc, injectOperation };
 };
 
+const mockKeyringRpc = (keyring: Keyring = currentKeyring) => {
+  vi.mocked(global.fetch).mockImplementation(async input => {
+    const url = String(input);
+    if (url.endsWith("/authenticator_keys")) {
+      return {
+        status: 200,
+        ok: true,
+        json: async () =>
+          keyring.keys.map(({ name, publicKey }) => ({ name, key: publicKey })),
+      } as Response;
+    }
+    if (url.endsWith("/authenticator_hash")) {
+      return {
+        status: 200,
+        ok: true,
+        json: async () =>
+          bytesToHex(keyringAuthenticatorHash(keyring.keys)),
+      } as Response;
+    }
+    if (url.endsWith("/rescue_key")) {
+      return {
+        status: 200,
+        ok: true,
+        json: async () =>
+          keyring.keys.find(key => key.name === "rescue_key")?.publicKey ?? null,
+      } as Response;
+    }
+    if (url.endsWith("/upgrader/contract_hash")) {
+      return {
+        status: 200,
+        ok: true,
+        json: async () => UPGRADER,
+      } as Response;
+    }
+    throw new Error(`Unexpected fetch ${url}`);
+  });
+};
+
 beforeEach(() => {
   vi.mocked(global.fetch).mockReset();
+  mockKeyringRpc();
 });
 
 describe("Vienna operation submission helpers", () => {
@@ -316,7 +356,7 @@ describe("Vienna operation submission helpers", () => {
           gas_limit: VIENNA_ACCOUNT_OPERATION_LIMITS.gas_limit,
           storage_limit: VIENNA_ACCOUNT_OPERATION_LIMITS.storage_limit,
           amount: "0",
-          destination: VIENNA_UPGRADER_ADDRESS,
+          destination: UPGRADER,
           parameters: {
             entrypoint: "upgrade",
             value: upgradeParameterMicheline({
@@ -332,6 +372,26 @@ describe("Vienna operation submission helpers", () => {
     expect(injectOperation).toHaveBeenCalledWith(
       bytesToHex(result.signedOperationBytes)
     );
+  });
+
+  it("rejects keyring changes when the local keyring diverges from chain state", async () => {
+    const { rpc, injectOperation } = makeRpc("4");
+    mockKeyringRpc({ keys: [{ name: "default", scheme: "ed25519", publicKey: ED_PUBLIC }] });
+
+    await expect(
+      submitKeyringChangeOperation({
+        rpc,
+        source: ED_PKH,
+        keyring: currentKeyring,
+        signer: {
+          keyName: "default",
+          scheme: "ed25519",
+          secretKey: ED_SECRET,
+        },
+        change: { kind: "remove_key", keyName: "rescue_key" },
+      })
+    ).rejects.toThrow("does not match the on-chain keyring");
+    expect(injectOperation).not.toHaveBeenCalled();
   });
 
   it("requires the public key to reveal an unrevealed account", async () => {

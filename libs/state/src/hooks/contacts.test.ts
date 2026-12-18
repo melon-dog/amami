@@ -23,6 +23,7 @@ import {
 import { contactsActions, multisigsActions, networksActions } from "../slices";
 import { type AmamiStore, makeStore } from "../store";
 import { addTestAccount, renderHook } from "../testUtils";
+import { encodeBase58Check } from "@amami/utils";
 
 const ghostnetContact = mockContractContact(1, "Ghostnet Contact");
 const mainnetContact = mockContractContact(2, "Mainnet Contact");
@@ -167,6 +168,18 @@ describe("contactsHooks", () => {
       } = renderHook(() => useValidateNewContactPkh(), { store });
 
       expect(validatePkh(mockSmartRollupAddress(0).pkh)).toEqual(true);
+    });
+
+    it("fails for a tz6 address that cannot receive or spend funds", () => {
+      const tz6 = encodeBase58Check(
+        Uint8Array.of(0x06, 0xa1, 0xab),
+        new Uint8Array(20).fill(1)
+      );
+      const {
+        result: { current: validatePkh },
+      } = renderHook(() => useValidateNewContactPkh(), { store });
+
+      expect(validatePkh(tz6)).toEqual("Invalid address");
     });
 
     it("fails for invalid address", () => {

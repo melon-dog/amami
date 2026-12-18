@@ -8,5 +8,6 @@ export * from "./executionContext";
 export * from "./keyringProof";
 export * from "./operations";
 export * from "./signing";
+export * from "./simulation";
 export * from "./transaction";
 export * from "./upgrade";

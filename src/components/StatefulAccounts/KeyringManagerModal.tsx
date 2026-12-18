@@ -17,6 +17,7 @@ import {
   type KeyringSecretEntry,
   type ViennaKeyScheme,
   submitKeyringChangeOperation,
+  waitForViennaOperation,
 } from "@amami/tezos";
 import { TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
@@ -73,17 +74,18 @@ export const KeyringManagerModal = ({ account }: { account: ImplicitAccount }) =
       const newKey = await generateViennaKeyMaterial(name, scheme);
       const signer = await signerConfig(password);
       const toolkit = new TezosToolkit(network.rpcUrl);
-      await submitKeyringChangeOperation({
+      const submitted = await submitKeyringChangeOperation({
         rpc: toolkit.rpc,
         source: account.address.pkh,
         keyring,
         signer,
         change: { kind: "add_key", key: newKey },
       });
+      await waitForViennaOperation(toolkit.rpc, submitted.opHash);
       const updated: Keyring = {
         keys: [
-          ...keyring.keys,
           { name, scheme, publicKey: newKey.publicKey },
+          ...keyring.keys,
         ],
       };
       await saveAccountKeyring({
@@ -101,13 +103,14 @@ export const KeyringManagerModal = ({ account }: { account: ImplicitAccount }) =
       await validateMasterPassword?.(password);
       const signer = await signerConfig(password);
       const toolkit = new TezosToolkit(network.rpcUrl);
-      await submitKeyringChangeOperation({
+      const submitted = await submitKeyringChangeOperation({
         rpc: toolkit.rpc,
         source: account.address.pkh,
         keyring,
         signer,
         change: { kind: "remove_key", keyName },
       });
+      await waitForViennaOperation(toolkit.rpc, submitted.opHash);
       const updated: Keyring = {
         keys: keyring.keys.filter(key => key.name !== keyName),
       };
@@ -152,7 +155,7 @@ export const KeyringManagerModal = ({ account }: { account: ImplicitAccount }) =
       }
       const defaultSecret = entries.find(entry => entry.name === "default")!.secretKey;
       const toolkit = new TezosToolkit(network.rpcUrl);
-      await submitKeyringChangeOperation({
+      const submitted = await submitKeyringChangeOperation({
         rpc: toolkit.rpc,
         source: account.address.pkh,
         keyring,
@@ -163,6 +166,7 @@ export const KeyringManagerModal = ({ account }: { account: ImplicitAccount }) =
         },
         change: { kind: "set_keys", keys: entries },
       });
+      await waitForViennaOperation(toolkit.rpc, submitted.opHash);
       const updated: Keyring = {
         keys: keyring.keys.map(key =>
           key.name === "rescue_key"

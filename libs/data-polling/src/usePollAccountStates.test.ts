@@ -1,6 +1,6 @@
 import { mockImplicitAccount, rawAccountFixture } from "@amami/core";
 import { addTestAccount, makeStore, networksActions } from "@amami/state";
-import { QUANTUMNET, mockImplicitAddress } from "@amami/tezos";
+import { VNET, mockImplicitAddress } from "@amami/tezos";
 import { getAccounts } from "@amami/tzkt";
 
 import { renderHook, waitFor } from "./testUtils";
@@ -63,7 +63,7 @@ describe("usePollAccountStates", () => {
     const store = makeStore();
     const account = mockImplicitAccount(0);
     addTestAccount(store, account);
-    store.dispatch(networksActions.setCurrent(QUANTUMNET));
+    store.dispatch(networksActions.setCurrent(VNET));
     vi.mocked(getAccounts).mockResolvedValue([
       rawAccountFixture({
         address: account.address.pkh,
@@ -83,6 +83,6 @@ describe("usePollAccountStates", () => {
         delegate: null,
       })
     );
-    expect(getAccounts).toHaveBeenCalledWith([account.address.pkh], QUANTUMNET);
+    expect(getAccounts).toHaveBeenCalledWith([account.address.pkh], VNET);
   });
 });

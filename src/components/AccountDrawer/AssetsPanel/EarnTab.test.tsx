@@ -8,6 +8,7 @@ import {
 import { useAccountRewards } from "@amami/data-polling";
 import { type AmamiStore, addTestAccount, assetsSlice, makeStore } from "@amami/state";
 import { mockImplicitAddress } from "@amami/tezos";
+import { encodeBase58Check } from "@amami/utils";
 
 import { EarnTab } from "./EarnTab";
 import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
@@ -78,6 +79,29 @@ describe("<EarnTab />", () => {
           expect.anything()
         );
         expect(screen.queryByTestId("native-multisig-setup-wizard")).not.toBeInTheDocument();
+      });
+
+      it("disables Delegate for a tza account", async () => {
+        const tza = encodeBase58Check(
+          Uint8Array.of(0x06, 0xa1, 0xf1),
+          new Uint8Array(20).fill(3)
+        );
+        const tzaAccount = {
+          ...account,
+          address: { type: "implicit" as const, pkh: tza },
+          keyring: {
+            keys: [
+              { name: "default", scheme: "ml-dsa-44" as const, publicKey: "mdpk1" },
+              { name: "rescue_key", scheme: "slh-dsa-sha2-128s" as const, publicKey: "SLpk1" },
+            ],
+          },
+        };
+        render(<EarnTab account={tzaAccount} />, { store });
+
+        expect(screen.getByRole("button", { name: "Delegate" })).toBeDisabled();
+        expect(screen.getByTestId("tza-delegation-blocked-hint")).toHaveTextContent(
+          "tza accounts cannot delegate on Vienna."
+        );
       });
 
       it('opens delegation form on "Delegate" button click', async () => {

@@ -4,12 +4,15 @@ import { CustomError } from "@amami/utils";
 import {
   type Bytes,
   type ViennaKeyScheme,
+  bytesToHex,
   concatBytesList,
   decodeChainId,
   encodeOperationHash,
+  encodeSignatureRaw,
 } from "./codec";
 import {
   type SecretKeyInput,
+  encodeDummySignature,
   signViennaBytes,
   verifyViennaSignature,
 } from "./signing";
@@ -135,6 +138,47 @@ export const buildForAuthSignedOperation = ({
 
 export const operationHashFromSignedBytes = (signedOperationBytes: Bytes): string =>
   encodeOperationHash(blake2b(signedOperationBytes, { dkLen: 32 }));
+
+export type ForAuthSignatureJson = {
+  authenticator_hash: string;
+  key_name: string;
+  signature: string;
+};
+
+export const forAuthSignatureJson = ({
+  scheme,
+  signature,
+  authenticatorHash,
+  keyName,
+}: {
+  scheme: ViennaKeyScheme;
+  signature: Bytes;
+  authenticatorHash: Bytes;
+  keyName: string;
+}): ForAuthSignatureJson => ({
+  authenticator_hash: bytesToHex(authenticatorHash),
+  key_name: keyName,
+  signature: encodeSignatureRaw(scheme, signature),
+});
+
+/**
+ * Dummy named-key signature accepted by simulation RPCs, which retain
+ * signatures without verifying them but require the current authenticator hash
+ * and key name for stateful accounts.
+ */
+export const dummyForAuthSignatureJson = ({
+  scheme,
+  authenticatorHash,
+  keyName,
+}: {
+  scheme: ViennaKeyScheme;
+  authenticatorHash: Bytes;
+  keyName: string;
+}): ForAuthSignatureJson => ({
+  authenticator_hash: bytesToHex(authenticatorHash),
+  key_name: keyName,
+  signature: encodeDummySignature(scheme),
+});
 
 export type SignForAuthOperationParams = ForAuthSuffixParams & {
   unsignedBytes: Bytes;

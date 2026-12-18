@@ -2,8 +2,8 @@ import { type Operation, getRealAmount } from "@amami/core";
 import { type TokenLookup } from "@amami/state";
 import {
   type Address,
-  isAddressValid,
   isValidContractPkh,
+  isValidTransferRecipientPkh,
   parseContractPkh,
   parsePkh,
   tezToMutez,
@@ -24,7 +24,7 @@ export const parseOperation = (
   }
 
   const [recipientPkh, prettyAmount, contractPkh, rawTokenId] = cells;
-  if (!isAddressValid(recipientPkh)) {
+  if (!isValidTransferRecipientPkh(recipientPkh)) {
     throw new CustomError("Invalid csv value: recipient");
   }
   const recipient = parsePkh(recipientPkh);

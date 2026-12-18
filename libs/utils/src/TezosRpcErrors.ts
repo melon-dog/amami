@@ -2852,4 +2852,66 @@ export const TezosRpcErrors = {
   },
   unix_error: { description: "Unix error. An unhandled unix exception ", category: "temporary" },
   "utils.Timeout": { description: "Timeout. Timeout ", category: "temporary" },
+  "rescue_key.missing": {
+    description: 'The keyring must contain a key named "rescue_key".',
+    category: "permanent",
+  },
+  "rescue_key.invalid_scheme": {
+    description: "The rescue key must use SLH-DSA-SHA2-128s.",
+    category: "permanent",
+  },
+  "rescue_key.cannot_sign": {
+    description: "The rescue key cannot sign operations.",
+    category: "permanent",
+  },
+  "authenticator_contract.authenticator_hash_mismatch": {
+    description:
+      "The account keyring does not match the expected authenticator hash. Refresh the account and try again.",
+    category: "permanent",
+  },
+  "authenticator_contract.unknown_key_name": {
+    description: "The keyring does not contain the requested key name.",
+    category: "permanent",
+  },
+  "validate.operation.init_account_requires_tza": {
+    description: "Init_account requires a tza account address.",
+    category: "permanent",
+  },
+  "validate.operation.upgrader_call_not_last": {
+    description: "The upgrader call must be the last operation of the batch.",
+    category: "permanent",
+  },
+  "validate.operation.keyring_change_requires_named_key_signature": {
+    description: "Keyring changes require a named-key signature.",
+    category: "permanent",
+  },
+  "validate.operation.insufficient_gas_for_keyring_access": {
+    description: "Not enough gas to access the account keyring.",
+    category: "permanent",
+  },
+  "signature_policy.forbidden_tza_account": {
+    description: "This operation is not allowed for tza accounts.",
+    category: "permanent",
+  },
+  "signature_policy.forbidden_signature_scheme": {
+    description: "This signature scheme is not allowed for this account role.",
+    category: "permanent",
+  },
+  "delegate.no_consensus_capable_key": {
+    description:
+      "The account has no key whose scheme can be used as a consensus key.",
+    category: "permanent",
+  },
+  "validate.operation.missing_consensus_key_proof": {
+    description: "Updating a consensus key requires a proof of possession.",
+    category: "permanent",
+  },
+  "validate.operation.incorrect_consensus_key_proof": {
+    description: "The consensus key proof of possession is incorrect.",
+    category: "permanent",
+  },
+  "init.upgrader_address_occupied": {
+    description: "The upgrader address is already occupied on this chain.",
+    category: "permanent",
+  },
 };

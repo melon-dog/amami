@@ -1,6 +1,8 @@
 import {
   DEFAULT_FEE_PER_BYTE_MUTEZ,
   type Network,
+  type ViennaKeyScheme,
+  attachStatefulSimulation,
   isValidTzaPkh,
   makeToolkit,
   parseFeePerByteMutez,
@@ -43,9 +45,24 @@ export const estimate = async (
   if (isValidTzaPkh(operations.signer.address.pkh)) {
     return estimateTzaOperations(operations, network, tezosToolkit, chainId);
   }
+  const signerKeyring = operations.signer.keyring;
+  const defaultKey = signerKeyring?.keys.find(key => key.name === "default");
+  const signerScheme = getSignerScheme(operations.signer);
+  if (
+    signerKeyring &&
+    defaultKey &&
+    signerScheme &&
+    signerScheme !== "bls48"
+  ) {
+    attachStatefulSimulation(tezosToolkit, {
+      accountPkh: operations.signer.address.pkh,
+      keyring: signerKeyring,
+      keyName: "default",
+      scheme: defaultKey.scheme as ViennaKeyScheme,
+    });
+  }
   const batchParams = operationsToBatchParams(operations);
   const estimates = await tezosToolkit.estimate.batch(batchParams);
-  const signerScheme = getSignerScheme(operations.signer);
   const extraSignatureBytes = signerScheme
     ? taquitoUnaccountedSignatureBytes(signerScheme)
     : 0;

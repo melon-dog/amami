@@ -8,8 +8,10 @@ import {
   isStandaloneImplicitAccountPkh,
   isStatefulAccountPkh,
   isValidContractPkh,
+  isValidDelegatePkh,
   isValidImplicitPkh,
   isValidSmartRollupPkh,
+  isValidTransferRecipientPkh,
   isValidTz4Pkh,
   isValidTzaPkh,
   parseContractPkh,
@@ -140,6 +142,26 @@ describe("Vienna account hashes", () => {
     expect(isAddressValid(badChecksum)).toBe(false);
     expect(isValidImplicitPkh(badChecksum)).toBe(false);
     expect(isValidTzaPkh(shortTza)).toBe(false);
+  });
+
+  it("only allows transfer recipients with a spendable address scheme", () => {
+    const tz1 = mockImplicitAddress(0).pkh;
+    const tz5 = withPrefix([0x06, 0xa1, 0xa9], 4);
+    const contract = mockContractAddress(0).pkh;
+
+    expect(isValidTransferRecipientPkh(tz1)).toBe(true);
+    expect(isValidTransferRecipientPkh(tza)).toBe(true);
+    expect(isValidTransferRecipientPkh(contract)).toBe(true);
+    expect(isValidTransferRecipientPkh(tz5)).toBe(false);
+    expect(isValidTransferRecipientPkh(tz6)).toBe(false);
+    expect(isValidTransferRecipientPkh(tz7)).toBe(false);
+    expect(isValidTransferRecipientPkh("invalid")).toBe(false);
+  });
+
+  it("only allows standalone tz1-tz4 addresses as delegates", () => {
+    expect(isValidDelegatePkh(mockImplicitAddress(0).pkh)).toBe(true);
+    expect(isValidDelegatePkh(tza)).toBe(false);
+    expect(isValidDelegatePkh(tz7)).toBe(false);
   });
 
   it("identifies tza accounts", () => {

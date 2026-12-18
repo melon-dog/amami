@@ -1,6 +1,7 @@
 import { Button, useDynamicModalActions } from "@amami/components";
 import { type Account } from "@amami/core";
 import { useAccountDelegate, useSelectedNetwork } from "@amami/state";
+import { isValidTzaPkh } from "@amami/tezos";
 
 import { BakerRow } from "./BakerRow";
 import { ExternalLinkIcon, PenIcon } from "../../../../assets/icons";
@@ -26,6 +27,13 @@ export const DelegationPanel = ({ account }: { account: Account }) => {
   const network = useSelectedNetwork();
   const pkh = account.address.pkh;
   const delegate = useAccountDelegate(pkh);
+  const isTzaAccount = isValidTzaPkh(pkh);
+  const operationsDisabled = nativeNeedsProof || isTzaAccount;
+  const disabledHint = isTzaAccount
+    ? "tza accounts cannot delegate on Vienna."
+    : nativeNeedsProof
+      ? NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT
+      : undefined;
 
   return (
     <div>
@@ -62,7 +70,7 @@ export const DelegationPanel = ({ account }: { account: Account }) => {
             <Button
               className="flex-1"
               data-testid="end-delegation-button"
-              disabled={nativeNeedsProof}
+              disabled={operationsDisabled}
               onClick={() =>
                 void runNativeMultisigAction(account, () =>
                   openWith(
@@ -73,7 +81,7 @@ export const DelegationPanel = ({ account }: { account: Account }) => {
                   )
                 )
               }
-              title={nativeNeedsProof ? NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT : undefined}
+              title={disabledHint}
               variant="secondary"
             >
               End Delegation
@@ -81,13 +89,13 @@ export const DelegationPanel = ({ account }: { account: Account }) => {
             <Button
               className="flex-1"
               data-testid="change-delegation-button"
-              disabled={nativeNeedsProof}
+              disabled={operationsDisabled}
               onClick={() =>
                 void runNativeMultisigAction(account, () =>
                   openWith(<DelegateNoticeModal account={account} />)
                 )
               }
-              title={nativeNeedsProof ? NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT : undefined}
+              title={disabledHint}
             >
               <p className="inline text-sm">Change Baker</p>
               <PenIcon className="stroke-inherit block-3.5 inline-3.5" />
@@ -96,24 +104,28 @@ export const DelegationPanel = ({ account }: { account: Account }) => {
         ) : (
           <Button
             className="flex-1"
-            disabled={nativeNeedsProof}
+            disabled={operationsDisabled}
             onClick={() =>
               void runNativeMultisigAction(account, () =>
                 openWith(<DelegateNoticeModal account={account} />)
               )
             }
-            title={nativeNeedsProof ? NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT : undefined}
+            title={disabledHint}
           >
             Delegate
           </Button>
         )}
       </div>
-      {nativeNeedsProof && (
+      {operationsDisabled && disabledHint && (
         <p
           className="mbs-2 text-xs text-orange-light"
-          data-testid="native-multisig-delegation-blocked-hint"
+          data-testid={
+            isTzaAccount
+              ? "tza-delegation-blocked-hint"
+              : "native-multisig-delegation-blocked-hint"
+          }
         >
-          {NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
+          {disabledHint}
         </p>
       )}
     </div>

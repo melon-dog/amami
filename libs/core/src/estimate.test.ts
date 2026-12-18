@@ -277,6 +277,59 @@ describe("estimate fee adjustment for post-quantum signatures", () => {
     ]);
   });
 
+  it("uses a dummy named-key signature when simulating stateful upgraded accounts", async () => {
+    const edPublic = "edpkvGfYw3LyB1UcCahKQk4rF2tvbMUk8GFiTuMjL75uGXrpvKXhjn";
+    const statefulAccount = {
+      ...mockImplicitAccount(1),
+      keyring: {
+        keys: [
+          { name: "default", scheme: "ed25519" as const, publicKey: edPublic },
+          { name: "rescue_key", scheme: "slh-dsa-sha2-128s" as const, publicKey: edPublic },
+        ],
+      },
+    };
+    const statefulOperations = makeAccountOperations(
+      statefulAccount,
+      statefulAccount,
+      [mockTezOperation(0)]
+    );
+    const simulateOperation = vi.fn().mockResolvedValue({ contents: [] });
+    const rpc = {
+      getChainId: vi.fn().mockResolvedValue("NetX"),
+      getMempoolFilter: vi.fn(),
+      simulateOperation,
+    };
+    const batch = vi.fn().mockImplementation(async () => {
+      await rpc.simulateOperation({
+        operation: {
+          contents: [{ source: statefulAccount.address.pkh }],
+          signature: "stub",
+        },
+      });
+      return [transactionEstimateResult];
+    });
+    vi.mocked(makeToolkit).mockImplementation(
+      () =>
+        ({
+          rpc,
+          estimate: { batch },
+        }) as any
+    );
+
+    await estimate(statefulOperations, GHOSTNET);
+
+    const parameter = simulateOperation.mock.calls[0][0] as {
+      operation: { signature: unknown };
+    };
+    expect(parameter.operation.signature).toEqual(
+      expect.objectContaining({
+        authenticator_hash: expect.stringMatching(/^[0-9a-f]{64}$/),
+        key_name: "default",
+        signature: expect.stringMatching(/^edsig/),
+      })
+    );
+  });
+
   it("splits the signature fee delta across batch estimates", async () => {
     const batch = makeAccountOperations(slhAccount, slhAccount, [
       mockTezOperation(0),

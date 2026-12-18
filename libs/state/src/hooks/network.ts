@@ -1,4 +1,4 @@
-import { QUANTUMNET } from "@amami/tezos";
+import { ExperimentalNetworks } from "@amami/tezos";
 import { useMemo } from "react";
 import { useDispatch } from "react-redux";
 
@@ -7,18 +7,15 @@ import { assetsActions, networksActions } from "../slices";
 
 export const useSelectedNetwork = () => useAppSelector(s => s.networks.current);
 
-const INCLUDE_DEV_NETWORKS = import.meta.env.DEV && import.meta.env.MODE !== "test";
-
 export const useAvailableNetworks = () => {
   const availableNetworks = useAppSelector(s => s.networks.available);
 
-  return useMemo(
-    () =>
-      INCLUDE_DEV_NETWORKS && !availableNetworks.some(network => network.name === QUANTUMNET.name)
-        ? [...availableNetworks, QUANTUMNET]
-        : availableNetworks,
-    [availableNetworks]
-  );
+  return useMemo(() => {
+    const missing = ExperimentalNetworks.filter(
+      experimental => !availableNetworks.some(network => network.name === experimental.name)
+    );
+    return missing.length > 0 ? [...availableNetworks, ...missing] : availableNetworks;
+  }, [availableNetworks]);
 };
 
 export const useFindNetwork = () => {

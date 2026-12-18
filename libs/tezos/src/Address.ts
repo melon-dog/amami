@@ -104,6 +104,21 @@ export const isStatefulAccountPkh = (pkh: string): boolean => isValidTzaPkh(pkh)
 export const isAccountSourcePkh = (pkh: string): boolean =>
   isStandaloneImplicitAccountPkh(pkh) || isStatefulAccountPkh(pkh);
 
+/** Standalone delegates accepted by the protocol (`tz1`–`tz4`). */
+export const isValidDelegatePkh = (pkh: string): boolean =>
+  isStandaloneImplicitAccountPkh(pkh);
+
+/**
+ * Destinations that can receive a transaction on Vienna: originated
+ * contracts, standalone implicit accounts (`tz1`–`tz4`) and stateful `tza`
+ * accounts. `tz5`/`tz6` cannot spend funds and `tz7` accounts are gated by a
+ * protocol feature flag.
+ */
+export const isValidTransferRecipientPkh = (pkh: string): boolean =>
+  isValidContractPkh(pkh) ||
+  isStandaloneImplicitAccountPkh(pkh) ||
+  isStatefulAccountPkh(pkh);
+
 export const isValidSmartRollupPkh = (pkh: string) => isAddressValid(pkh) && !!pkh.match(/^sr1\w+/);
 
 export const parseContractPkh = (pkh: string): ContractAddress => {

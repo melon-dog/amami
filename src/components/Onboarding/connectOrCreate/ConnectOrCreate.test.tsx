@@ -1,5 +1,5 @@
 import { type AmamiStore, makeStore, networksActions } from "@amami/state";
-import { QUANTUMNET } from "@amami/tezos";
+import { VNET } from "@amami/tezos";
 
 import { ConnectOrCreate } from "./ConnectOrCreate";
 import { act, render, screen, userEvent } from "../../../mocks/testUtils";
@@ -68,7 +68,7 @@ describe("<ConnectOrCreate />", () => {
   });
   test("Create tza account (Experimental) is offered on experimental networks", async () => {
     const user = userEvent.setup();
-    store.dispatch(networksActions.setCurrent(QUANTUMNET));
+    store.dispatch(networksActions.setCurrent(VNET));
     render(fixture(), { store });
 
     const createButton = screen.getByTestId("create-tza-account-button");

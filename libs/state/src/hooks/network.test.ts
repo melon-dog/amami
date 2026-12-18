@@ -1,5 +1,11 @@
 import { rawAccountFixture } from "@amami/core";
-import { MAINNET, SHADOWNET, mockImplicitAddress } from "@amami/tezos";
+import {
+  MAINNET,
+  SHADOWNET,
+  VIENNANET,
+  VNET,
+  mockImplicitAddress,
+} from "@amami/tezos";
 
 import {
   useAvailableNetworks,
@@ -36,11 +42,19 @@ describe("networkHooks", () => {
   });
 
   describe("useAvailableNetworks", () => {
-    it("returns default networks by default", () => {
+    it("returns default networks plus the experimental Vienna testnets by default", () => {
       const {
         result: { current },
       } = renderHook(() => useAvailableNetworks(), { store });
-      expect(current).toEqual([MAINNET, SHADOWNET]);
+      expect(current).toEqual([MAINNET, SHADOWNET, VNET, VIENNANET]);
+    });
+
+    it("does not duplicate experimental testnets already stored as custom networks", () => {
+      store.dispatch(networksActions.upsertNetwork(VNET));
+      const {
+        result: { current },
+      } = renderHook(() => useAvailableNetworks(), { store });
+      expect(current).toEqual([MAINNET, SHADOWNET, VNET, VIENNANET]);
     });
 
     it("returns custom networks if any", () => {
@@ -49,7 +63,7 @@ describe("networkHooks", () => {
       const {
         result: { current },
       } = renderHook(() => useAvailableNetworks(), { store });
-      expect(current).toEqual([MAINNET, SHADOWNET, customNetwork]);
+      expect(current).toEqual([MAINNET, SHADOWNET, customNetwork, VNET, VIENNANET]);
     });
   });
 

@@ -8,5 +8,5 @@ Object.defineProperties(global, {
 });
 
 // `vi.stubGlobal` keeps the real fetch restorable with `vi.unstubAllGlobals()`
-// for the opt-in Quantumnet integration test.
+// for the opt-in Vienna testnet integration test.
 vi.stubGlobal("fetch", vi.fn());

@@ -3,7 +3,12 @@ import { type RpcClientInterface } from "@taquito/rpc";
 import { CustomError } from "@amami/utils";
 
 import { isValidTzaPkh } from "../Address";
-import { fetchRpcJson, getRpcContractCounter } from "../fetch";
+import {
+  fetchRpcJson,
+  getRpcContractCounter,
+  getRpcKeyringState,
+  getRpcUpgraderAddress,
+} from "../fetch";
 
 import {
   type Bytes,
@@ -25,8 +30,6 @@ import {
 import { type SecretKeyInput, signPlainOperation } from "./signing";
 import { encodeKeyringSelfCallUnsignedBytes } from "./transaction";
 import { type UpgradeRevealParams, buildUpgradeOperation } from "./upgrade";
-
-export const VIENNA_UPGRADER_ADDRESS = "KT1UpgradeToStatefuLAccountNow2YZN5k";
 
 export type ViennaRpc = Pick<
   RpcClientInterface,
@@ -284,12 +287,13 @@ export const submitUpgradeAccountOperation = async ({
   publicKey,
   rescueKey,
   acknowledgmentKey,
-  upgrader = VIENNA_UPGRADER_ADDRESS,
+  upgrader,
   limits,
 }: SubmitUpgradeAccountParams) => {
-  const [context, managerKey] = await Promise.all([
+  const [context, managerKey, upgraderAddress] = await Promise.all([
     getViennaChainContext(rpc, account),
     rpc.getManagerKey(account),
+    upgrader ? Promise.resolve(upgrader) : getRpcUpgraderAddress(rpc.getRpcUrl()),
   ]);
   const operationLimits = resolveLimits(limits);
   const needsReveal = managerKey === null;
@@ -305,7 +309,7 @@ export const submitUpgradeAccountOperation = async ({
   const built = await buildUpgradeOperation({
     chainId: context.chainId,
     account,
-    upgrader,
+    upgrader: upgraderAddress,
     branch: context.branch,
     fee: operationLimits.fee,
     counter: context.counter,
@@ -352,6 +356,25 @@ export const submitKeyringChangeOperation = async ({
   change,
   limits,
 }: SubmitKeyringChangeParams) => {
+  const localKeys = keyring.keys.map(({ name, publicKey }) => ({
+    name,
+    publicKey,
+  }));
+  const localAuthenticatorHash = bytesToHex(
+    keyringAuthenticatorHash(localKeys)
+  );
+  const rpcUrl = rpc.getRpcUrl();
+  const onChain = await getRpcKeyringState(rpcUrl, source);
+  if (!onChain.keys || !onChain.authenticatorHash) {
+    throw new CustomError(
+      "The account has no on-chain Vienna keyring. Upgrade it to a stateful account first."
+    );
+  }
+  if (onChain.authenticatorHash !== localAuthenticatorHash) {
+    throw new CustomError(
+      "The local keyring does not match the on-chain keyring. Refresh the account from the network before changing keys."
+    );
+  }
   const context = await getViennaChainContext(rpc, source);
   const operationLimits = resolveLimits(limits);
   let entrypoint: string;
@@ -394,9 +417,7 @@ export const submitKeyringChangeOperation = async ({
     entrypoint,
     parameter,
   });
-  const authenticatorHash = keyringAuthenticatorHash(
-    keyring.keys.map(({ name, publicKey }) => ({ name, publicKey }))
-  );
+  const authenticatorHash = keyringAuthenticatorHash(localKeys);
   const signed = await signForAuthOperation({
     unsignedBytes,
     chainId: context.chainId,

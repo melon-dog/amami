@@ -27,14 +27,12 @@ import { useToast } from "../../hooks/useToast";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
-import { useRotateDefaultKey } from "./useRotateDefaultKey";
 
 export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) => {
   const { onClose } = useDynamicModalContext();
   const network = useSelectedNetwork();
   const getSecretKey = useGetSecretKey();
   const saveAccountKeyring = useSaveAccountKeyring();
-  const rotateDefaultKey = useRotateDefaultKey();
   const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const toast = useToast();
@@ -100,31 +98,11 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
         password,
         addedSecrets: { rescue_key: rescueKey.secretKey },
       });
-
-      try {
-        await rotateDefaultKey({
-          account: { ...account, keyring: interimKeyring },
-          keyring: interimKeyring,
-          password,
-          secrets: {
-            default: secretKey,
-            rescue_key: rescueKey.secretKey,
-          },
-        });
-        toast({
-          description:
-            "Account upgraded to a stateful Vienna account with an SLH-DSA default key.",
-          status: "success",
-        });
-      } catch (error) {
-        const message = error instanceof Error ? error.message : String(error);
-        toast({
-          description: `Account upgraded, but rotating the default key failed: ${message}. Use Manage keyring to rotate the default key later.`,
-          status: "error",
-          isClosable: true,
-          duration: 15000,
-        });
-      }
+      toast({
+        description:
+          "Account upgraded to a stateful Vienna account with an SLH-DSA rescue key.",
+        status: "success",
+      });
       onClose();
     });
 
@@ -135,7 +113,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
           <Dialog.CloseTrigger aria-label="Close" />
           <ModalHeader
             icon={<ReloadIcon className="block-6 inline-6" />}
-            subtitle="Calls the Vienna upgrader contract with a new SLH-DSA rescue key and then rotates the default signing key to SLH-DSA."
+            subtitle="Calls the Vienna upgrader contract with a new SLH-DSA rescue key and keeps your current key as the default. You can rotate the default key later from Manage keyring."
             title="Upgrade to stateful account"
           />
           <form onSubmit={handleSubmit(onSubmit)}>

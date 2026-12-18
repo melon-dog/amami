@@ -1,4 +1,5 @@
 import { useSortedContacts, useVisibleAccounts } from "@amami/state";
+import { isValidTransferRecipientPkh } from "@amami/tezos";
 import { type FieldValues, type Path } from "react-hook-form";
 
 import { AddressAutocomplete } from "./AddressAutocomplete";
@@ -14,5 +15,11 @@ export const KnownAccountsAutocomplete = <T extends FieldValues, U extends Path<
     pkh: account.address.pkh,
   }));
 
-  return <AddressAutocomplete {...props} contacts={contacts.concat(accounts)} />;
+  return (
+    <AddressAutocomplete
+      {...props}
+      contacts={contacts.concat(accounts)}
+      isValidNewAddress={isValidTransferRecipientPkh}
+    />
+  );
 };

@@ -3,9 +3,11 @@ import {
   getRpcAccountStates,
   getRpcContractCounter,
   getRpcDelegates,
+  getRpcKeyringState,
+  getRpcUpgraderAddress,
   isAccountRevealedOnChain,
 } from "./fetch";
-import { MAINNET, QUANTUMNET } from "./Network";
+import { MAINNET, VNET } from "./Network";
 
 const getManagerKeyMock = vi.hoisted(() => vi.fn());
 
@@ -57,7 +59,7 @@ describe("getRpcAccountStates", () => {
       } as Response;
     });
 
-    await expect(getRpcAccountStates(["tz1abc"], QUANTUMNET)).resolves.toEqual([
+    await expect(getRpcAccountStates(["tz1abc"], VNET)).resolves.toEqual([
       {
         address: "tz1abc",
         balance: 1200000,
@@ -68,7 +70,7 @@ describe("getRpcAccountStates", () => {
     ]);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock).toHaveBeenCalledWith(
-      `${QUANTUMNET.rpcUrl}/chains/main/blocks/head/context/contracts/tz1abc/balance`
+      `${VNET.rpcUrl}/chains/main/blocks/head/context/contracts/tz1abc/balance`
     );
   });
 
@@ -79,7 +81,7 @@ describe("getRpcAccountStates", () => {
       json: async () => ({}),
     } as Response);
 
-    await expect(getRpcAccountStates(["tz1missing"], QUANTUMNET)).resolves.toEqual([
+    await expect(getRpcAccountStates(["tz1missing"], VNET)).resolves.toEqual([
       {
         address: "tz1missing",
         balance: 0,
@@ -105,7 +107,7 @@ describe("getRpcAccountStates", () => {
       } as Response);
 
     await expect(
-      getRpcContractCounter(QUANTUMNET.rpcUrl, "tz1retry")
+      getRpcContractCounter(VNET.rpcUrl, "tz1retry")
     ).resolves.toBe("7");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -117,7 +119,7 @@ describe("getRpcAccountStates", () => {
       json: async () => [],
     } as Response);
 
-    await expect(getRpcAccountStates(["tz1error"], QUANTUMNET)).rejects.toThrow(
+    await expect(getRpcAccountStates(["tz1error"], VNET)).rejects.toThrow(
       "RPC request failed"
     );
   });
@@ -136,7 +138,7 @@ describe("getRpcAccountStates", () => {
       return { status: 200, ok: true, json: async () => body } as Response;
     });
 
-    await expect(getRpcAccountStates(["tz1abc"], QUANTUMNET)).resolves.toEqual([
+    await expect(getRpcAccountStates(["tz1abc"], VNET)).resolves.toEqual([
       {
         address: "tz1abc",
         balance: 2000000,
@@ -145,6 +147,62 @@ describe("getRpcAccountStates", () => {
         delegate: null,
       },
     ]);
+  });
+});
+
+describe("Vienna RPC helpers", () => {
+  it("reads the upgrader contract address from the node", async () => {
+    vi.mocked(global.fetch).mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => "KT1UpgradeToStatefuLAccountNow2YZN5k",
+    } as Response);
+    await expect(getRpcUpgraderAddress(VNET.rpcUrl)).resolves.toBe(
+      "KT1UpgradeToStatefuLAccountNow2YZN5k"
+    );
+  });
+
+  it("reads the on-chain keyring, authenticator hash and rescue key", async () => {
+    const hash = "a".repeat(64);
+    vi.mocked(global.fetch).mockImplementation(async input => {
+      const url = String(input);
+      if (url.endsWith("/authenticator_keys")) {
+        return {
+          status: 200,
+          ok: true,
+          json: async () => [
+            { name: "default", key: "mdpk1" },
+            { name: "rescue_key", key: "SLpk1" },
+          ],
+        } as Response;
+      }
+      if (url.endsWith("/authenticator_hash")) {
+        return { status: 200, ok: true, json: async () => `0x${hash}` } as Response;
+      }
+      return { status: 200, ok: true, json: async () => "SLpk1" } as Response;
+    });
+
+    await expect(getRpcKeyringState(VNET.rpcUrl, "tza1")).resolves.toEqual({
+      keys: [
+        { name: "default", publicKey: "mdpk1" },
+        { name: "rescue_key", publicKey: "SLpk1" },
+      ],
+      authenticatorHash: hash,
+      rescueKey: "SLpk1",
+    });
+  });
+
+  it("returns null fields for accounts that are not stateful", async () => {
+    vi.mocked(global.fetch).mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => null,
+    } as Response);
+    await expect(getRpcKeyringState(VNET.rpcUrl, "tz1abc")).resolves.toEqual({
+      keys: null,
+      authenticatorHash: null,
+      rescueKey: null,
+    });
   });
 });
 
@@ -165,12 +223,12 @@ describe("getRpcDelegates", () => {
       return { status: 200, ok: true, json: async () => ({ current_voting_power: "1000" }) } as Response;
     });
 
-    await expect(getRpcDelegates(QUANTUMNET)).resolves.toEqual([
+    await expect(getRpcDelegates(VNET)).resolves.toEqual([
       { address: "tz1high", stakingBalance: 1000 },
       { address: "tz1low", stakingBalance: 200 },
     ]);
     expect(fetchMock).toHaveBeenCalledWith(
-      `${QUANTUMNET.rpcUrl}/chains/main/blocks/head/context/delegates?active=true`
+      `${VNET.rpcUrl}/chains/main/blocks/head/context/delegates?active=true`
     );
   });
 
@@ -186,7 +244,7 @@ describe("getRpcDelegates", () => {
       return { status: 200, ok: true, json: async () => ({ current_voting_power: "300" }) } as Response;
     });
 
-    await expect(getRpcDelegates(QUANTUMNET)).resolves.toEqual([
+    await expect(getRpcDelegates(VNET)).resolves.toEqual([
       { address: "tz1ok", stakingBalance: 300 },
       { address: "tz1broken", stakingBalance: 0 },
     ]);
@@ -199,6 +257,6 @@ describe("getRpcDelegates", () => {
       json: async () => [],
     } as Response);
 
-    await expect(getRpcDelegates(QUANTUMNET)).rejects.toThrow("RPC request failed");
+    await expect(getRpcDelegates(VNET)).rejects.toThrow("RPC request failed");
   });
 });
