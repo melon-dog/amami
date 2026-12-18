@@ -263,7 +263,7 @@ describe("helpers", () => {
       );
 
       expect(() => assertPkhMatchesCurve(pkh, "secp256k1")).toThrow(
-        "The account address does not match the secp256k1 curve."
+        "The account address does not match the selected signing curve (secp256k1)."
       );
     });
 

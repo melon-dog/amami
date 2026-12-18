@@ -89,7 +89,7 @@ describe("<RestoreLedger />", () => {
     expect(mockToast).toHaveBeenCalledWith(
       expect.objectContaining({
         description:
-          "Ledger error. The account address does not match the secp256k1 curve.",
+          "Ledger error. The account address does not match the selected signing curve (secp256k1).",
         status: "error",
       })
     );

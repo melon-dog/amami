@@ -58,7 +58,9 @@ const CURVE_PKH_PREFIXES: Record<SupportedCurve, string> = {
 
 export const assertPkhMatchesCurve = (pkh: RawPkh, curve: SupportedCurve) => {
   if (!pkh.startsWith(CURVE_PKH_PREFIXES[curve])) {
-    throw new CustomError(`The account address does not match the ${curve} curve.`);
+    throw new CustomError(
+      `The account address does not match the selected signing curve (${curve}).`
+    );
   }
 };
 

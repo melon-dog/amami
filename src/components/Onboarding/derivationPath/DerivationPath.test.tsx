@@ -15,7 +15,7 @@ describe("<DerivationPath />", () => {
     );
 
     expect(
-      screen.getByRole("heading", { name: "Derivation Path & Curve" })
+      screen.getByRole("heading", { name: "Derivation Path & Signing Curve" })
     ).toBeInTheDocument();
     expect(screen.getByTestId("derivation-path-field")).toBeInTheDocument();
     expect(screen.getByTestId("curve-field")).toBeInTheDocument();
@@ -36,7 +36,7 @@ describe("<DerivationPath />", () => {
     expect(derivationPathLink).toHaveAttribute("target", "_blank");
 
     const curveLink = within(screen.getByTestId("curve-field")).getByRole("link", {
-      name: "What's a Curve?",
+      name: "What's a Signing Curve?",
     });
     expect(curveLink).toHaveAttribute("href", "https://amami.jtez.xyz/curve");
     expect(curveLink).toHaveAttribute("target", "_blank");

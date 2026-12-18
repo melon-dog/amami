@@ -37,7 +37,7 @@ export const ImplicitAccountInfo = ({ account }: { account: ImplicitAccount }) =
           value={value}
         />
       ))}
-      <PublicInfoRow label="Type (Curve)" value={account.curve} />
+      <PublicInfoRow label="Signing curve" value={account.curve} />
       <PublicInfoRow
         copyLabel="Copy public key"
         label="Public key"

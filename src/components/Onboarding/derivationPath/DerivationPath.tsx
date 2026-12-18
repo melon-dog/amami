@@ -110,7 +110,7 @@ export const DerivationPath = ({
     <ModalContentWrapper
       icon={<SlashIcon />}
       subtitle="Choose the derivation path and signing curve for this account."
-      title="Derivation Path & Curve"
+      title="Derivation Path & Signing Curve"
     >
       <form className="flex flex-col inline-full" onSubmit={handleSubmit(onSubmit)}>
         <div className="grid grid-cols-2 gap-4 inline-full">
@@ -173,7 +173,7 @@ export const DerivationPath = ({
           <div className="flex flex-col min-inline-0" data-testid="curve-field">
             <div className="flex items-center block-5">
               <FormLabel className="mbe-0!" size="sm">
-                Curve
+                Signing curve
               </FormLabel>
             </div>
             <div className="mbs-1">
@@ -191,7 +191,7 @@ export const DerivationPath = ({
                   text-sm font-semibold text-green underline
                   hover:underline
                 ">
-                  What's a Curve?
+                  What's a Signing Curve?
                 </span>
               </ExternalLink>
             </div>

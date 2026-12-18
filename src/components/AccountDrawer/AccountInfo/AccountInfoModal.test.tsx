@@ -43,7 +43,7 @@ describe("<AccountInfoModal />", () => {
         expect(screen.getByText(account.derivationPathTemplate!)).toBeVisible();
         expect(screen.getByText("Path")).toBeVisible();
         expect(screen.getByText(account.derivationPath)).toBeVisible();
-        expect(screen.getByText("Type (Curve)")).toBeVisible();
+        expect(screen.getByText("Signing curve")).toBeVisible();
         expect(screen.getByText(account.curve)).toBeVisible();
         expect(screen.getByTestId("account-public-key")).toHaveTextContent(
           truncateMiddle(account.pk, 36)
@@ -62,7 +62,7 @@ describe("<AccountInfoModal />", () => {
         expect(screen.queryByText("Template")).not.toBeInTheDocument();
         expect(screen.getByText("Path")).toBeVisible();
         expect(screen.getByText(account.derivationPath)).toBeVisible();
-        expect(screen.getByText("Type (Curve)")).toBeVisible();
+        expect(screen.getByText("Signing curve")).toBeVisible();
         expect(screen.getByText(account.curve)).toBeVisible();
         expect(screen.getByTestId("account-public-key")).toHaveTextContent(
           truncateMiddle(account.pk, 36)
@@ -79,7 +79,7 @@ describe("<AccountInfoModal />", () => {
     it("renders the curve and public key without a proof", () => {
       renderModal(account);
 
-      expect(screen.getByText("Type (Curve)")).toBeVisible();
+      expect(screen.getByText("Signing curve")).toBeVisible();
       expect(screen.getByText(account.curve)).toBeVisible();
       expect(screen.getByTestId("account-public-key")).toHaveTextContent(
           truncateMiddle(account.pk, 36)
