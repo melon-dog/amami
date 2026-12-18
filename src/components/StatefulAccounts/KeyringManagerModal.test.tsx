@@ -18,6 +18,13 @@ import {
   waitFor,
 } from "../../mocks/testUtils";
 
+const syncAccountKeyringMock = vi.hoisted(() => vi.fn());
+let currentStore: AmamiStore | undefined;
+vi.mock("@amami/state", async () => ({
+  ...(await vi.importActual("@amami/state")),
+  useSyncAccountKeyring: () => syncAccountKeyringMock,
+}));
+
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
   submitKeyringChangeOperation: vi.fn().mockResolvedValue({ opHash: "ooKeyring" }),
@@ -42,6 +49,7 @@ beforeAll(async () => {
 const setupStore = async (): Promise<AmamiStore> => {
   const store = makeStore();
   await store.dispatch(savePreparedTzaAccount(prepared, "mainnet") as any);
+  currentStore = store;
   return store;
 };
 
@@ -57,6 +65,23 @@ const secretsOf = (store: AmamiStore) => {
 };
 
 beforeEach(() => {
+  syncAccountKeyringMock.mockReset();
+  syncAccountKeyringMock.mockImplementation(
+    async (account: any, network: any) => {
+      const cached =
+        currentStore?.getState().accounts.keyrings[network.name]?.[
+          account.address.pkh
+        ]?.keyring;
+      if (!cached) {
+        return { status: "legacy", account };
+      }
+      return {
+        status: "synced",
+        keyring: cached,
+        account: { ...account, keyring: cached },
+      };
+    }
+  );
   vi.mocked(submitKeyringChangeOperation).mockClear();
   vi.mocked(submitKeyringChangeOperation).mockResolvedValue({ opHash: "ooKeyring" } as any);
   vi.mocked(waitForViennaOperation).mockClear();
@@ -68,6 +93,11 @@ describe("<KeyringManagerModal />", () => {
     const user = userEvent.setup();
     const store = await setupStore();
     render(<KeyringManagerModal account={prepared.account} />, { store });
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("keyring-sync-loading")
+      ).not.toBeInTheDocument()
+    );
 
     expect(screen.getByTestId("keyring-key-default")).toBeInTheDocument();
     expect(screen.getByTestId("keyring-key-rescue_key")).toBeInTheDocument();
@@ -147,6 +177,11 @@ describe("<KeyringManagerModal />", () => {
     const user = userEvent.setup();
     const store = await setupStore();
     render(<KeyringManagerModal account={prepared.account} />, { store });
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("keyring-sync-loading")
+      ).not.toBeInTheDocument()
+    );
 
     await act(() =>
       user.type(screen.getByTestId("rescue-master-password"), PASSWORD)
@@ -186,6 +221,11 @@ describe("<KeyringManagerModal />", () => {
     const user = userEvent.setup();
     const store = await setupStore();
     render(<KeyringManagerModal account={prepared.account} />, { store });
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("keyring-sync-loading")
+      ).not.toBeInTheDocument()
+    );
 
     const oldRescueKey = material.keys.find(key => key.name === "rescue_key")!;
     await act(() => user.click(screen.getByTestId("rotate-rescue-key")));
@@ -231,6 +271,11 @@ describe("<KeyringManagerModal />", () => {
     const store = await setupStore();
     const oldDefault = material.keys.find(key => key.name === "default")!;
     render(<KeyringManagerModal account={prepared.account} />, { store });
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("keyring-sync-loading")
+      ).not.toBeInTheDocument()
+    );
 
     await act(() => user.click(screen.getByTestId("rotate-default-key")));
     await act(() =>
@@ -280,6 +325,11 @@ describe("<KeyringManagerModal />", () => {
     const store = await setupStore();
     const oldDefault = material.keys.find(key => key.name === "default")!;
     render(<KeyringManagerModal account={prepared.account} />, { store });
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId("keyring-sync-loading")
+      ).not.toBeInTheDocument()
+    );
 
     await act(() => user.click(screen.getByTestId("rotate-default-key-scheme-input")));
     await act(() =>
@@ -335,5 +385,24 @@ describe("<KeyringManagerModal />", () => {
     }, { timeout: 10_000 });
     const newDefaultSecret = secretsOf(store).default!;
     expect(await decrypt(newDefaultSecret, PASSWORD)).toMatch(/^SLsk/);
+  });
+
+  it("blocks mutations when the on-chain sync fails and retries on demand", async () => {
+    const user = userEvent.setup();
+    const store = await setupStore();
+    syncAccountKeyringMock.mockRejectedValueOnce(new Error("RPC unavailable"));
+    render(<KeyringManagerModal account={prepared.account} />, { store });
+
+    expect(await screen.findByTestId("keyring-sync-error")).toHaveTextContent(
+      "RPC unavailable"
+    );
+    expect(screen.getByTestId("rotate-default-key")).toBeDisabled();
+    expect(screen.getByTestId("rotate-rescue-key")).toBeDisabled();
+
+    await act(() => user.click(screen.getByTestId("retry-keyring-sync")));
+    await waitFor(() =>
+      expect(screen.queryByTestId("keyring-sync-error")).not.toBeInTheDocument()
+    );
+    expect(screen.getByTestId("rotate-default-key")).toBeEnabled();
   });
 });

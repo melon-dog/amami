@@ -22,10 +22,12 @@ export const RotateDefaultKeySection = ({
   account,
   keyring,
   onRotated,
+  isDisabled = false,
 }: {
   account: ImplicitAccount;
   keyring: Keyring;
   onRotated: (keyring: Keyring) => void;
+  isDisabled?: boolean;
 }) => {
   const rotateDefaultKey = useRotateDefaultKey();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
@@ -71,6 +73,7 @@ export const RotateDefaultKeySection = ({
       <div className="flex justify-end">
         <Button
           data-testid="rotate-default-key"
+          disabled={isDisabled}
           onClick={() => setIsConfirming(value => !value)}
           size="sm"
           variant="outline"

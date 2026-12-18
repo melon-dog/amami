@@ -11,7 +11,12 @@ import { type NetworkName, type RawPkh } from "@amami/tezos";
 import { CustomError, remove } from "@amami/utils";
 import { createSlice } from "@reduxjs/toolkit";
 
-import { type AccountsState, type PreparedTzaAccount, type ScopedKeyring } from "./State";
+import {
+  type AccountsState,
+  type PendingKeyringSecret,
+  type PreparedTzaAccount,
+  type ScopedKeyring,
+} from "./State";
 import { changeMnemonicPassword } from "../../thunks/changeMnemonicPassword";
 
 export const accountsInitialState: AccountsState = {
@@ -21,6 +26,7 @@ export const accountsInitialState: AccountsState = {
   secretKeys: {},
   keyrings: {},
   keyringSecretKeys: {},
+  pendingKeyringSecrets: {},
   tzaDrafts: {},
   password: "",
 };
@@ -40,12 +46,14 @@ export const accountsSlice = createSlice({
         newEncryptedMnemonics,
         newEncryptedSecretKeys,
         newEncryptedKeyringSecretKeys,
+        newEncryptedPendingKeyringSecrets,
         newEncryptedTzaDrafts,
       } = action.payload;
       // Only update the encrypted data in the store if the password change was successful. The accounts remain unchanged.
       state.seedPhrases = newEncryptedMnemonics;
       state.secretKeys = newEncryptedSecretKeys;
       state.keyringSecretKeys = newEncryptedKeyringSecretKeys;
+      state.pendingKeyringSecrets = newEncryptedPendingKeyringSecrets;
       state.tzaDrafts = newEncryptedTzaDrafts;
     });
   },
@@ -187,6 +195,66 @@ export const accountsSlice = createSlice({
         delete keyringSecrets[payload.keyName];
       }
     },
+    stagePendingKeyringSecret: (
+      state,
+      {
+        payload: {
+          networkName,
+          pkh,
+          keyName,
+          encryptedSecretKey,
+          publicKey,
+        },
+      }: {
+        payload: {
+          networkName: NetworkName;
+          pkh: RawPkh;
+          keyName: string;
+          encryptedSecretKey: EncryptedData;
+          publicKey: string;
+        };
+      }
+    ) => {
+      const networkPending =
+        state.pendingKeyringSecrets[networkName] ??
+        (state.pendingKeyringSecrets[networkName] = {});
+      networkPending[pkh] = {
+        ...networkPending[pkh],
+        [keyName]: { encryptedSecretKey, publicKey },
+      };
+    },
+    discardPendingKeyringSecret: (
+      state,
+      { payload }: { payload: { networkName: NetworkName; pkh: RawPkh; keyName: string } }
+    ) => {
+      const pending = state.pendingKeyringSecrets[payload.networkName]?.[
+        payload.pkh
+      ] as Record<string, PendingKeyringSecret | undefined> | undefined;
+      if (pending) {
+        delete pending[payload.keyName];
+      }
+    },
+    promotePendingKeyringSecret: (
+      state,
+      { payload }: { payload: { networkName: NetworkName; pkh: RawPkh; keyName: string } }
+    ) => {
+      const pendingNetwork = state.pendingKeyringSecrets[payload.networkName];
+      const pending = pendingNetwork?.[payload.pkh] as
+        | Record<string, PendingKeyringSecret | undefined>
+        | undefined;
+      const staged = pending?.[payload.keyName];
+      if (!staged) {
+        return;
+      }
+      const networkSecrets =
+        state.keyringSecretKeys[payload.networkName] ??
+        (state.keyringSecretKeys[payload.networkName] = {});
+      networkSecrets[payload.pkh] = {
+        ...networkSecrets[payload.pkh],
+        [payload.keyName]: staged.encryptedSecretKey,
+      };
+      delete pending[payload.keyName];
+    },
     /** Stores or updates the public keyring metadata of an account on one network. */
     setAccountKeyring: (
       state,
@@ -197,7 +265,9 @@ export const accountsSlice = createSlice({
           networkName: NetworkName;
           pkh: RawPkh;
           keyring: Keyring;
-          keyringSalt?: string;
+          authenticatorHash?: string;
+          syncedAt?: number;
+          chainId?: string;
         };
       }
     ) => {
@@ -207,11 +277,12 @@ export const accountsSlice = createSlice({
       }
       const networkKeyrings =
         state.keyrings[payload.networkName] ?? (state.keyrings[payload.networkName] = {});
-      const previous = networkKeyrings[payload.pkh];
-      const scoped: ScopedKeyring = {
-        keyring: payload.keyring,
-        keyringSalt: payload.keyringSalt ?? previous?.keyringSalt,
-      };
+      const scoped: ScopedKeyring = { keyring: payload.keyring };
+      if (payload.authenticatorHash !== undefined) {
+        scoped.authenticatorHash = payload.authenticatorHash;
+        scoped.syncedAt = payload.syncedAt;
+        scoped.chainId = payload.chainId;
+      }
       networkKeyrings[payload.pkh] = scoped;
     },
     removeAccountKeyring: (
@@ -278,6 +349,9 @@ const removeScopedKeyringData = (state: AccountsState, pkh: RawPkh) => {
   }
   for (const networkSecrets of Object.values(state.keyringSecretKeys)) {
     delete networkSecrets?.[pkh];
+  }
+  for (const networkPending of Object.values(state.pendingKeyringSecrets)) {
+    delete networkPending?.[pkh];
   }
   for (const [networkName, draft] of Object.entries(state.tzaDrafts)) {
     if (draft?.account.address.pkh === pkh) {

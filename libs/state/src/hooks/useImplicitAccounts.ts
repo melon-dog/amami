@@ -12,22 +12,15 @@ const withScopedKeyring = (
   account: ImplicitAccount,
   scoped: ScopedKeyring | undefined
 ): ImplicitAccount => {
-  const {
-    keyring: _legacyKeyring,
-    keyringSalt: _legacyKeyringSalt,
-    ...rest
-  } = account as ImplicitAccount & {
-    keyring?: ImplicitAccount["keyring"];
-    keyringSalt?: string;
-  };
+  const { keyring: _legacyKeyring, keyringSalt: _legacyKeyringSalt, ...rest } =
+    account as ImplicitAccount & {
+      keyring?: ImplicitAccount["keyring"];
+      keyringSalt?: string;
+    };
   if (!scoped) {
     return rest as ImplicitAccount;
   }
-  return {
-    ...rest,
-    keyring: scoped.keyring,
-    keyringSalt: scoped.keyringSalt,
-  } as ImplicitAccount;
+  return { ...rest, keyring: scoped.keyring } as ImplicitAccount;
 };
 
 export const useImplicitAccounts = (): ImplicitAccount[] => {

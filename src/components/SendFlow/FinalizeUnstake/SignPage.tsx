@@ -20,7 +20,7 @@ export const SignPage = (props: SignPageProps<{ finalizableAmount: BigNumber }>)
     operations,
     data: { finalizableAmount },
   } = props;
-  const { isLoading, form, signer, onSign, onCreateNativeRequest, fee, network } = useSignPageHelpers(operations, mode);
+  const { isLoading, form, signer, onSign, onCreateNativeRequest, fee, network, estimationFailed, selectedKeyName, onSigningKeyChange, isReestimating } = useSignPageHelpers(operations, mode);
 
   return (
     <FormProvider {...form}>
@@ -48,6 +48,10 @@ export const SignPage = (props: SignPageProps<{ finalizableAmount: BigNumber }>)
             </Dialog.Body>
             <Dialog.Footer>
               <SignOperationButton
+                isDisabled={estimationFailed}
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 onCreateNativeRequest={onCreateNativeRequest}
                 operations={operations}
                 isLoading={isLoading}

@@ -121,6 +121,14 @@ const mockKeyringRpc = (keyring: Keyring = currentKeyring) => {
           keyring.keys.find(key => key.name === "rescue_key")?.publicKey ?? null,
       } as Response;
     }
+    if (url.endsWith("/manager_key")) {
+      return {
+        status: 200,
+        ok: true,
+        json: async () =>
+          keyring.keys.find(key => key.name === "default")?.publicKey ?? null,
+      } as Response;
+    }
     if (url.endsWith("/upgrader/contract_hash")) {
       return {
         status: 200,

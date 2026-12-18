@@ -178,6 +178,17 @@ export type RpcKeyringState = {
   keys: RpcKeyringKey[] | null;
   authenticatorHash: string | null;
   rescueKey: string | null;
+  managerKey: string | null;
+};
+
+export const getRpcChainId = async (rpcUrl: string): Promise<string> => {
+  const data = await fetchRpcJson(
+    `${rpcUrl.replace(/\/+$/, "")}/chains/main/chain_id`
+  );
+  if (typeof data !== "string" || data.length === 0) {
+    throw new CustomError("Invalid chain id returned by RPC.");
+  }
+  return data;
 };
 
 const unwrapStringField = (value: unknown, field: string): string | null => {
@@ -242,10 +253,11 @@ export const getRpcKeyringState = async (
   const baseUrl = rpcUrl.replace(/\/+$/, "");
   const endpoint = (suffix: string) =>
     `${baseUrl}/chains/main/blocks/head/context/contracts/${address}/${suffix}`;
-  const [keys, authenticatorHash, rescueKey] = await Promise.all([
+  const [keys, authenticatorHash, rescueKey, managerKey] = await Promise.all([
     fetchRpcEndpoint(endpoint("authenticator_keys")),
     fetchRpcEndpoint(endpoint("authenticator_hash")),
     fetchRpcEndpoint(endpoint("rescue_key")),
+    fetchRpcEndpoint(endpoint("manager_key")),
   ]);
   return {
     keys: keys.found ? parseRpcAuthenticatorKeys(keys.data) : null,
@@ -256,6 +268,11 @@ export const getRpcKeyringState = async (
       ? rescueKey.data === null
         ? null
         : unwrapStringField(rescueKey.data, "key")
+      : null,
+    managerKey: managerKey.found
+      ? managerKey.data === null
+        ? null
+        : unwrapStringField(managerKey.data, "key")
       : null,
   };
 };

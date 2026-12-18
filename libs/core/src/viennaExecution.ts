@@ -10,14 +10,12 @@ import {
   encodeSignatureRaw,
   encodeTransactionsUnsignedBytes,
   encodeTransactionsWithRevealUnsignedBytes,
-  extraSignatureFeeBytes,
   getViennaChainContext,
   hexToBytes,
   isValidTzaPkh,
   keyringAuthenticatorHash,
   parseFeePerByteMutez,
   signForAuthOperation,
-  taquitoUnaccountedSignatureBytes,
 } from "@amami/tezos";
 import { type BatchWalletOperation, type TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
@@ -27,7 +25,13 @@ import {
   type ImplicitOperations,
   type ProposalOperations,
 } from "./AccountOperations";
-import { applyExtraBytesFeeAdjustment, getSignerScheme } from "./estimateUtils";
+import {
+  type SigningKeySelection,
+  applyExtraBytesFeeAdjustment,
+  getSignerScheme,
+  namedSignatureFeeBytesFor,
+  plainSignatureFeeBytesFor,
+} from "./estimateUtils";
 import { operationsToWalletParams } from "./helpers";
 import {
   type Operation,
@@ -45,11 +49,6 @@ export const DEFAULT_TZA_ESTIMATE: Estimation = {
 };
 
 type NonNativeOperations = ImplicitOperations | ProposalOperations;
-
-const extraSignatureBytesFor = (
-  scheme: ReturnType<typeof getSignerScheme>
-): number =>
-  scheme && scheme !== "bls48" ? extraSignatureFeeBytes(scheme) : 0;
 
 /** True when a top-level tez transfer targets a counterfactual/stateful tza account. */
 export const hasTzaOperationDestination = (
@@ -77,10 +76,18 @@ export const estimateTzaOperations = async (
   operations: NonNativeOperations,
   network: Network,
   tezosToolkit: TezosToolkit,
-  chainId: string
+  chainId: string,
+  signingKey?: SigningKeySelection
 ): Promise<EstimatedAccountOperations> => {
-  const signerScheme = getSignerScheme(operations.signer);
-  const extraSignatureBytes = extraSignatureBytesFor(signerScheme);
+  const source = operations.signer.address.pkh;
+  const namedSignature = isValidTzaPkh(source) || !!operations.signer.keyring;
+  const selectedKeyName = signingKey?.keyName ?? "default";
+  const signerScheme = getSignerScheme(operations.signer, signingKey?.scheme);
+  const extraSignatureBytes = signerScheme
+    ? namedSignature
+      ? namedSignatureFeeBytesFor(signerScheme, selectedKeyName)
+      : plainSignatureFeeBytesFor(signerScheme)
+    : 0;
   const feePerByteMutez =
     extraSignatureBytes > 0
       ? await getFeePerByteMutez(tezosToolkit)
@@ -93,7 +100,6 @@ export const estimateTzaOperations = async (
     () => ({ ...DEFAULT_TZA_ESTIMATE })
   );
   let revealEstimate: Estimation | undefined;
-  const source = operations.signer.address.pkh;
   if (!isValidTzaPkh(source)) {
     try {
       const managerKey = await tezosToolkit.rpc.getManagerKey(source);
@@ -112,6 +118,9 @@ export const estimateTzaOperations = async (
     ...operations,
     network,
     chainId,
+    ...(namedSignature && signerScheme
+      ? { signingKey: { keyName: selectedKeyName, scheme: signerScheme } }
+      : {}),
     ...(revealEstimate ? { revealEstimate } : {}),
     estimates: applyExtraBytesFeeAdjustment(
       baseEstimates,
@@ -266,11 +275,21 @@ const executeTzaOperations = async (
   }
 
   const context = await getViennaChainContext(tezosToolkit.rpc, source);
-  const estimatedScheme = getSignerScheme(operations.signer);
-  const estimatedExtraBytes = extraSignatureBytesFor(estimatedScheme);
+  const estimatedSigningKey = operations.signingKey;
+  const estimatedScheme = getSignerScheme(
+    operations.signer,
+    estimatedSigningKey?.scheme
+  );
+  const estimatedExtraBytes = estimatedScheme
+    ? namedSignatureFeeBytesFor(
+        estimatedScheme,
+        estimatedSigningKey?.keyName ?? "default"
+      )
+    : 0;
   const extraBytes = Math.max(
     0,
-    extraSignatureFeeBytes(signing.scheme) - estimatedExtraBytes
+    namedSignatureFeeBytesFor(signing.scheme, signing.keyName) -
+      estimatedExtraBytes
   );
   const feePerByteMutez =
     extraBytes > 0
@@ -398,13 +417,21 @@ const executeStatefulImplicitOperations = async (
   }
   const workflow = tezosToolkit.prepareFor({ pkh: signing.accountPkh });
   const walletParams = operationsToWalletParams(operations);
-  const estimatedScheme = getSignerScheme(operations.signer);
+  const estimatedSigningKey = operations.signingKey;
+  const estimatedScheme = getSignerScheme(
+    operations.signer,
+    estimatedSigningKey?.scheme
+  );
   const estimatedExtraBytes = estimatedScheme
-    ? taquitoUnaccountedSignatureBytes(estimatedScheme)
+    ? namedSignatureFeeBytesFor(
+        estimatedScheme,
+        estimatedSigningKey?.keyName ?? "default"
+      )
     : 0;
   const extraBytes = Math.max(
     0,
-    extraSignatureFeeBytes(signing.scheme) - estimatedExtraBytes
+    namedSignatureFeeBytesFor(signing.scheme, signing.keyName) -
+      estimatedExtraBytes
   );
   const feePerByteMutez =
     extraBytes > 0

@@ -134,6 +134,16 @@ describe("prepareBackup", () => {
         },
       },
     };
+    const pendingKeyringSecrets = {
+      mainnet: {
+        [pkh]: {
+          added: {
+            encryptedSecretKey: { iv: "02", salt: "02", data: "02" },
+            publicKey: "edpk1added",
+          },
+        },
+      },
+    };
     const tzaDrafts = {
       mainnet: {
         account: { ...items[0], keyring, keyringSalt: "aabb" },
@@ -149,6 +159,7 @@ describe("prepareBackup", () => {
         items: JSON.stringify(items),
         keyrings: JSON.stringify(keyrings),
         keyringSecretKeys: JSON.stringify(keyringSecretKeys),
+        pendingKeyringSecrets: JSON.stringify(pendingKeyringSecrets),
         tzaDrafts: JSON.stringify(tzaDrafts),
       })
     );
@@ -157,7 +168,25 @@ describe("prepareBackup", () => {
     expect(JSON.parse(preparedAccounts.items)).toEqual(items);
     expect(JSON.parse(preparedAccounts.keyrings)).toEqual(keyrings);
     expect(JSON.parse(preparedAccounts.keyringSecretKeys)).toEqual(keyringSecretKeys);
+    expect(JSON.parse(preparedAccounts.pendingKeyringSecrets)).toEqual(
+      pendingKeyringSecrets
+    );
     expect(JSON.parse(preparedAccounts.tzaDrafts)).toEqual(tzaDrafts);
+  });
+
+  it("initializes pending keyring secret storage for scoped backups without it", () => {
+    const accounts = getAccountsState();
+    const prepared = prepareBackup(
+      withAccounts({
+        ...accounts,
+        keyrings: JSON.stringify({}),
+        keyringSecretKeys: JSON.stringify({}),
+        tzaDrafts: JSON.stringify({}),
+      })
+    );
+    const preparedAccounts = JSON.parse(prepared["persist:accounts"]);
+
+    expect(JSON.parse(preparedAccounts.pendingKeyringSecrets)).toEqual({});
   });
 
   it("clears legacy global keyrings when restoring a pre-scoping V3 backup", () => {
@@ -186,6 +215,7 @@ describe("prepareBackup", () => {
     expect(JSON.parse(preparedAccounts.items)).toEqual([items[0]]);
     expect(JSON.parse(preparedAccounts.keyrings)).toEqual({});
     expect(JSON.parse(preparedAccounts.keyringSecretKeys)).toEqual({});
+    expect(JSON.parse(preparedAccounts.pendingKeyringSecrets)).toEqual({});
     expect(JSON.parse(preparedAccounts.tzaDrafts)).toEqual({});
   });
 

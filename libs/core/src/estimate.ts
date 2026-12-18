@@ -11,9 +11,11 @@ import {
 
 import { type AccountOperations, type EstimatedAccountOperations } from "./AccountOperations";
 import {
-  applySignatureFeeAdjustment,
+  type SigningKeySelection,
+  applyExtraBytesFeeAdjustment,
   estimateToEstimation,
   getSignerScheme,
+  namedSignatureFeeBytesFor,
 } from "./estimateUtils";
 import { operationsToBatchParams } from "./helpers";
 import { estimateNativeMultisig } from "./nativeMultisig";
@@ -26,9 +28,14 @@ import { estimateTzaOperations, hasTzaOperationDestination } from "./viennaExecu
  * @param network -
  * @returns operations with their estimated fees, gas and storage limits
  */
+export type EstimateOptions = {
+  signingKey?: SigningKeySelection;
+};
+
 export const estimate = async (
   operations: AccountOperations,
-  network: Network
+  network: Network,
+  options: EstimateOptions = {}
 ): Promise<EstimatedAccountOperations> => {
   if (operations.type === "native_multisig") {
     return estimateNativeMultisig(operations, network);
@@ -46,11 +53,28 @@ export const estimate = async (
     isValidTzaPkh(operations.signer.address.pkh) ||
     hasTzaOperationDestination(operations)
   ) {
-    return estimateTzaOperations(operations, network, tezosToolkit, chainId);
+    return estimateTzaOperations(
+      operations,
+      network,
+      tezosToolkit,
+      chainId,
+      options.signingKey
+    );
   }
   const signerKeyring = operations.signer.keyring;
   const defaultKey = signerKeyring?.keys.find(key => key.name === "default");
-  const signerScheme = getSignerScheme(operations.signer);
+  const selectedKeyName = options.signingKey?.keyName ?? "default";
+  const signerScheme = getSignerScheme(
+    operations.signer,
+    options.signingKey?.scheme
+  );
+  const signingKey =
+    signerKeyring && signerScheme
+      ? {
+          keyName: selectedKeyName,
+          scheme: signerScheme,
+        }
+      : options.signingKey;
   if (
     signerKeyring &&
     defaultKey &&
@@ -60,15 +84,18 @@ export const estimate = async (
     attachStatefulSimulation(tezosToolkit, {
       accountPkh: operations.signer.address.pkh,
       keyring: signerKeyring,
-      keyName: "default",
-      scheme: defaultKey.scheme as ViennaKeyScheme,
+      keyName: selectedKeyName,
+      scheme: signerScheme as ViennaKeyScheme,
     });
   }
   const batchParams = operationsToBatchParams(operations);
   const estimates = await tezosToolkit.estimate.batch(batchParams);
-  const extraSignatureBytes = signerScheme
-    ? taquitoUnaccountedSignatureBytes(signerScheme)
-    : 0;
+  const extraSignatureBytes =
+    signerScheme && signerKeyring
+      ? namedSignatureFeeBytesFor(signerScheme, selectedKeyName)
+      : signerScheme
+        ? taquitoUnaccountedSignatureBytes(signerScheme)
+        : 0;
   let feePerByteMutez = DEFAULT_FEE_PER_BYTE_MUTEZ;
 
   if (extraSignatureBytes > 0) {
@@ -84,9 +111,9 @@ export const estimate = async (
   // taquito automatically adds a reveal operation (sometimes)
   // if an account is not revealed yet
   if (estimates.length > batchParams.length) {
-    revealEstimate = applySignatureFeeAdjustment(
+    revealEstimate = applyExtraBytesFeeAdjustment(
       [estimateToEstimation(estimates.shift()!)],
-      signerScheme,
+      extraSignatureBytes,
       feePerByteMutez
     )[0];
   }
@@ -95,9 +122,10 @@ export const estimate = async (
     ...operations,
     network,
     chainId,
-    estimates: applySignatureFeeAdjustment(
+    ...(signingKey ? { signingKey } : {}),
+    estimates: applyExtraBytesFeeAdjustment(
       estimates.map(estimateToEstimation),
-      signerScheme,
+      extraSignatureBytes,
       feePerByteMutez
     ),
     revealEstimate,

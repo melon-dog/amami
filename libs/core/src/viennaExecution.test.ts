@@ -90,8 +90,10 @@ describe("estimateTzaOperations", () => {
 
     expect(estimated.chainId).toBe(CHAIN_ID);
     expect(estimated.network).toBe(GHOSTNET);
-    expect(estimated.estimates).toEqual([DEFAULT_TZA_ESTIMATE]);
-    expect(toolkit.rpc.getMempoolFilter).not.toHaveBeenCalled();
+    expect(estimated.estimates).toEqual([
+      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 43 },
+    ]);
+    expect(toolkit.rpc.getMempoolFilter).toHaveBeenCalled();
   });
 
   it("adds a Reveal estimate for an unrevealed legacy source sending to tza", async () => {
@@ -147,8 +149,51 @@ describe("estimateTzaOperations", () => {
     );
 
     expect(estimated.estimates).toEqual([
-      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 3897 },
-      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 3897 },
+      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 3918 },
+      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 3918 },
+    ]);
+  });
+
+  it("recalculates the tza fee for the selected named signing key", async () => {
+    const account = {
+      ...mockImplicitAccount(0),
+      address: { type: "implicit" as const, pkh: TZA },
+      keyring: {
+        keys: [
+          { name: "default", scheme: "ed25519" as const, publicKey: ED_PUBLIC },
+          {
+            name: "backup",
+            scheme: "slh-dsa-sha2-128s" as const,
+            publicKey: ED_PUBLIC,
+          },
+        ],
+      },
+    };
+    const operations = makeAccountOperations(account, account, [
+      { type: "tez", amount: "1", recipient: mockImplicitAddress(2) },
+    ]);
+    const toolkit = {
+      rpc: {
+        getMempoolFilter: vi
+          .fn()
+          .mockResolvedValue({ minimal_nanotez_per_byte: ["1000", "1"] }),
+      },
+    } as unknown as TezosToolkit;
+
+    const estimated = await estimateTzaOperations(
+      operations as Parameters<typeof estimateTzaOperations>[0],
+      GHOSTNET,
+      toolkit,
+      CHAIN_ID,
+      { keyName: "backup", scheme: "slh-dsa-sha2-128s" }
+    );
+
+    expect(estimated.signingKey).toEqual({
+      keyName: "backup",
+      scheme: "slh-dsa-sha2-128s",
+    });
+    expect(estimated.estimates).toEqual([
+      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 7835 },
     ]);
   });
 
@@ -177,7 +222,7 @@ describe("estimateTzaOperations", () => {
     );
 
     expect(estimated.estimates).toEqual([
-      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 2358 },
+      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 2400 },
     ]);
   });
 });
@@ -315,6 +360,9 @@ describe("executeViennaOperations", () => {
       secretKey: ED_SECRET,
     });
     expect(toolkit.prepareFor).toHaveBeenCalledWith({ pkh: account.address.pkh });
+    expect(workflow.prepare.batch).toHaveBeenCalledWith([
+      expect.objectContaining({ fee: 100 }),
+    ]);
     expect(rpc.preapplyOperations).toHaveBeenCalledWith([
       {
         branch: BRANCH,
@@ -332,6 +380,75 @@ describe("executeViennaOperations", () => {
     );
     expect(result.opHash).toBe("ooClassic");
     expect(result.getOriginatedContractAddresses()).toEqual(["KT1New"]);
+  });
+
+  it("does not add a second For_auth fee when the estimate already used the selected key", async () => {
+    const keyring: Keyring = {
+      keys: [
+        { name: "default", scheme: "ed25519", publicKey: ED_PUBLIC },
+        { name: "backup", scheme: "ed25519", publicKey: ED_PUBLIC },
+        { name: "rescue_key", scheme: "slh-dsa-sha2-128s", publicKey: ED_PUBLIC },
+      ],
+    };
+    const account = {
+      ...mockImplicitAccount(0),
+      pk: ED_PUBLIC,
+      keyring,
+    };
+    const operations = {
+      ...makeAccountOperations(account, account, [
+        { type: "tez", amount: "42", recipient: mockImplicitAddress(2) },
+      ]),
+      estimates: [{ fee: 100, gasLimit: 200, storageLimit: 300 }],
+      signingKey: { keyName: "backup", scheme: "ed25519" as const },
+      network: GHOSTNET,
+      chainId: CHAIN_ID,
+    };
+    const prepared = {
+      opOb: {
+        branch: BRANCH,
+        protocol: "Proto",
+        contents: [{ kind: "transaction" }],
+      },
+      counter: 1,
+    };
+    const workflow = {
+      prepare: { batch: vi.fn().mockResolvedValue(prepared) },
+      toSignable: vi
+        .fn()
+        .mockResolvedValue({ unsignedBytes: bytesToHex(hexToBytes("01020304")) }),
+    };
+    const rpc = {
+      getChainId: vi.fn().mockResolvedValue(CHAIN_ID),
+      getMempoolFilter: vi.fn(),
+      preapplyOperations: vi.fn().mockResolvedValue([]),
+      injectOperation: vi.fn().mockResolvedValue("ooNamed"),
+    };
+    const toolkit = {
+      rpc,
+      prepareFor: vi.fn().mockReturnValue(workflow),
+    } as unknown as TezosToolkit;
+    attachViennaSigningContext(toolkit, {
+      accountPkh: account.address.pkh,
+      accountPublicKey: ED_PUBLIC,
+      keyring,
+      keyName: "backup",
+      scheme: "ed25519",
+      keyPublicKey: ED_PUBLIC,
+      secretKey: ED_SECRET,
+    });
+
+    await executeOperations(operations, toolkit);
+
+    expect(rpc.getMempoolFilter).not.toHaveBeenCalled();
+    expect(workflow.prepare.batch).toHaveBeenCalledWith([
+      expect.objectContaining({ fee: 100 }),
+    ]);
+    expect(rpc.preapplyOperations).toHaveBeenCalledWith([
+      expect.objectContaining({
+        signature: expect.objectContaining({ key_name: "backup" }),
+      }),
+    ]);
   });
 
   it("routes a legacy transfer to a tza destination through the Vienna encoder", async () => {
@@ -533,6 +650,8 @@ describe("estimate() tza routing", () => {
     const estimated = await estimate(operations, GHOSTNET);
 
     expect(estimated.chainId).toBe(CHAIN_ID);
-    expect(estimated.estimates).toEqual([DEFAULT_TZA_ESTIMATE]);
+    expect(estimated.estimates).toEqual([
+      { ...DEFAULT_TZA_ESTIMATE, fee: DEFAULT_TZA_ESTIMATE.fee + 43 },
+    ]);
   });
 });

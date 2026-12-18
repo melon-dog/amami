@@ -7,9 +7,11 @@ import {
 } from "@amami/core";
 import { Dialog, useDynamicModalActions } from "@amami/components";
 import { useAsyncActionHandler } from "@amami/state";
+import { useEstimateAccountOperations } from "../../../hooks/useEstimateAccountOperations";
 
 import { type TezosToolkit } from "@taquito/taquito";
 import { CustomError, capitalize } from "@amami/utils";
+import { useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
@@ -37,12 +39,55 @@ export const SignPage = ({
 }) => {
   const { handleAsyncAction } = useAsyncActionHandler();
   const { openWith } = useDynamicModalActions();
+  const estimateWithKeyring = useEstimateAccountOperations();
+  const [operationState, setOperationState] = useState(operation);
+  const [selectedKeyName, setSelectedKeyName] = useState("default");
+  const [isReestimating, setIsReestimating] = useState(false);
+  const [estimationFailed, setEstimationFailed] = useState(false);
+  const estimateRequestId = useRef(0);
   const form = useForm({ defaultValues: { executeParams: operation.estimates } });
   const executeParams = useWatch({ control: form.control, name: "executeParams" });
 
   const estimatedOperations = {
-    ...operation,
+    ...operationState,
     estimates: executeParams,
+  };
+
+  const onSigningKeyChange = (keyName: string) => {
+    if (operationState.type === "native_multisig") {
+      return;
+    }
+    const signerAccount = operationState.signer;
+    const selected = signerAccount.keyring?.keys.find(key => key.name === keyName);
+    if (!selected) {
+      return;
+    }
+    const requestId = ++estimateRequestId.current;
+    setSelectedKeyName(keyName);
+    setIsReestimating(true);
+    void estimateWithKeyring(
+      { ...operationState, signer: signerAccount },
+      operation.network!,
+      { signingKey: { keyName, scheme: selected.scheme } }
+    )
+      .then(newOperations => {
+        if (requestId !== estimateRequestId.current) {
+          return;
+        }
+        setOperationState(newOperations);
+        form.setValue("executeParams", newOperations.estimates);
+        setEstimationFailed(false);
+      })
+      .catch(() => {
+        if (requestId === estimateRequestId.current) {
+          setEstimationFailed(true);
+        }
+      })
+      .finally(() => {
+        if (requestId === estimateRequestId.current) {
+          setIsReestimating(false);
+        }
+      });
   };
 
   const approveOrExecute = (tezosToolkit: TezosToolkit) =>
@@ -80,7 +125,11 @@ export const SignPage = ({
 
             <Dialog.Footer className="shrink-0">
               <SignButton
+                isDisabled={estimationFailed}
+                isReestimating={isReestimating}
                 network={operation.network}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 onSubmit={approveOrExecute}
                 signer={signer}
                 text={title}

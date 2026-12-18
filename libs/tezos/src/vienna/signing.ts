@@ -197,6 +197,24 @@ export const signatureWireBytes = (scheme: ViennaKeyScheme): number => {
 export const extraSignatureFeeBytes = (scheme: ViennaKeyScheme): number =>
   Math.max(0, signatureWireBytes(scheme) - 64);
 
+/**
+ * Additional bytes introduced by the `For_auth` envelope (tag/case, chain
+ * hash, key name and signature-prefix layout) over a plain operation
+ * signature. Names are encoded as UTF-8 bytes in the signature suffix.
+ */
+export const forAuthEnvelopeOverheadBytes = (
+  scheme: ViennaKeyScheme,
+  keyName: string
+): number => {
+  const classic = scheme === "ed25519" || scheme === "secp256k1" || scheme === "p256";
+  return (classic ? 36 : 35) + new TextEncoder().encode(keyName).length;
+};
+
+export const namedSignatureFeeBytes = (
+  scheme: ViennaKeyScheme,
+  keyName: string
+): number => extraSignatureFeeBytes(scheme) + forAuthEnvelopeOverheadBytes(scheme, keyName);
+
 /** Binary signature envelope for a plain (`Signature_alone`) manager operation. */
 export const encodePlainOperationSignature = (
   scheme: ViennaKeyScheme,

@@ -1,5 +1,5 @@
 import { type SecretKeyAccount, mockSecretKeyAccount } from "@amami/core";
-import { decrypt, encrypt } from "@amami/crypto";
+import { type EncryptedData, decrypt, encrypt } from "@amami/crypto";
 import { type Keyring } from "@amami/pq-crypto";
 import { VNET } from "@amami/tezos";
 
@@ -10,6 +10,7 @@ import { useImplicitAccounts } from "./useImplicitAccounts";
 import {
   useAddKeyringSecret,
   useGetKeyringSecretKey,
+  usePendingKeyringSecret,
   useSaveAccountKeyring,
 } from "./vienna";
 
@@ -142,6 +143,81 @@ describe("Vienna state hooks", () => {
     await expect(result.current(account, "pq", PASSWORD)).rejects.toThrow(
       "Unknown keyring key: pq"
     );
+  });
+
+  it("stages a mutation secret before injection, promotes after inclusion and discards failed injections", async () => {
+    const account = makeStatefulAccount();
+    const { result } = renderHook(() => usePendingKeyringSecret(), { store });
+    const pending = () =>
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[
+        account.address.pkh
+      ]?.added;
+    const secret = () =>
+      store.getState().accounts.keyringSecretKeys.mainnet?.[
+        account.address.pkh
+      ]?.added;
+    const params = {
+      pkh: account.address.pkh,
+      keyName: "added",
+      publicKey: "edpk1added",
+      secretKey: "added-secret",
+      password: PASSWORD,
+    };
+
+    await act(async () => {
+      await result.current.run(
+        params,
+        async () => {
+          expect(pending()).toBeDefined();
+          expect(secret()).toBeUndefined();
+          return "opHash";
+        },
+        async () => undefined
+      );
+    });
+    expect(pending()).toBeUndefined();
+    expect(await decrypt(secret() as EncryptedData, PASSWORD)).toBe(
+      "added-secret"
+    );
+
+    await act(async () => {
+      await expect(
+        result.current.run(
+          { ...params, keyName: "failed", publicKey: "edpk1failed" },
+          async () => {
+            throw new Error("inject failed");
+          },
+          async () => undefined
+        )
+      ).rejects.toThrow("inject failed");
+    });
+    expect(
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[
+        account.address.pkh
+      ]?.failed
+    ).toBeUndefined();
+
+    await act(async () => {
+      await expect(
+        result.current.run(
+          { ...params, keyName: "ambiguous", publicKey: "edpk1ambiguous" },
+          async () => "ooIncluded",
+          async () => {
+            throw new Error("wait failed");
+          }
+        )
+      ).rejects.toThrow("wait failed");
+    });
+    expect(
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[
+        account.address.pkh
+      ]?.ambiguous?.publicKey
+    ).toBe("edpk1ambiguous");
+    expect(
+      store.getState().accounts.keyringSecretKeys.mainnet?.[
+        account.address.pkh
+      ]?.ambiguous
+    ).toBeUndefined();
   });
 
   it("encrypts and stores a single keyring secret", async () => {

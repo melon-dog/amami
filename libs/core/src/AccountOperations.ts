@@ -2,6 +2,7 @@ import { type Estimation, type Network } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { BigNumber } from "bignumber.js";
 
+import { type SigningKeySelection } from "./estimateUtils";
 import { type NativeMultisigAccount, isNativeMultisigAccount } from "./NativeMultisigTypes";
 import { type Account, type ImplicitAccount, type MultisigAccount } from "./Account";
 import { type Operation } from "./Operation";
@@ -37,6 +38,8 @@ export type EstimatedAccountOperations = AccountOperations & {
   // for some operations taquito automatically adds a reveal operation
   // and returns it as the first estimate
   revealEstimate?: Estimation;
+  /** Signing key used for the latest stateful estimate. */
+  signingKey?: SigningKeySelection;
 };
 
 export const totalFee = (estimates: Estimation[], revealEstimate?: Estimation): number =>

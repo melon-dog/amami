@@ -1,12 +1,16 @@
 import { useDynamicModalActions } from "@amami/components";
 import {
   type MultisigAccount,
-  estimate,
   makeAccountOperations,
   makeMultisigApproveOrExecuteOperation,
 } from "@amami/core";
 import { type MultisigOperation, parseRawMichelson } from "@amami/multisig";
-import { useAsyncActionHandler, useGetImplicitAccountSafe, useSelectedNetwork } from "@amami/state";
+import {
+  useAsyncActionHandler,
+  useGetImplicitAccountSafe,
+  useSelectedNetwork,
+} from "@amami/state";
+import { useEstimateAccountOperations } from "../../../../hooks/useEstimateAccountOperations";
 import { type ImplicitAddress } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 
@@ -29,6 +33,7 @@ export const MultisigSignerTile = ({
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const { openWith } = useDynamicModalActions();
   const network = useSelectedNetwork();
+  const estimateWithKeyring = useEstimateAccountOperations();
 
   const signer = getImplicitAccount(signerAddress.pkh);
   const operationIsExecutable = pendingApprovals === 0;
@@ -43,7 +48,7 @@ export const MultisigSignerTile = ({
       const approveOrExecute = makeAccountOperations(signer, signer, [
         makeMultisigApproveOrExecuteOperation(sender.address, actionType, operation.id),
       ]);
-      const estimatedOperations = await estimate(approveOrExecute, network);
+      const estimatedOperations = await estimateWithKeyring(approveOrExecute, network);
 
       let transactionCount;
       try {

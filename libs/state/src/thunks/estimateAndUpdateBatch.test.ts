@@ -11,7 +11,10 @@ import { DefaultNetworks } from "@amami/tezos";
 import { estimateAndUpdateBatch } from "./estimateAndUpdateBatch";
 import { makeStore } from "../store";
 
-vi.mock("@amami/core");
+vi.mock("@amami/core", async () => ({
+  ...(await vi.importActual("@amami/core")),
+  estimate: vi.fn(),
+}));
 
 describe("estimateAndUpdateBatch", () => {
   describe.each(DefaultNetworks)("on $name", network => {

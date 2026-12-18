@@ -5,7 +5,6 @@ import {
   aggregateNativeMultisigSignature,
   createNativeMultisigProposal,
   createNativeMultisigSigningRequest,
-  estimate,
   injectNativeMultisigProposal,
   isNativeMultisigAccount,
   makeAccountOperations,
@@ -26,6 +25,7 @@ import {
   useMultisigAccounts,
   useSelectedNetwork,
 } from "@amami/state";
+import { useEstimateAccountOperations } from "../../../../hooks/useEstimateAccountOperations";
 import { CustomError } from "@amami/utils";
 
 import { useState } from "react";
@@ -43,6 +43,7 @@ export const useCoordinatorRequestWizard = ({
   proposalId: string;
 }) => {
   const dispatch = useAppDispatch();
+  const estimateWithKeyring = useEstimateAccountOperations();
   const multisigAccounts = useMultisigAccounts();
   const getPendingProposals = useGetNativePendingProposals();
   const findNetwork = useFindNetwork();
@@ -269,7 +270,7 @@ export const useCoordinatorRequestWizard = ({
           "The network changed after this request was estimated. Please review and sign again."
         );
       }
-      const estimated = await estimate(
+      const estimated = await estimateWithKeyring(
         makeAccountOperations(currentAccount, undefined, proposal.operations),
         activeNetwork
       );

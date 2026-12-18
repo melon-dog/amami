@@ -13,7 +13,7 @@ import { SignPageFee } from "../SignPageFee";
 import { headerText } from "../SignPageHeader";
 
 export const OriginationOperationSignPage = ({ operation, message }: BeaconSignPageProps) => {
-  const { isSigning, onSign, network, form, fee } = useSignWithBeacon(operation, message);
+  const { isSigning, onSign, network, form, fee, selectedKeyName, onSigningKeyChange, isReestimating, estimationFailed } = useSignWithBeacon(operation, message);
   const { code, storage } = operation.operations[0] as ContractOrigination;
 
   return (
@@ -36,6 +36,10 @@ export const OriginationOperationSignPage = ({ operation, message }: BeaconSignP
             </Dialog.Body>
             <Dialog.Footer className="pbs-4!">
               <SignButton
+                isDisabled={estimationFailed}
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 isLoading={isSigning}
                 network={network}
                 onSubmit={onSign}

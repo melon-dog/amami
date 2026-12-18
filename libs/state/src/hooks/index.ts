@@ -24,3 +24,4 @@ export * from "./visibleAccounts";
 export * from "./WalletConnect";
 export * from "./vienna";
 export * from "./useImplicitAccounts";
+export * from "./keyringSync";

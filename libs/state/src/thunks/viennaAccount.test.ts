@@ -74,9 +74,9 @@ describe("Vienna account material", () => {
     expect(state.keyrings.mainnet?.[material.address]?.keyring).toEqual(
       prepared.account.keyring
     );
-    expect(state.keyrings.mainnet?.[material.address]?.keyringSalt).toBe(
-      prepared.account.keyringSalt
-    );
+    expect(
+      (state.keyrings.mainnet?.[material.address] as any)?.keyringSalt
+    ).toBeUndefined();
     expect(state.keyringSecretKeys.mainnet?.[material.address]).toEqual(
       prepared.encryptedKeyringSecretKeys
     );

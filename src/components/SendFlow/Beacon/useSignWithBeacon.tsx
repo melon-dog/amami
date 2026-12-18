@@ -10,7 +10,9 @@ import {
   useFindNetwork,
   useSelectedNetwork,
 } from "@amami/state";
+import { useEstimateAccountOperations } from "../../../hooks/useEstimateAccountOperations";
 import { type TezosToolkit } from "@taquito/taquito";
+import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { beaconNetworkName } from "../../../utils/beacon/beacon-network";
@@ -22,6 +24,12 @@ export const useSignWithBeacon = (
 ) => {
   const { isLoading: isSigning, handleAsyncAction } = useAsyncActionHandler();
   const { openWith } = useDynamicModalActions();
+  const estimateWithKeyring = useEstimateAccountOperations();
+  const [operationState, setOperationState] = useState(operation);
+  const [selectedKeyName, setSelectedKeyName] = useState("default");
+  const [isReestimating, setIsReestimating] = useState(false);
+  const [estimationFailed, setEstimationFailed] = useState(false);
+  const estimateRequestId = useRef(0);
   const findNetwork = useFindNetwork();
   const selectedNetwork = useSelectedNetwork();
   const network =
@@ -34,7 +42,10 @@ export const useSignWithBeacon = (
     handleAsyncAction(
       async () => {
         const { opHash } = await executeOperations(
-          { ...operation, estimates: form.getValues("executeParams") },
+          {
+            ...operationState,
+            estimates: form.getValues("executeParams"),
+          },
           tezosToolkit
         );
 
@@ -58,11 +69,52 @@ export const useSignWithBeacon = (
       })
     );
 
+  const onSigningKeyChange = (keyName: string) => {
+    if (operationState.type === "native_multisig") {
+      return;
+    }
+    const signer = operationState.signer;
+    const selected = signer.keyring?.keys.find(key => key.name === keyName);
+    if (!selected) {
+      return;
+    }
+    const requestId = ++estimateRequestId.current;
+    setSelectedKeyName(keyName);
+    setIsReestimating(true);
+    void estimateWithKeyring(
+      { ...operationState, signer },
+      network,
+      { signingKey: { keyName, scheme: selected.scheme } }
+    )
+      .then(newOperations => {
+        if (requestId !== estimateRequestId.current) {
+          return;
+        }
+        setOperationState(newOperations);
+        form.setValue("executeParams", newOperations.estimates);
+        setEstimationFailed(false);
+      })
+      .catch(() => {
+        if (requestId === estimateRequestId.current) {
+          setEstimationFailed(true);
+        }
+      })
+      .finally(() => {
+        if (requestId === estimateRequestId.current) {
+          setIsReestimating(false);
+        }
+      });
+  };
+
   return {
     fee: totalFee(executeParams, operation.revealEstimate),
     isSigning,
     onSign,
     network,
     form,
+    selectedKeyName,
+    onSigningKeyChange,
+    isReestimating,
+    estimationFailed,
   };
 };

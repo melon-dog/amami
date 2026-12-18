@@ -6,13 +6,13 @@ import {
   type ImplicitAccount,
   type Operation,
   createNativeMultisigProposal,
-  estimate,
   executeOperations,
   isNativeMultisigAccount,
   makeAccountOperations,
   totalFee,
 } from "@amami/core";
 import {
+  errorsActions,
   multisigsActions,
   useAppDispatch,
   useAsyncActionHandler,
@@ -22,11 +22,13 @@ import {
   useGetOwnedAccount,
   useSelectedNetwork,
 } from "@amami/state";
+import { useEstimateAccountOperations } from "../../hooks/useEstimateAccountOperations";
+import { useToast } from "../../hooks/useToast";
 import { type ExecuteParams, type RawPkh } from "@amami/tezos";
 
 import { type TezosToolkit } from "@taquito/taquito";
-import { repeat } from "@amami/utils";
-import { useState } from "react";
+import { CustomError, getErrorContext, repeat } from "@amami/utils";
+import { useRef, useState } from "react";
 import { useForm, useWatch } from "react-hook-form";
 
 import { NativeMultisigRequestWizardModal } from "./Multisig/Wizard/NativeMultisigRequestWizardModal";
@@ -118,15 +120,20 @@ export const useSignPageHelpers = (
   initialOperations: EstimatedAccountOperations,
   mode: SignPageMode
 ) => {
+  const estimateWithKeyring = useEstimateAccountOperations();
   const [estimationFailed, setEstimationFailed] = useState(false);
   const getSigner = useGetImplicitAccount();
   const dispatch = useAppDispatch();
   const [operations, setOperations] = useState<EstimatedAccountOperations>(initialOperations);
+  const [selectedKeyName, setSelectedKeyName] = useState("default");
+  const [isReestimating, setIsReestimating] = useState(false);
+  const estimateRequestId = useRef(0);
   const selectedNetwork = useSelectedNetwork();
   const network = operations.network ?? selectedNetwork;
   const clearBatch = useClearBatch();
   const { isLoading, handleAsyncAction, handleAsyncActionUnsafe } = useAsyncActionHandler();
   const { openWith } = useDynamicModalActions();
+  const toast = useToast();
   const isNativeMultisig = operations.type === "native_multisig";
 
   const form = useForm<{
@@ -154,7 +161,9 @@ export const useSignPageHelpers = (
         if (operations.type === "native_multisig") {
           return;
         }
-        const newOperations = await estimate(
+        estimateRequestId.current += 1;
+        setSelectedKeyName("default");
+        const newOperations = await estimateWithKeyring(
           {
             ...operations,
             signer: getSigner(newSigner),
@@ -211,6 +220,56 @@ export const useSignPageHelpers = (
       );
     });
 
+  const onSigningKeyChange = (keyName: string) => {
+    if (operations.type === "native_multisig") {
+      return;
+    }
+    const requestId = ++estimateRequestId.current;
+    setSelectedKeyName(keyName);
+    setIsReestimating(true);
+    void (async () => {
+      try {
+        const signerPkhForEstimate =
+          form.getValues("signer") || operations.signer.address.pkh;
+        const currentSigner = getSigner(signerPkhForEstimate);
+        const selected = currentSigner.keyring?.keys.find(
+          key => key.name === keyName
+        );
+        if (!selected) {
+          throw new CustomError(`Unknown keyring key: ${keyName}`);
+        }
+        const newOperations = await estimateWithKeyring(
+          { ...operations, signer: currentSigner },
+          network,
+          { signingKey: { keyName, scheme: selected.scheme } }
+        );
+        if (requestId !== estimateRequestId.current) {
+          return;
+        }
+        form.setValue("executeParams", newOperations.estimates);
+        setOperations(newOperations);
+        setEstimationFailed(false);
+      } catch (error) {
+        if (requestId !== estimateRequestId.current) {
+          return;
+        }
+        setEstimationFailed(true);
+        const errorContext = getErrorContext(error, true);
+        dispatch(errorsActions.add(errorContext));
+        toast({
+          description: errorContext.description,
+          status: "error",
+          isClosable: true,
+          duration: Infinity,
+        });
+      } finally {
+        if (requestId === estimateRequestId.current) {
+          setIsReestimating(false);
+        }
+      }
+    })();
+  };
+
   const resolvedSignerPkh =
     signerPkh || (operations.type === "native_multisig" ? "" : operations.signer.address.pkh);
 
@@ -222,6 +281,9 @@ export const useSignPageHelpers = (
     isLoading,
     form,
     signer: isNativeMultisig ? undefined : getSigner(resolvedSignerPkh),
+    selectedKeyName,
+    onSigningKeyChange,
+    isReestimating,
     reEstimate,
     onSign,
     onCreateNativeRequest,

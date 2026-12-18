@@ -3,6 +3,7 @@ import { type AccountKeyScheme, type Keyring } from "@amami/pq-crypto";
 import {
   generateViennaKeyMaterial,
   useGetKeyringSecretKey,
+  usePendingKeyringSecret,
   useSaveAccountKeyring,
   useSelectedNetwork,
 } from "@amami/state";
@@ -25,6 +26,7 @@ export type RotateDefaultKeyScheme = (typeof ROTATE_DEFAULT_KEY_SCHEMES)[number]
 export const useRotateDefaultKey = () => {
   const network = useSelectedNetwork();
   const getKeyringSecretKey = useGetKeyringSecretKey();
+  const pendingSecret = usePendingKeyringSecret();
   const saveAccountKeyring = useSaveAccountKeyring();
 
   return async ({
@@ -48,40 +50,50 @@ export const useRotateDefaultKey = () => {
       secrets?.default ??
       (await getKeyringSecretKey(account, "default", password));
     const newDefault = await generateViennaKeyMaterial("default", scheme);
-    const entries: KeyringSecretEntry[] = [];
-    for (const key of keyring.keys) {
-      if (key.name === "default") {
-        entries.push({
-          name: "default",
-          scheme: newDefault.scheme as ViennaKeyScheme,
-          publicKey: newDefault.publicKey,
-          secretKey: newDefault.secretKey,
-        });
-      } else {
-        entries.push({
-          name: key.name,
-          scheme: key.scheme as ViennaKeyScheme,
-          publicKey: key.publicKey,
-          secretKey:
-            secrets?.[key.name] ??
-            (await getKeyringSecretKey(account, key.name, password)),
-        });
-      }
-    }
-
     const toolkit = new TezosToolkit(network.rpcUrl);
-    const submitted = await submitKeyringChangeOperation({
-      rpc: toolkit.rpc,
-      source: account.address.pkh,
-      keyring,
-      signer: {
+    await pendingSecret.run(
+      {
+        pkh: account.address.pkh,
         keyName: "default",
-        scheme: defaultEntry.scheme as ViennaKeyScheme,
-        secretKey: previousDefaultSecret,
+        publicKey: newDefault.publicKey,
+        secretKey: newDefault.secretKey,
+        password,
       },
-      change: { kind: "set_keys", keys: entries },
-    });
-    await waitForViennaOperation(toolkit.rpc, submitted.opHash);
+      async () => {
+        const entries: KeyringSecretEntry[] = [];
+        for (const key of keyring.keys) {
+          if (key.name === "default") {
+            entries.push({
+              name: "default",
+              scheme: newDefault.scheme as ViennaKeyScheme,
+              publicKey: newDefault.publicKey,
+              secretKey: newDefault.secretKey,
+            });
+          } else {
+            entries.push({
+              name: key.name,
+              scheme: key.scheme as ViennaKeyScheme,
+              publicKey: key.publicKey,
+              secretKey:
+                secrets?.[key.name] ??
+                (await getKeyringSecretKey(account, key.name, password)),
+            });
+          }
+        }
+        return submitKeyringChangeOperation({
+          rpc: toolkit.rpc,
+          source: account.address.pkh,
+          keyring,
+          signer: {
+            keyName: "default",
+            scheme: defaultEntry.scheme as ViennaKeyScheme,
+            secretKey: previousDefaultSecret,
+          },
+          change: { kind: "set_keys", keys: entries },
+        });
+      },
+      submitted => waitForViennaOperation(toolkit.rpc, submitted.opHash)
+    );
 
     const updatedKeyring: Keyring = {
       keys: keyring.keys.map(key =>
@@ -98,7 +110,6 @@ export const useRotateDefaultKey = () => {
       pkh: account.address.pkh,
       keyring: updatedKeyring,
       password,
-      addedSecrets: { default: newDefault.secretKey },
     });
     return updatedKeyring;
   };

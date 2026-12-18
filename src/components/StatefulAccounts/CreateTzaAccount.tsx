@@ -9,6 +9,7 @@ import {
   useSavePreparedTzaAccount,
   useSaveTzaDraft,
   useSelectedNetwork,
+  useSyncAccountKeyring,
   useTzaDraft,
   useValidateMasterPassword,
 } from "@amami/state";
@@ -37,6 +38,7 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
   const saveDraft = useSaveTzaDraft();
   const removeDraft = useRemoveTzaDraft();
   const savePreparedTzaAccount = useSavePreparedTzaAccount();
+  const syncAccountKeyring = useSyncAccountKeyring();
   const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const toast = useToast();
@@ -87,6 +89,7 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
       });
       await waitForViennaOperation(toolkit.rpc, submitted.opHash);
       await savePreparedTzaAccount(draft);
+      await syncAccountKeyring(draft.account, network).catch(() => undefined);
       toast({ description: "tza account created!", status: "success" });
       onClose();
     });

@@ -39,6 +39,9 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
     reEstimate,
     signer,
     onSign: originateContract,
+    selectedKeyName,
+    onSigningKeyChange,
+    isReestimating,
   } = useSignPageHelpers(initialOperations, mode);
 
   const isLoading = contractNameObtainingIsLoading || contractCreationIsLoading;
@@ -123,6 +126,9 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
 
             <Dialog.Footer className="shrink-0">
               <SignButton
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 isDisabled={estimationFailed}
                 isLoading={isLoading}
                 network={network}

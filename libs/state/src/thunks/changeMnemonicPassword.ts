@@ -19,6 +19,7 @@ export const changeMnemonicPassword = createAsyncThunk<
     newEncryptedMnemonics: Record<string, EncryptedData | undefined>;
     newEncryptedSecretKeys: Record<RawPkh, EncryptedData | undefined>;
     newEncryptedKeyringSecretKeys: AccountsState["keyringSecretKeys"];
+    newEncryptedPendingKeyringSecrets: AccountsState["pendingKeyringSecrets"];
     newEncryptedTzaDrafts: AccountsState["tzaDrafts"];
   },
   {
@@ -33,12 +34,19 @@ export const changeMnemonicPassword = createAsyncThunk<
     );
   }
 
-  const { seedPhrases, secretKeys, keyringSecretKeys, tzaDrafts } = getState().accounts;
+  const {
+    seedPhrases,
+    secretKeys,
+    keyringSecretKeys,
+    pendingKeyringSecrets,
+    tzaDrafts,
+  } = getState().accounts;
 
   if (
     Object.keys(seedPhrases).length === 0 &&
     Object.keys(secretKeys).length === 0 &&
     Object.keys(keyringSecretKeys).length === 0 &&
+    Object.keys(pendingKeyringSecrets).length === 0 &&
     Object.keys(tzaDrafts).length === 0
   ) {
     throw new CustomError("No local keys to update.");
@@ -47,6 +55,7 @@ export const changeMnemonicPassword = createAsyncThunk<
   const initialSeedPhrases = { ...seedPhrases };
   const initialSecretKeys = { ...secretKeys };
   const initialKeyringSecretKeys = { ...keyringSecretKeys };
+  const initialPendingKeyringSecrets = { ...pendingKeyringSecrets };
   const initialTzaDrafts = { ...tzaDrafts };
 
   const newEncryptedMnemonics = await Promise.all(
@@ -120,6 +129,51 @@ export const changeMnemonicPassword = createAsyncThunk<
     )
   ) as AccountsState["keyringSecretKeys"];
 
+  const newEncryptedPendingKeyringSecrets = fromPairs(
+    await Promise.all(
+      Object.entries(pendingKeyringSecrets).map(async ([networkName, pendingByAccount]) => {
+        if (!pendingByAccount) {
+          return [networkName, undefined];
+        }
+        const reencryptedAccounts = fromPairs(
+          await Promise.all(
+            Object.entries(pendingByAccount).map(async ([pkh, pendingKeys]) => {
+              if (!pendingKeys) {
+                return [pkh, undefined];
+              }
+              const reencryptedKeys = fromPairs(
+                await Promise.all(
+                  Object.entries(pendingKeys).map(async ([keyName, pending]) => {
+                    if (!pending) {
+                      return [keyName, undefined];
+                    }
+                    try {
+                      return [
+                        keyName,
+                        {
+                          ...pending,
+                          encryptedSecretKey: await reencrypt(
+                            pending.encryptedSecretKey,
+                            currentPassword,
+                            newPassword
+                          ),
+                        },
+                      ];
+                    } catch (err: any) {
+                      throw new CustomError(err.message);
+                    }
+                  })
+                )
+              );
+              return [pkh, reencryptedKeys];
+            })
+          )
+        );
+        return [networkName, reencryptedAccounts];
+      })
+    )
+  ) as AccountsState["pendingKeyringSecrets"];
+
   const newEncryptedTzaDrafts = fromPairs(
     await Promise.all(
       Object.entries(tzaDrafts).map(async ([networkName, draft]) => {
@@ -171,6 +225,10 @@ export const changeMnemonicPassword = createAsyncThunk<
     !areMapsUnchanged(initialSeedPhrases, currentAccounts.seedPhrases) ||
     !areMapsUnchanged(initialSecretKeys, currentAccounts.secretKeys) ||
     !areMapsUnchanged(initialKeyringSecretKeys, currentAccounts.keyringSecretKeys) ||
+    !areMapsUnchanged(
+      initialPendingKeyringSecrets,
+      currentAccounts.pendingKeyringSecrets
+    ) ||
     !areMapsUnchanged(initialTzaDrafts, currentAccounts.tzaDrafts)
   ) {
     throw new CustomError(
@@ -182,6 +240,7 @@ export const changeMnemonicPassword = createAsyncThunk<
     newEncryptedMnemonics: fromPairs(newEncryptedMnemonics),
     newEncryptedSecretKeys: fromPairs(newEncryptedSecretKeys),
     newEncryptedKeyringSecretKeys,
+    newEncryptedPendingKeyringSecrets,
     newEncryptedTzaDrafts,
   };
 });

@@ -236,7 +236,10 @@ export const prepareBackup = (backup: unknown): Backup => {
   if (!hasScopedKeyringShape) {
     normalizedAccounts.keyrings = "{}";
     normalizedAccounts.keyringSecretKeys = "{}";
+    normalizedAccounts.pendingKeyringSecrets = "{}";
     normalizedAccounts.tzaDrafts = "{}";
+  } else if (normalizedAccounts.pendingKeyringSecrets === undefined) {
+    normalizedAccounts.pendingKeyringSecrets = "{}";
   }
   delete normalizedAccounts.defaultAccount;
 

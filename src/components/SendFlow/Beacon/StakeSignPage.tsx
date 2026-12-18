@@ -16,7 +16,7 @@ import { headerText } from "../SignPageHeader";
 export const StakeSignPage = ({ operation, message }: BeaconSignPageProps) => {
   const { amount: mutezAmount } = operation.operations[0] as Stake;
 
-  const { isSigning, onSign, network, fee, form } = useSignWithBeacon(operation, message);
+  const { isSigning, onSign, network, fee, form, selectedKeyName, onSigningKeyChange, isReestimating, estimationFailed } = useSignWithBeacon(operation, message);
 
   return (
     <FormProvider {...form}>
@@ -37,6 +37,10 @@ export const StakeSignPage = ({ operation, message }: BeaconSignPageProps) => {
             </Dialog.Body>
             <Dialog.Footer>
               <SignButton
+                isDisabled={estimationFailed}
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 isLoading={isSigning}
                 network={network}
                 onSubmit={onSign}

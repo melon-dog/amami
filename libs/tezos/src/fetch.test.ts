@@ -1,6 +1,7 @@
 import {
   getManagerKey,
   getRpcAccountStates,
+  getRpcChainId,
   getRpcContractCounter,
   getRpcDelegates,
   getRpcKeyringState,
@@ -179,6 +180,9 @@ describe("Vienna RPC helpers", () => {
       if (url.endsWith("/authenticator_hash")) {
         return { status: 200, ok: true, json: async () => `0x${hash}` } as Response;
       }
+      if (url.endsWith("/manager_key")) {
+        return { status: 200, ok: true, json: async () => "mdpk1" } as Response;
+      }
       return { status: 200, ok: true, json: async () => "SLpk1" } as Response;
     });
 
@@ -189,6 +193,7 @@ describe("Vienna RPC helpers", () => {
       ],
       authenticatorHash: hash,
       rescueKey: "SLpk1",
+      managerKey: "mdpk1",
     });
   });
 
@@ -202,7 +207,17 @@ describe("Vienna RPC helpers", () => {
       keys: null,
       authenticatorHash: null,
       rescueKey: null,
+      managerKey: null,
     });
+  });
+
+  it("reads the chain id", async () => {
+    vi.mocked(global.fetch).mockResolvedValue({
+      status: 200,
+      ok: true,
+      json: async () => "NetXdQprcVkpaWU",
+    } as Response);
+    await expect(getRpcChainId(VNET.rpcUrl)).resolves.toBe("NetXdQprcVkpaWU");
   });
 });
 

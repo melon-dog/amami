@@ -474,6 +474,41 @@ describe("migrations", () => {
     expect(migrated.tzaDrafts).toEqual({});
   });
 
+  test("26 marks cached keyrings unverified and drops post-init salts", () => {
+    const pkh = mockImplicitAddress(0).pkh;
+    const keyring = {
+      keys: [
+        { name: "default", scheme: "ed25519", publicKey: "edpk1" },
+        { name: "rescue_key", scheme: "slh-dsa-sha2-128s", publicKey: "SLpk1" },
+      ],
+    };
+    expect(
+      accountsMigrations[26]({
+        keyrings: {
+          mainnet: {
+            [pkh]: {
+              keyring,
+              keyringSalt: "aabb",
+              authenticatorHash: "a".repeat(64),
+              syncedAt: 123,
+              chainId: "NetX",
+            },
+          },
+          vnet: { broken: null },
+        },
+      })
+    ).toEqual({
+      keyrings: {
+        mainnet: { [pkh]: { keyring } },
+        vnet: { broken: null },
+      },
+      pendingKeyringSecrets: {},
+    });
+    expect(accountsMigrations[26]({})).toEqual({
+      pendingKeyringSecrets: {},
+    });
+  });
+
   test("all migrations can run on a minimal accounts state", async () => {
     let state: any = { items: [] };
     for (let version = 0; version <= VERSION; version++) {

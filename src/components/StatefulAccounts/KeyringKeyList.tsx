@@ -6,9 +6,11 @@ import { CopyableText } from "../CopyableText";
 export const KeyringKeyList = ({
   keyring,
   onRequestRemove,
+  isDisabled = false,
 }: {
   keyring: Keyring;
   onRequestRemove: (keyName: string) => void;
+  isDisabled?: boolean;
 }) => (
   <div className="flex flex-col gap-3" data-testid="keyring-key-list">
     {keyring.keys.map(key => (
@@ -29,6 +31,7 @@ export const KeyringKeyList = ({
           {key.name !== "default" && key.name !== "rescue_key" && (
             <Button
               data-testid={`remove-keyring-key-${key.name}`}
+              disabled={isDisabled}
               onClick={() => onRequestRemove(key.name)}
               size="xs"
               variant="outline"

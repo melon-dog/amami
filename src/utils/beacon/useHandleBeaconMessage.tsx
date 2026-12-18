@@ -5,7 +5,7 @@ import {
   PermissionScope,
 } from "@tezos-x/octez.connect-wallet";
 import { type DialogSize, useDynamicModalActions } from "@amami/components";
-import { type ImplicitAccount, estimate, toAccountOperations } from "@amami/core";
+import { type ImplicitAccount, toAccountOperations } from "@amami/core";
 import {
   type DAppBeaconConnectionInfo,
   WalletClient,
@@ -15,6 +15,7 @@ import {
   useGetImplicitAccountSafe,
   useRemoveBeaconPeerBySenderId,
 } from "@amami/state";
+import { useEstimateAccountOperations } from "../../hooks/useEstimateAccountOperations";
 import { type Network } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 
@@ -35,6 +36,7 @@ export const useHandleBeaconMessage = () => {
   const { openWith } = useDynamicModalActions();
   const { handleAsyncAction } = useAsyncActionHandler();
   const getAccount = useGetImplicitAccountSafe();
+  const estimateWithKeyring = useEstimateAccountOperations();
   const findNetwork = useFindNetwork();
   const removePeer = useRemoveBeaconPeerBySenderId();
   const toast = useToast();
@@ -201,7 +203,7 @@ export const useHandleBeaconMessage = () => {
               message.operationDetails,
               signer as ImplicitAccount
             );
-            const estimatedOperations = await estimate(operation, network);
+            const estimatedOperations = await estimateWithKeyring(operation, network);
 
             if (operation.operations.length === 1) {
               modalSize = "sm";

@@ -3,7 +3,6 @@ import {
   type Account,
   type AccountOperations,
   type Operation,
-  estimate,
   operationsToBatchParams,
 } from "@amami/core";
 import {
@@ -12,6 +11,7 @@ import {
   useRemoveBatchItem,
   useSelectedNetwork,
 } from "@amami/state";
+import { useEstimateAccountOperations } from "../../hooks/useEstimateAccountOperations";
 import { TEZ } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 
@@ -130,6 +130,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
   const { openWith } = useDynamicModalActions();
   const { canOperate } = useNativeMultisigRevealGuard();
   const network = useSelectedNetwork();
+  const estimateWithKeyring = useEstimateAccountOperations();
   const [estimation, setEstimation] = useState<{
     operations: Operation[];
     results: OperationContentsAndResult[];
@@ -167,7 +168,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
       setOperationsEstimationResults([]);
 
       try {
-        const estimatedOperations = await estimate(accountOperations, network);
+        const estimatedOperations = await estimateWithKeyring(accountOperations, network);
 
         if (!isMounted.current || latestOperations.current !== operationsAtStart) {
           throw new CustomError(BATCH_CHANGED_ERROR);

@@ -14,7 +14,7 @@ import { type SignPageProps, useSignPageHelpers } from "../utils";
 export const SignPage = (props: SignPageProps) => {
   const { mode, operations: initialOperations } = props;
 
-  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign, onCreateNativeRequest } =
+  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign, onCreateNativeRequest, selectedKeyName, onSigningKeyChange, isReestimating } =
     useSignPageHelpers(initialOperations, mode);
   return (
     <FormProvider {...form}>
@@ -51,6 +51,9 @@ export const SignPage = (props: SignPageProps) => {
             </Dialog.Body>
             <Dialog.Footer>
               <SignOperationButton
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 onCreateNativeRequest={onCreateNativeRequest}
                 operations={operations}
                 isDisabled={estimationFailed}

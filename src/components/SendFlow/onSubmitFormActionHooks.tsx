@@ -1,5 +1,5 @@
 import { useDynamicModalActions, useDynamicModalContext } from "@amami/components";
-import { type Operation, estimate } from "@amami/core";
+import { type Operation } from "@amami/core";
 import {
   estimateAndUpdateBatch,
   useAppDispatch,
@@ -7,6 +7,7 @@ import {
   useGetOwnedAccount,
   useSelectedNetwork,
 } from "@amami/state";
+import { useEstimateAccountOperations } from "../../hooks/useEstimateAccountOperations";
 import { type FunctionComponent } from "react";
 
 import { useToast } from "../../hooks/useToast";
@@ -59,13 +60,14 @@ export const useOpenSignPageFormAction = <
   const getAccount = useGetOwnedAccount();
   const { canOperate } = useNativeMultisigRevealGuard();
   const network = useSelectedNetwork();
+  const estimateWithKeyring = useEstimateAccountOperations();
 
   return async (formValues: FormValues) => {
     if (!(await canOperate(getAccount(formValues.sender)))) {
       return;
     }
     const operations = makeFormOperations(formValues);
-    const estimatedOperations = await estimate(operations, network);
+    const estimatedOperations = await estimateWithKeyring(operations, network);
 
     return openWith(
       <SignPage

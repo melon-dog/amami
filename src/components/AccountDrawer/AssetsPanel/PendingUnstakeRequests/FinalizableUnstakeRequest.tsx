@@ -1,11 +1,12 @@
 import { type ComponentProps } from "react";
 import { Button, useDynamicModalActions } from "@amami/components";
-import { type ImplicitAccount, estimate, makeAccountOperations } from "@amami/core";
+import { type ImplicitAccount, makeAccountOperations } from "@amami/core";
 import {
   useAccountTotalFinalizableUnstakeAmount,
   useAsyncActionHandler,
   useSelectedNetwork,
 } from "@amami/state";
+import { useEstimateAccountOperations } from "../../../../hooks/useEstimateAccountOperations";
 import { prettyTezAmount } from "@amami/tezos";
 
 import { SignPage } from "../../../SendFlow/FinalizeUnstake/SignPage";
@@ -32,6 +33,7 @@ export const FinalizableUnstakeRequest = ({
   const nativeNeedsProof = useNativeMultisigNeedsProof(account);
   const { handleAsyncAction, isLoading } = useAsyncActionHandler();
   const network = useSelectedNetwork();
+  const estimateWithKeyring = useEstimateAccountOperations();
   const totalFinalizableAmount = useAccountTotalFinalizableUnstakeAmount(account.address.pkh);
 
   if (totalFinalizableAmount.eq(0)) {
@@ -44,7 +46,7 @@ export const FinalizableUnstakeRequest = ({
         const accountOperations = makeAccountOperations(account, account, [
           { type: "finalize_unstake", sender: account.address },
         ]);
-        const estimatedOperations = await estimate(accountOperations, network);
+        const estimatedOperations = await estimateWithKeyring(accountOperations, network);
 
         return openWith(
           <SignPage

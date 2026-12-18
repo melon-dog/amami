@@ -1,0 +1,277 @@
+import { mockImplicitAccount } from "@amami/core";
+import { deriveRescueKey, encodePublicKey } from "@amami/pq-crypto";
+import { VNET, bytesToHex, keyringAuthenticatorHash } from "@amami/tezos";
+
+const rpcMocks = vi.hoisted(() => ({
+  getRpcKeyringState: vi.fn(),
+  getRpcChainId: vi.fn(),
+}));
+
+vi.mock("@amami/tezos", async () => ({
+  ...(await vi.importActual("@amami/tezos")),
+  getRpcKeyringState: rpcMocks.getRpcKeyringState,
+  getRpcChainId: rpcMocks.getRpcChainId,
+}));
+
+import {
+  resetKeyringSyncCache,
+  syncAccountKeyring,
+} from "./keyringSync";
+import { accountsActions } from "./slices";
+import { makeStore } from "./store";
+import { addTestAccount } from "./testUtils";
+
+const ED_PUBLIC =
+  "edpkvGfYw3LyB1UcCahKQk4rF2tvbMUk8GFiTuMjL75uGXrpvKXhjn";
+const rescue = deriveRescueKey({ seed: new Uint8Array(32).fill(0x51) });
+const SLH_PUBLIC = encodePublicKey("slh-dsa-sha2-128s", rescue.publicKey);
+const keys = [
+  { name: "default", publicKey: ED_PUBLIC },
+  { name: "rescue_key", publicKey: SLH_PUBLIC },
+];
+const authenticatorHash = bytesToHex(
+  keyringAuthenticatorHash(keys)
+);
+
+const setupStore = () => {
+  const store = makeStore();
+  const account = mockImplicitAccount(0);
+  addTestAccount(store, account);
+  return { store, account };
+};
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  resetKeyringSyncCache();
+  rpcMocks.getRpcChainId.mockResolvedValue("NetX");
+});
+
+const statefulRpc = () => ({
+  keys,
+  authenticatorHash,
+  rescueKey: SLH_PUBLIC,
+  managerKey: ED_PUBLIC,
+});
+
+describe("syncAccountKeyring", () => {
+  it("fetches the chain keyring, derives schemes and caches verification metadata", async () => {
+    const { store, account } = setupStore();
+    rpcMocks.getRpcKeyringState.mockResolvedValue(statefulRpc());
+
+    const result = await syncAccountKeyring(
+      { dispatch: store.dispatch as any, getState: store.getState },
+      account,
+      VNET
+    );
+
+    expect(result.status).toBe("synced");
+    if (result.status !== "synced") {
+      return;
+    }
+    expect(result.account.keyring?.keys).toEqual([
+      { name: "default", publicKey: ED_PUBLIC, scheme: "ed25519" },
+      {
+        name: "rescue_key",
+        publicKey: SLH_PUBLIC,
+        scheme: "slh-dsa-sha2-128s",
+      },
+    ]);
+    const cached =
+      store.getState().accounts.keyrings[VNET.name]?.[account.address.pkh];
+    expect(cached).toEqual({
+      keyring: result.keyring,
+      authenticatorHash,
+      syncedAt: expect.any(Number),
+      chainId: "NetX",
+    });
+  });
+
+  it("promotes a staged secret once its public key appears on-chain", async () => {
+    const { store, account } = setupStore();
+    rpcMocks.getRpcKeyringState.mockResolvedValue(statefulRpc());
+    const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
+    store.dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyName: "rescue_key",
+        publicKey: SLH_PUBLIC,
+        encryptedSecretKey,
+      })
+    );
+
+    await syncAccountKeyring(
+      { dispatch: store.dispatch as any, getState: store.getState },
+      account,
+      VNET
+    );
+
+    expect(
+      store.getState().accounts.keyringSecretKeys[VNET.name]?.[
+        account.address.pkh
+      ]?.rescue_key
+    ).toEqual(encryptedSecretKey);
+    expect(
+      store.getState().accounts.pendingKeyringSecrets[VNET.name]?.[
+        account.address.pkh
+      ]?.rescue_key
+    ).toBeUndefined();
+  });
+
+  it("treats a null RPC response as non-stateful and clears only that network cache", async () => {
+    const { store, account } = setupStore();
+    const keyring = {
+      keys: [
+        { name: "default", scheme: "ed25519" as const, publicKey: ED_PUBLIC },
+        { name: "rescue_key", scheme: "slh-dsa-sha2-128s" as const, publicKey: SLH_PUBLIC },
+      ],
+    };
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyring,
+      })
+    );
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: "mainnet",
+        pkh: account.address.pkh,
+        keyring,
+      })
+    );
+    rpcMocks.getRpcKeyringState.mockResolvedValue({
+      keys: null,
+      authenticatorHash: null,
+      rescueKey: null,
+      managerKey: null,
+    });
+
+    const result = await syncAccountKeyring(
+      { dispatch: store.dispatch as any, getState: store.getState },
+      account,
+      VNET
+    );
+
+    expect(result.status).toBe("legacy");
+    expect(result.account.keyring).toBeUndefined();
+    expect(
+      store.getState().accounts.keyrings[VNET.name]?.[account.address.pkh]
+    ).toBeUndefined();
+    expect(
+      store.getState().accounts.keyrings.mainnet?.[account.address.pkh]?.keyring
+    ).toEqual(keyring);
+  });
+
+  it("deduplicates concurrent sync requests and clears in-flight tracking", async () => {
+    const { store, account } = setupStore();
+    let resolve!: (value: ReturnType<typeof statefulRpc>) => void;
+    const response = new Promise<ReturnType<typeof statefulRpc>>(res => {
+      resolve = res;
+    });
+    rpcMocks.getRpcKeyringState.mockReturnValue(response);
+    const context = {
+      dispatch: store.dispatch as any,
+      getState: store.getState,
+    };
+
+    const first = syncAccountKeyring(context, account, VNET);
+    const second = syncAccountKeyring(context, account, VNET);
+    expect(second).toBe(first);
+    expect(rpcMocks.getRpcKeyringState).toHaveBeenCalledTimes(1);
+
+    resolve(statefulRpc());
+    await expect(first).resolves.toMatchObject({ status: "synced" });
+
+    rpcMocks.getRpcKeyringState.mockResolvedValue(statefulRpc());
+    await syncAccountKeyring(context, account, VNET);
+    expect(rpcMocks.getRpcKeyringState).toHaveBeenCalledTimes(2);
+  });
+
+  it("blocks known stateful accounts when the RPC fails", async () => {
+    const { store, account } = setupStore();
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: VNET.name,
+        pkh: account.address.pkh,
+        keyring: {
+          keys: [
+            { name: "default", scheme: "ed25519", publicKey: ED_PUBLIC },
+            { name: "rescue_key", scheme: "slh-dsa-sha2-128s", publicKey: SLH_PUBLIC },
+          ],
+        },
+      })
+    );
+    rpcMocks.getRpcKeyringState.mockRejectedValue(new Error("RPC unavailable"));
+
+    await expect(
+      syncAccountKeyring(
+        { dispatch: store.dispatch as any, getState: store.getState },
+        account,
+        VNET
+      )
+    ).rejects.toThrow("Unable to verify the on-chain keyring: RPC unavailable");
+    expect(
+      store.getState().accounts.keyrings[VNET.name]?.[account.address.pkh]
+    ).toBeDefined();
+  });
+
+  it("allows a legacy account with no known keyring when the RPC fails", async () => {
+    const { store, account } = setupStore();
+    rpcMocks.getRpcKeyringState.mockRejectedValue(new Error("offline"));
+
+    const result = await syncAccountKeyring(
+      { dispatch: store.dispatch as any, getState: store.getState },
+      account,
+      VNET
+    );
+
+    expect(result).toEqual({ status: "unavailable", account });
+  });
+
+  it("rejects a keyring response whose hash does not match", async () => {
+    const { store, account } = setupStore();
+    rpcMocks.getRpcKeyringState.mockResolvedValue({
+      ...statefulRpc(),
+      authenticatorHash: "0".repeat(64),
+    });
+
+    await expect(
+      syncAccountKeyring(
+        { dispatch: store.dispatch as any, getState: store.getState },
+        account,
+        VNET
+      )
+    ).rejects.toThrow("does not match its authenticator hash");
+    expect(
+      store.getState().accounts.keyrings[VNET.name]?.[account.address.pkh]
+    ).toBeUndefined();
+  });
+
+  it("rejects mismatched rescue and manager keys", async () => {
+    const { store, account } = setupStore();
+    rpcMocks.getRpcKeyringState.mockResolvedValue({
+      ...statefulRpc(),
+      rescueKey: ED_PUBLIC,
+    });
+    await expect(
+      syncAccountKeyring(
+        { dispatch: store.dispatch as any, getState: store.getState },
+        account,
+        VNET
+      )
+    ).rejects.toThrow("rescue key does not match");
+
+    rpcMocks.getRpcKeyringState.mockResolvedValue({
+      ...statefulRpc(),
+      managerKey: SLH_PUBLIC,
+    });
+    await expect(
+      syncAccountKeyring(
+        { dispatch: store.dispatch as any, getState: store.getState },
+        account,
+        VNET
+      )
+    ).rejects.toThrow("manager key does not match");
+  });
+});

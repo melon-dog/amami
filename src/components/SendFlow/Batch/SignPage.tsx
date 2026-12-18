@@ -14,7 +14,7 @@ export const SignPage = ({
 }: {
   initialOperations: EstimatedAccountOperations;
 }) => {
-  const { operations, network, estimationFailed, isLoading, signer, form, reEstimate, onSign, onCreateNativeRequest } =
+  const { operations, network, estimationFailed, isLoading, signer, form, reEstimate, onSign, onCreateNativeRequest, selectedKeyName, onSigningKeyChange, isReestimating } =
     useSignPageHelpers(initialOperations, "batch");
   const title = headerText(operations.type, "batch");
 
@@ -39,6 +39,9 @@ export const SignPage = ({
 
             <Dialog.Footer className="shrink-0">
               <SignOperationButton
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 onCreateNativeRequest={onCreateNativeRequest}
                 operations={operations}
                 isDisabled={estimationFailed}

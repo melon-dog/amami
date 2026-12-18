@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 25;
+export const VERSION = 26;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -228,6 +228,8 @@ export const mainStoreMigrations = {
   // Keyrings are now scoped per network. Structural changes live in the
   // accounts store migration.
   25: identity,
+  // Accounts migration 26 only refreshes the keyring verification metadata.
+  26: identity,
 } as any;
 
 export const accountsMigrations = {
@@ -308,6 +310,30 @@ export const accountsMigrations = {
       }
       draft.keyrings = {};
       draft.keyringSecretKeys = {};
+      draft.pendingKeyringSecrets = {};
       draft.tzaDrafts = {};
+    }),
+  // Keyrings are now a cache verified by RPC metadata. Keep the cached public
+  // keyrings but mark them unverified and drop the post-init salt.
+  26: (state: any) =>
+    produce(state, (draft: any) => {
+      draft.pendingKeyringSecrets ??= {};
+      if (!draft.keyrings || typeof draft.keyrings !== "object") {
+        return;
+      }
+      for (const networkKeyrings of Object.values(draft.keyrings) as any[]) {
+        if (!networkKeyrings || typeof networkKeyrings !== "object") {
+          continue;
+        }
+        for (const entry of Object.values(networkKeyrings) as any[]) {
+          if (!entry || typeof entry !== "object") {
+            continue;
+          }
+          delete entry.authenticatorHash;
+          delete entry.syncedAt;
+          delete entry.chainId;
+          delete entry.keyringSalt;
+        }
+      }
     }),
 } as any;

@@ -19,7 +19,7 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
     data: { nft },
   } = props;
 
-  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign, onCreateNativeRequest } =
+  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign, onCreateNativeRequest, selectedKeyName, onSigningKeyChange, isReestimating } =
     useSignPageHelpers(initialOperations, mode);
 
   const { recipient } = operations.operations[0] as FA2Transfer;
@@ -69,6 +69,9 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
             </Dialog.Body>
             <Dialog.Footer className="pbs-4!">
               <SignOperationButton
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 onCreateNativeRequest={onCreateNativeRequest}
                 operations={operations}
                 isDisabled={estimationFailed}

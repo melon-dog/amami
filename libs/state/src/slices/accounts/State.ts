@@ -5,7 +5,15 @@ import { type NetworkName, type RawPkh } from "@amami/tezos";
 
 export type ScopedKeyring = {
   keyring: Keyring;
-  keyringSalt?: string;
+  /** Verified against the chain authenticator hash. Absent for unverified local caches. */
+  authenticatorHash?: string;
+  syncedAt?: number;
+  chainId?: string;
+};
+
+export type PendingKeyringSecret = {
+  encryptedSecretKey: EncryptedData;
+  publicKey: string;
 };
 
 /** Encrypted counterfactual `tza` material persisted before funding/initialization. */
@@ -30,6 +38,14 @@ export type AccountsState = {
   keyringSecretKeys: Record<
     NetworkName,
     Record<RawPkh, Record<string, EncryptedData | undefined> | undefined> | undefined
+  >;
+  /**
+   * Newly generated secrets staged before injecting a keyring mutation. The
+   * sync promotes them when the matching public key appears on-chain.
+   */
+  pendingKeyringSecrets: Record<
+    NetworkName,
+    Record<RawPkh, Record<string, PendingKeyringSecret | undefined> | undefined> | undefined
   >;
   /** Encrypted `tza` drafts waiting for funding and `Init_account`. */
   tzaDrafts: Record<NetworkName, PreparedTzaAccount | undefined>;

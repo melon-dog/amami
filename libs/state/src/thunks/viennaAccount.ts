@@ -161,7 +161,7 @@ export const savePreparedTzaAccount =
   (prepared: PreparedTzaAccount, networkName: NetworkName) =>
   (dispatch: AppDispatch) => {
     const pkh = prepared.account.address.pkh;
-    const { keyring, keyringSalt, ...storedAccount } = prepared.account;
+    const { keyring, keyringSalt: _draftSalt, ...storedAccount } = prepared.account;
     if (!keyring) {
       throw new CustomError("Missing keyring metadata for the tza account.");
     }
@@ -189,7 +189,6 @@ export const savePreparedTzaAccount =
         networkName,
         pkh,
         keyring,
-        keyringSalt,
       })
     );
     dispatch(accountsActions.removeTzaDraft({ networkName }));

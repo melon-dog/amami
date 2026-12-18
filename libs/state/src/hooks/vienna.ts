@@ -152,3 +152,82 @@ export const useAddKeyringSecret = () => {
     );
   };
 };
+
+export const usePendingKeyringSecret = () => {
+  const dispatch = useAppDispatch();
+  const network = useSelectedNetwork();
+  const networkName = network.name;
+
+  const stage = async ({
+    pkh,
+    keyName,
+    publicKey,
+    secretKey,
+    password,
+  }: {
+    pkh: string;
+    keyName: string;
+    publicKey: string;
+    secretKey: string;
+    password: string;
+  }) => {
+    const encryptedSecretKey = await encrypt(secretKey, password);
+    dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName,
+        pkh,
+        keyName,
+        encryptedSecretKey,
+        publicKey,
+      })
+    );
+  };
+  const discard = (pkh: string, keyName: string) =>
+    dispatch(
+      accountsActions.discardPendingKeyringSecret({
+        networkName,
+        pkh,
+        keyName,
+      })
+    );
+  const promote = (pkh: string, keyName: string) =>
+    dispatch(
+      accountsActions.promotePendingKeyringSecret({
+        networkName,
+        pkh,
+        keyName,
+      })
+    );
+
+  /**
+   * Stages the new secret before injecting the mutation, discards it when
+   * injection itself fails, and promotes it only after inclusion. If waiting
+   * for inclusion fails ambiguously the secret stays pending so the next RPC
+   * sync can reconcile it against chain state.
+   */
+  const run = async <T,>(
+    secret: {
+      pkh: string;
+      keyName: string;
+      publicKey: string;
+      secretKey: string;
+      password: string;
+    },
+    inject: () => Promise<T>,
+    waitForInclusion: (submitted: T) => Promise<void>
+  ): Promise<T> => {
+    await stage(secret);
+    let submitted: T;
+    try {
+      submitted = await inject();
+    } catch (error) {
+      discard(secret.pkh, secret.keyName);
+      throw error;
+    }
+    await waitForInclusion(submitted);
+    promote(secret.pkh, secret.keyName);
+    return submitted;
+  };
+
+  return { stage, discard, promote, run };
+};

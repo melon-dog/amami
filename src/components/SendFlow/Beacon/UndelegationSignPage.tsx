@@ -14,7 +14,7 @@ import { SignPageFee } from "../SignPageFee";
 import { headerText } from "../SignPageHeader";
 
 export const UndelegationSignPage = ({ operation, message }: BeaconSignPageProps) => {
-  const { isSigning, onSign, network, form, fee } = useSignWithBeacon(operation, message);
+  const { isSigning, onSign, network, form, fee, selectedKeyName, onSigningKeyChange, isReestimating, estimationFailed } = useSignWithBeacon(operation, message);
 
   return (
     <FormProvider {...form}>
@@ -34,6 +34,10 @@ export const UndelegationSignPage = ({ operation, message }: BeaconSignPageProps
             </Dialog.Body>
             <Dialog.Footer>
               <SignButton
+                isDisabled={estimationFailed}
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 isLoading={isSigning}
                 network={network}
                 onSubmit={onSign}

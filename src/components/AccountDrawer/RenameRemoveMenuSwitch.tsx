@@ -7,6 +7,7 @@ import {
   useRemoveAccount,
   useRemoveNativeMultisigAccount,
   useSelectedNetwork,
+  useSyncAccountKeyringOnMount,
   useVisibleAccounts,
 } from "@amami/state";
 import {
@@ -56,6 +57,7 @@ export const RenameRemoveMenuSwitch = ({
   const onShowAccountInfo = () => openWith(<AccountInfoModal account={account} />);
   const implicitAccount =
     account.type === "multisig" ? undefined : account;
+  useSyncAccountKeyringOnMount(implicitAccount, network);
   const scheme = implicitAccount ? getSchemeFromPublicKey(implicitAccount.pk) : undefined;
   const onManageKeyring =
     implicitAccount?.keyring

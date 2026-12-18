@@ -241,7 +241,7 @@ describe("estimate fee adjustment for post-quantum signatures", () => {
     const result = await estimate(statefulOperations, GHOSTNET);
 
     expect(result.estimates).toEqual([
-      executeParams({ fee: 10000 + 7794, gasLimit: 10000, storageLimit: 1000 }),
+      executeParams({ fee: 10000 + 7836, gasLimit: 10000, storageLimit: 1000 }),
     ]);
   });
 
@@ -274,7 +274,69 @@ describe("estimate fee adjustment for post-quantum signatures", () => {
     const result = await estimate(operations, GHOSTNET);
 
     expect(result.estimates).toEqual([
-      executeParams({ fee: 10000 + 7794, gasLimit: 10000, storageLimit: 1000 }),
+      executeParams({ fee: 10000 + 7836, gasLimit: 10000, storageLimit: 1000 }),
+    ]);
+  });
+
+  it("re-estimates fees and simulation for the selected signing key", async () => {
+    const edPublic = "edpkvGfYw3LyB1UcCahKQk4rF2tvbMUk8GFiTuMjL75uGXrpvKXhjn";
+    const statefulAccount = {
+      ...mockImplicitAccount(1),
+      pk: edPublic,
+      keyring: {
+        keys: [
+          { name: "default", scheme: "ed25519" as const, publicKey: edPublic },
+          {
+            name: "backup",
+            scheme: "slh-dsa-sha2-128s" as const,
+            publicKey: edPublic,
+          },
+        ],
+      },
+    };
+    const operations = makeAccountOperations(
+      statefulAccount,
+      statefulAccount,
+      [mockTezOperation(0)]
+    );
+    const simulateOperation = vi.fn().mockResolvedValue({ contents: [] });
+    const rpc = {
+      getChainId: vi.fn().mockResolvedValue("NetX"),
+      getMempoolFilter: vi
+        .fn()
+        .mockResolvedValue({ minimal_nanotez_per_byte: ["1000", "1"] }),
+      simulateOperation,
+    };
+    const batch = vi.fn().mockImplementation(async () => {
+      await rpc.simulateOperation({
+        operation: {
+          contents: [{ source: statefulAccount.address.pkh }],
+          signature: "stub",
+        },
+      });
+      return [transactionEstimateResult];
+    });
+    vi.mocked(makeToolkit).mockResolvedValue({
+      rpc,
+      estimate: { batch },
+    } as any);
+
+    const result = await estimate(operations, GHOSTNET, {
+      signingKey: { keyName: "backup", scheme: "slh-dsa-sha2-128s" },
+    });
+
+    expect(simulateOperation.mock.calls[0][0].operation.signature).toEqual(
+      expect.objectContaining({
+        key_name: "backup",
+        signature: expect.stringMatching(/^SLsig/),
+      })
+    );
+    expect(result.signingKey).toEqual({
+      keyName: "backup",
+      scheme: "slh-dsa-sha2-128s",
+    });
+    expect(result.estimates).toEqual([
+      executeParams({ fee: 289 + 7835, gasLimit: 169 }),
     ]);
   });
 

@@ -8,8 +8,11 @@ import {
   useAddKeyringSecret,
   useAsyncActionHandler,
   useImplicitAccounts,
+  useSelectedNetwork,
+  useSyncAccountKeyring,
   useValidateMasterPassword,
 } from "@amami/state";
+import { CustomError } from "@amami/utils";
 import { ReloadIcon } from "../../assets/icons";
 import { useToast } from "../../hooks/useToast";
 import { FormErrorMessage } from "../FormErrorMessage";
@@ -27,6 +30,8 @@ type ImportFormValues = {
 export const RescueKeyImportModal = () => {
   const { onClose } = useDynamicModalContext();
   const implicitAccounts = useImplicitAccounts();
+  const network = useSelectedNetwork();
+  const syncAccountKeyring = useSyncAccountKeyring();
   const addKeyringSecret = useAddKeyringSecret();
   const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
@@ -52,6 +57,11 @@ export const RescueKeyImportModal = () => {
   }: ImportFormValues) =>
     handleAsyncAction(async () => {
       const result = await importRescueKeyExport(backup, exportPassword);
+      await Promise.all(
+        implicitAccounts.map(account =>
+          syncAccountKeyring(account, network).catch(() => undefined)
+        )
+      );
       setImported({
         publicKey: result.publicKey,
         secretKey: encodeSecretKey(RESCUE_KEY_SCHEME, {
@@ -78,6 +88,23 @@ export const RescueKeyImportModal = () => {
       }
       const password = getValues("walletPassword");
       await validateMasterPassword?.(password);
+      const account = implicitAccounts.find(item => item.address.pkh === pkh);
+      if (!account) {
+        throw new CustomError("The selected account no longer exists.");
+      }
+      const synced = await syncAccountKeyring(account, network);
+      if (
+        synced.status !== "synced" ||
+        !synced.keyring.keys.some(
+          key =>
+            key.name === "rescue_key" &&
+            key.publicKey === imported.publicKey
+        )
+      ) {
+        throw new CustomError(
+          "The account does not use this rescue key on-chain on the selected network."
+        );
+      }
       await addKeyringSecret({
         pkh,
         keyName: "rescue_key",

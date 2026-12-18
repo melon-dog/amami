@@ -6,9 +6,11 @@ import {
 } from "@amami/core";
 import {
   useAsyncActionHandler,
+  useGetImplicitAccountSafe,
   useGetKeyringSecretKey,
   useGetSecretKey,
   useSelectedNetwork,
+  useSyncAccountKeyring,
 } from "@amami/state";
 import {
   type Network,
@@ -17,6 +19,8 @@ import {
   type StatefulSignerConfig,
   type ViennaKeyScheme,
   assertSignerPkh,
+  bytesToHex,
+  keyringAuthenticatorHash,
   makeToolkit,
 } from "@amami/tezos";
 import { Button, Field, useDialogCloseGuard } from "@amami/components";
@@ -39,6 +43,9 @@ export const SignButton = ({
   isDisabled,
   text,
   network: preferredNetwork,
+  signingKeyName,
+  onSigningKeyChange,
+  isReestimating = false,
 }: {
   onSubmit: (tezosToolkit: TezosToolkit) => Promise<BatchWalletOperation | void>;
   signer: ImplicitAccount;
@@ -46,6 +53,9 @@ export const SignButton = ({
   isDisabled?: boolean;
   text?: string; // TODO: after FillStep migration change to the header value from SignPage
   network?: Network;
+  signingKeyName?: string;
+  onSigningKeyChange?: (keyName: string) => void;
+  isReestimating?: boolean;
 }) => {
   const form = useForm<{ password: string }>({ mode: "onTouched", defaultValues: { password: "" } });
   const {
@@ -60,22 +70,33 @@ export const SignButton = ({
   const { control: outerControl } = useFormContext();
   const { isValid: isOuterFormValid } = useFormState({ control: outerControl });
 
-  const isButtonDisabled = isDisabled || !isPasswordValid || !isOuterFormValid;
+  const isButtonDisabled =
+    isDisabled || !isPasswordValid || !isOuterFormValid || isReestimating;
 
   const getSecretKey = useGetSecretKey();
   const getKeyringSecretKey = useGetKeyringSecretKey();
-  const [selectedKeyName, setSelectedKeyName] = useState("default");
+  const getImplicitAccount = useGetImplicitAccountSafe();
+  const syncAccountKeyring = useSyncAccountKeyring();
+  const liveSigner = getImplicitAccount(signer.address.pkh) ?? signer;
+  const [localKeyName, setLocalKeyName] = useState("default");
+  const selectedKeyName = signingKeyName ?? localKeyName;
+  const setSelectedKeyName = (keyName: string) => {
+    if (signingKeyName === undefined) {
+      setLocalKeyName(keyName);
+    }
+    onSigningKeyChange?.(keyName);
+  };
   const toast = useToast();
   const { isLoading: internalIsLoading, handleAsyncAction } = useAsyncActionHandler();
   const isLoading = internalIsLoading || externalIsLoading;
   const setCloseBlocked = useDialogCloseGuard();
 
   const isStatefulSigning =
-    !!signer.keyring &&
-    (signer.type === "mnemonic" || signer.type === "secret_key");
+    !!liveSigner.keyring &&
+    (liveSigner.type === "mnemonic" || liveSigner.type === "secret_key");
   const signableKeys =
-    isStatefulSigning && signer.keyring
-      ? signer.keyring.keys.filter(key => key.name !== "rescue_key")
+    isStatefulSigning && liveSigner.keyring
+      ? liveSigner.keyring.keys.filter(key => key.name !== "rescue_key")
       : [];
   const selectedKey = signableKeys.find(key => key.name === selectedKeyName) ??
     signableKeys.find(key => key.name === "default");
@@ -85,15 +106,52 @@ export const SignButton = ({
   }));
 
   useEffect(() => {
-    setSelectedKeyName("default");
-  }, [signer.address.pkh]);
+    if (signingKeyName === undefined) {
+      setLocalKeyName("default");
+    }
+  }, [signer.address.pkh, signingKeyName]);
 
-  const statefulSigningConfig = (): StatefulSignerConfig | undefined =>
-    isStatefulSigning && selectedKey && signer.keyring
+  const getVerifiedSigner = async (): Promise<ImplicitAccount> => {
+    const synced = await syncAccountKeyring(liveSigner, network);
+    const freshSigner = synced.account;
+    const estimatedHash = signer.keyring
+      ? bytesToHex(
+          keyringAuthenticatorHash(
+            signer.keyring.keys.map(({ name, publicKey }) => ({
+              name,
+              publicKey,
+            }))
+          )
+        )
+      : undefined;
+    const freshHash = freshSigner.keyring
+      ? bytesToHex(
+          keyringAuthenticatorHash(
+            freshSigner.keyring.keys.map(({ name, publicKey }) => ({
+              name,
+              publicKey,
+            }))
+          )
+        )
+      : undefined;
+    if (estimatedHash !== freshHash) {
+      throw new CustomError(
+        "The account keyring changed on-chain. Review and estimate the operation again."
+      );
+    }
+    return freshSigner;
+  };
+
+  const statefulSigningConfig = (
+    freshSigner: ImplicitAccount
+  ): StatefulSignerConfig | undefined =>
+    freshSigner.keyring &&
+    (freshSigner.type === "mnemonic" || freshSigner.type === "secret_key") &&
+    selectedKey
       ? {
-          accountPkh: signer.address.pkh,
-          accountPublicKey: signer.pk,
-          keyring: signer.keyring,
+          accountPkh: freshSigner.address.pkh,
+          accountPublicKey: freshSigner.pk,
+          keyring: freshSigner.keyring,
           keyName: selectedKey.name,
           scheme: selectedKey.scheme as ViennaKeyScheme,
           keyPublicKey: selectedKey.publicKey,
@@ -124,18 +182,22 @@ export const SignButton = ({
     return tezosToolkit;
   };
 
-  const getSigningSecretKey = async (password: string) => {
-    if (isStatefulSigning && selectedKey) {
-      return getKeyringSecretKey(signer, selectedKey.name, password);
+  const getSigningSecretKey = async (
+    freshSigner: ImplicitAccount,
+    password: string
+  ) => {
+    if (freshSigner.keyring && selectedKey) {
+      return getKeyringSecretKey(freshSigner, selectedKey.name, password);
     }
-    return getSecretKey(signer as MnemonicAccount | SecretKeyAccount, password);
+    return getSecretKey(freshSigner as MnemonicAccount | SecretKeyAccount, password);
   };
 
   const onMnemonicSign = ({ password }: { password: string }) =>
     runSigningAction(() =>
       handleAsyncAction(async () => {
-        const secretKey = await getSigningSecretKey(password);
-        const stateful = statefulSigningConfig();
+        const freshSigner = await getVerifiedSigner();
+        const secretKey = await getSigningSecretKey(freshSigner, password);
+        const stateful = statefulSigningConfig(freshSigner);
         return onSubmit(
           await makeVerifiedToolkit({
             type: "mnemonic",
@@ -150,8 +212,9 @@ export const SignButton = ({
   const onSecretKeySign = ({ password }: { password: string }) =>
     runSigningAction(() =>
       handleAsyncAction(async () => {
-        const secretKey = await getSigningSecretKey(password);
-        const stateful = statefulSigningConfig();
+        const freshSigner = await getVerifiedSigner();
+        const secretKey = await getSigningSecretKey(freshSigner, password);
+        const stateful = statefulSigningConfig(freshSigner);
         return onSubmit(
           await makeVerifiedToolkit({
             type: "secret_key",
@@ -167,6 +230,15 @@ export const SignButton = ({
     runSigningAction(() =>
       handleAsyncAction(
         async () => {
+          const freshSigner = await getVerifiedSigner();
+          if (freshSigner.keyring) {
+            const defaultKey = freshSigner.keyring.keys.find(key => key.name === "default");
+            if (defaultKey?.publicKey !== freshSigner.pk) {
+              throw new CustomError(
+                "Ledger named-key signing is not supported after the default key was rotated."
+              );
+            }
+          }
           toast({
             id: "ledger-sign-toast",
             description: "Please approve the operation on your Ledger",

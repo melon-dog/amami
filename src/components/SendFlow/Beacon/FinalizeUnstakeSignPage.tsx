@@ -15,7 +15,7 @@ import { SignPageFee } from "../SignPageFee";
 import { headerText } from "../SignPageHeader";
 
 export const FinalizeUnstakeSignPage = ({ operation, message }: BeaconSignPageProps) => {
-  const { isSigning, onSign, network, fee, form } = useSignWithBeacon(operation, message);
+  const { isSigning, onSign, network, fee, form, selectedKeyName, onSigningKeyChange, isReestimating, estimationFailed } = useSignWithBeacon(operation, message);
   const totalFinalizableAmount = useAccountTotalFinalizableUnstakeAmount(
     getOperationSigner(operation)!.address.pkh
   );
@@ -38,6 +38,10 @@ export const FinalizeUnstakeSignPage = ({ operation, message }: BeaconSignPagePr
             </Dialog.Body>
             <Dialog.Footer>
               <SignButton
+                isDisabled={estimationFailed}
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 isLoading={isSigning}
                 network={network}
                 onSubmit={onSign}

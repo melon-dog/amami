@@ -18,7 +18,7 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
     operations: initialOperations,
     data: { token },
   } = props;
-  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign, onCreateNativeRequest } =
+  const { fee, operations, network, estimationFailed, isLoading, form, signer, reEstimate, onSign, onCreateNativeRequest, selectedKeyName, onSigningKeyChange, isReestimating } =
     useSignPageHelpers(initialOperations, mode);
 
   const { amount, recipient } = operations.operations[0] as TokenTransfer;
@@ -56,6 +56,9 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
             </Dialog.Body>
             <Dialog.Footer className="pbs-4!">
               <SignOperationButton
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 onCreateNativeRequest={onCreateNativeRequest}
                 operations={operations}
                 isDisabled={estimationFailed}

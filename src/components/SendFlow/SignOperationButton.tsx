@@ -15,6 +15,9 @@ export const SignOperationButton = ({
   isDisabled,
   text,
   network,
+  signingKeyName,
+  onSigningKeyChange,
+  isReestimating,
 }: {
   operations: EstimatedAccountOperations;
   signer?: ImplicitAccount;
@@ -24,6 +27,9 @@ export const SignOperationButton = ({
   isDisabled?: boolean;
   text?: string;
   network?: Network;
+  signingKeyName?: string;
+  onSigningKeyChange?: (keyName: string) => void;
+  isReestimating?: boolean;
 }) => {
   if (operations.type === "native_multisig") {
     const label =
@@ -52,8 +58,11 @@ export const SignOperationButton = ({
     <SignButton
       isDisabled={isDisabled}
       isLoading={isLoading}
+      isReestimating={isReestimating}
       network={network}
+      onSigningKeyChange={onSigningKeyChange}
       onSubmit={onSubmit}
+      signingKeyName={signingKeyName}
       signer={signer}
       text={text}
     />

@@ -1,6 +1,9 @@
 import {
   type Estimation,
   type ImplicitPkhScheme,
+  type ViennaKeyScheme,
+  extraSignatureFeeBytes,
+  forAuthEnvelopeOverheadBytes,
   getImplicitScheme,
   getSchemeFromPublicKey,
   taquitoUnaccountedSignatureBytes,
@@ -11,11 +14,40 @@ import { type ImplicitAccount } from "./Account";
 
 /** Scheme of the key that signs for an account (keyring default, else address/pk). */
 export const getSignerScheme = (
-  signer: ImplicitAccount
+  signer: ImplicitAccount,
+  selectedScheme?: ImplicitPkhScheme
 ): ImplicitPkhScheme | undefined =>
+  selectedScheme ??
   signer.keyring?.keys.find(key => key.name === "default")?.scheme ??
   getImplicitScheme(signer.address.pkh) ??
   getSchemeFromPublicKey(signer.pk);
+
+export const namedSignatureFeeBytesFor = (
+  scheme: ImplicitPkhScheme,
+  keyName: string
+): number => {
+  if (scheme === "bls48") {
+    return 0;
+  }
+  return (
+    extraSignatureFeeBytes(scheme as ViennaKeyScheme) +
+    forAuthEnvelopeOverheadBytes(scheme as ViennaKeyScheme, keyName)
+  );
+};
+
+export const plainSignatureFeeBytesFor = (
+  scheme: ImplicitPkhScheme
+): number => {
+  if (scheme === "bls48") {
+    return 0;
+  }
+  return extraSignatureFeeBytes(scheme as ViennaKeyScheme);
+};
+
+export type SigningKeySelection = {
+  keyName: string;
+  scheme: ImplicitPkhScheme;
+};
 
 export const estimateToEstimation = (estimate: Estimate): Estimation => ({
   storageLimit: estimate.storageLimit,

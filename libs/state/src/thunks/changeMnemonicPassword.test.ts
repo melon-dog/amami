@@ -331,4 +331,33 @@ describe("changeMnemonicPassword", () => {
     ).toBe("SLsk-rescue");
   });
 
+  it("re-encrypts pending keyring secrets with the new password", async () => {
+    const pkh = "tz1PendingSecretTest";
+    const encryptedSecretKey = await encrypt("pending-secret", currentPassword);
+    store.dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName: "mainnet",
+        pkh,
+        keyName: "added",
+        publicKey: "edpk1pending",
+        encryptedSecretKey,
+      })
+    );
+
+    const action = await store.dispatch<any>(
+      changeMnemonicPassword({ currentPassword, newPassword })
+    );
+
+    expect(action.type).toEqual("accounts/changeMnemonicPassword/fulfilled");
+    const pending =
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[pkh]
+        ?.added;
+    expect(pending?.publicKey).toBe("edpk1pending");
+    expect(
+      await decrypt(pending!.encryptedSecretKey, newPassword)
+    ).toBe("pending-secret");
+    expect(action.payload.newEncryptedPendingKeyringSecrets).toEqual({
+      mainnet: { [pkh]: { added: pending } },
+    });
+  });
 });

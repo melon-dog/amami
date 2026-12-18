@@ -14,7 +14,7 @@ import { SignPageFee } from "../SignPageFee";
 import { headerText } from "../SignPageHeader";
 
 export const BatchSignPage = ({ operation, message }: BeaconSignPageProps) => {
-  const { isSigning, onSign, network, fee, form } = useSignWithBeacon(operation, message);
+  const { isSigning, onSign, network, fee, form, selectedKeyName, onSigningKeyChange, isReestimating, estimationFailed } = useSignWithBeacon(operation, message);
   const signer = getOperationSigner(operation)!;
   const transactionCount = operation.operations.length;
 
@@ -64,6 +64,10 @@ export const BatchSignPage = ({ operation, message }: BeaconSignPageProps) => {
 
             <Dialog.Footer className="shrink-0 pbs-4">
               <SignButton
+                isDisabled={estimationFailed}
+                isReestimating={isReestimating}
+                onSigningKeyChange={onSigningKeyChange}
+                signingKeyName={selectedKeyName}
                 isLoading={isSigning}
                 network={network}
                 onSubmit={onSign}

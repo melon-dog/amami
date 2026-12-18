@@ -2,6 +2,7 @@ import {
   type AmamiStore,
   addTestAccount,
   makeStore,
+  mockToast,
 } from "@amami/state";
 import { type SecretKeyAccount } from "@amami/core";
 import { decrypt } from "@amami/crypto";
@@ -11,9 +12,16 @@ import {
   importRescueKeyExport,
 } from "@amami/pq-crypto";
 
+const syncAccountKeyringMock = vi.hoisted(() => vi.fn());
+vi.mock("@amami/state", async () => ({
+  ...(await vi.importActual("@amami/state")),
+  useSyncAccountKeyring: () => syncAccountKeyringMock,
+}));
+
 import { RescueKeyImportModal } from "./RescueKeyImportModal";
 import {
   act,
+  dynamicModalContextMock,
   fireEvent,
   render,
   screen,
@@ -57,6 +65,21 @@ beforeEach(() => {
     },
   };
   addTestAccount(store, account);
+  dynamicModalContextMock.onClose.mockClear();
+  syncAccountKeyringMock.mockReset();
+  syncAccountKeyringMock.mockImplementation(async (target: any, network: any) => {
+    const keyring =
+      store.getState().accounts.keyrings[network.name]?.[target.address.pkh]
+        ?.keyring;
+    if (!keyring) {
+      return { status: "legacy", account: target };
+    }
+    return {
+      status: "synced",
+      keyring,
+      account: { ...target, keyring },
+    };
+  });
 });
 
 describe("<RescueKeyImportModal />", () => {
@@ -109,5 +132,56 @@ describe("<RescueKeyImportModal />", () => {
       expect(await decrypt(restored!, WALLET_PASSWORD)).toContain("SLsk");
       expect(imported.publicKey).toBe(exported.publicKey);
     });
+  });
+
+  it("blocks restoring when the on-chain keyring cannot be verified", async () => {
+    const user = userEvent.setup();
+    render(<RescueKeyImportModal />, { store });
+
+    fireEvent.change(screen.getByTestId("rescue-import-json"), {
+      target: { value: JSON.stringify(exported) },
+    });
+    await act(() =>
+      user.type(
+        screen.getByTestId("rescue-import-password"),
+        EXPORT_PASSWORD
+      )
+    );
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("validate-rescue-import")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("validate-rescue-import")));
+
+    await screen.findByTestId("rescue-import-result");
+    expect(syncAccountKeyringMock).toHaveBeenCalledTimes(1);
+
+    syncAccountKeyringMock.mockRejectedValueOnce(new Error("RPC unavailable"));
+    await act(() =>
+      user.type(
+        screen.getByTestId("rescue-wallet-password"),
+        WALLET_PASSWORD
+      )
+    );
+    await act(() => user.tab());
+    await act(() =>
+      user.click(
+        screen.getByTestId(`restore-rescue-key-${account.address.pkh}`)
+      )
+    );
+
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          status: "error",
+        })
+      )
+    );
+    expect(
+      store.getState().accounts.keyringSecretKeys.mainnet?.[
+        account.address.pkh
+      ]?.rescue_key
+    ).toBeUndefined();
+    expect(dynamicModalContextMock.onClose).not.toHaveBeenCalled();
   });
 });

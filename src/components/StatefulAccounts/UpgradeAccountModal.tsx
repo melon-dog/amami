@@ -8,8 +8,10 @@ import {
   generateViennaKeyMaterial,
   useAsyncActionHandler,
   useGetSecretKey,
+  usePendingKeyringSecret,
   useSaveAccountKeyring,
   useSelectedNetwork,
+  useSyncAccountKeyring,
   useValidateMasterPassword,
 } from "@amami/state";
 import {
@@ -32,7 +34,9 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const { onClose } = useDynamicModalContext();
   const network = useSelectedNetwork();
   const getSecretKey = useGetSecretKey();
+  const pendingSecret = usePendingKeyringSecret();
   const saveAccountKeyring = useSaveAccountKeyring();
+  const syncAccountKeyring = useSyncAccountKeyring();
   const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const toast = useToast();
@@ -55,6 +59,12 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
         throw new CustomError("Unsupported account key scheme for Vienna.");
       }
       await validateMasterPassword?.(password);
+      const synced = await syncAccountKeyring(account, network);
+      if (synced.status === "synced") {
+        throw new CustomError(
+          "This account is already a stateful account on the selected network."
+        );
+      }
       const secretKey = await getSecretKey(
         account as MnemonicAccount | SecretKeyAccount,
         password
@@ -78,26 +88,36 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
         ],
       };
       const toolkit = new TezosToolkit(network.rpcUrl);
-      const upgrade = await submitUpgradeAccountOperation({
-        rpc: toolkit.rpc,
-        account: account.address.pkh,
-        publicKey: account.pk,
-        rescueKey: {
+      await pendingSecret.run(
+        {
+          pkh: account.address.pkh,
+          keyName: "rescue_key",
           publicKey: rescueKey.publicKey,
           secretKey: rescueKey.secretKey,
+          password,
         },
-        acknowledgmentKey: {
-          scheme: scheme as ViennaKeyScheme,
-          secretKey,
-        },
-      });
-      await waitForViennaOperation(toolkit.rpc, upgrade.opHash);
+        () =>
+          submitUpgradeAccountOperation({
+            rpc: toolkit.rpc,
+            account: account.address.pkh,
+            publicKey: account.pk,
+            rescueKey: {
+              publicKey: rescueKey.publicKey,
+              secretKey: rescueKey.secretKey,
+            },
+            acknowledgmentKey: {
+              scheme: scheme as ViennaKeyScheme,
+              secretKey,
+            },
+          }),
+        submitted => waitForViennaOperation(toolkit.rpc, submitted.opHash)
+      );
       await saveAccountKeyring({
         pkh: account.address.pkh,
         keyring: interimKeyring,
         password,
-        addedSecrets: { rescue_key: rescueKey.secretKey },
       });
+      await syncAccountKeyring(account, network).catch(() => undefined);
       toast({
         description:
           "Account upgraded to a stateful Vienna account with an SLH-DSA rescue key.",

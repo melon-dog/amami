@@ -27,6 +27,7 @@ describe("accountsSlice", () => {
       secretKeys: {},
       keyrings: {},
       keyringSecretKeys: {},
+      pendingKeyringSecrets: {},
       tzaDrafts: {},
       password: "",
     });
@@ -150,6 +151,7 @@ describe("accountsSlice", () => {
         secretKeys: {},
         keyrings: {},
         keyringSecretKeys: {},
+        pendingKeyringSecrets: {},
         tzaDrafts: {},
         password: "",
       });
@@ -163,6 +165,7 @@ describe("accountsSlice", () => {
         secretKeys: {},
         keyrings: {},
         keyringSecretKeys: {},
+        pendingKeyringSecrets: {},
         tzaDrafts: {},
         password: "",
       });
@@ -497,5 +500,84 @@ describe("keyring secret keys", () => {
         keyName: "missing",
       })
     );
+  });
+});
+
+describe("pending keyring secrets", () => {
+  const pkh = mockImplicitAddress(0).pkh;
+  const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
+
+  it("stages, promotes and discards secrets per network and account", () => {
+    store.dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName: "mainnet",
+        pkh,
+        keyName: "added",
+        publicKey: "edpk1added",
+        encryptedSecretKey,
+      })
+    );
+    store.dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName: "vnet",
+        pkh,
+        keyName: "added",
+        publicKey: "edpk1added",
+        encryptedSecretKey,
+      })
+    );
+    expect(
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[pkh]?.added
+    ).toEqual({ publicKey: "edpk1added", encryptedSecretKey });
+
+    store.dispatch(
+      accountsActions.promotePendingKeyringSecret({
+        networkName: "mainnet",
+        pkh,
+        keyName: "added",
+      })
+    );
+    expect(
+      store.getState().accounts.keyringSecretKeys.mainnet?.[pkh]?.added
+    ).toEqual(encryptedSecretKey);
+    expect(
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[pkh]?.added
+    ).toBeUndefined();
+    expect(
+      store.getState().accounts.pendingKeyringSecrets.vnet?.[pkh]?.added
+    ).toEqual({ publicKey: "edpk1added", encryptedSecretKey });
+
+    store.dispatch(
+      accountsActions.discardPendingKeyringSecret({
+        networkName: "vnet",
+        pkh,
+        keyName: "added",
+      })
+    );
+    expect(
+      store.getState().accounts.pendingKeyringSecrets.vnet?.[pkh]?.added
+    ).toBeUndefined();
+  });
+
+  it("removes staged secrets when the account is removed", () => {
+    const account = mockSecretKeyAccount(3);
+    addTestAccount(store, account);
+    store.dispatch(
+      accountsActions.stagePendingKeyringSecret({
+        networkName: "mainnet",
+        pkh: account.address.pkh,
+        keyName: "rescue_key",
+        publicKey: "SLpk1rescue",
+        encryptedSecretKey,
+      })
+    );
+
+    store.dispatch(accountsActions.removeAccount(account));
+
+    expect(
+      store.getState().accounts.pendingKeyringSecrets.mainnet?.[
+        account.address.pkh
+      ]
+    ).toBeUndefined();
   });
 });
