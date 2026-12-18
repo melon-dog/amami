@@ -72,6 +72,22 @@ export const encodeTransactionUnsignedBytes = ({
 }: TransactionOperationParams): Bytes =>
   concatBytesList([decodeBlockHash(branch), encodeTransactionContent(content)]);
 
+/** Unsigned operation bytes for transactions, optionally preceded by a Reveal. */
+export const encodeTransactionsWithRevealUnsignedBytes = ({
+  branch,
+  reveal,
+  contents,
+}: {
+  branch: string;
+  reveal?: RevealContent;
+  contents: TransactionContent[];
+}): Bytes =>
+  concatBytesList([
+    decodeBlockHash(branch),
+    ...(reveal ? [encodeRevealContent(reveal)] : []),
+    ...contents.map(encodeTransactionContent),
+  ]);
+
 /** Unsigned operation bytes containing several transaction contents in order. */
 export const encodeTransactionsUnsignedBytes = ({
   branch,

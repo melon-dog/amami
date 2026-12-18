@@ -9,6 +9,7 @@ import {
   bytesToHex,
   encodeSignatureRaw,
   encodeTransactionsUnsignedBytes,
+  encodeTransactionsWithRevealUnsignedBytes,
   hexToBytes,
   keyringAuthenticatorHash,
   makeToolkit,
@@ -91,6 +92,33 @@ describe("estimateTzaOperations", () => {
     expect(estimated.network).toBe(GHOSTNET);
     expect(estimated.estimates).toEqual([DEFAULT_TZA_ESTIMATE]);
     expect(toolkit.rpc.getMempoolFilter).not.toHaveBeenCalled();
+  });
+
+  it("adds a Reveal estimate for an unrevealed legacy source sending to tza", async () => {
+    const account = mockImplicitAccount(0);
+    const operations = makeAccountOperations(account, account, [
+      { type: "tez", amount: "1234", recipient: { type: "implicit" as const, pkh: TZA } },
+    ]);
+    const toolkit = {
+      rpc: {
+        getManagerKey: vi.fn().mockResolvedValue(null),
+        getMempoolFilter: vi.fn(),
+      },
+    } as unknown as TezosToolkit;
+
+    const estimated = await estimateTzaOperations(
+      operations as Parameters<typeof estimateTzaOperations>[0],
+      GHOSTNET,
+      toolkit,
+      CHAIN_ID
+    );
+
+    expect(estimated.estimates).toEqual([DEFAULT_TZA_ESTIMATE]);
+    expect(estimated.revealEstimate).toEqual({
+      fee: 10000,
+      gasLimit: 10000,
+      storageLimit: 0,
+    });
   });
 
   it("adds the SLH signature fee adjustment from mempool/filter", async () => {
@@ -304,6 +332,153 @@ describe("executeViennaOperations", () => {
     );
     expect(result.opHash).toBe("ooClassic");
     expect(result.getOriginatedContractAddresses()).toEqual(["KT1New"]);
+  });
+
+  it("routes a legacy transfer to a tza destination through the Vienna encoder", async () => {
+    const account = mockImplicitAccount(0);
+    const operations = {
+      ...makeAccountOperations(account, account, [
+        { type: "tez", amount: "42", recipient: { type: "implicit" as const, pkh: TZA } },
+      ]),
+      estimates: [{ fee: 100, gasLimit: 200, storageLimit: 300 }],
+      network: GHOSTNET,
+      chainId: CHAIN_ID,
+    };
+    const sign = vi.fn().mockResolvedValue({ sbytes: "signedLegacyBytes" });
+    const rpc = {
+      getChainId: vi.fn().mockResolvedValue(CHAIN_ID),
+      getBlockHeader: vi.fn().mockResolvedValue({ hash: BRANCH }),
+      getContract: vi.fn().mockResolvedValue({ counter: "4" }),
+      getManagerKey: vi.fn().mockResolvedValue(ED_PUBLIC),
+      injectOperation: vi.fn().mockResolvedValue("ooTzaDest"),
+    };
+    const toolkit = {
+      rpc,
+      signer: { sign },
+    } as unknown as TezosToolkit;
+
+    const result = await executeOperations(operations, toolkit);
+
+    const unsignedBytes = encodeTransactionsUnsignedBytes({
+      branch: BRANCH,
+      contents: [
+        {
+          source: account.address.pkh,
+          fee: 100,
+          counter: "5",
+          gas_limit: 200,
+          storage_limit: 300,
+          amount: "42",
+          destination: TZA,
+        },
+      ],
+    });
+    expect(sign).toHaveBeenCalledWith(bytesToHex(unsignedBytes), Uint8Array.of(0x03));
+    expect(rpc.injectOperation).toHaveBeenCalledWith("signedLegacyBytes");
+    expect(result.opHash).toBe("ooTzaDest");
+  });
+
+  it("batches a Reveal before a legacy transfer to tza for an unrevealed account", async () => {
+    const account = { ...mockImplicitAccount(0), pk: ED_PUBLIC };
+    const operations = {
+      ...makeAccountOperations(account, account, [
+        { type: "tez", amount: "42", recipient: { type: "implicit" as const, pkh: TZA } },
+      ]),
+      estimates: [{ fee: 100, gasLimit: 200, storageLimit: 300 }],
+      network: GHOSTNET,
+      chainId: CHAIN_ID,
+    };
+    const sign = vi.fn().mockResolvedValue({ sbytes: "signedRevealTza" });
+    const rpc = {
+      getChainId: vi.fn().mockResolvedValue(CHAIN_ID),
+      getBlockHeader: vi.fn().mockResolvedValue({ hash: BRANCH }),
+      getContract: vi.fn().mockResolvedValue({ counter: "4" }),
+      getManagerKey: vi.fn().mockResolvedValue(null),
+      injectOperation: vi.fn().mockResolvedValue("ooRevealTza"),
+    };
+    const toolkit = { rpc, signer: { sign } } as unknown as TezosToolkit;
+
+    await executeOperations(operations, toolkit);
+
+    const unsignedBytes = encodeTransactionsWithRevealUnsignedBytes({
+      branch: BRANCH,
+      reveal: {
+        source: account.address.pkh,
+        fee: "10000",
+        counter: "5",
+        gas_limit: "10000",
+        storage_limit: "0",
+        public_key: account.pk,
+      },
+      contents: [
+        {
+          source: account.address.pkh,
+          fee: 100,
+          counter: "6",
+          gas_limit: 200,
+          storage_limit: 300,
+          amount: "42",
+          destination: TZA,
+        },
+      ],
+    });
+    expect(sign).toHaveBeenCalledWith(bytesToHex(unsignedBytes), Uint8Array.of(0x03));
+  });
+
+  it("routes a stateful transfer to a tza destination through For_auth encoding", async () => {
+    const account = {
+      ...mockImplicitAccount(0),
+      pk: ED_PUBLIC,
+      keyring: keyringWith("ed25519"),
+    };
+    const operations = {
+      ...makeAccountOperations(account, account, [
+        { type: "tez", amount: "42", recipient: { type: "implicit" as const, pkh: TZA } },
+      ]),
+      estimates: [{ fee: 100, gasLimit: 200, storageLimit: 300 }],
+      network: GHOSTNET,
+      chainId: CHAIN_ID,
+    };
+    const rpc = {
+      getChainId: vi.fn().mockResolvedValue(CHAIN_ID),
+      getBlockHeader: vi.fn().mockResolvedValue({ hash: BRANCH }),
+      getContract: vi.fn().mockResolvedValue({ counter: "4" }),
+      injectOperation: vi.fn().mockResolvedValue("ooStatefulToTza"),
+    };
+    const toolkit = { rpc } as unknown as TezosToolkit;
+    const signing = signingContext(account.address.pkh);
+    attachViennaSigningContext(toolkit, signing);
+
+    const result = await executeOperations(operations, toolkit);
+
+    const unsignedBytes = encodeTransactionsUnsignedBytes({
+      branch: BRANCH,
+      contents: [
+        {
+          source: account.address.pkh,
+          fee: 100,
+          counter: "5",
+          gas_limit: 200,
+          storage_limit: 300,
+          amount: "42",
+          destination: TZA,
+        },
+      ],
+    });
+    const signed = await signForAuthOperation({
+      unsignedBytes,
+      chainId: CHAIN_ID,
+      authenticatorHash: keyringAuthenticatorHash(
+        signing.keyring.keys.map(({ name, publicKey }) => ({ name, publicKey }))
+      ),
+      keyName: "default",
+      scheme: "ed25519",
+      secretKey: ED_SECRET,
+    });
+    expect(rpc.injectOperation).toHaveBeenCalledWith(
+      bytesToHex(signed.signedOperationBytes)
+    );
+    expect(result.opHash).toBe("ooStatefulToTza");
   });
 
   it("rejects unsupported tza operation kinds", async () => {

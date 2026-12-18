@@ -2,11 +2,14 @@ import {
   DEFAULT_FEE_PER_BYTE_MUTEZ,
   type Estimation,
   type Network,
+  type RevealContent,
   type TransactionContent,
+  VIENNA_REVEAL_OPERATION_LIMITS,
   type ViennaSigningContext,
   bytesToHex,
   encodeSignatureRaw,
   encodeTransactionsUnsignedBytes,
+  encodeTransactionsWithRevealUnsignedBytes,
   extraSignatureFeeBytes,
   getViennaChainContext,
   hexToBytes,
@@ -48,6 +51,15 @@ const extraSignatureBytesFor = (
 ): number =>
   scheme && scheme !== "bls48" ? extraSignatureFeeBytes(scheme) : 0;
 
+/** True when a top-level tez transfer targets a counterfactual/stateful tza account. */
+export const hasTzaOperationDestination = (
+  operations: NonNativeOperations
+): boolean =>
+  operations.operations.some(
+    operation =>
+      operation.type === "tez" && isValidTzaPkh(operation.recipient.pkh)
+  );
+
 const getFeePerByteMutez = async (
   tezosToolkit: TezosToolkit
 ): Promise<number> => {
@@ -80,10 +92,27 @@ export const estimateTzaOperations = async (
     { length: operationCount },
     () => ({ ...DEFAULT_TZA_ESTIMATE })
   );
+  let revealEstimate: Estimation | undefined;
+  const source = operations.signer.address.pkh;
+  if (!isValidTzaPkh(source)) {
+    try {
+      const managerKey = await tezosToolkit.rpc.getManagerKey(source);
+      if (!managerKey) {
+        revealEstimate = {
+          fee: Number(VIENNA_REVEAL_OPERATION_LIMITS.fee),
+          gasLimit: Number(VIENNA_REVEAL_OPERATION_LIMITS.gas_limit),
+          storageLimit: Number(VIENNA_REVEAL_OPERATION_LIMITS.storage_limit),
+        };
+      }
+    } catch {
+      // If the manager key cannot be read, keep the operation estimate only.
+    }
+  }
   return {
     ...operations,
     network,
     chainId,
+    ...(revealEstimate ? { revealEstimate } : {}),
     estimates: applyExtraBytesFeeAdjustment(
       baseEstimates,
       extraSignatureBytes,
@@ -292,6 +321,73 @@ const executeTzaOperations = async (
   };
 };
 
+export const executeLegacyTzaDestinationOperations = async (
+  operations: EstimatedAccountOperations,
+  tezosToolkit: TezosToolkit
+) => {
+  if (operations.type === "native_multisig") {
+    throw new CustomError("Native multisig operations require all participants");
+  }
+  const source = operations.signer.address.pkh;
+  const rawOperations =
+    operations.type === "proposal"
+      ? [
+          makeMultisigProposeOperation(
+            operations.sender.address as any,
+            operations.operations
+          ),
+        ]
+      : operations.operations;
+  if (rawOperations.length !== operations.estimates.length) {
+    throw new CustomError("Missing operation estimates for this transaction.");
+  }
+  const [context, managerKey] = await Promise.all([
+    getViennaChainContext(tezosToolkit.rpc, source),
+    tezosToolkit.rpc.getManagerKey(source),
+  ]);
+  let counter = BigInt(context.counter);
+  let reveal: RevealContent | undefined;
+  if (!managerKey) {
+    reveal = {
+      source,
+      fee: VIENNA_REVEAL_OPERATION_LIMITS.fee,
+      counter: counter.toString(),
+      gas_limit: VIENNA_REVEAL_OPERATION_LIMITS.gas_limit,
+      storage_limit: VIENNA_REVEAL_OPERATION_LIMITS.storage_limit,
+      public_key: operations.signer.pk,
+    };
+    counter += 1n;
+  }
+  const contents = rawOperations.map((operation, index) => {
+    const content = transactionContentOf(
+      operation,
+      source,
+      operations.estimates[index],
+      counter.toString()
+    );
+    counter += 1n;
+    return content;
+  });
+  const unsignedBytes = encodeTransactionsWithRevealUnsignedBytes({
+    branch: context.branch,
+    reveal,
+    contents,
+  });
+  const signed = await tezosToolkit.signer.sign(
+    bytesToHex(unsignedBytes),
+    Uint8Array.of(0x03)
+  );
+  const signedBytes = signed.sbytes;
+  const opHash = await tezosToolkit.rpc.injectOperation(signedBytes);
+
+  return {
+    opHash,
+    hash: opHash,
+    signedBytes,
+    getOriginatedContractAddresses: () => [] as string[],
+  };
+};
+
 const executeStatefulImplicitOperations = async (
   operations: EstimatedAccountOperations,
   tezosToolkit: TezosToolkit,
@@ -374,8 +470,11 @@ export const executeViennaOperations = async (
   tezosToolkit: TezosToolkit,
   signing: ViennaSigningContext
 ): Promise<BatchWalletOperation> => {
-  const result = isValidTzaPkh(signing.accountPkh)
-    ? await executeTzaOperations(operations, tezosToolkit, signing)
-    : await executeStatefulImplicitOperations(operations, tezosToolkit, signing);
+  const result =
+    isValidTzaPkh(signing.accountPkh) ||
+    (operations.type !== "native_multisig" &&
+      hasTzaOperationDestination(operations))
+      ? await executeTzaOperations(operations, tezosToolkit, signing)
+      : await executeStatefulImplicitOperations(operations, tezosToolkit, signing);
   return result as unknown as BatchWalletOperation;
 };

@@ -3,6 +3,7 @@ import { encodeBase58Check } from "@amami/utils";
 
 import { makeAccountOperations } from "./AccountOperations";
 import { estimate } from "./estimate";
+import { DEFAULT_TZA_ESTIMATE } from "./viennaExecution";
 import {
   mockBlsSecretKeyAccount,
   mockImplicitAccount,
@@ -328,6 +329,35 @@ describe("estimate fee adjustment for post-quantum signatures", () => {
         signature: expect.stringMatching(/^edsig/),
       })
     );
+  });
+
+  it("uses Vienna estimates for legacy transfers to tza destinations", async () => {
+    const tza = encodeBase58Check(
+      Uint8Array.of(0x06, 0xa1, 0xf1),
+      new Uint8Array(20).fill(7)
+    );
+    const account = mockImplicitAccount(1);
+    const operations = makeAccountOperations(account, account, [
+      {
+        type: "tez",
+        amount: "1",
+        recipient: { type: "implicit", pkh: tza },
+      },
+    ]);
+    const batch = vi.fn();
+    const toolkit = {
+      rpc: {
+        getChainId: vi.fn().mockResolvedValue("NetX"),
+        getMempoolFilter: vi.fn(),
+      },
+      estimate: { batch },
+    };
+    vi.mocked(makeToolkit).mockResolvedValue(toolkit as any);
+
+    const result = await estimate(operations, GHOSTNET);
+
+    expect(batch).not.toHaveBeenCalled();
+    expect(result.estimates).toEqual([DEFAULT_TZA_ESTIMATE]);
   });
 
   it("splits the signature fee delta across batch estimates", async () => {

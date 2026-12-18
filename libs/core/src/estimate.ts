@@ -17,7 +17,7 @@ import {
 } from "./estimateUtils";
 import { operationsToBatchParams } from "./helpers";
 import { estimateNativeMultisig } from "./nativeMultisig";
-import { estimateTzaOperations } from "./viennaExecution";
+import { estimateTzaOperations, hasTzaOperationDestination } from "./viennaExecution";
 
 /**
  * Estimates (and simulates the execution of) the operations.
@@ -42,7 +42,10 @@ export const estimate = async (
     network,
   });
   const chainId = await tezosToolkit.rpc.getChainId();
-  if (isValidTzaPkh(operations.signer.address.pkh)) {
+  if (
+    isValidTzaPkh(operations.signer.address.pkh) ||
+    hasTzaOperationDestination(operations)
+  ) {
     return estimateTzaOperations(operations, network, tezosToolkit, chainId);
   }
   const signerKeyring = operations.signer.keyring;

@@ -6,7 +6,11 @@ import { CustomError } from "@amami/utils";
 
 import { type EstimatedAccountOperations } from "./AccountOperations";
 import { operationsToWalletParams } from "./helpers";
-import { executeViennaOperations } from "./viennaExecution";
+import {
+  executeLegacyTzaDestinationOperations,
+  executeViennaOperations,
+  hasTzaOperationDestination,
+} from "./viennaExecution";
 
 export const executeOperations = async (
   operations: EstimatedAccountOperations,
@@ -31,6 +35,12 @@ export const executeOperations = async (
   const signing = getViennaSigningContext(tezosToolkit);
   if (signing) {
     return executeViennaOperations(operations, tezosToolkit, signing);
+  }
+  if (hasTzaOperationDestination(operations)) {
+    return executeLegacyTzaDestinationOperations(
+      operations,
+      tezosToolkit
+    ) as unknown as Promise<BatchWalletOperation>;
   }
 
   const params = operationsToWalletParams(operations);
