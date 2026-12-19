@@ -83,53 +83,53 @@ export const UpgradeAccountsSelectStep = ({
   return (
     <UpgradeAccountsStepLayout
       footer={
-        <Button
-          className="inline-full"
-          data-testid="upgrade-accounts-continue"
-          disabled={selected.size === 0}
-          onClick={() =>
-            onContinue(
-              available.filter(account =>
-                selected.has(account.address.pkh)
+        <>
+          <p className="mbe-4 text-sm text-gray-400">
+            Select the accounts to upgrade. Each one keeps its address and
+            current signing key, and gets its own recovery key.
+          </p>
+          <Button
+            className="inline-full"
+            data-testid="upgrade-accounts-continue"
+            disabled={selected.size === 0}
+            onClick={() =>
+              onContinue(
+                available.filter(account =>
+                  selected.has(account.address.pkh)
+                )
               )
-            )
-          }
-          size="lg"
-        >
-          Continue
-        </Button>
+            }
+            size="lg"
+          >
+            Continue
+          </Button>
+        </>
       }
     >
-      <div className="flex flex-col gap-4 inline-full">
-        <p className="text-sm text-gray-400">
-          Select the accounts to upgrade. Each one keeps its address and current
-          signing key, and gets its own recovery key.
-        </p>
-        <div className="flex flex-col gap-3" data-testid="upgrade-accounts-list">
-          {available.map(account => (
-            <div
-              className="
-                flex items-center justify-between gap-3 border-be
-                border-gray-800 pbe-3
-              "
-              key={account.address.pkh}
+      <div className="flex flex-col gap-3" data-testid="upgrade-accounts-list">
+        {available.map(account => (
+          <div
+            className="
+              flex items-center justify-between gap-3 border-be border-gray-800
+              pbe-3
+            "
+            key={account.address.pkh}
+          >
+            <Checkbox.Root
+              checked={selected.has(account.address.pkh)}
+              onCheckedChange={() => toggle(account.address.pkh)}
             >
-              <Checkbox.Root
-                checked={selected.has(account.address.pkh)}
-                onCheckedChange={() => toggle(account.address.pkh)}
-              >
-                <Checkbox.HiddenInput />
-                <Checkbox.Control>
-                  <Checkbox.Indicator />
-                </Checkbox.Control>
-                <Checkbox.Label>{account.label}</Checkbox.Label>
-              </Checkbox.Root>
-              <span className="font-mono text-xs text-gray-450">
-                {truncateMiddle(account.address.pkh, 13)}
-              </span>
-            </div>
-          ))}
-        </div>
+              <Checkbox.HiddenInput />
+              <Checkbox.Control>
+                <Checkbox.Indicator />
+              </Checkbox.Control>
+              <Checkbox.Label>{account.label}</Checkbox.Label>
+            </Checkbox.Root>
+            <span className="font-mono text-xs text-gray-450">
+              {truncateMiddle(account.address.pkh, 13)}
+            </span>
+          </div>
+        ))}
       </div>
     </UpgradeAccountsStepLayout>
   );
