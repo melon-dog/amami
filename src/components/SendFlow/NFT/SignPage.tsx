@@ -48,7 +48,7 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
                   </p>
                 </div>
 
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
               <p className="mbs-1 text-xs text-gray-450">

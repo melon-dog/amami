@@ -40,7 +40,7 @@ export const ContractCallSignPage = ({ operation, message }: BeaconSignPageProps
                   bg-gray-800/60 px-3.5 py-3
                 ">
                   <TezTile compact={true} mutezAmount={mutezAmount} />
-                  <SignPageFee fee={fee} />
+                  <SignPageFee fee={fee} isLoading={isReestimating} />
                 </div>
 
                 <div className="flex flex-col gap-3">

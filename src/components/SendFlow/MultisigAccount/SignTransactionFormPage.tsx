@@ -119,7 +119,7 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
                   />
                 </Field.Root>
                 <div className="flex justify-end">
-                  <SignPageFee fee={fee} />
+                  <SignPageFee fee={fee} isLoading={isReestimating} />
                 </div>
               </div>
             </Dialog.Body>

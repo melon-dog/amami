@@ -24,7 +24,7 @@ export const OriginationOperationSignPage = ({ operation, message }: BeaconSignP
             <Header message={message} mode="single" operation={operation} />
             <Dialog.Body data-testid="beacon-request-body">
               <div className="my-3 flex items-center justify-end">
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
               <div className="flex flex-col gap-4">

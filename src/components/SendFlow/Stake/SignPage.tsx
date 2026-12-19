@@ -34,7 +34,7 @@ export const SignPage = (props: SignPageProps) => {
               <AddressField address={operations.sender.address} label="From" />
 
               <div className="my-3 flex items-center justify-end">
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
               <FormLabel className="mbs-4">Stake amount</FormLabel>

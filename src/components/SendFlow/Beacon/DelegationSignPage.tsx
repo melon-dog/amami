@@ -30,7 +30,7 @@ export const DelegationSignPage = ({ operation, message }: BeaconSignPageProps) 
 
               <div className="mbs-3 mbe-6 flex items-center justify-end px-1">
                 <div className="flex items-center">
-                  <SignPageFee fee={fee} />
+                  <SignPageFee fee={fee} isLoading={isReestimating} />
                 </div>
               </div>
 

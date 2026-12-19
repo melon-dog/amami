@@ -26,7 +26,7 @@ export const UnstakeSignPage = ({ operation, message }: BeaconSignPageProps) => 
             <Header message={message} mode="single" operation={operation} />
             <Dialog.Body>
               <div className="mbs-3 flex items-center justify-end">
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
               <FormLabel className="mbs-6">From</FormLabel>

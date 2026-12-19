@@ -58,7 +58,7 @@ export const BatchSignPage = ({ operation, message }: BeaconSignPageProps) => {
                     {transactionCount}
                   </p>
                 </div>
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
             </Dialog.Body>
 

@@ -29,7 +29,7 @@ export const TezSignPage = ({ operation, message }: BeaconSignPageProps) => {
               <TezTile mutezAmount={mutezAmount} />
 
               <div className="mbs-3 flex items-center justify-end">
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
               <FormLabel className="mbs-6">From </FormLabel>

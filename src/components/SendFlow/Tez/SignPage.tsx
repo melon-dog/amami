@@ -36,7 +36,7 @@ export const SignPage = (props: SignPageProps) => {
                 px-3 py-2.5
               ">
                 <TezTile compact={true} mutezAmount={mutezAmount} />
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
               <TransactionAddresses recipient={recipient} sender={operations.sender.address} />
 

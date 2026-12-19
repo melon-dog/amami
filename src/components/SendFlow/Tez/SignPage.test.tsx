@@ -109,11 +109,8 @@ describe("<SignPage />", () => {
         network: SHADOWNET,
         chainId: "NetX",
       };
-      estimateWithKeyringMock.mockResolvedValue({
-        ...initialOperations,
-        estimates: [executeParams({ fee: 2345678 })],
-        signingKey: { keyName: "backup", scheme: "slh-dsa-sha2-128s" },
-      });
+      const estimate = deferred<any>();
+      estimateWithKeyringMock.mockReturnValue(estimate.promise);
       const user = userEvent.setup();
       render(
         fixture({
@@ -130,9 +127,22 @@ describe("<SignPage />", () => {
       );
       await act(() => user.click(screen.getByText("backup (slh-dsa-sha2-128s)")));
 
+      await waitFor(() => expect(estimateWithKeyringMock).toHaveBeenCalledTimes(1));
+      expect(screen.getByTestId("fee-loading")).toBeInTheDocument();
+      expect(screen.queryByTestId("fee")).not.toBeInTheDocument();
+
+      await act(async () =>
+        estimate.resolve({
+          ...initialOperations,
+          estimates: [executeParams({ fee: 2345678 })],
+          signingKey: { keyName: "backup", scheme: "slh-dsa-sha2-128s" },
+        })
+      );
+
       await waitFor(() =>
         expect(screen.getByTestId("fee")).toHaveTextContent(`2.345678 ${TEZ}`)
       );
+      expect(screen.queryByTestId("fee-loading")).not.toBeInTheDocument();
       expect(estimateWithKeyringMock).toHaveBeenCalledWith(
         expect.objectContaining({ signer: expect.objectContaining({ keyring: expect.anything() }) }),
         SHADOWNET,
@@ -211,6 +221,7 @@ describe("<SignPage />", () => {
       );
       await act(() => user.click(screen.getByText("third (ml-dsa-44)")));
       await waitFor(() => expect(estimateWithKeyringMock).toHaveBeenCalledTimes(2));
+      expect(screen.getByTestId("fee-loading")).toBeInTheDocument();
 
       await act(async () =>
         first.resolve({
@@ -222,7 +233,8 @@ describe("<SignPage />", () => {
       await act(async () => {
         await Promise.resolve();
       });
-      expect(screen.getByTestId("fee")).toHaveTextContent(`1 ${TEZ}`);
+      expect(screen.queryByTestId("fee")).not.toBeInTheDocument();
+      expect(screen.getByTestId("fee-loading")).toBeInTheDocument();
 
       await act(async () =>
         second.resolve({
@@ -234,6 +246,7 @@ describe("<SignPage />", () => {
       await waitFor(() =>
         expect(screen.getByTestId("fee")).toHaveTextContent(`3 ${TEZ}`)
       );
+      expect(screen.queryByTestId("fee-loading")).not.toBeInTheDocument();
       expect(estimateWithKeyringMock).toHaveBeenLastCalledWith(
         expect.anything(),
         SHADOWNET,

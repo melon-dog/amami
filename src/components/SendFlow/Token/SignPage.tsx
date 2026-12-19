@@ -39,7 +39,7 @@ export const SignPage = (props: SignPageProps<{ token: FA12TokenBalance | FA2Tok
 
               <div className="mbs-1 flex items-center justify-end px-1">
                 <div className="flex">
-                  <SignPageFee fee={fee} />
+                  <SignPageFee fee={fee} isLoading={isReestimating} />
                 </div>
               </div>
 

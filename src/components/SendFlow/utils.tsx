@@ -161,24 +161,39 @@ export const useSignPageHelpers = (
         if (operations.type === "native_multisig") {
           return;
         }
-        estimateRequestId.current += 1;
+        const requestId = ++estimateRequestId.current;
         setSelectedKeyName("default");
-        const newOperations = await estimateWithKeyring(
-          {
-            ...operations,
-            signer: getSigner(newSigner),
-          },
-          network
-        );
-        form.setValue("executeParams", newOperations.estimates);
-        setOperations(newOperations);
-        setEstimationFailed(false);
+        setIsReestimating(true);
+        try {
+          const newOperations = await estimateWithKeyring(
+            {
+              ...operations,
+              signer: getSigner(newSigner),
+            },
+            network
+          );
+          if (requestId !== estimateRequestId.current) {
+            return;
+          }
+          form.setValue("executeParams", newOperations.estimates);
+          setOperations(newOperations);
+          setEstimationFailed(false);
+        } catch (error) {
+          if (requestId === estimateRequestId.current) {
+            setEstimationFailed(true);
+          }
+          throw error;
+        } finally {
+          if (requestId === estimateRequestId.current) {
+            setIsReestimating(false);
+          }
+        }
       },
       {
         isClosable: true,
         duration: null, // it makes the toast stick until the user closes it
       }
-    ).catch(() => setEstimationFailed(true));
+    ).catch(() => {});
 
   const onSign = async (tezosToolkit: TezosToolkit) =>
     handleAsyncAction(async () => {

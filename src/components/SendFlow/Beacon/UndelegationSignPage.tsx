@@ -27,7 +27,7 @@ export const UndelegationSignPage = ({ operation, message }: BeaconSignPageProps
               <AddressTile address={getOperationSigner(operation)!.address} />
 
               <div className="mbs-3 flex items-center justify-end px-1">
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
               <AdvancedSettingsAccordion />

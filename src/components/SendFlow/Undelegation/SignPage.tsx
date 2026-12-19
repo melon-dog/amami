@@ -37,7 +37,7 @@ export const SignPage = (props: SignPageProps) => {
               )}
 
               <div className="my-3 flex items-center justify-end">
-                <SignPageFee fee={fee} />
+                <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
               <OperationSignerSelector
