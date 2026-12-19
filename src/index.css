@@ -160,6 +160,11 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
+  ::selection {
+    background-color: var(--color-green);
+    color: var(--color-black);
+  }
+
   code {
     font-family: var(--font-mono);
   }
