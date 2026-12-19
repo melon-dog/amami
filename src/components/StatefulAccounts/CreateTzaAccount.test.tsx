@@ -14,7 +14,6 @@ vi.mock("@amami/state", async () => ({
 }));
 
 import { CreateTzaAccount } from "./CreateTzaAccount";
-import { truncateHash } from "../HashText";
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 import {
   act,
@@ -194,7 +193,7 @@ describe("<CreateTzaAccount />", () => {
     render(<CreateTzaAccount onClose={vi.fn()} />, { store });
 
     expect(await screen.findByTestId("tza-address")).toHaveTextContent(
-      truncateHash(material.address)
+      material.address
     );
     await act(() => user.click(screen.getByTestId("discard-tza-draft")));
     await waitFor(() =>

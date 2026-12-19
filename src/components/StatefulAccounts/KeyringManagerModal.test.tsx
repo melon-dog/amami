@@ -12,7 +12,6 @@ import {
 import { decrypt } from "@amami/crypto";
 import { type AccountKeyScheme } from "@amami/pq-crypto";
 
-import { truncateHash } from "../HashText";
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 import { KeyringManagerModal } from "./KeyringManagerModal";
 import {
@@ -157,11 +156,28 @@ describe("<KeyringManagerModal />", () => {
     const store = await setupStore();
     await renderModal(store);
 
-    expect(screen.getByTestId("keyring-scheme-ml-dsa-44")).toHaveTextContent(
-      "default"
+    expect(screen.getByRole("heading", { name: "Signing keys" })).toHaveClass(
+      "uppercase"
     );
-    expect(screen.getByTestId("keyring-scheme-ml-dsa-44")).toHaveTextContent(
-      "recommended"
+    expect(screen.getByRole("heading", { name: "Rescue key" })).toHaveClass(
+      "uppercase"
+    );
+    expect(
+      screen.getByText(/Never signs operations and cannot be removed/)
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("keyring-scheme-list").parentElement).toHaveClass(
+      "ps-3"
+    );
+    expect(
+      screen.getByTestId("keyring-key-rescue_key").parentElement
+    ).toHaveClass("ps-3");
+    const defaultRow = screen.getByTestId("keyring-scheme-ml-dsa-44");
+    expect(defaultRow).toHaveTextContent("default");
+    expect(defaultRow).toHaveTextContent("recommended");
+    expect(defaultRow).toHaveClass("border-be", "border-gray-800");
+    expect(defaultRow).not.toHaveClass("border-green", "bg-green/5");
+    expect(within(defaultRow).getByText("default")).toHaveClass(
+      "text-green-light"
     );
     expect(
       screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")
@@ -169,9 +185,32 @@ describe("<KeyringManagerModal />", () => {
     expect(screen.getByTestId("keyring-scheme-ed25519")).not.toHaveTextContent(
       "recommended"
     );
-    expect(screen.getByTestId("keyring-key-rescue_key")).toHaveTextContent(
-      "rescue"
+    expect(screen.getByTestId("keyring-scheme-ed25519")).toHaveClass(
+      "border-be",
+      "border-gray-800"
     );
+    expect(screen.getByTestId("keyring-scheme-ed25519")).not.toHaveClass(
+      "hover:bg-gray-800/40"
+    );
+    expect(
+      within(screen.getByTestId("keyring-scheme-ed25519")).getByText(
+        "Ed25519 (tz1)"
+      )
+    ).toHaveClass("text-xs");
+    expect(screen.getByTestId("keyring-scheme-ed25519")).not.toHaveTextContent(
+      "ed25519 (tz1) ed25519"
+    );
+    expect(
+      screen.getByTestId("keyring-scheme-ed25519").querySelector(".opacity-60")
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("add-keyring-scheme-ed25519")).not.toHaveClass(
+      "opacity-60"
+    );
+    const rescueRow = screen.getByTestId("keyring-key-rescue_key");
+    expect(rescueRow).not.toHaveClass("rounded-md", "border", "bg-gray-800/60");
+    expect(rescueRow).toHaveTextContent("SLH-DSA-SHA2-128s (tz6)");
+    expect(rescueRow).not.toHaveTextContent("rescue_key");
+    expect(within(rescueRow).getByTestId("rotate-rescue-key")).toBeInTheDocument();
     expect(screen.queryByTestId("add-keyring-scheme-ml-dsa-44")).not.toBeInTheDocument();
     expect(screen.queryByTestId("set-default-keyring-key-rescue_key")).not.toBeInTheDocument();
     expect(screen.queryByTestId("remove-keyring-key-rescue_key")).not.toBeInTheDocument();
@@ -192,6 +231,21 @@ describe("<KeyringManagerModal />", () => {
       })
     );
     expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeDefined();
+    expect(
+      screen.getByTestId("keyring-scheme-ed25519").querySelector(".opacity-60")
+    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("remove-keyring-key-ed25519")).toHaveClass(
+      "text-orange-light"
+    );
+    expect(screen.getByTestId("remove-keyring-key-ed25519")).not.toHaveClass(
+      "bg-orange"
+    );
+    expect(screen.getByTestId("set-default-keyring-key-ed25519")).toHaveClass(
+      "text-green-light"
+    );
+    expect(screen.getByTestId("set-default-keyring-key-ed25519")).not.toHaveClass(
+      "bg-green/10"
+    );
     expect(secretsOf(store).ed25519).toBeDefined();
     expect(await decrypt(secretsOf(store).ed25519!, PASSWORD)).toMatch(/^edsk/);
     expect(mockToast).toHaveBeenCalledWith(
@@ -332,11 +386,10 @@ describe("<KeyringManagerModal />", () => {
     await renderModal(store);
 
     const schemeRow = screen.getByTestId("keyring-scheme-ml-dsa-44");
-    expect(schemeRow).toHaveTextContent(truncateHash(defaultKey.publicKey));
-    expect(schemeRow).not.toHaveTextContent(defaultKey.publicKey);
+    expect(schemeRow).toHaveTextContent(defaultKey.publicKey);
     const schemeKey = within(schemeRow).getByTitle(defaultKey.publicKey);
     expect(schemeKey).toHaveClass("inline-full");
-    expect(within(schemeKey).getByText(truncateHash(defaultKey.publicKey))).toHaveClass(
+    expect(within(schemeKey).getByText(defaultKey.publicKey)).toHaveClass(
       "flex-1",
       "truncate",
       "min-inline-0"
@@ -351,8 +404,7 @@ describe("<KeyringManagerModal />", () => {
     expect(writeText).toHaveBeenCalledWith(defaultKey.publicKey);
 
     const legacyRow = screen.getByTestId("keyring-key-legacy");
-    expect(legacyRow).toHaveTextContent(truncateHash(legacyPublicKey));
-    expect(legacyRow).not.toHaveTextContent(legacyPublicKey);
+    expect(legacyRow).toHaveTextContent(legacyPublicKey);
     const legacyKey = within(legacyRow).getByTitle(legacyPublicKey);
     expect(legacyKey).toHaveClass("inline-full");
     expect(screen.getByTestId("keyring-other-keys")).toHaveClass("gap-3");

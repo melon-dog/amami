@@ -2,9 +2,9 @@ import { Button } from "@amami/components";
 import { type KeyringEntry } from "@amami/pq-crypto";
 
 import { CopyableText } from "../CopyableText";
-import { truncateHash } from "../HashText";
-import { KeyringBadge } from "./KeyringBadge";
 import { type KeyringListAction } from "./keyringActions";
+import { KeyringTextButton } from "./KeyringTextButton";
+import { KEYRING_SCHEME_OPTIONS } from "./schemeOptions";
 
 export const KeyringNamedKeyRow = ({
   entry,
@@ -20,17 +20,28 @@ export const KeyringNamedKeyRow = ({
   if (!entry) {
     return null;
   }
+
+  const algorithmLabel = isRescue
+    ? (KEYRING_SCHEME_OPTIONS.find(option => option.value === entry.scheme)
+        ?.label ?? entry.scheme)
+    : entry.name;
+
   return (
     <div
-      className="rounded-md border border-gray-700 bg-gray-800/60 p-3"
+      className={
+        isRescue
+          ? "flex flex-col gap-2"
+          : `
+            flex flex-col gap-2 border-be border-gray-800 pbs-3 pbe-3
+            first:pbs-0
+            last:border-transparent
+          `
+      }
       data-testid={isRescue ? "keyring-key-rescue_key" : `keyring-key-${entry.name}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="m-0 text-sm font-semibold text-gray-100">
-          {isRescue ? "rescue_key (slh-dsa-sha2-128s)" : entry.name}
-          {isRescue && <KeyringBadge>rescue</KeyringBadge>}
-        </p>
-        <div className="flex gap-2">
+        <p className="m-0 text-sm font-semibold text-gray-100">{algorithmLabel}</p>
+        <div className="flex items-center gap-1">
           {isRescue ? (
             <Button
               data-testid="rotate-rescue-key"
@@ -44,38 +55,36 @@ export const KeyringNamedKeyRow = ({
             </Button>
           ) : (
             <>
-              <Button
+              <KeyringTextButton
                 data-testid={`set-default-keyring-key-${entry.name}`}
                 disabled={disabled}
                 onClick={() =>
                   onAction({ type: "setDefault", keyName: entry.name })
                 }
-                size="xs"
-                type="button"
-                variant="outline"
+                tone="positive"
               >
                 Set as default
-              </Button>
-              <Button
+              </KeyringTextButton>
+              <KeyringTextButton
                 data-testid={`remove-keyring-key-${entry.name}`}
                 disabled={disabled}
                 onClick={() => onAction({ type: "remove", keyName: entry.name })}
-                size="xs"
-                type="button"
-                variant="outline"
+                tone="destructive"
               >
                 Remove
-              </Button>
+              </KeyringTextButton>
             </>
           )}
         </div>
       </div>
-      <p className="mbs-1 mbe-0 text-xs text-gray-400">{entry.scheme}</p>
+      {!isRescue && (
+        <p className="mbs-1 mbe-0 text-xs text-gray-400">{entry.scheme}</p>
+      )}
       <CopyableText
-        className="mbs-2 inline-full"
+        className={isRescue ? "inline-full" : "mbs-2 inline-full"}
         copyAriaLabel={`Copy public key of ${entry.name}`}
         copyValue={entry.publicKey}
-        displayText={truncateHash(entry.publicKey)}
+        displayText={entry.publicKey}
         textClassName="flex-1 truncate font-mono text-xs min-inline-0"
         title={entry.publicKey}
       />

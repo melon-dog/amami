@@ -100,8 +100,10 @@ export const SignButton = ({
       : [];
   const selectedKey = signableKeys.find(key => key.name === selectedKeyName) ??
     signableKeys.find(key => key.name === "default");
+  const keyLabel = (key: { name: string; scheme: string }) =>
+    key.name === key.scheme ? key.name : `${key.name} (${key.scheme})`;
   const keySelectorOptions = signableKeys.map(key => ({
-    label: `${key.name} (${key.scheme})`,
+    label: keyLabel(key),
     value: key.name,
   }));
 
@@ -282,7 +284,7 @@ export const SignButton = ({
                   onChange={setSelectedKeyName}
                   options={keySelectorOptions}
                   selected={{
-                    label: `${selectedKey.name} (${selectedKey.scheme})`,
+                    label: keyLabel(selectedKey),
                     value: selectedKey.name,
                   }}
                   testId="vienna-key-select"
