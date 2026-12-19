@@ -177,6 +177,20 @@
     user-select: none;
   }
 
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    user-select: none;
+  }
+
+  img {
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
   code {
     font-family: var(--font-mono);
   }

@@ -25,7 +25,9 @@ export const NoItems = ({
   children,
   size,
 }: PropsWithChildren<{ title: string; description: string; size: AvailableSizes }>) => (
-  <div className="flex items-center justify-center block-full inline-full">
+  <div className="
+    flex items-center justify-center select-none block-full inline-full
+  ">
     <div className="p-7.5" data-testid="empty-state-message">
       <h2
         className={`
