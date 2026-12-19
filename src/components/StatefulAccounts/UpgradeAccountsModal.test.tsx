@@ -18,12 +18,16 @@ vi.mock("@amami/state", async () => ({
 
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
+  getManagerKey: vi.fn(),
+  getRpcAccountStates: vi.fn(),
   submitUpgradeAccountOperation: vi.fn(),
   waitForViennaOperation: vi.fn(),
 }));
 
 import {
   VNET,
+  getManagerKey,
+  getRpcAccountStates,
   mockBlsPublicKey,
   mockBlsPublicKeyHash,
   mockBlsSecretKey,
@@ -87,6 +91,18 @@ beforeEach(async () => {
   } as any);
   vi.mocked(waitForViennaOperation).mockReset();
   vi.mocked(waitForViennaOperation).mockResolvedValue(undefined);
+  vi.mocked(getManagerKey).mockReset();
+  vi.mocked(getManagerKey).mockResolvedValue(ED_PUBLIC);
+  vi.mocked(getRpcAccountStates).mockReset();
+  vi.mocked(getRpcAccountStates).mockImplementation(async pkhs =>
+    pkhs.map(address => ({
+      address,
+      balance: 100_000_000,
+      stakedBalance: 0,
+      unstakedBalance: 0,
+      delegate: null,
+    }))
+  );
 });
 
 const renderModal = () => render(<UpgradeAccountsModal />, { store });
@@ -141,6 +157,34 @@ describe("<UpgradeAccountsModal />", () => {
     const list = await screen.findByTestId("upgrade-accounts-list");
     expect(list).toHaveTextContent("BLS account");
     expect(list).not.toHaveTextContent("Ed account");
+  });
+
+  it("flags accounts without enough balance", async () => {
+    vi.mocked(getRpcAccountStates).mockImplementation(async pkhs =>
+      pkhs.map(address => ({
+        address,
+        balance: address === ED_PKH ? 0 : 100_000_000,
+        stakedBalance: 0,
+        unstakedBalance: 0,
+        delegate: null,
+      }))
+    );
+    const user = userEvent.setup();
+    renderModal();
+
+    await screen.findByTestId("upgrade-accounts-list");
+    await act(() =>
+      user.click(screen.getByTestId("upgrade-accounts-continue"))
+    );
+
+    expect(
+      await screen.findByTestId(`upgrade-account-shortfall-${ED_PKH}`)
+    ).toHaveTextContent(/Needs .* tez more\./);
+    expect(
+      screen.queryByTestId(
+        `upgrade-account-shortfall-${mockBlsPublicKeyHash}`
+      )
+    ).not.toBeInTheDocument();
   });
 
   it("retries failed accounts and keeps completed results", async () => {

@@ -2,15 +2,22 @@ import { Button, Field, useDialogCloseGuard } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import {
   generateViennaKeyMaterial,
+  useSelectedNetwork,
   useValidateMasterPassword,
 } from "@amami/state";
-import { truncateMiddle } from "@amami/tezos";
-import { useState } from "react";
+import {
+  formatTezAmount,
+  getManagerKey,
+  getRpcAccountStates,
+  truncateMiddle,
+} from "@amami/tezos";
+import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { FormErrorMessage } from "../FormErrorMessage";
 import { PasswordInput } from "../PasswordInput";
 import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
+import { minimumUpgradeBalanceMutez } from "./upgradeFunding";
 import type {
   UpgradeAccountsResults,
   UpgradeStepStatus,
@@ -34,6 +41,13 @@ const STATUS_CLASS: Record<UpgradeStepStatus, string> = {
   failed: "text-orange-light",
 };
 
+type PreparedUpgrade = {
+  account: ImplicitAccount;
+  rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
+  balance: number;
+  minimumMutez: number;
+};
+
 export const UpgradeAccountsRunStep = ({
   accounts,
   onComplete,
@@ -41,8 +55,11 @@ export const UpgradeAccountsRunStep = ({
   accounts: ImplicitAccount[];
   onComplete: (results: UpgradeAccountsResults) => void;
 }) => {
+  const network = useSelectedNetwork();
   const upgradeAccount = useUpgradeAccount();
   const validateMasterPassword = useValidateMasterPassword();
+  const [prepared, setPrepared] = useState<PreparedUpgrade[]>();
+  const [prepareError, setPrepareError] = useState<string>();
   const [statuses, setStatuses] = useState<
     Record<string, { status: UpgradeStepStatus; error?: string }>
   >(() =>
@@ -65,6 +82,45 @@ export const UpgradeAccountsRunStep = ({
     formState: { isValid },
   } = form;
 
+  useEffect(() => {
+    let cancelled = false;
+    setPrepared(undefined);
+    setPrepareError(undefined);
+    void Promise.all(
+      accounts.map(async account => {
+        const [rescueKey, states, managerKey] = await Promise.all([
+          generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"),
+          getRpcAccountStates([account.address.pkh], network),
+          getManagerKey(account.address.pkh, network),
+        ]);
+        const balance = states[0]?.balance ?? 0;
+        return {
+          account,
+          rescueKey,
+          balance,
+          minimumMutez: minimumUpgradeBalanceMutez({
+            account,
+            rescuePublicKey: rescueKey.publicKey,
+            needsReveal: managerKey === undefined,
+          }),
+        };
+      })
+    )
+      .then(items => {
+        if (!cancelled) {
+          setPrepared(items);
+        }
+      })
+      .catch(error => {
+        if (!cancelled) {
+          setPrepareError(errorMessage(error));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [accounts, network]);
+
   const setStatus = (
     pkh: string,
     status: UpgradeStepStatus,
@@ -77,6 +133,9 @@ export const UpgradeAccountsRunStep = ({
 
   const run = ({ password }: { password: string }) =>
     void (async () => {
+      if (!prepared) {
+        return;
+      }
       setIsRunning(true);
       setCloseBlocked(true);
       setPasswordError(undefined);
@@ -89,14 +148,10 @@ export const UpgradeAccountsRunStep = ({
         return;
       }
       const results: UpgradeAccountsResults = {};
-      for (const account of accounts) {
+      for (const { account, rescueKey } of prepared) {
         const pkh = account.address.pkh;
         setStatus(pkh, "upgrading");
         try {
-          const rescueKey = await generateViennaKeyMaterial(
-            "rescue_key",
-            "slh-dsa-sha2-128s"
-          );
           await upgradeAccount({ account, password, rescueKey });
           results[pkh] = { status: "done" };
           setStatus(pkh, "done");
@@ -133,7 +188,7 @@ export const UpgradeAccountsRunStep = ({
             <Button
               className="mbs-4 inline-full"
               data-testid="upgrade-accounts-submit"
-              disabled={!isValid || isRunning}
+              disabled={!isValid || isRunning || !prepared}
               loading={isRunning}
               size="lg"
               type="submit"
@@ -144,38 +199,60 @@ export const UpgradeAccountsRunStep = ({
         }
         onSubmit={handleSubmit(run)}
       >
-        <div className="flex flex-col gap-4 inline-full">
-          <div className="flex flex-col gap-3" data-testid="upgrade-accounts-progress">
-            {accounts.map(account => {
-              const entry = statuses[account.address.pkh] ?? {
-                status: "pending" as const,
-              };
-              return (
-                <div
-                  className="
-                    flex items-center justify-between gap-3 border-be
-                    border-gray-800 pbe-3
-                  "
-                  data-testid={`upgrade-account-${account.address.pkh}`}
-                  key={account.address.pkh}
-                >
-                  <div className="flex flex-col min-inline-0">
-                    <span className="truncate text-sm">{account.label}</span>
-                    <span className="font-mono text-xs text-gray-450">
-                      {truncateMiddle(account.address.pkh, 13)}
-                    </span>
-                  </div>
-                  <span className={`
-                    text-xs
-                    ${STATUS_CLASS[entry.status]}
-                  `}>
-                    {STATUS_TEXT[entry.status]}
+        <div className="flex flex-col gap-3" data-testid="upgrade-accounts-progress">
+          {accounts.map(account => {
+            const entry = statuses[account.address.pkh] ?? {
+              status: "pending" as const,
+            };
+            const item = prepared?.find(
+              candidate => candidate.account.address.pkh === account.address.pkh
+            );
+            const shortfall = item
+              ? Math.max(0, item.minimumMutez - item.balance)
+              : 0;
+            return (
+              <div
+                className="
+                  flex items-center justify-between gap-3 border-be
+                  border-gray-800 pbe-3
+                "
+                data-testid={`upgrade-account-${account.address.pkh}`}
+                key={account.address.pkh}
+              >
+                <div className="flex flex-col min-inline-0">
+                  <span className="truncate text-sm">{account.label}</span>
+                  <span className="font-mono text-xs text-gray-450">
+                    {truncateMiddle(account.address.pkh, 13)}
                   </span>
+                  {shortfall > 0 && (
+                    <span
+                      className="text-[11px] text-orange-light"
+                      data-testid={`upgrade-account-shortfall-${account.address.pkh}`}
+                    >
+                      Needs {formatTezAmount(shortfall)} tez more.
+                    </span>
+                  )}
                 </div>
-              );
-            })}
-          </div>
+                <span className={`
+                  text-xs
+                  ${STATUS_CLASS[entry.status]}
+                `}>
+                  {STATUS_TEXT[entry.status]}
+                </span>
+              </div>
+            );
+          })}
         </div>
+        {prepared === undefined && !prepareError && (
+          <p className="mbs-4 text-xs text-gray-400" data-testid="upgrade-accounts-preparing">
+            Checking balances…
+          </p>
+        )}
+        {prepareError && (
+          <p className="mbs-4 text-xs text-orange-light">
+            Could not prepare the upgrades: {prepareError}
+          </p>
+        )}
       </UpgradeAccountsStepLayout>
     </FormProvider>
   );
