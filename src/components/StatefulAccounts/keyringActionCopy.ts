@@ -30,8 +30,7 @@ export const getKeyringActionCopy = (
       };
     case "rotateRescue":
       return {
-        title:
-          "Replace the rescue key using set_keys (provable with all keyring keys)?",
+        title: "Replace the rescue key? Your other keys will stay unchanged.",
         confirmLabel: "Rotate rescue key",
         testId: "rotate-rescue-key-confirmation",
         requiresBackup: true,

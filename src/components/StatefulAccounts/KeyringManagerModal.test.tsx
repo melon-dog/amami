@@ -631,6 +631,11 @@ describe("<KeyringManagerModal />", () => {
         screen.getByTestId("rotate-rescue-key-confirmation")
       ).toBeInTheDocument()
     );
+    expect(
+      within(screen.getByTestId("rotate-rescue-key-confirmation")).getByText(
+        "Replace the rescue key? Your other keys will stay unchanged."
+      )
+    ).toBeInTheDocument();
     await confirmPassword(user, "rotate-rescue-key-confirmation", true);
 
     await waitFor(() =>
