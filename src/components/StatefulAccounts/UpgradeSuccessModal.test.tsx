@@ -28,10 +28,25 @@ describe("<UpgradeSuccessModal />", () => {
     const user = userEvent.setup();
     render(<UpgradeSuccessModal account={account} />);
 
-    expect(screen.getByText("Account upgraded")).toBeVisible();
+    const heading = screen.getByRole("heading", { name: "Account upgraded" });
+    expect(heading).toBeVisible();
+    expect(heading).not.toHaveClass("text-2xl");
     expect(
-      screen.getByText(/You can change your signing keys anytime in Manage keyring/)
+      heading.parentElement?.previousElementSibling?.querySelector("svg")
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText("Your account is upgraded and your recovery key is ready.")
     ).toBeVisible();
+    const checklist = screen.getByTestId("upgrade-success-checklist");
+    expect(checklist.querySelectorAll("li")).toHaveLength(3);
+    expect(checklist).toHaveTextContent("Your address stays the same.");
+    expect(checklist).toHaveTextContent(
+      "Your post-quantum recovery key is ready."
+    );
+    expect(checklist).toHaveTextContent(
+      "You can change your signing keys anytime in Manage keyring."
+    );
+    expect(checklist.querySelectorAll("li svg")).toHaveLength(3);
     expect(
       screen.getByTestId("upgrade-success-backup-reminder")
     ).toHaveTextContent(KEYRING_BACKUP_NOTICE);

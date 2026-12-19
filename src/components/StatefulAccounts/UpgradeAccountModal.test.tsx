@@ -198,7 +198,7 @@ describe("<UpgradeAccountModal />", () => {
     await waitFor(() =>
       expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
         expect.objectContaining({ type: UpgradeSuccessModal }),
-        { size: "sm" }
+        { size: "md" }
       )
     );
     const openCall = vi.mocked(dynamicModalContextMock.openWith).mock.calls[0];

@@ -163,7 +163,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
           ? syncedAfterUpgrade.account
           : { ...account, keyring: interimKeyring };
       await openWith(<UpgradeSuccessModal account={updatedAccount} />, {
-        size: "sm",
+        size: "md",
       });
     });
 
