@@ -18,7 +18,9 @@ export const ModalContentWrapper = ({ children, icon, title, subtitle }: Props) 
       </div>
       <div className="flex-1 min-inline-0">
         <h2 className="text-xl/tight font-semibold">{title}</h2>
-        {subtitle && <p className="mbs-1.5 text-sm/normal text-gray-400">{subtitle}</p>}
+        {subtitle && <p className="
+          mbs-1.5 text-sm/normal text-gray-400 select-none
+        ">{subtitle}</p>}
       </div>
     </div>
     {children}

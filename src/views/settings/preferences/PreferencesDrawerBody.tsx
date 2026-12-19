@@ -30,7 +30,7 @@ const PreferencesCategory = ({
     ">
       {title}
     </h3>
-    {description && <p className="mbe-3 text-sm text-gray-400">{description}</p>}
+    {description && <p className="mbe-3 text-sm text-gray-400 select-none">{description}</p>}
     {children}
   </div>
 );

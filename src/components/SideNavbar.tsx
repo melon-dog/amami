@@ -82,9 +82,7 @@ export const SideNavbar = () => {
               to={item.to}
             />
           ))}
-          <AppVersion className="
-            mbs-6 text-start text-sm text-gray-450 select-none
-          " />
+          <AppVersion className="mbs-6 text-start text-sm text-gray-450" />
         </div>
       </div>
     </div>

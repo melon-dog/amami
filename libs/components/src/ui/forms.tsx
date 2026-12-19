@@ -196,6 +196,7 @@ export const InputGroup = forwardRef<HTMLDivElement, InputGroupProps>(function I
         <span
           className="
             absolute inset-s-3 inset-bs-1/2 flex -translate-y-1/2 items-center
+            select-none
           "
           {...startElementProps}
         >
@@ -207,6 +208,7 @@ export const InputGroup = forwardRef<HTMLDivElement, InputGroupProps>(function I
         <span
           className="
             absolute inset-e-3 inset-bs-1/2 flex -translate-y-1/2 items-center
+            select-none
           "
           {...endElementProps}
         >

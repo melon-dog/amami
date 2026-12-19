@@ -16,7 +16,7 @@ export const Stepper = ({
   <ol
     aria-label="Wizard progress"
     className={cn(
-      "flex shrink-0 items-start gap-1 overflow-x-auto inline-full",
+      "flex shrink-0 items-start gap-1 overflow-x-auto select-none inline-full",
       className
     )}
     data-testid={testId}

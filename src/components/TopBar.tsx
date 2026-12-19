@@ -81,7 +81,7 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
     <>
       {isManualRefetching && <ManualRefetchWatcher onDone={onManualRefetchDone} />}
       <div className="
-        relative hidden text-xs text-gray-450
+        relative hidden text-xs text-gray-450 select-none
         md:block
       ">
         <span
