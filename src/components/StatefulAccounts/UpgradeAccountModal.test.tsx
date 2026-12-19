@@ -91,11 +91,29 @@ describe("<UpgradeAccountModal />", () => {
       screen.getByTestId("upgrade-summary-account").querySelector("[data-testid='address-tile']")
     ).toBeInTheDocument();
     expect(screen.getByTestId("network")).toHaveTextContent("Mainnet");
+    expect(screen.getByTestId("upgrade-benefit-address")).toHaveTextContent(
+      "Keep your address"
+    );
+    expect(screen.getByTestId("upgrade-benefit-address")).toHaveTextContent(
+      "Your address stays the same"
+    );
     expect(
-      screen.getByText("Your address and current signing key stay the same.")
-    ).toBeVisible();
+      screen.getByTestId("upgrade-benefit-signing-keys")
+    ).toHaveTextContent("Configure your signing keys");
     expect(
-      screen.getByText(/It cannot recover a lost password or a lost key/)
+      screen.getByTestId("upgrade-benefit-signing-keys")
+    ).toHaveTextContent("Add, switch or rotate signing keys");
+    expect(screen.getByTestId("upgrade-benefit-recovery")).toHaveTextContent(
+      "Post-quantum recovery"
+    );
+    expect(screen.getByTestId("upgrade-benefit-recovery")).toHaveTextContent(
+      "A recovery key helps protect your funds"
+    );
+    expect(screen.getAllByTestId("upgrade-benefit-arrow")).toHaveLength(2);
+    expect(
+      screen.getByText(
+        /The recovery key is not a wallet backup\. It cannot restore a forgotten password, seed phrase or secret key\./
+      )
     ).toBeVisible();
 
     const acknowledgment = await screen.findByTestId("upgrade-acknowledgment");
@@ -135,13 +153,19 @@ describe("<UpgradeAccountModal />", () => {
       vi.mocked(submitUpgradeAccountOperation).mock.calls[0][0].rescueKey
         .publicKey
     );
-    expect(acknowledgment.textContent).toContain(
-      upgradeAcknowledgmentStatement({
-        account: ED_PKH,
-        chainId: "NetX",
-        rescuePublicKey,
-      })
+    const expectedStatement = upgradeAcknowledgmentStatement({
+      account: ED_PKH,
+      chainId: "NetX",
+      rescuePublicKey,
+    });
+    expect(screen.getByTestId("upgrade-statement").textContent).toBe(
+      expectedStatement
     );
+    const highlightedRescueKey = screen.getByTestId(
+      "upgrade-statement-rescue-key"
+    );
+    expect(highlightedRescueKey).toHaveTextContent(rescuePublicKey);
+    expect(highlightedRescueKey).toHaveClass("text-green-light");
     expect(waitForViennaOperation).toHaveBeenCalledWith(
       expect.anything(),
       "ooUpgrade"

@@ -27,7 +27,7 @@ import { CustomError } from "@amami/utils";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
-import { QuantumIcon, ReloadIcon } from "../../assets/icons";
+import { QuantumIcon } from "../../assets/icons";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
@@ -193,7 +193,11 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               <div className="mbe-4">
                 <NetworkLabel network={network} />
               </div>
-              <UpgradeSummary account={account} statement={statement} />
+              <UpgradeSummary
+                account={account}
+                rescuePublicKey={upgradeMaterial?.rescueKey.publicKey}
+                statement={statement}
+              />
               {!upgradeMaterial && !materialError && (
                 <p
                   className="mbs-4 text-xs text-gray-400"
