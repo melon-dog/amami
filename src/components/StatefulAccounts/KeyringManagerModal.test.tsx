@@ -182,7 +182,6 @@ describe("<KeyringManagerModal />", () => {
     ).toHaveClass("ps-3");
     const defaultRow = screen.getByTestId("keyring-scheme-ml-dsa-44");
     expect(defaultRow).toHaveTextContent("default");
-    expect(defaultRow).toHaveTextContent("recommended");
     expect(defaultRow).toHaveClass("border-be", "border-gray-800");
     expect(defaultRow).not.toHaveClass("border-green", "bg-green/5");
     expect(within(defaultRow).getByText("default")).toHaveClass(
@@ -190,7 +189,7 @@ describe("<KeyringManagerModal />", () => {
     );
     expect(
       screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")
-    ).toHaveTextContent("recommended");
+    ).not.toHaveTextContent("recommended");
     expect(screen.getByTestId("keyring-scheme-ed25519")).not.toHaveTextContent(
       "recommended"
     );

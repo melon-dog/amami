@@ -12,14 +12,12 @@ import { KeyringTextButton } from "./KeyringTextButton";
 export const KeyringSchemeRow = ({
   value,
   label,
-  recommended = false,
   entry,
   disabled,
   onAction,
 }: {
   value: AccountKeyScheme;
   label: string;
-  recommended?: boolean;
   entry?: KeyringEntry;
   disabled: boolean;
   onAction: (action: KeyringListAction) => void;
@@ -39,14 +37,6 @@ export const KeyringSchemeRow = ({
         <div className={cn(!entry && "opacity-25")}>
           <p className="m-0 text-xs font-mono font-semibold text-gray-100">
             {label}
-            {recommended && (
-              <span className="
-                ms-2 text-[10px] font-normal tracking-wide text-gray-450 
-                uppercase
-              ">
-                recommended
-              </span>
-            )}
             {isDefault && <KeyringBadge tone="default">default</KeyringBadge>}
           </p>
         </div>

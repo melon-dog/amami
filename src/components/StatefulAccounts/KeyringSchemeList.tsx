@@ -50,7 +50,6 @@ export const KeyringSchemeList = ({
                 key={option.value}
                 label={option.label}
                 onAction={onAction}
-                recommended={option.recommended}
                 value={option.value}
               />
             ))}
