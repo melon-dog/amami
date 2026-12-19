@@ -6,8 +6,8 @@ import {
 import {
   syncMultisigs,
   useAppDispatch,
-  useImplicitAccounts,
   useSelectedNetwork,
+  useVisibleImplicitAccounts,
 } from "@amami/state";
 import { BLOCK_TIME, hasIndexer } from "@amami/tezos";
 import { useQuery } from "@tanstack/react-query";
@@ -21,12 +21,16 @@ export const usePollMultisigs = () => {
   const handleError = useReactQueryErrorHandler();
   const refetchTrigger = useRefetchTrigger();
   const network = useSelectedNetwork();
-  const addresses = useImplicitAccounts().map(account => account.address.pkh);
+  const addresses = useVisibleImplicitAccounts().map(account => account.address.pkh);
   const lastScan = useRef<{ key: string; count: number; result: Multisig[] } | null>(null);
 
   const query = useQuery({
     queryKey: ["multisigs", network, addresses, refetchTrigger],
     queryFn: async () => {
+      if (addresses.length === 0) {
+        return [];
+      }
+
       const scanKey = `${network.name}:${[...addresses].sort().join(",")}`;
       const count = await getMultisigContractsCount(network);
 

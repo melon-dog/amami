@@ -4,7 +4,7 @@ import {
   getRelevantMultisigContracts,
   multisigsFixture,
 } from "@amami/multisig";
-import { addTestAccount, makeStore } from "@amami/state";
+import { accountsActions, addTestAccount, makeStore } from "@amami/state";
 
 import { act, renderHook, waitFor } from "./testUtils";
 import { usePollMultisigs } from "./usePollMultisigs";
@@ -18,6 +18,7 @@ vi.mock("@amami/multisig", async () => ({
 describe("usePollMultisigs", () => {
   it("fetches multisigs and updates the state", async () => {
     const store = makeStore();
+    addTestAccount(store, mockMnemonicAccount(0));
     vi.mocked(getMultisigContractsCount).mockResolvedValue(multisigsFixture.length);
     vi.mocked(getRelevantMultisigContracts).mockResolvedValue(multisigsFixture);
 
@@ -91,5 +92,82 @@ describe("usePollMultisigs", () => {
 
     expect(getRelevantMultisigContracts).toHaveBeenCalledTimes(2);
     await waitFor(() => expect(store.getState().multisigs.items).toHaveLength(1));
+  });
+
+  it("scans only visible accounts", async () => {
+    const store = makeStore();
+    const visible = mockMnemonicAccount(0);
+    const hidden = mockMnemonicAccount(1);
+    addTestAccount(store, visible);
+    addTestAccount(store, hidden);
+    store.dispatch(accountsActions.setAccountHidden({ pkh: hidden.address.pkh, hidden: true }));
+    vi.mocked(getMultisigContractsCount).mockResolvedValue(multisigsFixture.length);
+    vi.mocked(getRelevantMultisigContracts).mockResolvedValue([]);
+
+    renderHook(() => usePollMultisigs(), { store });
+
+    await waitFor(() =>
+      expect(getRelevantMultisigContracts).toHaveBeenCalledWith(
+        new Set([visible.address.pkh]),
+        store.getState().networks.current,
+        multisigsFixture.length
+      )
+    );
+  });
+
+  it("makes no requests when every account is hidden", async () => {
+    const store = makeStore();
+    const account = mockMnemonicAccount(0);
+    addTestAccount(store, account);
+    store.dispatch(accountsActions.setAccountHidden({ pkh: account.address.pkh, hidden: true }));
+
+    const { result } = renderHook(() => usePollMultisigs(), { store });
+
+    await waitFor(() => expect(result.current.isSuccess).toBe(true));
+
+    expect(getMultisigContractsCount).not.toHaveBeenCalled();
+    expect(getRelevantMultisigContracts).not.toHaveBeenCalled();
+  });
+
+  it("keeps a multisig while another signer is visible", async () => {
+    const store = makeStore();
+    const hiddenSigner = mockMnemonicAccount(1);
+    addTestAccount(store, hiddenSigner);
+    addTestAccount(store, mockMnemonicAccount(2));
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: hiddenSigner.address.pkh, hidden: true })
+    );
+    vi.mocked(getMultisigContractsCount).mockResolvedValue(multisigsFixture.length);
+    vi.mocked(getRelevantMultisigContracts).mockImplementation(async pkhs =>
+      multisigsFixture.filter(multisig => multisig.signers.some(signer => pkhs.has(signer.pkh)))
+    );
+
+    renderHook(() => usePollMultisigs(), { store });
+
+    await waitFor(() =>
+      expect(store.getState().multisigs.items.map(item => item.address.pkh)).toEqual([
+        multisigsFixture[1].address.pkh,
+      ])
+    );
+  });
+
+  it("removes the multisig when its only signer is hidden", async () => {
+    const store = makeStore();
+    const signer = mockMnemonicAccount(3);
+    addTestAccount(store, signer);
+    vi.mocked(getMultisigContractsCount).mockResolvedValue(multisigsFixture.length);
+    vi.mocked(getRelevantMultisigContracts).mockImplementation(async pkhs =>
+      multisigsFixture.filter(multisig => multisig.signers.some(s => pkhs.has(s.pkh)))
+    );
+
+    renderHook(() => usePollMultisigs(), { store });
+
+    await waitFor(() => expect(store.getState().multisigs.items).toHaveLength(1));
+
+    act(() => {
+      store.dispatch(accountsActions.setAccountHidden({ pkh: signer.address.pkh, hidden: true }));
+    });
+
+    await waitFor(() => expect(store.getState().multisigs.items).toEqual([]));
   });
 });
