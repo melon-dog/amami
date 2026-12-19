@@ -1,15 +1,11 @@
-import { type Keyring } from "@amami/pq-crypto";
-
 import { type KeyringListAction } from "./keyringActions";
 
 export const getKeyringActionCopy = (
-  pendingAction: KeyringListAction | undefined,
-  keyring: Keyring
+  pendingAction: KeyringListAction | undefined
 ) => {
   if (!pendingAction) {
     return undefined;
   }
-  const defaultEntry = keyring.keys.find(key => key.name === "default");
   switch (pendingAction.type) {
     case "add":
       return {
@@ -27,7 +23,7 @@ export const getKeyringActionCopy = (
       };
     case "setDefault":
       return {
-        title: `Make ${pendingAction.keyName} the default key using set_keys? The previous default key will be kept as ${defaultEntry?.scheme ?? "its scheme"}.`,
+        title: `Make ${pendingAction.keyName} the default signing key?`,
         confirmLabel: "Set as default",
         testId: "set-default-keyring-key-confirmation",
         requiresBackup: false,

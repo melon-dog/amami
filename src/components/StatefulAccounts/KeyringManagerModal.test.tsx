@@ -429,6 +429,11 @@ describe("<KeyringManagerModal />", () => {
         screen.getByTestId("set-default-keyring-key-confirmation")
       ).toBeInTheDocument()
     );
+    expect(
+      within(screen.getByTestId("set-default-keyring-key-confirmation")).getByText(
+        "Make ed25519 the default signing key?"
+      )
+    ).toBeInTheDocument();
     await confirmPassword(user, "set-default-keyring-key-confirmation", false);
 
     await waitFor(() =>

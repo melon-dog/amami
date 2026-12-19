@@ -45,7 +45,7 @@ export const KeyringManagerModal = ({
   const isSynced = syncStatus === "synced";
   const isReadOnly = account.type === "ledger";
   const isDisabled = !isSynced || isReadOnly;
-  const actionCopy = getKeyringActionCopy(pendingAction, keyring);
+  const actionCopy = getKeyringActionCopy(pendingAction);
 
   const onConfirmAction = (password: string) =>
     handleAsyncAction(async () => {
