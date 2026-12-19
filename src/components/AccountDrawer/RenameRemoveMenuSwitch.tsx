@@ -77,7 +77,7 @@ export const RenameRemoveMenuSwitch = ({
   const onUpgradeToStateful = canUpgradeToStateful
     ? () =>
         openWith(<UpgradeAccountModal account={implicitAccount} />, {
-          size: "sm",
+          size: "lg",
         })
     : undefined;
   const nativeAccount =

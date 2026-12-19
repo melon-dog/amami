@@ -418,7 +418,7 @@ describe("<RenameRemoveMenuSwitch />", () => {
 
     expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
       <UpgradeAccountModal account={account} />,
-      { size: "sm" }
+      { size: "lg" }
     );
   });
 

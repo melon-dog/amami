@@ -28,14 +28,15 @@ import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { ReloadIcon } from "../../assets/icons";
-import { useToast } from "../../hooks/useToast";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
-import { withKeyringBackupNotice } from "./keyringBackupNotice";
+import { NetworkLabel } from "../SendFlow/FormPageHeader";
+import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
+import { UpgradeSummary } from "./UpgradeSummary";
 
 export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) => {
-  const { onClose } = useDynamicModalContext();
+  const { openWith } = useDynamicModalContext();
   const network = useSelectedNetwork();
   const getSecretKey = useGetSecretKey();
   const pendingSecret = usePendingKeyringSecret();
@@ -43,7 +44,6 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const syncAccountKeyring = useSyncAccountKeyring();
   const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
-  const toast = useToast();
   const [upgradeMaterial, setUpgradeMaterial] = useState<{
     rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
     chainId: string;
@@ -155,60 +155,54 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
         keyring: interimKeyring,
         password,
       });
-      await syncAccountKeyring(account, network).catch(() => undefined);
-      toast({
-        description: withKeyringBackupNotice(
-          "Account upgraded to a stateful Vienna account with an SLH-DSA rescue key."
-        ),
-        status: "success",
+      const syncedAfterUpgrade = await syncAccountKeyring(account, network).catch(
+        () => undefined
+      );
+      const updatedAccount: ImplicitAccount =
+        syncedAfterUpgrade?.status === "synced"
+          ? syncedAfterUpgrade.account
+          : { ...account, keyring: interimKeyring };
+      await openWith(<UpgradeSuccessModal account={updatedAccount} />, {
+        size: "sm",
       });
-      onClose();
     });
+
+  const statement = upgradeMaterial
+    ? upgradeAcknowledgmentStatement({
+        account: account.address.pkh,
+        chainId: upgradeMaterial.chainId,
+        rescuePublicKey: upgradeMaterial.rescueKey.publicKey,
+      })
+    : undefined;
 
   return (
     <FormProvider {...form}>
       <Dialog.Positioner>
-        <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
+        <Dialog.Content
+          className="flex flex-col max-block-[calc(100vh-4rem)]"
+          size="lg"
+        >
           <Dialog.CloseTrigger aria-label="Close" />
           <ModalHeader
             icon={<ReloadIcon className="block-6 inline-6" />}
-            subtitle="Calls the Vienna upgrader contract with a new SLH-DSA rescue key and keeps your current key as the default. You can rotate the default key later from Manage keyring."
-            title="Upgrade to stateful account"
+            subtitle="Add a recovery key while keeping your current address and signing key."
+            title="Upgrade your account"
           />
           <form onSubmit={handleSubmit(onSubmit)}>
-            <Dialog.Body className="mbs-6 overflow-y-auto min-block-0">
-              <p className="text-sm text-gray-400">
-                This experimental flow needs a Vienna-capable node (currently available on
-                experimental networks only).
-              </p>
-              <p
-                className="mbs-3 text-xs text-gray-400"
-                data-testid="upgrade-backup-reminder"
-              >
-                This upgrade creates a new SLH-DSA rescue key. Download a new Amami
-                backup afterward so the new rescue key is included.
-              </p>
-              {upgradeMaterial ? (
-                <div
-                  className="
-                    mbs-4 rounded-md border border-gray-600 bg-gray-800 p-3
-                  "
-                  data-testid="upgrade-acknowledgment"
+            <Dialog.Body className="mbs-2 overflow-y-auto min-block-0">
+              <div className="mbe-4">
+                <NetworkLabel network={network} />
+              </div>
+              <UpgradeSummary account={account} statement={statement} />
+              {!upgradeMaterial && !materialError && (
+                <p
+                  className="mbs-4 text-xs text-gray-400"
+                  data-testid="upgrade-material-loading"
                 >
-                  <p className="mbe-1 text-xs text-gray-400">
-                    You will sign this exact acknowledgment statement:
-                  </p>
-                  <p className="
-                    m-0 font-mono text-xs wrap-break-word text-gray-200
-                  ">
-                    {upgradeAcknowledgmentStatement({
-                      account: account.address.pkh,
-                      chainId: upgradeMaterial.chainId,
-                      rescuePublicKey: upgradeMaterial.rescueKey.publicKey,
-                    })}
-                  </p>
-                </div>
-              ) : materialError ? (
+                  Preparing your recovery key…
+                </p>
+              )}
+              {materialError && (
                 <div
                   className="
                     mbs-4 flex items-center justify-between gap-2 rounded-md
@@ -217,7 +211,8 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                   data-testid="upgrade-material-error"
                 >
                   <p className="m-0 text-xs text-orange-light">
-                    Unable to prepare the upgrade: {materialError}
+                    We couldn't prepare your recovery key. Check your connection
+                    and try again.
                   </p>
                   <Button
                     data-testid="retry-upgrade-material"
@@ -228,13 +223,6 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                     Retry
                   </Button>
                 </div>
-              ) : (
-                <p
-                  className="mbs-4 text-xs text-gray-400"
-                  data-testid="upgrade-material-loading"
-                >
-                  Preparing the rescue key and chain id…
-                </p>
               )}
               <Field.Root className="mbs-4" invalid={!!errors.password}>
                 <PasswordInput

@@ -116,7 +116,7 @@ export const RenameRemoveMenu = ({
               <Separator className="my-1" />
               <MenuItem
                 height={itemHeight}
-                label="Upgrade to stateful account"
+                label="Upgrade account"
                 onClick={onUpgradeToStateful}
                 testId="popover-upgrade-stateful"
               />

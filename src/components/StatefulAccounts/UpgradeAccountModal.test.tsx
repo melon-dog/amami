@@ -1,4 +1,4 @@
-import { type SecretKeyAccount } from "@amami/core";
+import { type SecretKeyAccount, mockSecretKeyAccount } from "@amami/core";
 import {
   type AmamiStore,
   accountsActions,
@@ -8,7 +8,7 @@ import {
 } from "@amami/state";
 import { decrypt, encrypt } from "@amami/crypto";
 
-import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
+import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeAccountModal } from "./UpgradeAccountModal";
 import {
   act,
@@ -45,6 +45,8 @@ let account: SecretKeyAccount;
 
 beforeEach(async () => {
   mockToast.mockClear();
+  dynamicModalContextMock.openWith.mockClear();
+  dynamicModalContextMock.onClose.mockClear();
   store = makeStore();
   vi.mocked(submitUpgradeAccountOperation).mockClear();
   vi.mocked(submitUpgradeAccountOperation).mockResolvedValue({ opHash: "ooUpgrade" } as any);
@@ -54,10 +56,8 @@ beforeEach(async () => {
   vi.mocked(submitKeyringChangeOperation).mockResolvedValue({ opHash: "ooRotate" } as any);
   vi.mocked(waitForViennaOperation).mockClear();
   vi.mocked(waitForViennaOperation).mockResolvedValue(undefined);
-  dynamicModalContextMock.onClose.mockClear();
   account = {
-    type: "secret_key",
-    curve: "ed25519",
+    ...mockSecretKeyAccount(0),
     label: "Upgrade me",
     pk: ED_PUBLIC,
     address: { type: "implicit", pkh: ED_PKH },
@@ -72,18 +72,42 @@ beforeEach(async () => {
 });
 
 describe("<UpgradeAccountModal />", () => {
-  it("upgrades the account, keeps the current default key and stores the encrypted rescue key", async () => {
+  it("shows a plain-language summary and opens the success modal after upgrading", async () => {
     const user = userEvent.setup();
     render(<UpgradeAccountModal account={account} />, { store });
+
+    expect(screen.getByText("Upgrade your account")).toBeVisible();
+    expect(
+      screen.getByText(
+        "Add a recovery key while keeping your current address and signing key."
+      )
+    ).toBeVisible();
+    expect(screen.queryByText(/experimental flow/i)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("upgrade-backup-reminder")).not.toBeInTheDocument();
+    expect(screen.getByTestId("upgrade-summary-account")).toHaveTextContent(
+      account.label
+    );
+    expect(
+      screen.getByTestId("upgrade-summary-account").querySelector("[data-testid='address-tile']")
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("network")).toHaveTextContent("Mainnet");
+    expect(
+      screen.getByText("Your address and current signing key stay the same.")
+    ).toBeVisible();
+    expect(
+      screen.getByText(/It cannot recover a lost password or a lost key/)
+    ).toBeVisible();
+
     const acknowledgment = await screen.findByTestId("upgrade-acknowledgment");
+    expect(
+      screen.getByText("You will sign this exact message:")
+    ).toBeVisible();
+    expect(acknowledgment.closest("details")).not.toBeInTheDocument();
     expect(acknowledgment).toHaveTextContent(
       "Tezos: upgrade account tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb on chain NetX"
     );
     expect(acknowledgment).toHaveTextContent(
       "The rescue key cannot recover a lost key."
-    );
-    expect(screen.getByTestId("upgrade-backup-reminder")).toHaveTextContent(
-      "Download a new Amami backup afterward so the new rescue key is included."
     );
 
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
@@ -111,7 +135,6 @@ describe("<UpgradeAccountModal />", () => {
       vi.mocked(submitUpgradeAccountOperation).mock.calls[0][0].rescueKey
         .publicKey
     );
-    expect(acknowledgment.textContent).toContain(rescuePublicKey);
     expect(acknowledgment.textContent).toContain(
       upgradeAcknowledgmentStatement({
         account: ED_PKH,
@@ -124,6 +147,7 @@ describe("<UpgradeAccountModal />", () => {
       "ooUpgrade"
     );
     expect(submitKeyringChangeOperation).not.toHaveBeenCalled();
+
     await waitFor(() => {
       const storedKeyring =
         store.getState().accounts.keyrings.mainnet?.[ED_PKH]?.keyring;
@@ -136,8 +160,7 @@ describe("<UpgradeAccountModal />", () => {
         publicKey: ED_PUBLIC,
       });
       expect(
-        storedKeyring?.keys.find(key => key.name === "rescue_key")
-          ?.scheme
+        storedKeyring?.keys.find(key => key.name === "rescue_key")?.scheme
       ).toBe("slh-dsa-sha2-128s");
     }, { timeout: 10_000 });
     const secrets =
@@ -147,13 +170,22 @@ describe("<UpgradeAccountModal />", () => {
     if (secrets?.rescue_key) {
       expect(await decrypt(secrets.rescue_key, PASSWORD)).toMatch(/^SLsk/);
     }
-    await waitFor(() => expect(dynamicModalContextMock.onClose).toHaveBeenCalled());
-    expect(mockToast).toHaveBeenCalledWith(
-      expect.objectContaining({
-        description: expect.stringContaining(KEYRING_BACKUP_NOTICE),
-        status: "success",
-      })
+
+    await waitFor(() =>
+      expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
+        expect.objectContaining({ type: UpgradeSuccessModal }),
+        { size: "sm" }
+      )
     );
+    const openCall = vi.mocked(dynamicModalContextMock.openWith).mock.calls[0];
+    const successModal = openCall[0] as unknown as {
+      props: { account: { keyring?: { keys: Array<{ name: string }> } } };
+    };
+    expect(
+      successModal.props.account.keyring?.keys.map(key => key.name)
+    ).toEqual(["default", "rescue_key"]);
+    expect(dynamicModalContextMock.onClose).not.toHaveBeenCalled();
+    expect(screen.getByText("Account upgraded")).toBeVisible();
   });
 
   it("disables upgrading until the node chain id is available and retries", async () => {
@@ -162,7 +194,7 @@ describe("<UpgradeAccountModal />", () => {
     render(<UpgradeAccountModal account={account} />, { store });
 
     expect(await screen.findByTestId("upgrade-material-error")).toHaveTextContent(
-      "RPC unavailable"
+      "We couldn't prepare your recovery key."
     );
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
     await act(() => user.tab());
