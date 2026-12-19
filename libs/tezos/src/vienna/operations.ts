@@ -267,7 +267,10 @@ export const submitInitAccountOperation = async ({
 export type SubmitUpgradeAccountParams = {
   rpc: ViennaRpc;
   account: string;
-  /** Revealed public key to include in a batched Reveal when needed. */
+  /**
+   * Revealed public key to include in a batched Reveal when needed. BLS keys
+   * derive their proof of possession from `acknowledgmentKey`.
+   */
   publicKey?: string;
   rescueKey: {
     publicKey: string;

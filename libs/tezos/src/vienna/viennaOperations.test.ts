@@ -10,6 +10,7 @@ import {
 } from "@amami/pq-crypto";
 import { mnemonic1 } from "@amami/test-utils";
 
+import { verifyBlsPossessionProof } from "../bls";
 import {
   type ViennaKeyScheme,
   bytesToHex,
@@ -48,7 +49,11 @@ import {
   toKeyringParameterEntry,
 } from "./keyringBuilder";
 import { verifyKeyringProof } from "./keyringProof";
-import { signPlainOperation, verifyViennaSignature } from "./signing";
+import {
+  signBlsPossessionProof,
+  signPlainOperation,
+  verifyViennaSignature,
+} from "./signing";
 import {
   type OperationVector,
   keyForSigner,
@@ -61,6 +66,7 @@ import {
   assertViennaUnsignedOperationSize,
   encodeKeyringSelfCallUnsignedBytes,
   encodeTransactionUnsignedBytes,
+  encodeTransactionsWithRevealUnsignedBytes,
 } from "./transaction";
 import {
   buildUpgradeOperation,
@@ -71,7 +77,9 @@ import {
   upgradeParameterString,
 } from "./upgrade";
 import {
+  mockBlsProof,
   mockBlsPublicKey,
+  mockBlsPublicKeyHash,
   mockBlsSecretKey,
 } from "../testUtils";
 
@@ -355,6 +363,99 @@ describe("Vienna keyring changes", () => {
 
 describe("Vienna upgrader", () => {
   const upgrade = vectors.upgrade;
+
+  it("creates a BLS reveal proof of possession", async () => {
+    const proof = await signBlsPossessionProof(
+      mockBlsPublicKey,
+      mockBlsSecretKey
+    );
+
+    expect(proof).toBe(mockBlsProof);
+    expect(verifyBlsPossessionProof(mockBlsPublicKey, proof)).toBe(true);
+  });
+
+  it("encodes a BLS reveal proof matching Taquito local forging", async () => {
+    const branch = vectors.keyring_changes.add_key.operation.branch;
+    const reveal = {
+      source: mockBlsPublicKeyHash,
+      fee: "10000",
+      counter: "3",
+      gas_limit: "10000",
+      storage_limit: "0",
+      public_key: mockBlsPublicKey,
+      proof: mockBlsProof,
+    };
+    const forged = await new LocalForger().forge({
+      branch,
+      contents: [
+        { kind: OpKind.REVEAL, ...reveal },
+        {
+          kind: OpKind.TRANSACTION,
+          source: mockBlsPublicKeyHash,
+          fee: "100",
+          counter: "4",
+          gas_limit: "200",
+          storage_limit: "300",
+          amount: "42",
+          destination: upgrade.account,
+        },
+      ],
+    });
+    const unsigned = encodeTransactionsWithRevealUnsignedBytes({
+      branch,
+      reveal: {
+        ...reveal,
+        fee: 10000,
+        counter: 3,
+        gas_limit: 10000,
+        storage_limit: 0,
+      },
+      contents: [
+        {
+          source: mockBlsPublicKeyHash,
+          fee: 100,
+          counter: 4,
+          gas_limit: 200,
+          storage_limit: 300,
+          amount: 42,
+          destination: upgrade.account,
+        },
+      ],
+    });
+
+    expect(bytesToHex(unsigned)).toBe(forged);
+  });
+
+  it("requires a BLS proof only for BLS reveals", () => {
+    const branch = vectors.keyring_changes.add_key.operation.branch;
+    const reveal = {
+      source: mockBlsPublicKeyHash,
+      fee: "10000",
+      counter: "3",
+      gas_limit: "10000",
+      storage_limit: "0",
+      public_key: mockBlsPublicKey,
+    };
+
+    expect(() =>
+      encodeTransactionsWithRevealUnsignedBytes({
+        branch,
+        reveal,
+        contents: [],
+      })
+    ).toThrow("A BLS reveal requires a proof of possession.");
+    expect(() =>
+      encodeTransactionsWithRevealUnsignedBytes({
+        branch,
+        reveal: {
+          ...reveal,
+          public_key: edKey.publicKey,
+          proof: mockBlsProof,
+        },
+        contents: [],
+      })
+    ).toThrow("Only BLS reveals can include a proof of possession.");
+  });
 
   it("matches the official acknowledgment statement, bytes and parameter", () => {
     const params = {

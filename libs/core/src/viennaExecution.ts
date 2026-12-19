@@ -27,6 +27,7 @@ import {
   parseFeePerByteMutez,
   parseFeePerGasMutez,
   parseMinimalFeeMutez,
+  publicKeyScheme,
   signForAuthOperation,
   signatureWireBytes,
 } from "@amami/tezos";
@@ -191,10 +192,7 @@ const simulationContentJson = (content: ManagerContent) =>
         script: { code: content.code, storage: content.storage },
       };
 
-const simulationRevealJson = (
-  reveal: RevealContent,
-  proof: string | undefined
-) => ({
+const simulationRevealJson = (reveal: RevealContent) => ({
   kind: "reveal",
   source: reveal.source,
   fee: String(reveal.fee),
@@ -202,8 +200,21 @@ const simulationRevealJson = (
   gas_limit: String(reveal.gas_limit),
   storage_limit: String(reveal.storage_limit),
   public_key: reveal.public_key,
-  ...(proof ? { proof } : {}),
+  ...(reveal.proof ? { proof: reveal.proof } : {}),
 });
+
+const getRevealProof = (
+  signer: NonNativeOperations["signer"],
+  publicKey: string
+): string | undefined => {
+  const proof = signer.type === "secret_key" ? signer.proof : undefined;
+  if (publicKeyScheme(publicKey) === "bls" && !proof) {
+    throw new CustomError(
+      "A proof of possession is required to reveal this BLS account."
+    );
+  }
+  return proof;
+};
 
 export const estimateTzaOperations = async (
   operations: NonNativeOperations,
@@ -277,6 +288,7 @@ export const estimateTzaOperations = async (
   let reveal: RevealContent | undefined;
   let revealEstimate: Estimation | undefined;
   if (needsReveal && managerKey === null) {
+    const proof = getRevealProof(operations.signer, operations.signer.pk);
     reveal = {
       source,
       fee: VIENNA_REVEAL_OPERATION_LIMITS.fee,
@@ -284,6 +296,7 @@ export const estimateTzaOperations = async (
       gas_limit: VIENNA_REVEAL_OPERATION_LIMITS.gas_limit,
       storage_limit: VIENNA_REVEAL_OPERATION_LIMITS.storage_limit,
       public_key: operations.signer.pk,
+      ...(proof ? { proof } : {}),
     };
     revealEstimate = {
       fee: Number(VIENNA_REVEAL_OPERATION_LIMITS.fee),
@@ -326,12 +339,8 @@ export const estimateTzaOperations = async (
           keyName: selectedKeyName,
         })
       : TZA_PLAIN_SIMULATION_SIGNATURE;
-  const proof =
-    operations.signer.type === "secret_key"
-      ? operations.signer.proof
-      : undefined;
   const simulationContents = [
-    ...(reveal ? [simulationRevealJson(reveal, proof)] : []),
+    ...(reveal ? [simulationRevealJson(reveal)] : []),
     ...contents.map(simulationContentJson),
   ];
   const simulation = await (
@@ -725,13 +734,10 @@ export const executeLegacyTzaDestinationOperations = async (
     getViennaChainContext(tezosToolkit.rpc, source),
     tezosToolkit.rpc.getManagerKey(source),
   ]);
-  const proof =
-    operations.signer.type === "secret_key"
-      ? operations.signer.proof
-      : undefined;
   let counter = BigInt(context.counter);
   let reveal: RevealContent | undefined;
   if (!managerKey) {
+    const proof = getRevealProof(operations.signer, operations.signer.pk);
     reveal = {
       source,
       fee: VIENNA_REVEAL_OPERATION_LIMITS.fee,
@@ -739,6 +745,7 @@ export const executeLegacyTzaDestinationOperations = async (
       gas_limit: VIENNA_REVEAL_OPERATION_LIMITS.gas_limit,
       storage_limit: VIENNA_REVEAL_OPERATION_LIMITS.storage_limit,
       public_key: operations.signer.pk,
+      ...(proof ? { proof } : {}),
     };
     counter += 1n;
   }
@@ -778,7 +785,7 @@ export const executeLegacyTzaDestinationOperations = async (
         protocol: header.protocol,
         branch: context.branch,
         contents: [
-          ...(reveal ? [simulationRevealJson(reveal, proof)] : []),
+          ...(reveal ? [simulationRevealJson(reveal)] : []),
           ...contents.map(simulationContentJson),
         ],
         signature: signed.prefixSig,

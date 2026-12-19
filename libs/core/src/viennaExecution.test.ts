@@ -14,6 +14,8 @@ import {
   hexToBytes,
   keyringAuthenticatorHash,
   makeToolkit,
+  mockBlsProof,
+  mockBlsPublicKey,
   mockImplicitAddress,
   signForAuthOperation,
 } from "@amami/tezos";
@@ -23,7 +25,7 @@ import { makeAccountOperations } from "./AccountOperations";
 import { estimate } from "./estimate";
 import { executeOperations } from "./execute";
 import { estimateTzaOperations } from "./viennaExecution";
-import { mockImplicitAccount } from "./testUtils";
+import { mockBlsSecretKeyAccount, mockImplicitAccount } from "./testUtils";
 
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
@@ -227,6 +229,38 @@ describe("estimateTzaOperations", () => {
       }),
     ]);
     expect(typeof parameter.operation.signature).toBe("string");
+  });
+
+  it("includes the BLS proof of possession in a simulated Reveal", async () => {
+    const account = mockBlsSecretKeyAccount();
+    const operations = makeAccountOperations(account, account, [
+      {
+        type: "tez",
+        amount: "1234",
+        recipient: { type: "implicit" as const, pkh: TZA },
+      },
+    ]);
+    const { toolkit, simulateOperation } = makeTzaToolkit({
+      managerKey: null,
+      result: { status: "applied", consumed_milligas: "2168721" },
+    });
+
+    await estimateTzaOperations(
+      operations as Parameters<typeof estimateTzaOperations>[0],
+      GHOSTNET,
+      toolkit,
+      CHAIN_ID
+    );
+
+    const parameter = simulateOperation.mock.calls[0][0] as any;
+    expect(parameter.operation.contents[0]).toEqual(
+      expect.objectContaining({
+        kind: "reveal",
+        source: account.address.pkh,
+        public_key: mockBlsPublicKey,
+        proof: mockBlsProof,
+      })
+    );
   });
 
   it("recalculates the simulated tza fee and signature for the selected signing key", async () => {
@@ -689,6 +723,61 @@ describe("executeViennaOperations", () => {
       ],
     });
     expect(sign).toHaveBeenCalledWith(bytesToHex(unsignedBytes), Uint8Array.of(0x03));
+  });
+
+  it("includes the BLS proof of possession in a legacy tza Reveal batch", async () => {
+    const account = mockBlsSecretKeyAccount();
+    const operations = {
+      ...makeAccountOperations(account, account, [
+        {
+          type: "tez",
+          amount: "42",
+          recipient: { type: "implicit" as const, pkh: TZA },
+        },
+      ]),
+      estimates: [{ fee: 100, gasLimit: 200, storageLimit: 300 }],
+      network: GHOSTNET,
+      chainId: CHAIN_ID,
+    };
+    const sign = vi.fn().mockResolvedValue({ sbytes: "signedBlsReveal" });
+    const rpc = {
+      getChainId: vi.fn().mockResolvedValue(CHAIN_ID),
+      getBlockHeader: vi.fn().mockResolvedValue({ hash: BRANCH }),
+      getContract: vi.fn().mockResolvedValue({ counter: "4" }),
+      getManagerKey: vi.fn().mockResolvedValue(null),
+      injectOperation: vi.fn().mockResolvedValue("ooBlsReveal"),
+    };
+    const toolkit = { rpc, signer: { sign } } as unknown as TezosToolkit;
+
+    await executeOperations(operations, toolkit);
+
+    const unsignedBytes = encodeTransactionsWithRevealUnsignedBytes({
+      branch: BRANCH,
+      reveal: {
+        source: account.address.pkh,
+        fee: "10000",
+        counter: "5",
+        gas_limit: "10000",
+        storage_limit: "0",
+        public_key: mockBlsPublicKey,
+        proof: mockBlsProof,
+      },
+      contents: [
+        {
+          source: account.address.pkh,
+          fee: 100,
+          counter: "6",
+          gas_limit: 200,
+          storage_limit: 300,
+          amount: "42",
+          destination: TZA,
+        },
+      ],
+    });
+    expect(sign).toHaveBeenCalledWith(
+      bytesToHex(unsignedBytes),
+      Uint8Array.of(0x03)
+    );
   });
 
   it("routes a stateful transfer to a tza destination through For_auth encoding", async () => {

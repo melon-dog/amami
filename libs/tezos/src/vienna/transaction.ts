@@ -5,8 +5,10 @@ import {
   type Bytes,
   concatBytesList,
   decodeBlockHash,
+  decodeSignatureRaw,
   encodeAccountHashBytes,
   encodePublicKeyBytes,
+  publicKeyScheme,
 } from "./codec";
 import {
   type OperationParameters,
@@ -27,10 +29,30 @@ export type RevealContent = {
   gas_limit: string | number | bigint;
   storage_limit: string | number | bigint;
   public_key: string;
+  /** BLS proof of possession required when revealing a BLS manager key. */
+  proof?: string;
 };
 
-export const encodeRevealContent = (content: RevealContent): Bytes =>
-  concatBytesList([
+const encodeRevealProof = (proof: string): Bytes => {
+  const signature = decodeSignatureRaw("bls", proof);
+  const length = Uint8Array.of(
+    (signature.length >>> 24) & 0xff,
+    (signature.length >>> 16) & 0xff,
+    (signature.length >>> 8) & 0xff,
+    signature.length & 0xff
+  );
+  return concatBytesList([Uint8Array.of(0xff), length, signature]);
+};
+
+export const encodeRevealContent = (content: RevealContent): Bytes => {
+  const scheme = publicKeyScheme(content.public_key);
+  if (scheme === "bls" && !content.proof) {
+    throw new CustomError("A BLS reveal requires a proof of possession.");
+  }
+  if (scheme !== "bls" && content.proof) {
+    throw new CustomError("Only BLS reveals can include a proof of possession.");
+  }
+  return concatBytesList([
     Uint8Array.of(REVEAL_KIND_TAG),
     encodeAccountHashBytes(content.source),
     encodeZarith(content.fee),
@@ -39,8 +61,11 @@ export const encodeRevealContent = (content: RevealContent): Bytes =>
     encodeZarith(content.storage_limit),
     encodePublicKeyBytes(content.public_key),
     // Vienna Reveal carries an optional proof; classic keys reveal without one.
-    Uint8Array.of(0),
+    scheme === "bls" && content.proof
+      ? encodeRevealProof(content.proof)
+      : Uint8Array.of(0),
   ]);
+};
 
 export type TransactionContent = {
   source: string;

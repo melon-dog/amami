@@ -147,6 +147,26 @@ export const signViennaBytes = async (
   return decodeSignatureRaw(scheme, result.prefixSig);
 };
 
+/**
+ * Proof of possession required when revealing a BLS manager key: a BLS POP
+ * signature over the raw public key bytes.
+ */
+export const signBlsPossessionProof = async (
+  publicKey: string,
+  secretKey: SecretKeyInput
+): Promise<string> => {
+  if (publicKeyScheme(publicKey) !== "bls") {
+    throw new CustomError("A reveal proof requires a BLS public key.");
+  }
+  const signature = await signViennaBytes(
+    "bls",
+    secretKey,
+    decodePublicKeyRaw("bls", publicKey),
+    { blsPop: true }
+  );
+  return encodeSignatureRaw("bls", signature);
+};
+
 /** Verifies raw signature bytes against a Vienna public key and message. */
 export const verifyViennaSignature = (
   scheme: ViennaKeyScheme,

@@ -1,6 +1,7 @@
 import { type MichelsonValue, valueEncoder } from "@taquito/local-forging";
 import { CustomError } from "@amami/utils";
 
+import { verifyBlsPossessionProof } from "../bls";
 import {
   type Bytes,
   type ViennaKeyScheme,
@@ -11,7 +12,11 @@ import {
   publicKeyScheme,
 } from "./codec";
 import { signKeyringProof } from "./keyringProof";
-import { type SecretKeyInput, signViennaBytes } from "./signing";
+import {
+  type SecretKeyInput,
+  signBlsPossessionProof,
+  signViennaBytes,
+} from "./signing";
 import {
   encodeRevealContent,
   encodeTransactionContent,
@@ -108,6 +113,8 @@ export type UpgradeRevealParams = {
   fee: string | number | bigint;
   gas_limit: string | number | bigint;
   storage_limit: string | number | bigint;
+  /** BLS proof of possession; generated from the acknowledgment key when omitted. */
+  proof?: string;
 };
 
 export type UpgradeUnsignedParams = UpgradeParameterParams & {
@@ -168,6 +175,7 @@ export const encodeUpgradeUnsignedBytes = ({
       gas_limit: reveal.gas_limit,
       storage_limit: reveal.storage_limit,
       public_key: reveal.publicKey,
+      ...(reveal.proof ? { proof: reveal.proof } : {}),
     }),
     encodeTransactionContent(transaction),
   ]);
@@ -191,6 +199,30 @@ export type BuildUpgradeOperationParams = {
     scheme: ViennaKeyScheme;
     secretKey: SecretKeyInput;
   };
+};
+
+const resolveRevealProof = async (
+  reveal: UpgradeRevealParams | undefined,
+  acknowledgmentKey: {
+    scheme: ViennaKeyScheme;
+    secretKey: SecretKeyInput;
+  }
+): Promise<UpgradeRevealParams | undefined> => {
+  if (!reveal || publicKeyScheme(reveal.publicKey) !== "bls") {
+    return reveal;
+  }
+  if (acknowledgmentKey.scheme !== "bls") {
+    throw new CustomError("A BLS reveal must be signed by the BLS account key.");
+  }
+  const proof =
+    reveal.proof ??
+    (await signBlsPossessionProof(reveal.publicKey, acknowledgmentKey.secretKey));
+  if (!verifyBlsPossessionProof(reveal.publicKey, proof)) {
+    throw new CustomError(
+      "The reveal proof of possession is invalid for this account."
+    );
+  }
+  return { ...reveal, proof };
 };
 
 /**
@@ -236,6 +268,7 @@ export const buildUpgradeOperation = async ({
   };
   const parameter = upgradeParameterMicheline(parameterParams);
   const parameterString = upgradeParameterString(parameterParams);
+  const resolvedReveal = await resolveRevealProof(reveal, acknowledgmentKey);
   const unsignedBytes = encodeUpgradeUnsignedBytes({
     branch,
     account,
@@ -244,7 +277,7 @@ export const buildUpgradeOperation = async ({
     counter,
     gas_limit,
     storage_limit,
-    reveal,
+    reveal: resolvedReveal,
     ...parameterParams,
   });
   return {

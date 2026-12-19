@@ -28,6 +28,7 @@ import {
   submitUpgradeAccountOperation,
   waitForViennaOperation,
 } from "./operations";
+import { verifyBlsPossessionProof } from "../bls";
 import { upgradeParameterMicheline } from "./upgrade";
 import { signForAuthOperation } from "./forAuth";
 import {
@@ -36,6 +37,12 @@ import {
   keyringRemoveKeyParameterMicheline,
 } from "./keyring";
 import { encodeKeyringSelfCallUnsignedBytes } from "./transaction";
+import {
+  mockBlsProof,
+  mockBlsPublicKey,
+  mockBlsPublicKeyHash,
+  mockBlsSecretKey,
+} from "../testUtils";
 
 const ED_SECRET = "edsk3QoqBuvdamxouPhin7swCvkQNgq4jP5KZPbwWNnwdZpSpJiEbq";
 const ED_PUBLIC = "edpkvGfYw3LyB1UcCahKQk4rF2tvbMUk8GFiTuMjL75uGXrpvKXhjn";
@@ -359,6 +366,71 @@ describe("Vienna operation submission helpers", () => {
         {
           kind: OpKind.TRANSACTION,
           source: ED_PKH,
+          fee: VIENNA_ACCOUNT_OPERATION_LIMITS.fee,
+          counter: "4",
+          gas_limit: VIENNA_ACCOUNT_OPERATION_LIMITS.gas_limit,
+          storage_limit: VIENNA_ACCOUNT_OPERATION_LIMITS.storage_limit,
+          amount: "0",
+          destination: UPGRADER,
+          parameters: {
+            entrypoint: "upgrade",
+            value: upgradeParameterMicheline({
+              rescuePublicKey,
+              rescueProof: result.rescueProof,
+              acknowledgmentSignature: result.acknowledgmentSignatureEncoded,
+            }),
+          },
+        },
+      ],
+    });
+    expect(bytesToHex(result.unsignedBytes)).toBe(forged);
+    expect(injectOperation).toHaveBeenCalledWith(
+      bytesToHex(result.signedOperationBytes)
+    );
+  });
+
+  it("adds the BLS proof of possession to a batched Reveal", async () => {
+    const { rpc, injectOperation } = makeRpc("2", null);
+    const result = await submitUpgradeAccountOperation({
+      rpc,
+      account: mockBlsPublicKeyHash,
+      publicKey: mockBlsPublicKey,
+      rescueKey: { publicKey: rescuePublicKey, secretKey: rescueSecretKey },
+      acknowledgmentKey: {
+        scheme: "bls",
+        secretKey: mockBlsSecretKey,
+      },
+    });
+
+    const parsed = await new LocalForger().parse(
+      bytesToHex(result.unsignedBytes)
+    );
+    const reveal = parsed.contents[0];
+    expect(reveal.kind).toBe(OpKind.REVEAL);
+    if (reveal.kind !== OpKind.REVEAL) {
+      throw new Error("Expected a Reveal operation.");
+    }
+    expect(reveal.proof).toBe(mockBlsProof);
+    expect(verifyBlsPossessionProof(mockBlsPublicKey, reveal.proof!)).toBe(
+      true
+    );
+
+    const forged = await new LocalForger().forge({
+      branch: BRANCH,
+      contents: [
+        {
+          kind: OpKind.REVEAL,
+          source: mockBlsPublicKeyHash,
+          fee: VIENNA_REVEAL_OPERATION_LIMITS.fee,
+          counter: "3",
+          gas_limit: VIENNA_REVEAL_OPERATION_LIMITS.gas_limit,
+          storage_limit: VIENNA_REVEAL_OPERATION_LIMITS.storage_limit,
+          public_key: mockBlsPublicKey,
+          proof: mockBlsProof,
+        },
+        {
+          kind: OpKind.TRANSACTION,
+          source: mockBlsPublicKeyHash,
           fee: VIENNA_ACCOUNT_OPERATION_LIMITS.fee,
           counter: "4",
           gas_limit: VIENNA_ACCOUNT_OPERATION_LIMITS.gas_limit,

@@ -1,4 +1,8 @@
-import { type SecretKeyAccount, mockSecretKeyAccount } from "@amami/core";
+import {
+  type SecretKeyAccount,
+  mockBlsSecretKeyAccount,
+  mockSecretKeyAccount,
+} from "@amami/core";
 import {
   type AmamiStore,
   accountsActions,
@@ -29,6 +33,9 @@ vi.mock("@amami/tezos", async () => ({
 
 import {
   getRpcChainId,
+  mockBlsPublicKey,
+  mockBlsPublicKeyHash,
+  mockBlsSecretKey,
   submitKeyringChangeOperation,
   submitUpgradeAccountOperation,
   upgradeAcknowledgmentStatement,
@@ -210,6 +217,53 @@ describe("<UpgradeAccountModal />", () => {
     ).toEqual(["default", "rescue_key"]);
     expect(dynamicModalContextMock.onClose).not.toHaveBeenCalled();
     expect(screen.getByText("Account upgraded")).toBeVisible();
+  });
+
+  it("upgrades a BLS account with its BLS acknowledgment key", async () => {
+    const blsAccount = mockBlsSecretKeyAccount("BLS account");
+    addTestAccount(store, blsAccount);
+    store.dispatch(
+      accountsActions.addSecretKey({
+        pkh: mockBlsPublicKeyHash,
+        encryptedSecretKey: await encrypt(mockBlsSecretKey, PASSWORD),
+      })
+    );
+    const user = userEvent.setup();
+    render(<UpgradeAccountModal account={blsAccount} />, { store });
+
+    await screen.findByTestId("upgrade-acknowledgment");
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("upgrade-account-submit")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("upgrade-account-submit")));
+
+    await waitFor(() =>
+      expect(submitUpgradeAccountOperation).toHaveBeenCalledTimes(1)
+    );
+    expect(submitUpgradeAccountOperation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        account: mockBlsPublicKeyHash,
+        publicKey: mockBlsPublicKey,
+        acknowledgmentKey: {
+          scheme: "bls",
+          secretKey: mockBlsSecretKey,
+        },
+      })
+    );
+    await waitFor(() => {
+      const storedKeyring =
+        store.getState().accounts.keyrings.mainnet?.[mockBlsPublicKeyHash]
+          ?.keyring;
+      expect(
+        storedKeyring?.keys.find(key => key.name === "default")
+      ).toEqual({
+        name: "default",
+        scheme: "bls",
+        publicKey: mockBlsPublicKey,
+      });
+    }, { timeout: 10_000 });
   });
 
   it("disables upgrading until the node chain id is available and retries", async () => {
