@@ -1,0 +1,268 @@
+import { Button, Field } from "@amami/components";
+import {
+  type EstimatedAccountOperations,
+  type TezTransfer,
+  executeOperations,
+  makeAccountOperations,
+} from "@amami/core";
+import {
+  useCurrentAccount,
+  useGetAccountBalance,
+  useGetImplicitAccountSafe,
+  useSelectedNetwork,
+  useVisibleImplicitAccounts,
+} from "@amami/state";
+import {
+  DEFAULT_TZA_INIT_COST_PER_BYTE,
+  formatTezAmount,
+  waitForViennaOperation,
+} from "@amami/tezos";
+import { type TezosToolkit } from "@taquito/taquito";
+import { useEffect, useMemo, useState } from "react";
+import { FormProvider, useForm, useWatch } from "react-hook-form";
+
+import { useEstimateAccountOperations } from "../../hooks/useEstimateAccountOperations";
+import { AddressAutocomplete } from "../AddressAutocomplete";
+import { CopyableText } from "../CopyableText";
+import { SignButton } from "../SendFlow/SignButton";
+
+export const FundTzaStep = ({
+  tzaPkh,
+  minimumMutez,
+  balance,
+  isBalanceLoading,
+  balanceError,
+  onRefreshBalance,
+  onContinue,
+  onDiscard,
+}: {
+  tzaPkh: string;
+  minimumMutez: number;
+  balance?: number;
+  isBalanceLoading: boolean;
+  balanceError?: string;
+  onRefreshBalance: () => Promise<void>;
+  onContinue: () => void;
+  onDiscard: () => void;
+}) => {
+  const network = useSelectedNetwork();
+  const accounts = useVisibleImplicitAccounts();
+  const currentAccount = useCurrentAccount();
+  const getImplicitAccount = useGetImplicitAccountSafe();
+  const getBalance = useGetAccountBalance();
+  const estimateOperations = useEstimateAccountOperations();
+  const form = useForm<{ sender: string }>({
+    mode: "onTouched",
+    defaultValues: {
+      sender:
+        currentAccount?.address.pkh ??
+        (accounts.length > 0 ? accounts[0].address.pkh : ""),
+    },
+  });
+  const senderPkh = useWatch({ control: form.control, name: "sender" });
+  const sender = senderPkh ? getImplicitAccount(senderPkh) : undefined;
+  const senderOptions = useMemo(
+    () =>
+      accounts.map(account => ({
+        name: account.label,
+        pkh: account.address.pkh,
+      })),
+    [accounts]
+  );
+  const [estimated, setEstimated] = useState<EstimatedAccountOperations>();
+  const [estimateError, setEstimateError] = useState<string>();
+  const missingMutez = Math.max(0, minimumMutez - (balance ?? 0));
+
+  const operations = useMemo(() => {
+    if (!sender) {
+      return undefined;
+    }
+    const transfer: TezTransfer = {
+      type: "tez",
+      amount: String(missingMutez),
+      recipient: { type: "implicit", pkh: tzaPkh },
+    };
+    return makeAccountOperations(sender, sender, [transfer]);
+  }, [sender, missingMutez, tzaPkh]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setEstimated(undefined);
+    setEstimateError(undefined);
+    if (!operations) {
+      return;
+    }
+    estimateOperations(operations, network)
+      .then(result => {
+        if (!cancelled) {
+          setEstimated(result);
+        }
+      })
+      .catch(error => {
+        if (!cancelled) {
+          setEstimateError(
+            error instanceof Error ? error.message : String(error)
+          );
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [operations, estimateOperations, network]);
+
+  const senderBalance = sender
+    ? Number(getBalance(sender.address.pkh))
+    : NaN;
+  const fundingFee =
+    estimated?.estimates.reduce((total, estimate) => total + estimate.fee, 0) ??
+    0;
+  const fundingStorageBurn =
+    (estimated?.estimates.reduce(
+      (total, estimate) => total + estimate.storageLimit,
+      0
+    ) ?? 0) * DEFAULT_TZA_INIT_COST_PER_BYTE;
+  const hasEnoughBalance =
+    !Number.isFinite(senderBalance) ||
+    senderBalance >= missingMutez + fundingFee + fundingStorageBurn;
+  const isFunded = balance !== undefined && balance >= minimumMutez;
+
+  const onSubmit = async (toolkit: TezosToolkit) => {
+    if (!estimated) {
+      return;
+    }
+    const operation = await executeOperations(estimated, toolkit);
+    await waitForViennaOperation(toolkit.rpc, operation.opHash);
+    await onRefreshBalance();
+    return operation;
+  };
+
+  return (
+    <div className="flex flex-col gap-4 inline-full">
+      <div>
+        <p className="mbe-1 text-xs text-gray-450">Counterfactual tza address</p>
+        <div
+          className="rounded-md border border-gray-600 bg-gray-800 p-3"
+          data-testid="tza-address"
+        >
+          <CopyableText
+            className="inline-full"
+            displayText={tzaPkh}
+            copyValue={tzaPkh}
+            copyAriaLabel="Copy tza address"
+            textClassName="flex-1 truncate font-mono text-xs min-inline-0"
+            title={tzaPkh}
+          />
+        </div>
+      </div>
+      <div className="flex items-center justify-between gap-3 text-xs">
+        <span className="text-gray-400">
+          Balance:{" "}
+          <span className="text-gray-200" data-testid="tza-balance">
+            {balance === undefined ? "…" : `${formatTezAmount(balance)} tez`}
+          </span>
+        </span>
+        <span className="text-gray-400">
+          Needed to initialize:{" "}
+          <span
+            className="text-gray-200"
+            data-testid="tza-minimum-balance"
+          >
+            {formatTezAmount(minimumMutez)} tez
+          </span>
+        </span>
+      </div>
+      {balanceError && (
+        <p className="text-xs text-orange-light" data-testid="tza-balance-error">
+          Could not read the balance: {balanceError}
+        </p>
+      )}
+      {isFunded ? (
+        <p className="text-sm text-green-light" data-testid="tza-funded">
+          The address has enough funds to initialize.
+        </p>
+      ) : (
+        <>
+          <p className="text-sm text-gray-400">
+            Send tez to the address above from one of your accounts, or fund
+            it externally and check the balance again.
+          </p>
+          <p className="text-xs text-gray-450" data-testid="tza-funding-amount">
+            You will send {formatTezAmount(missingMutez)} tez.
+          </p>
+          <FormProvider {...form}>
+            <form
+              className="flex flex-col gap-4 inline-full"
+              onSubmit={event => event.preventDefault()}
+            >
+              <Field.Root>
+                <AddressAutocomplete
+                  allowUnknown={false}
+                  contacts={senderOptions}
+                  inputName="sender"
+                  label="From"
+                  labelSize="sm"
+                />
+              </Field.Root>
+              {estimateError && (
+                <p className="text-xs text-orange-light">
+                  Could not estimate the transfer: {estimateError}
+                </p>
+              )}
+              {!hasEnoughBalance && (
+                <p className="text-xs text-orange-light" data-testid="tza-insufficient-funds">
+                  The selected account does not have enough tez for the
+                  transfer and its fee.
+                </p>
+              )}
+              {sender && (
+                <SignButton
+                  isDisabled={!estimated || !!estimateError || !hasEnoughBalance}
+                  network={network}
+                  onSubmit={onSubmit}
+                  signer={sender}
+                  text="Send funding"
+                />
+              )}
+            </form>
+          </FormProvider>
+        </>
+      )}
+      <div className="flex items-center gap-2">
+        {isFunded && (
+          <Button
+            className="inline-full"
+            data-testid="continue-tza-initialize"
+            onClick={onContinue}
+            size="lg"
+          >
+            Continue
+          </Button>
+        )}
+        {!isFunded && (
+          <Button
+            className="inline-full"
+            data-testid="refresh-tza-balance"
+            disabled={isBalanceLoading}
+            loading={isBalanceLoading}
+            onClick={() => void onRefreshBalance()}
+            size="lg"
+            variant="outline"
+          >
+            Check balance
+          </Button>
+        )}
+      </div>
+      {balance === 0 && (
+        <Button
+          className="inline-full"
+          data-testid="discard-tza-draft"
+          onClick={onDiscard}
+          size="sm"
+          variant="tertiary"
+        >
+          Discard saved draft
+        </Button>
+      )}
+    </div>
+  );
+};

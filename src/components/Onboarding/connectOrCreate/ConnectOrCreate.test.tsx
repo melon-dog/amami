@@ -66,21 +66,21 @@ describe("<ConnectOrCreate />", () => {
       account: { type: "generated_tz4" },
     });
   });
-  test("Create tza account (Experimental) is offered on experimental networks", async () => {
+  test("offers tza address creation on experimental networks", async () => {
     const user = userEvent.setup();
     store.dispatch(networksActions.setCurrent(VNET));
     render(fixture(), { store });
 
-    const createButton = screen.getByTestId("create-tza-account-button");
+    const createButton = screen.getByTestId("create-tza-address-button");
     await act(() => user.click(createButton));
 
     expect(goToStepMock).toHaveBeenCalledWith({ type: "createTzaAccount" });
   });
 
-  test("does not offer the tza account flow on standard networks", () => {
+  test("does not offer the tza address flow on standard networks", () => {
     render(fixture(), { store });
     expect(
-      screen.queryByTestId("create-tza-account-button")
+      screen.queryByTestId("create-tza-address-button")
     ).not.toBeInTheDocument();
   });
 

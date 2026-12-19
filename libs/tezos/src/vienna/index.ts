@@ -10,4 +10,5 @@ export * from "./operations";
 export * from "./signing";
 export * from "./simulation";
 export * from "./transaction";
+export * from "./tzaFunding";
 export * from "./upgrade";

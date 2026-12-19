@@ -49,13 +49,13 @@ export const ConnectOrCreate = ({
       {isExperimentalNetwork && (
         <Button
           className="cursor-pointer inline-full"
-          data-testid="create-tza-account-button"
+          data-testid="create-tza-address-button"
           leftIcon={<KeyIcon className="block-4 inline-4" stroke="currentColor" />}
           onClick={_ => goToStep({ type: "createTzaAccount" })}
           size="lg"
           variant="tertiary"
         >
-          Create tza account (Experimental)
+          Create tza address
         </Button>
       )}
     </div>
