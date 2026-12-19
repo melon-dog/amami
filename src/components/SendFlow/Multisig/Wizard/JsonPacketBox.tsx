@@ -52,7 +52,7 @@ export const JsonPacketBox = ({
     >
       <div className="mbe-2 flex items-center justify-between gap-2">
         <p className="text-sm font-semibold text-gray-200">{title}</p>
-        <span className="font-mono text-[11px] text-gray-450">JSON</span>
+        <span className="font-mono text-xs text-gray-450">JSON</span>
       </div>
       <Textarea
         aria-label={title}

@@ -4,18 +4,24 @@ import { useState } from "react";
 
 import { QuantumIcon } from "../../assets/icons";
 import { ModalHeader } from "../ModalHeader";
+import { UpgradeAccountsIntroStep } from "./UpgradeAccountsIntroStep";
 import { UpgradeAccountsResultStep } from "./UpgradeAccountsResultStep";
 import { UpgradeAccountsRunStep } from "./UpgradeAccountsRunStep";
 import { UpgradeAccountsSelectStep } from "./UpgradeAccountsSelectStep";
 import type { UpgradeAccountsResults } from "./upgradeAccountsTypes";
 
-type Step = "select" | "run" | "result";
+type Step = "intro" | "select" | "run" | "result";
 
-const STEP_INDEX: Record<Step, number> = { select: 0, run: 1, result: 2 };
+const STEP_INDEX: Record<Step, number> = {
+  intro: 0,
+  select: 1,
+  run: 2,
+  result: 3,
+};
 
 export const UpgradeAccountsModal = () => {
   const { onClose } = useDynamicModalContext();
-  const [step, setStep] = useState<Step>("select");
+  const [step, setStep] = useState<Step>("intro");
   const [selectedAccounts, setSelectedAccounts] = useState<ImplicitAccount[]>([]);
   const [queue, setQueue] = useState<ImplicitAccount[]>([]);
   const [results, setResults] = useState<UpgradeAccountsResults>({});
@@ -54,8 +60,11 @@ export const UpgradeAccountsModal = () => {
         <Stepper
           className="mbs-4 mbe-4"
           currentStep={STEP_INDEX[step]}
-          steps={["Select", "Upgrade", "Done"]}
+          steps={["Intro", "Select", "Upgrade", "Done"]}
         />
+        {step === "intro" && (
+          <UpgradeAccountsIntroStep onContinue={() => setStep("select")} />
+        )}
         {step === "select" && <UpgradeAccountsSelectStep onContinue={onSelect} />}
         {step === "run" && (
           <UpgradeAccountsRunStep

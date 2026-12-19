@@ -107,7 +107,11 @@ beforeEach(async () => {
 
 const renderModal = () => render(<UpgradeAccountsModal />, { store });
 
+const goToSelect = async (user: ReturnType<typeof userEvent.setup>) =>
+  act(() => user.click(screen.getByTestId("upgrade-accounts-intro-continue")));
+
 const startRun = async (user: ReturnType<typeof userEvent.setup>) => {
+  await goToSelect(user);
   await act(() => user.click(screen.getByTestId("upgrade-accounts-continue")));
   await act(() => user.type(screen.getByTestId("password"), PASSWORD));
   await act(() => user.tab());
@@ -117,11 +121,30 @@ const startRun = async (user: ReturnType<typeof userEvent.setup>) => {
 };
 
 describe("<UpgradeAccountsModal />", () => {
+  it("explains what the upgrade does before selecting accounts", async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    expect(screen.getByTestId("upgrade-benefit-address")).toHaveTextContent(
+      "Keep your address"
+    );
+    expect(screen.getByTestId("upgrade-benefit-recovery")).toHaveTextContent(
+      "Post-quantum recovery"
+    );
+    expect(
+      screen.getByText(/The recovery key is not a wallet backup/)
+    ).toBeInTheDocument();
+    expect(screen.getByTestId("network")).toHaveTextContent("Vnet");
+
+    await goToSelect(user);
+
+    expect(await screen.findByTestId("upgrade-accounts-list")).toBeInTheDocument();
+  });
+
   it("upgrades the selected accounts in one run", async () => {
     const user = userEvent.setup();
     renderModal();
 
-    expect(await screen.findByTestId("upgrade-accounts-list")).toBeInTheDocument();
     await startRun(user);
 
     expect(
@@ -152,8 +175,10 @@ describe("<UpgradeAccountsModal />", () => {
         ? { status: "synced", account, keyring: { keys: [] } }
         : { status: "legacy", account }
     );
+    const user = userEvent.setup();
     renderModal();
 
+    await goToSelect(user);
     const list = await screen.findByTestId("upgrade-accounts-list");
     expect(list).toHaveTextContent("BLS account");
     expect(list).not.toHaveTextContent("Ed account");
@@ -172,7 +197,7 @@ describe("<UpgradeAccountsModal />", () => {
     const user = userEvent.setup();
     renderModal();
 
-    await screen.findByTestId("upgrade-accounts-list");
+    await goToSelect(user);
     await act(() =>
       user.click(screen.getByTestId("upgrade-accounts-continue"))
     );
@@ -194,7 +219,6 @@ describe("<UpgradeAccountsModal />", () => {
     const user = userEvent.setup();
     renderModal();
 
-    await screen.findByTestId("upgrade-accounts-list");
     await startRun(user);
 
     expect(

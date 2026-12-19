@@ -16,7 +16,7 @@ export const KeyringBadge = ({
 }) => (
   <span
     className={cn(
-      "ms-2 rounded-sm border px-1 text-[10px] uppercase",
+      "ms-2 rounded-sm border px-1 text-xs uppercase",
       TONE_CLASSES[tone]
     )}
   >

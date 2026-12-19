@@ -24,7 +24,7 @@ const OperationRow = ({
   >
     <p className="mbe-1 font-mono text-xs text-gray-450">Operation {index + 1}</p>
     {children}
-    <p className="mbs-2 font-mono text-[11px] text-gray-450">
+    <p className="mbs-2 font-mono text-xs text-gray-450">
       Fee {prettyTezAmount(operation.fee)} · Counter {operation.counter}
     </p>
   </div>
@@ -111,7 +111,7 @@ export const NativeMultisigSigningOperation = ({
               <summary className="cursor-pointer text-xs text-gray-400">Parameters</summary>
               <pre className="
                 mbs-1 overflow-x-auto rounded-sm bg-gray-800 p-2 font-mono
-                text-[11px] text-gray-300
+                text-xs text-gray-300
               ">
                 {JSON.stringify(operation.parameters.value, null, 2)}
               </pre>

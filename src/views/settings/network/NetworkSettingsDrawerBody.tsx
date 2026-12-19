@@ -53,7 +53,7 @@ export const NetworkSettingsDrawerBody = () => {
                         {network.experimental && (
                           <span
                             className="
-                              rounded-sm border border-purple px-1 text-[10px]
+                              rounded-sm border border-purple px-1 text-xs
                               font-normal text-purple uppercase
                             "
                             data-testid="experimental-network-badge"

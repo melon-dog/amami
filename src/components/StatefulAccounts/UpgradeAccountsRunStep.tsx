@@ -226,7 +226,7 @@ export const UpgradeAccountsRunStep = ({
                   </span>
                   {shortfall > 0 && (
                     <span
-                      className="text-[11px] text-orange-light"
+                      className="text-xs text-orange-light"
                       data-testid={`upgrade-account-shortfall-${account.address.pkh}`}
                     >
                       Needs {formatTezAmount(shortfall)} tez more.
