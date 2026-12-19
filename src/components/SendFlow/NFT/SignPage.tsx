@@ -38,7 +38,9 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
             <Dialog.Body>
               <SendNFTRecapTile nft={nft} />
 
-              <div className="my-2 flex items-center justify-between px-1 text-xs">
+              <div className="
+                my-2 flex items-center justify-between px-1 text-xs
+              ">
                 <div className="flex items-center gap-2">
                   <h2 className="text-gray-450">Owned</h2>
                   <p className="font-mono text-gray-300" data-testid="nft-owned">

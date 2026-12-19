@@ -50,7 +50,9 @@ export const MultisigDecodedOperations = ({
       {operations.map((operation, i) => (
         // it is safe to use index here because the array is static
         <div
-          className={i < operations.length - 1 ? "border-be border-gray-800 pbe-3" : undefined}
+          className={i < operations.length - 1 ? `
+            border-be border-gray-800 pbe-3
+          ` : undefined}
           key={i}
         >
           <MultisigDecodedOperation operation={operation} />
@@ -68,8 +70,8 @@ const UnrecognizedOperation = ({ rawMichelson }: { rawMichelson: string }) => (
         focus-visible:outline-2 focus-visible:outline-green
       ">
         <h2 className="
-          flex-1 text-start text-xs font-semibold tracking-[0.08em] text-gray-400
-          uppercase transition-colors
+          flex-1 text-start text-xs font-semibold tracking-[0.08em]
+          text-gray-400 uppercase transition-colors
           group-hover:text-white
         ">
           Unrecognized operation

@@ -14,9 +14,12 @@ const FilterController = ({ batchPending }: { batchPending: number }) => (
   // text at the same 19px Y as "Filter by Account".
   <div className="my-2.75 flex items-center">
     <h2
-      className={`flex-1 text-sm font-semibold ${
+      className={`
+        flex-1 text-sm font-semibold
+        ${
         batchPending > 0 ? "text-orange-light" : "text-gray-450"
-      }`}
+      }
+      `}
     >
       {batchPending} Pending
     </h2>

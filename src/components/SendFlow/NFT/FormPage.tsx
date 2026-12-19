@@ -75,7 +75,10 @@ export const FormPage = (props: FormPagePropsWithSender<FormValues> & { nft: NFT
                     Quantity
                   </FormLabel>
                   <Input
-                    className="field-sizing-content text-center inline-auto! min-inline-12"
+                    className="
+                      field-sizing-content text-center inline-auto!
+                      min-inline-12
+                    "
                     data-testid="quantity-input"
                     id="nft-quantity"
                     size="sm"

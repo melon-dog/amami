@@ -46,13 +46,15 @@ export const NetworkSettingsDrawerBody = () => {
                   <RadioGroup.ItemIndicator />
                   <RadioGroup.ItemText>
                     <div className="ms-4 flex flex-col min-inline-0">
-                      <h2 className="mbe-1 flex items-center gap-2 text-sm font-semibold">
+                      <h2 className="
+                        mbe-1 flex items-center gap-2 text-sm font-semibold
+                      ">
                         {network.name}
                         {network.experimental && (
                           <span
                             className="
                               rounded-sm border border-purple px-1 text-[10px]
-                              font-normal uppercase text-purple
+                              font-normal text-purple uppercase
                             "
                             data-testid="experimental-network-badge"
                           >
@@ -91,8 +93,8 @@ export const NetworkSettingsDrawerBody = () => {
       </RadioGroup.Root>
       <Button
         className="
-          mbs-4 border border-dashed border-gray-500 bg-black inline-full
-          block-12
+          mbs-4 border border-dashed border-gray-500 bg-black block-12
+          inline-full
         "
         onClick={() => openWith(<UpsertNetworkModal />)}
         variant="outline"

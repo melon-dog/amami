@@ -214,7 +214,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
   return (
     <div className="mbe-4 inline-full" data-testid={`batch-table-${sender.address.pkh}`}>
       <div
-        className="flex items-center rounded-t-lg px-4 py-4"
+        className="flex items-center rounded-t-lg p-4"
         data-testid="header"
         style={{
           background: accountIconGradient({
@@ -276,7 +276,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
       </div>
       {showFooter && (
         <div
-          className="flex justify-end rounded-b-lg bg-gray-800 px-4 py-4"
+          className="flex justify-end rounded-b-lg bg-gray-800 p-4"
           data-testid="footer"
         >
           {actionsBlock}

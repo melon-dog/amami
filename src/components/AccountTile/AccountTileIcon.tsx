@@ -116,7 +116,7 @@ export const AccountTileIcon = memo(
               className={cn(
                 `
                   absolute inset-e-0 inset-be-0 z-4 grid place-items-center
-                  rounded-br-xs rounded-tl-xs bg-gray-900
+                  rounded-ss-xs rounded-ee-xs bg-gray-900
                 `,
                 badgeSize.badge
               )}

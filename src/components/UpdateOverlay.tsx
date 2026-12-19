@@ -111,7 +111,7 @@ export const UpdateOverlay = ({
                 <Dialog.Header className="flex items-start gap-3 text-start">
                   <IconShell>
                     <FlipForwardEnergy
-                      className="block-5 inline-5 text-gray-450"
+                      className="text-gray-450 block-5 inline-5"
                       stroke="currentColor"
                     />
                   </IconShell>
@@ -154,11 +154,11 @@ export const UpdateOverlay = ({
                 </Dialog.Header>
                 <Dialog.Body className="mbs-4">
                   <div className="
-                    relative overflow-hidden rounded-full bg-gray-800
-                    block-0.5 inline-full
+                    relative overflow-hidden rounded-full bg-gray-800 block-0.5
+                    inline-full
                   ">
                     <div className="
-                      h-full origin-left rounded-full bg-green inline-1/2
+                      origin-left rounded-full bg-green block-full inline-1/2
                       motion-safe:animate-operation-progress
                     " />
                   </div>

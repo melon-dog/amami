@@ -83,7 +83,7 @@ export const AccountRewardsCard = ({
       ref={cardRef}
     >
       <div
-        className="flex items-center rounded-t-lg px-4 py-4"
+        className="flex items-center rounded-t-lg p-4"
         data-testid="header"
         style={{
           background: accountIconGradient({
@@ -107,7 +107,7 @@ export const AccountRewardsCard = ({
           room, so the lists keep a readable width instead of shrinking. */}
       <div className="overflow-x-auto">
         <div className="
-          grid gap-6 px-4 pt-4 min-inline-90
+          grid gap-6 px-4 pbs-4 min-inline-90
           xl:grid-cols-2
         ">
           <AccountRewardsSection

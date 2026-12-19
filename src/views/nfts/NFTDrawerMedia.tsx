@@ -108,7 +108,9 @@ export const NFTDrawerMedia = ({
   );
 
   return (
-    <div className="relative aspect-square overflow-hidden block-full inline-full">
+    <div className="
+      relative aspect-square overflow-hidden block-full inline-full
+    ">
       <Image
         alt={name ?? ""}
         className={cn(

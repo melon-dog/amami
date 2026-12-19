@@ -103,7 +103,9 @@ export const CSVFileUploadForm = () => {
             <Dialog.CloseTrigger aria-label="Close" />
             <ModalHeader
               className="mbe-6"
-              icon={<FileArrowDownIcon aria-hidden="true" className="block-6 inline-6" />}
+              icon={<FileArrowDownIcon aria-hidden="true" className="
+                block-6 inline-6
+              " />}
               subtitle="Select an account and then upload the CSV file."
               title="Load CSV file"
             />

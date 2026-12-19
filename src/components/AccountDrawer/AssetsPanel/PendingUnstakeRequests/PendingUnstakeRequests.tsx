@@ -35,7 +35,7 @@ export const PendingUnstakeRequests = ({
 
   return (
     <div {...props} className={cn("flex flex-col inline-full", className)}>
-      <div className="flex items-center justify-between mbe-1">
+      <div className="mbe-1 flex items-center justify-between">
         <h2 className="font-mono text-xs tracking-wide text-gray-400 uppercase">
           Pending Unstake
         </h2>

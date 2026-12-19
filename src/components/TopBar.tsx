@@ -80,18 +80,26 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
   return (
     <>
       {isManualRefetching && <ManualRefetchWatcher onDone={onManualRefetchDone} />}
-      <div className="relative hidden text-xs text-gray-450 md:block">
+      <div className="
+        relative hidden text-xs text-gray-450
+        md:block
+      ">
         <span
           className={cn(
             "transition-opacity duration-200",
-            showLastTimeUpdated && !showUpdatedJustNow ? "opacity-100" : "opacity-0"
+            showLastTimeUpdated && !showUpdatedJustNow ? "opacity-100" : `
+              opacity-0
+            `
           )}
         >
           {`Updated ${formatDistance(new Date(lastTimeUpdated), new Date())} ago`}
         </span>
         <span
           className={cn(
-            "absolute inset-e-0 inset-bs-0 text-end transition-opacity duration-200",
+            `
+              absolute inset-e-0 inset-bs-0 text-end transition-opacity
+              duration-200
+            `,
             showUpdatedJustNow ? "opacity-100" : "opacity-0"
           )}
         >
@@ -101,7 +109,8 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
       <IconButton
         className={cn(
           `
-            ms-2 me-8 rounded-md text-gray-400 transition-colors block-8 inline-8
+            ms-2 me-8 rounded-md text-gray-400 transition-colors block-8
+            inline-8
             hover:bg-gray-800/70 hover:text-white
           `,
           (showUpdatedJustNow || isManualRefetching) && "pointer-events-none"

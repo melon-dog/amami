@@ -32,7 +32,10 @@ export const PendingUnstakeRequest = ({
         <span>
           Ready in cycle{" "}
           <a
-            className="text-green hover:text-green-light"
+            className="
+              text-green
+              hover:text-green-light
+            "
             href={safeExternalHref(`${tzktExplorerUrl}/cycles`)}
             rel="noopener noreferrer"
             target="_blank"

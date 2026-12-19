@@ -32,7 +32,10 @@ export const UpdateAppButton = () => {
   return (
     <div className="mbs-6 mbe-1.5">
       <Button
-        className="justify-start inline-full motion-safe:animate-pulse"
+        className="
+          justify-start inline-full
+          motion-safe:animate-pulse
+        "
         onClick={() => setIsOverlayOpen(true)}
       >
         <FlipForwardEnergy stroke="currentColor" />

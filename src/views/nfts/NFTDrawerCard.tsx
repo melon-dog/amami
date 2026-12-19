@@ -15,9 +15,10 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
   return (
     <div>
       <Card.Root className="
-        relative aspect-square overflow-hidden rounded-lg bg-gray-800 inline-full
+        relative aspect-square overflow-hidden rounded-lg bg-gray-800
+        inline-full
       ">
-        <Card.Body className="relative block-full p-0">
+        <Card.Body className="relative p-0 block-full">
           <NFTDrawerMedia nft={nft}>
             <NFTOwnedCountBadge
               balance={nft.balance}
@@ -25,8 +26,8 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
             />
             <div className="
               absolute inset-s-0 inset-e-0 inset-be-0 z-3 flex flex-col gap-1.5
-              bg-linear-to-t from-gray-900/95 via-gray-900/60 to-transparent
-              p-4 pt-12
+              bg-linear-to-t from-gray-900/95 via-gray-900/60 to-transparent p-4
+              pbs-12
             ">
               {name && (
                 <h2 className="text-lg/tight font-semibold" data-testid="nft-name">

@@ -6,7 +6,7 @@ import { accountIconGradient } from "../AccountTile/AccountTile";
 
 export const AccountTokenHeader = ({ account }: { account: Account }) => (
   <div
-    className="flex items-center rounded-t-lg px-4 py-4"
+    className="flex items-center rounded-t-lg p-4"
     data-testid="header"
     style={{
       background: accountIconGradient({

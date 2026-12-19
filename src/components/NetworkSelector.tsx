@@ -79,8 +79,8 @@ export const NetworkSelector = () => {
                     {network.experimental && (
                       <span
                         className="
-                          ms-2 rounded-sm border border-purple px-1 text-xs font-mono
-                          uppercase text-purple
+                          ms-2 rounded-sm border border-purple px-1 font-mono
+                          text-xs text-purple uppercase
                         "
                         data-testid="experimental-network-badge"
                       >

@@ -26,8 +26,7 @@ export const ModalHeader = ({
   <Dialog.Header className={cn("flex items-start gap-3 text-start", className)}>
     <div
       className={cn(`
-        flex shrink-0 items-center justify-center rounded-lg
-        block-11 inline-11
+        flex shrink-0 items-center justify-center rounded-lg block-11 inline-11
       `, ICON_TONES[iconTone])}
     >
       {icon}

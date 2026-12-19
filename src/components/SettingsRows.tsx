@@ -26,7 +26,8 @@ export const SettingsButtonRow = ({
     className={cn(
       SETTINGS_ROW_CLASSES,
       `
-        cursor-pointer text-start inline-full hover:bg-gray-800
+        cursor-pointer text-start inline-full
+        hover:bg-gray-800
       `,
       isSelected && "bg-gray-800",
       className

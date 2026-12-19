@@ -37,7 +37,7 @@ export const SideNavbar = () => {
       <AppHeaderStrip topOffset={42}>
         <Link
           className="
-            flex items-end gap-2.5 block-9.5 select-none transition-opacity
+            flex items-end gap-2.5 transition-opacity select-none block-9.5
             hover:opacity-80
           "
           to="/home"
@@ -82,7 +82,9 @@ export const SideNavbar = () => {
               to={item.to}
             />
           ))}
-          <AppVersion className="mbs-6 text-start text-sm text-gray-450 select-none" />
+          <AppVersion className="
+            mbs-6 text-start text-sm text-gray-450 select-none
+          " />
         </div>
       </div>
     </div>
@@ -169,7 +171,9 @@ const TotalBalance = ({ network }: { network: string }) => {
 
   return (
     <div className="mbs-4" data-testid="total-balance">
-      <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none">Balance</p>
+      <p className="
+        mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none
+      ">Balance</p>
       <div className={showDollarAmounts ? "min-block-12.5" : "min-block-6"}>
         {mutez !== undefined ? (
           <TezRecapDisplay balance={mutez} dollarBalance={usd} />
@@ -220,7 +224,9 @@ const StakedTotal = ({ network }: { network: string }) => {
 
   return (
     <div className="mbs-4 mbe-9.25" data-testid="total-staked">
-      <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none">Staked</p>
+      <p className="
+        mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none
+      ">Staked</p>
       <div className={showDollarAmounts ? "min-block-10" : "min-block-5"}>
         {mutez !== undefined ? (
           <>
@@ -234,7 +240,9 @@ const StakedTotal = ({ network }: { network: string }) => {
         ) : (
           <>
             <Skeleton className="rounded-sm block-5 inline-16" />
-            {showDollarAmounts && <Skeleton className="mbs-0.5 rounded-sm block-4.5 inline-12" />}
+            {showDollarAmounts && <Skeleton className="
+              mbs-0.5 rounded-sm block-4.5 inline-12
+            " />}
           </>
         )}
       </div>
