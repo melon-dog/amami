@@ -2,6 +2,7 @@ import { Button } from "@amami/components";
 import { type KeyringEntry } from "@amami/pq-crypto";
 
 import { CopyableText } from "../CopyableText";
+import { truncateHash } from "../HashText";
 import { KeyringBadge } from "./KeyringBadge";
 import { type KeyringListAction } from "./keyringActions";
 
@@ -71,10 +72,12 @@ export const KeyringNamedKeyRow = ({
       </div>
       <p className="mbs-1 mbe-0 text-xs text-gray-400">{entry.scheme}</p>
       <CopyableText
+        className="mbs-2 inline-full"
         copyAriaLabel={`Copy public key of ${entry.name}`}
         copyValue={entry.publicKey}
-        displayText={entry.publicKey}
-        textClassName="font-mono text-xs break-all"
+        displayText={truncateHash(entry.publicKey)}
+        textClassName="flex-1 truncate font-mono text-xs min-inline-0"
+        title={entry.publicKey}
       />
     </div>
   );

@@ -175,10 +175,11 @@ export const CreateTzaAccount = ({
                 data-testid="tza-address"
               >
                 <CopyableText
+                  className="inline-full"
                   displayText={truncateHash(draft.account.address.pkh)}
                   copyValue={draft.account.address.pkh}
                   copyAriaLabel="Copy tza address"
-                  textClassName="font-mono text-xs break-all"
+                  textClassName="flex-1 truncate font-mono text-xs min-inline-0"
                   title={draft.account.address.pkh}
                 />
               </div>

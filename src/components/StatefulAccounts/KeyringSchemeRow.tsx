@@ -5,6 +5,7 @@ import {
 } from "@amami/pq-crypto";
 
 import { CopyableText } from "../CopyableText";
+import { truncateHash } from "../HashText";
 import { KeyringBadge } from "./KeyringBadge";
 import { type KeyringListAction } from "./keyringActions";
 
@@ -23,11 +24,13 @@ export const KeyringSchemeRow = ({
   disabled: boolean;
   onAction: (action: KeyringListAction) => void;
 }) => (
-  <div className="flex flex-col gap-2" data-testid={`keyring-scheme-${value}`}>
-    <div className="
-      flex items-center justify-between gap-2 rounded-md border border-gray-700
-      bg-gray-800/60 p-3
-    ">
+  <div
+    className="
+      flex flex-col gap-2 rounded-md border border-gray-700 bg-gray-800/60 p-3
+    "
+    data-testid={`keyring-scheme-${value}`}
+  >
+    <div className="flex items-center justify-between gap-2">
       <div>
         <p className="m-0 text-sm font-semibold text-gray-100">
           {label}
@@ -78,10 +81,12 @@ export const KeyringSchemeRow = ({
     </div>
     {entry && (
       <CopyableText
+        className="inline-full"
         copyAriaLabel={`Copy public key of ${entry.name}`}
         copyValue={entry.publicKey}
-        displayText={entry.publicKey}
-        textClassName="font-mono text-xs break-all"
+        displayText={truncateHash(entry.publicKey)}
+        textClassName="flex-1 truncate font-mono text-xs min-inline-0"
+        title={entry.publicKey}
       />
     )}
   </div>

@@ -2,6 +2,7 @@ import {
   type AmamiStore,
   type PreparedTzaAccount,
   type TzaAccountMaterial,
+  accountsActions,
   generateTzaAccountMaterial,
   makeStore,
   mockToast,
@@ -11,6 +12,7 @@ import {
 import { decrypt } from "@amami/crypto";
 import { type AccountKeyScheme } from "@amami/pq-crypto";
 
+import { truncateHash } from "../HashText";
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 import { KeyringManagerModal } from "./KeyringManagerModal";
 import {
@@ -300,6 +302,60 @@ describe("<KeyringManagerModal />", () => {
     );
     expect(submitKeyringChangeOperation).not.toHaveBeenCalled();
     expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeUndefined();
+  });
+
+  it("truncates displayed public keys in scheme rows and Other keys while copying the full key", async () => {
+    const user = userEvent.setup();
+    const store = await setupStore();
+    const defaultKey = material.keys.find(key => key.name === "default")!;
+    const legacyPublicKey =
+      "edpkvGfYw3LyB1UcCahKQk4rF2tvbMUk8GFiTuMjL75uGXrpvKXhjn";
+    const cached = keyringOf(store)!;
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: "mainnet",
+        pkh: material.address,
+        keyring: {
+          keys: [
+            ...cached.keys,
+            { name: "legacy", scheme: "ed25519", publicKey: legacyPublicKey },
+          ],
+        },
+      })
+    );
+    currentStore = store;
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", {
+      configurable: true,
+      value: { writeText },
+    });
+    await renderModal(store);
+
+    const schemeRow = screen.getByTestId("keyring-scheme-ml-dsa-44");
+    expect(schemeRow).toHaveTextContent(truncateHash(defaultKey.publicKey));
+    expect(schemeRow).not.toHaveTextContent(defaultKey.publicKey);
+    const schemeKey = within(schemeRow).getByTitle(defaultKey.publicKey);
+    expect(schemeKey).toHaveClass("inline-full");
+    expect(within(schemeKey).getByText(truncateHash(defaultKey.publicKey))).toHaveClass(
+      "flex-1",
+      "truncate",
+      "min-inline-0"
+    );
+    await act(() =>
+      user.click(
+        within(schemeRow).getByRole("button", {
+          name: "Copy public key of default",
+        })
+      )
+    );
+    expect(writeText).toHaveBeenCalledWith(defaultKey.publicKey);
+
+    const legacyRow = screen.getByTestId("keyring-key-legacy");
+    expect(legacyRow).toHaveTextContent(truncateHash(legacyPublicKey));
+    expect(legacyRow).not.toHaveTextContent(legacyPublicKey);
+    const legacyKey = within(legacyRow).getByTitle(legacyPublicKey);
+    expect(legacyKey).toHaveClass("inline-full");
+    expect(screen.getByTestId("keyring-other-keys")).toHaveClass("gap-3");
   });
 
   it("sets an existing scheme key as default and keeps the previous default under its scheme", async () => {
