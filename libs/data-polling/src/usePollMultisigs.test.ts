@@ -24,9 +24,9 @@ describe("usePollMultisigs", () => {
     renderHook(() => usePollMultisigs(), { store });
 
     const expected = [
-      { ...multisigsFixture[0], label: "Multisig Account 0", type: "multisig" },
-      { ...multisigsFixture[1], label: "Multisig Account 1", type: "multisig" },
-      { ...multisigsFixture[2], label: "Multisig Account 2", type: "multisig" },
+      { ...multisigsFixture[0], label: "Address 1", type: "multisig" },
+      { ...multisigsFixture[1], label: "Address 2", type: "multisig" },
+      { ...multisigsFixture[2], label: "Address 3", type: "multisig" },
     ];
 
     await waitFor(() => expect(store.getState().multisigs.items).toEqual(expected));
@@ -39,7 +39,7 @@ describe("usePollMultisigs", () => {
 
   it("avoids default labels used by accounts", async () => {
     const store = makeStore();
-    addTestAccount(store, mockMnemonicAccount(0, { label: "Multisig Account 0" }));
+    addTestAccount(store, mockMnemonicAccount(0, { label: "Address 1" }));
     vi.mocked(getMultisigContractsCount).mockResolvedValue(multisigsFixture.length);
     vi.mocked(getRelevantMultisigContracts).mockResolvedValue(multisigsFixture);
 
@@ -47,9 +47,9 @@ describe("usePollMultisigs", () => {
 
     await waitFor(() =>
       expect(store.getState().multisigs.items.map(multisig => multisig.label)).toEqual([
-        "Multisig Account 1",
-        "Multisig Account 2",
-        "Multisig Account 3",
+        "Address 2",
+        "Address 3",
+        "Address 4",
       ])
     );
   });

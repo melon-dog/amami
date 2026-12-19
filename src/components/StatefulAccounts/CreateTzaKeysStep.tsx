@@ -1,4 +1,5 @@
 import { Button, Field } from "@amami/components";
+import { DEFAULT_ADDRESS_LABEL } from "@amami/core";
 import {
   generateTzaAccountMaterial,
   prepareTzaAccount,
@@ -12,7 +13,6 @@ import { FormProvider, useForm } from "react-hook-form";
 import { useToast } from "../../hooks/useToast";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { PasswordInput } from "../PasswordInput";
-import { TZA_ADDRESS_LABEL } from "./tzaAddressLabel";
 import { withKeyringBackupNotice } from "./keyringBackupNotice";
 
 export const CreateTzaKeysStep = ({ onCreated }: { onCreated: () => void }) => {
@@ -34,7 +34,9 @@ export const CreateTzaKeysStep = ({ onCreated }: { onCreated: () => void }) => {
     handleAsyncAction(async () => {
       await validateMasterPassword?.(password);
       const material = await generateTzaAccountMaterial();
-      const label = getNextAvailableAccountLabels(TZA_ADDRESS_LABEL)[0];
+      const label = getNextAvailableAccountLabels(DEFAULT_ADDRESS_LABEL, 1, {
+        numbered: true,
+      })[0];
       const prepared = await prepareTzaAccount({ material, label, password });
       saveDraft(prepared);
       toast({

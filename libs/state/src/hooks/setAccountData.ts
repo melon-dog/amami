@@ -1,4 +1,5 @@
 import {
+  DEFAULT_ADDRESS_LABEL,
   type ImplicitAccount,
   type LedgerAccount,
   type MnemonicAccount,
@@ -153,7 +154,9 @@ export const useDeriveMnemonicAccount = () => {
 
     const { pk, pkh } = await derivePublicKeyPair(seedphrase, nextDerivationPath, nextCurve);
 
-    const uniqueLabel = getNextAvailableAccountLabels(label, 1)[0];
+    const uniqueLabel = getNextAvailableAccountLabels(label, 1, {
+      numbered: label === DEFAULT_ADDRESS_LABEL,
+    })[0];
     const account: MnemonicAccount = {
       type: "mnemonic",
       curve: nextCurve,

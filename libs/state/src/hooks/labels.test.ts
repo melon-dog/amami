@@ -134,7 +134,7 @@ describe("labelsHooks", () => {
           result: { current: validateName },
         } = renderHook(() => useValidateName(), { store });
 
-        expect(validateName("Multisig Account 0")).toEqual(
+        expect(validateName("Address 1")).toEqual(
           "Name must be unique across all accounts and contacts"
         );
       });

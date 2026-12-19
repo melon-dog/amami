@@ -31,13 +31,13 @@ describe("Multisig reducer", () => {
       expect(store.getState().multisigs.items).toEqual(
         multisigsFixture.map((multisig, i) => ({
           ...multisig,
-          label: `Multisig Account ${i}`,
+          label: `Address ${i + 1}`,
           type: "multisig",
         }))
       );
       expect(store.getState().multisigs.labelsMap).toEqual(
         Object.fromEntries(
-          multisigsFixture.map((multisig, i) => [multisig.address.pkh, `Multisig Account ${i}`])
+          multisigsFixture.map((multisig, i) => [multisig.address.pkh, `Address ${i + 1}`])
         )
       );
     });
@@ -54,7 +54,7 @@ describe("Multisig reducer", () => {
       expect(store.getState().multisigs.items).toEqual(
         newMultisigs.map((multisig, i) => ({
           ...multisig,
-          label: `Multisig Account ${i}`,
+          label: `Address ${i + 1}`,
           type: "multisig",
         }))
       );
@@ -84,12 +84,12 @@ describe("Multisig reducer", () => {
       store.dispatch(
         multisigsActions.setMultisigs({
           multisigs: [mockMultisigAccount(0)],
-          reservedLabels: ["Multisig Account 0"],
+          reservedLabels: ["Address 1"],
         })
       );
 
       expect(store.getState().multisigs.items).toEqual([
-        { ...mockMultisigAccount(0), label: "Multisig Account 1", type: "multisig" },
+        { ...mockMultisigAccount(0), label: "Address 2", type: "multisig" },
       ]);
     });
 
@@ -102,7 +102,7 @@ describe("Multisig reducer", () => {
       );
       store.dispatch(
         multisigsActions.setName({
-          newName: "Multisig Account 2",
+          newName: "Address 3",
           account: mockMultisigAccount(0),
         })
       );
@@ -115,9 +115,9 @@ describe("Multisig reducer", () => {
       );
 
       expect(store.getState().multisigs.items.map(multisig => multisig.label)).toEqual([
-        "Multisig Account 2",
-        "Multisig Account 1",
-        "Multisig Account 3",
+        "Address 3",
+        "Address 2",
+        "Address 1",
       ]);
     });
 
@@ -163,7 +163,7 @@ describe("Multisig reducer", () => {
 
       expect(store.getState().multisigs.items).toEqual([
         native,
-        { ...mockMultisigAccount(1), label: "Multisig Account 0", type: "multisig" },
+        { ...mockMultisigAccount(1), label: "Address 1", type: "multisig" },
       ]);
     });
   });
@@ -436,7 +436,9 @@ describe("Multisig reducer", () => {
         ])
       );
 
-      expect(store.getState().multisigs.items).toEqual([mockMultisigAccount(1)]);
+      expect(store.getState().multisigs.items).toEqual([
+        { ...mockMultisigAccount(1), label: "Address 2", type: "multisig" },
+      ]);
     });
 
     it("removes labels", () => {

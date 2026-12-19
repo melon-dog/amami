@@ -1,4 +1,5 @@
 import {
+  DEFAULT_ADDRESS_LABEL,
   type MultisigAccount,
   type NativeMultisigAccount,
   type NativeMultisigPendingOperation,
@@ -151,14 +152,14 @@ export const multisigsSlice = createSlice({
 
       state.items = [
         ...nativeItems,
-        ...multisigs.map((multisig, i) => {
+        ...multisigs.map(multisig => {
           const pkh = multisig.address.pkh;
           let label = labelsByAddress[pkh] || state.labelsMap[pkh];
 
           if (!label) {
-            let index = i;
+            let index = 1;
             do {
-              label = `Multisig Account ${index}`;
+              label = `${DEFAULT_ADDRESS_LABEL} ${index}`;
               index++;
             } while (usedLabels.has(label));
           }

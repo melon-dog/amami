@@ -33,6 +33,8 @@ export const useValidateName = (oldName?: string | undefined) => {
 type NextAvailableLabelsOptions = {
   ignoredLabels?: string[];
   reservedLabels?: string[];
+  /** Always append the numeric suffix: Address 1, Address 2, ... */
+  numbered?: boolean;
 };
 
 /** Hook for generating unique account labels. */
@@ -42,11 +44,16 @@ export const useGetNextAvailableAccountLabels = () => {
   return (
     labelPrefix: string,
     count: number = 1,
-    { ignoredLabels = [], reservedLabels = [] }: NextAvailableLabelsOptions = {}
+    {
+      ignoredLabels = [],
+      reservedLabels = [],
+      numbered = false,
+    }: NextAvailableLabelsOptions = {}
   ) => {
     const labels = [];
     for (let index = 1; labels.length < count; index++) {
-      const nextLabel = index === 1 ? labelPrefix : `${labelPrefix} ${index}`;
+      const nextLabel =
+        numbered || index > 1 ? `${labelPrefix} ${index}` : labelPrefix;
       if (reservedLabels.includes(nextLabel)) {
         continue;
       }

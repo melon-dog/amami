@@ -56,7 +56,10 @@ describe("<NameAccount />", () => {
     { desc: "default name (not provided by user)", withNameProvided: false },
     { desc: "provided name", withNameProvided: true },
   ])("with $desc", label => {
-    const labelBase = label.withNameProvided ? "Test acc" : "Account";
+    const labelBase = label.withNameProvided ? "Test acc" : "Address";
+    const firstExistingLabel = label.withNameProvided
+      ? labelBase
+      : `${labelBase} 1`;
 
     describe.each(accounts)("for $type", account => {
       it(`sets a ${label.desc}`, async () => {
@@ -70,7 +73,10 @@ describe("<NameAccount />", () => {
 
         expect(goToStepMock).toHaveBeenCalledWith({
           type: account.nextStep,
-          account: { ...account, label: labelBase },
+          account: {
+            ...account,
+            label: account.type === "mnemonic" ? labelBase : firstExistingLabel,
+          },
         });
       });
     });
@@ -78,18 +84,24 @@ describe("<NameAccount />", () => {
     const existingAccountGroups = [
       {
         type: "ledger" as const,
-        accounts: [mockLedgerAccount(0, labelBase), mockLedgerAccount(2, `${labelBase} 3`)],
+        accounts: [
+          mockLedgerAccount(0, firstExistingLabel),
+          mockLedgerAccount(2, `${labelBase} 3`),
+        ],
       },
       {
         type: "mnemonic" as const,
         accounts: [
-          mockMnemonicAccount(0, { label: labelBase }),
+          mockMnemonicAccount(0, { label: firstExistingLabel }),
           mockMnemonicAccount(2, { label: `${labelBase} 3` }),
         ],
       },
       {
         type: "secret_key" as const,
-        accounts: [mockSecretKeyAccount(0, labelBase), mockSecretKeyAccount(2, `${labelBase} 3`)],
+        accounts: [
+          mockSecretKeyAccount(0, firstExistingLabel),
+          mockSecretKeyAccount(2, `${labelBase} 3`),
+        ],
       },
     ];
 
@@ -122,7 +134,7 @@ describe("<NameAccount />", () => {
             reservedLabels: [],
           })
         );
-        store.dispatch(renameAccount(mockMultisigAccount(0), labelBase));
+        store.dispatch(renameAccount(mockMultisigAccount(0), firstExistingLabel));
         store.dispatch(renameAccount(mockMultisigAccount(1), `${labelBase} 3`));
         render(fixture(account), { store });
 
@@ -140,7 +152,7 @@ describe("<NameAccount />", () => {
       it("among all contacts sets group label", async () => {
         const user = userEvent.setup();
         store.dispatch(networksActions.setCurrent(MAINNET));
-        store.dispatch(contactsActions.upsert(mockImplicitContact(1, labelBase)));
+        store.dispatch(contactsActions.upsert(mockImplicitContact(1, firstExistingLabel)));
         store.dispatch(contactsActions.upsert(mockContractContact(0, `${labelBase} 3`)));
         store.dispatch(contactsActions.upsert(mockContractContact(2, `${labelBase} 7`)));
         render(fixture(account), { store });
@@ -185,7 +197,7 @@ describe("<NameAccount />", () => {
             reservedLabels: [],
           })
         );
-        store.dispatch(renameAccount(mockMultisigAccount(0), labelBase));
+        store.dispatch(renameAccount(mockMultisigAccount(0), firstExistingLabel));
         store.dispatch(renameAccount(mockMultisigAccount(1), `${labelBase} 3`));
         render(fixture(account), { store });
 
@@ -203,7 +215,7 @@ describe("<NameAccount />", () => {
       it("among contacts sets unique default label", async () => {
         const user = userEvent.setup();
         store.dispatch(networksActions.setCurrent(MAINNET));
-        store.dispatch(contactsActions.upsert(mockImplicitContact(1, labelBase)));
+        store.dispatch(contactsActions.upsert(mockImplicitContact(1, firstExistingLabel)));
         store.dispatch(contactsActions.upsert(mockContractContact(0, `${labelBase} 2`)));
         store.dispatch(contactsActions.upsert(mockContractContact(2, `${labelBase} 4`)));
         render(fixture(account), { store });
@@ -224,17 +236,17 @@ describe("<NameAccount />", () => {
   describe("for generated tz4", () => {
     const account = { type: "generated_tz4" as const };
 
-    it("uses a unique tz4 Address label by default", async () => {
+    it("uses a unique Address label by default", async () => {
       const user = userEvent.setup();
       goToStepMock.mockClear();
-      addTestAccount(store, mockSecretKeyAccount(0, "tz4 Address"));
+      addTestAccount(store, mockSecretKeyAccount(0, "Address 1"));
       render(fixture(account), { store });
 
       await act(() => user.click(getConfirmBtn()));
 
       expect(goToStepMock).toHaveBeenCalledWith({
         type: "masterPassword",
-        account: { type: "generated_tz4", label: "tz4 Address 2" },
+        account: { type: "generated_tz4", label: "Address 2" },
       });
     });
 

@@ -1,4 +1,5 @@
 import {
+  DEFAULT_ADDRESS_LABEL,
   type ImplicitAccount,
   type NativeMultisigAccount,
   type NativeMultisigInvite,
@@ -120,7 +121,7 @@ export const useNativeMultisigSetupWizard = (initialAccount?: NativeMultisigAcco
   const participantInput = useJsonPacketInput(parseNativeMultisigParticipant);
   const [participantInputError, setParticipantInputError] = useState<string>();
   const [name, setName] = useState(
-    () => initialAccount?.label ?? getNextAvailableAccountLabels("Native Multisig")[0]
+    () => initialAccount?.label ?? getNextAvailableAccountLabels(DEFAULT_ADDRESS_LABEL, 1, { numbered: true })[0]
   );
   const [aggregated, setAggregated] = useState<{
     address: NativeMultisigAccount["address"];
@@ -657,7 +658,7 @@ export const useNativeMultisigSetupWizard = (initialAccount?: NativeMultisigAcco
         );
         setAccountPkh(existing.address.pkh);
       } else {
-        const label = getNextAvailableAccountLabels("Native Multisig")[0];
+        const label = getNextAvailableAccountLabels(DEFAULT_ADDRESS_LABEL, 1, { numbered: true })[0];
         const created = nativeMultisigAccountFromInvite(inviteReview, label, newSetup);
         dispatch(multisigsActions.addNativeMultisig(created));
         setAccountPkh(created.address.pkh);

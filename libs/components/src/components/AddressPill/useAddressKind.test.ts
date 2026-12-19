@@ -64,7 +64,7 @@ describe("useAddressKind", () => {
     expect(addressKindRef.current).toEqual({
       type: "multisig",
       pkh: multisigsFixture[0].address.pkh,
-      label: "Multisig Account 0",
+      label: "Address 1",
     });
   });
 

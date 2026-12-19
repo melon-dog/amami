@@ -537,7 +537,7 @@ describe("<NativeMultisigRequestWizardModal /> participant", () => {
     await act(() => user.click(screen.getByTestId("continue-signing-request-button")));
     expect(
       await screen.findByTestId("signing-request-multisig-name")
-    ).toHaveTextContent("Native Multisig");
+    ).toHaveTextContent("Address 1");
     expect(screen.getByTestId("signing-request-review")).toBeInTheDocument();
     expect(screen.getByTestId("decoded-signing-operation-0")).toHaveTextContent("Send");
     expect(

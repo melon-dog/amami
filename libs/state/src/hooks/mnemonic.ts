@@ -1,4 +1,4 @@
-import { type MnemonicAccount } from "@amami/core";
+import { DEFAULT_ADDRESS_LABEL, type MnemonicAccount } from "@amami/core";
 import {
   type Network,
   type PublicKeyPair,
@@ -108,7 +108,9 @@ export const useRestoreRevealedMnemonicAccounts = () => {
       network,
     });
     const seedFingerPrint = generateHash();
-    const accountLabels = getNextAvailableAccountLabels(label, pubKeyPairs.length);
+    const accountLabels = getNextAvailableAccountLabels(label, pubKeyPairs.length, {
+      numbered: label === DEFAULT_ADDRESS_LABEL,
+    });
 
     return pubKeyPairs.map(({ pk, pkh }, accountIndex) => ({
       type: "mnemonic",

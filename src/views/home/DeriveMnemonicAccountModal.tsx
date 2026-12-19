@@ -1,4 +1,4 @@
-import { DEFAULT_ACCOUNT_LABEL, shortSeedFingerprint } from "@amami/core";
+import { DEFAULT_ADDRESS_LABEL, shortSeedFingerprint } from "@amami/core";
 import { useAsyncActionHandler, useDeriveMnemonicAccount } from "@amami/state";
 import { Dialog } from "@amami/components";
 
@@ -26,7 +26,7 @@ export const DeriveMnemonicAccountModal = ({
         await deriveMnemonicAccount({
           fingerPrint,
           password,
-          label: name.trim() || DEFAULT_ACCOUNT_LABEL,
+          label: name.trim() || DEFAULT_ADDRESS_LABEL,
         });
         onDone();
 

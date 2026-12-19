@@ -70,6 +70,6 @@ export type Account = ImplicitAccount | MultisigAccount | NativeMultisigAccount;
 
 export type AccountType = ImplicitAccount["type"] | "multisig";
 
-export const DEFAULT_ACCOUNT_LABEL = "Account";
+export const DEFAULT_ADDRESS_LABEL = "Address";
 
 export * from "./NativeMultisigTypes";

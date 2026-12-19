@@ -56,7 +56,7 @@ describe("useOnboardingModal tz4 generation flow", () => {
       expect.objectContaining({
         type: "secret_key",
         curve: "bls",
-        label: "tz4 Address",
+        label: "Address 1",
       })
     );
     const created = store.getState().accounts.items[1];

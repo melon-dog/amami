@@ -36,11 +36,11 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
     () =>
       draft?.account.keyring
         ? minimumTzaInitBalanceMutez({
-            keys: draft.account.keyring.keys.map(({ name, publicKey }) => ({
-              name,
-              publicKey,
-            })),
-          })
+          keys: draft.account.keyring.keys.map(({ name, publicKey }) => ({
+            name,
+            publicKey,
+          })),
+        })
         : undefined,
     [draft]
   );
@@ -68,7 +68,7 @@ export const CreateTzaAccount = ({ onClose }: { onClose: () => void }) => {
   return (
     <ModalContentWrapper
       icon={<KeyIcon className="block-6 inline-6" />}
-      subtitle="Generate a tza address, fund it and initialize it on-chain without leaving this wizard."
+      subtitle="Generate a tza address, fund it and initialize it on-chain."
       title="Create tza Address"
     >
       <div className="flex flex-col inline-full">

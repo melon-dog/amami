@@ -1,4 +1,5 @@
 import {
+  DEFAULT_ADDRESS_LABEL,
   type NativeMultisigAccount,
   type NativeMultisigDecodedSigningRequest,
   type NativeMultisigSignatureSharePacket,
@@ -162,7 +163,7 @@ export const useParticipantRequestWizard = (preferredPkh?: RawPkh) => {
             );
           }
         } else {
-          const label = getNextAvailableAccountLabels("Native Multisig")[0];
+          const label = getNextAvailableAccountLabels(DEFAULT_ADDRESS_LABEL, 1, { numbered: true })[0];
           dispatch(
             multisigsActions.addNativeMultisig(
               nativeMultisigAccountFromReady(parsed.ready, label)

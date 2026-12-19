@@ -1,10 +1,8 @@
-import { DEFAULT_ACCOUNT_LABEL } from "@amami/core";
+import { DEFAULT_ADDRESS_LABEL } from "@amami/core";
 import { useGetNextAvailableAccountLabels } from "@amami/state";
 
 import { NameAccountDisplay } from "./NameAccountDisplay";
 import { type NameAccountStep, type OnboardingStep } from "../OnboardingStep";
-
-const DEFAULT_TZ4_ADDRESS_LABEL = "tz4 Address";
 
 /**
  * This component is used to add a label to a newly created account.
@@ -30,10 +28,12 @@ export const NameAccount = ({
 }) => {
   const getNextAvailableAccountLabels = useGetNextAvailableAccountLabels();
   const onSubmit = (p: { accountName: string }) => {
-    const defaultLabel =
-      account.type === "generated_tz4" ? DEFAULT_TZ4_ADDRESS_LABEL : DEFAULT_ACCOUNT_LABEL;
-    const baseLabel = p.accountName.trim() || defaultLabel;
-    const uniqueLabel = getNextAvailableAccountLabels(baseLabel)[0];
+    const trimmedName = p.accountName.trim();
+    const isAutomaticName = trimmedName.length === 0;
+    const baseLabel = isAutomaticName ? DEFAULT_ADDRESS_LABEL : trimmedName;
+    const uniqueLabel = getNextAvailableAccountLabels(baseLabel, 1, {
+      numbered: isAutomaticName,
+    })[0];
 
     switch (account.type) {
       case "secret_key":
