@@ -1,4 +1,4 @@
-import { assetsActions, useAllAccounts, useAppDispatch, useSelectedNetwork } from "@amami/state";
+import { assetsActions, useAppDispatch, useSelectedNetwork, useVisibleAccounts } from "@amami/state";
 import { BLOCK_TIME, hasIndexer } from "@amami/tezos";
 import { getAccounts } from "@amami/tzkt";
 import { useQuery } from "@tanstack/react-query";
@@ -17,7 +17,7 @@ export const usePollAccountStates = () => {
   const handleError = useReactQueryErrorHandler();
   const network = useSelectedNetwork();
   const refetchTrigger = useRefetchTrigger();
-  const addresses = useAllAccounts().map(account => account.address.pkh);
+  const addresses = useVisibleAccounts().map(account => account.address.pkh);
 
   const query = useQuery({
     queryKey: ["accountStates", network, addresses, refetchTrigger],

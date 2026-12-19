@@ -1,5 +1,5 @@
 import { mockImplicitAccount } from "@amami/core";
-import { addTestAccount, makeStore } from "@amami/state";
+import { accountsActions, addTestAccount, makeStore } from "@amami/state";
 import { mockImplicitAddress } from "@amami/tezos";
 import { getPendingUnstakeRequests } from "@amami/tzkt";
 
@@ -47,6 +47,25 @@ describe("usePollUnstakeRequests", () => {
           ],
         },
       })
+    );
+  });
+
+  it("does not request hidden accounts", async () => {
+    const store = makeStore();
+    const visible = mockImplicitAccount(0);
+    const hidden = mockImplicitAccount(1);
+    addTestAccount(store, visible);
+    addTestAccount(store, hidden);
+    store.dispatch(accountsActions.setAccountHidden({ pkh: hidden.address.pkh, hidden: true }));
+    vi.mocked(getPendingUnstakeRequests).mockResolvedValue([]);
+
+    renderHook(() => usePollUnstakeRequests(), { store });
+
+    await waitFor(() =>
+      expect(getPendingUnstakeRequests).toHaveBeenCalledWith(
+        store.getState().networks.current,
+        [visible.address.pkh]
+      )
     );
   });
 });

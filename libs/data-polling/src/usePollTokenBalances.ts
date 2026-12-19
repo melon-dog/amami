@@ -1,9 +1,9 @@
 import {
   assetsActions,
   tokensActions,
-  useAllAccounts,
   useAppDispatch,
   useSelectedNetwork,
+  useVisibleAccounts,
 } from "@amami/state";
 import { BLOCK_TIME, hasIndexer } from "@amami/tezos";
 import { getTokenBalances } from "@amami/tzkt";
@@ -18,7 +18,7 @@ export const usePollTokenBalances = () => {
   const handleError = useReactQueryErrorHandler();
   const network = useSelectedNetwork();
   const refetchTrigger = useRefetchTrigger();
-  const addresses = useAllAccounts().map(account => account.address.pkh);
+  const addresses = useVisibleAccounts().map(account => account.address.pkh);
 
   const query = useQuery({
     queryKey: ["tokenBalances", network, addresses, refetchTrigger],

@@ -3,8 +3,8 @@ import { getPendingOperations } from "@amami/multisig";
 import {
   multisigsActions,
   useAppDispatch,
-  useMultisigAccounts,
   useSelectedNetwork,
+  useVisibleMultisigAccounts,
 } from "@amami/state";
 import { BLOCK_TIME, hasIndexer } from "@amami/tezos";
 import { useQuery } from "@tanstack/react-query";
@@ -18,7 +18,7 @@ export const usePollPendingOperations = () => {
   const handleError = useReactQueryErrorHandler();
   const network = useSelectedNetwork();
   const refetchTrigger = useRefetchTrigger();
-  const multisigs = useMultisigAccounts().filter(
+  const multisigs = useVisibleMultisigAccounts().filter(
     (multisig): multisig is MultisigAccount => !isNativeMultisigAccount(multisig)
   );
 

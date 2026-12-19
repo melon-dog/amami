@@ -1,5 +1,5 @@
-import { mockNFTToken } from "@amami/core";
-import { makeStore } from "@amami/state";
+import { mockImplicitAccount, mockNFTToken } from "@amami/core";
+import { accountsActions, addTestAccount, makeStore } from "@amami/state";
 import { mockImplicitAddress } from "@amami/tezos";
 import { getTokenBalances } from "@amami/tzkt";
 import { waitFor } from "@testing-library/react";
@@ -49,6 +49,25 @@ describe("usePollTokenBalances", () => {
           ],
         },
       })
+    );
+  });
+
+  it("does not request hidden accounts", async () => {
+    const store = makeStore();
+    const visible = mockImplicitAccount(0);
+    const hidden = mockImplicitAccount(1);
+    addTestAccount(store, visible);
+    addTestAccount(store, hidden);
+    store.dispatch(accountsActions.setAccountHidden({ pkh: hidden.address.pkh, hidden: true }));
+    vi.mocked(getTokenBalances).mockResolvedValue([]);
+
+    renderHook(() => usePollTokenBalances(), { store });
+
+    await waitFor(() =>
+      expect(getTokenBalances).toHaveBeenCalledWith(
+        [visible.address.pkh],
+        store.getState().networks.current
+      )
     );
   });
 });

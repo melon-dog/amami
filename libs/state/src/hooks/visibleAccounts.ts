@@ -14,14 +14,23 @@ export const useVisibleImplicitAccounts = (): ImplicitAccount[] => {
   return useMemo(() => filterHiddenAccounts(accounts, hiddenAccounts), [accounts, hiddenAccounts]);
 };
 
-export const useVisibleAccounts = (): Account[] => {
-  const implicitAccounts = useVisibleImplicitAccounts();
+export const useVisibleMultisigAccounts = () => {
   const multisigAccounts = useAppSelector(s => s.multisigs.items);
   const hiddenAccounts = useHiddenAccounts();
 
   return useMemo(
-    () => [...implicitAccounts, ...filterHiddenAccounts(multisigAccounts, hiddenAccounts)],
-    [hiddenAccounts, implicitAccounts, multisigAccounts]
+    () => filterHiddenAccounts(multisigAccounts, hiddenAccounts),
+    [hiddenAccounts, multisigAccounts]
+  );
+};
+
+export const useVisibleAccounts = (): Account[] => {
+  const implicitAccounts = useVisibleImplicitAccounts();
+  const multisigAccounts = useVisibleMultisigAccounts();
+
+  return useMemo(
+    () => [...implicitAccounts, ...multisigAccounts],
+    [implicitAccounts, multisigAccounts]
   );
 };
 

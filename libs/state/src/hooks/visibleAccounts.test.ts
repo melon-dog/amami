@@ -5,6 +5,7 @@ import {
   useVisibleAccountPkhs,
   useVisibleAccounts,
   useVisibleImplicitAccounts,
+  useVisibleMultisigAccounts,
 } from "./visibleAccounts";
 import { accountsActions } from "../slices";
 import { type AmamiStore, makeStore } from "../store";
@@ -47,6 +48,16 @@ describe("visible account hooks", () => {
     expect(visibleImplicitAccounts.current).toEqual([mnemonic]);
     expect(visiblePkhs.current).toEqual([mnemonic.address.pkh]);
     expect(hiddenAccounts.current).toEqual([secretKey.address.pkh, multisig.address.pkh]);
+  });
+
+  it("filters hidden multisig accounts", () => {
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: multisig.address.pkh, hidden: true })
+    );
+
+    const { result } = renderHook(() => useVisibleMultisigAccounts(), { store });
+
+    expect(result.current).toEqual([]);
   });
 
   it("keeps stable references while the hidden accounts do not change", () => {
