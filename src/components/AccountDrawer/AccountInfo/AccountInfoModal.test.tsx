@@ -104,6 +104,83 @@ describe("<AccountInfoModal />", () => {
     expect(screen.getByRole("button", { name: "Copy proof of possession" })).toBeVisible();
   });
 
+  it("uses the default keyring entry for signing curve and public key", () => {
+    const account = mockSecretKeyAccount(0);
+    const defaultPublicKey =
+      "mdpk1newDefaultKeyWithEnoughCharactersToTruncate";
+    renderModal({
+      ...account,
+      keyring: {
+        keys: [
+          { name: "default", scheme: "p256", publicKey: defaultPublicKey },
+          {
+            name: "rescue_key",
+            scheme: "slh-dsa-sha2-128s",
+            publicKey: "SLpk1rescueKeyForTest",
+          },
+        ],
+      },
+    });
+
+    expect(screen.getByText("Signing curve")).toBeVisible();
+    expect(screen.getByText("p256")).toBeVisible();
+    expect(screen.queryByText(account.curve)).not.toBeInTheDocument();
+    expect(screen.getByTestId("account-public-key")).toHaveTextContent(
+      truncateMiddle(defaultPublicKey, 36)
+    );
+    expect(screen.getByTestId("account-public-key")).not.toHaveTextContent(
+      account.pk
+    );
+  });
+
+  it("keeps BLS proof when the default keyring entry matches the original key", () => {
+    const account = mockBlsSecretKeyAccount("BLS Account");
+    renderModal({
+      ...account,
+      keyring: {
+        keys: [
+          { name: "default", scheme: "bls", publicKey: account.pk },
+          {
+            name: "rescue_key",
+            scheme: "slh-dsa-sha2-128s",
+            publicKey: "SLpk1rescueKeyForTest",
+          },
+        ],
+      },
+    });
+
+    expect(screen.getByText("Proof of possession")).toBeVisible();
+  });
+
+  it("hides BLS proof when the default keyring key changed", () => {
+    const account = mockBlsSecretKeyAccount("BLS Account");
+    const defaultPublicKey =
+      "mdpk1newDefaultKeyWithEnoughCharactersToTruncate";
+    renderModal({
+      ...account,
+      keyring: {
+        keys: [
+          {
+            name: "default",
+            scheme: "ml-dsa-44",
+            publicKey: defaultPublicKey,
+          },
+          {
+            name: "rescue_key",
+            scheme: "slh-dsa-sha2-128s",
+            publicKey: "SLpk1rescueKeyForTest",
+          },
+        ],
+      },
+    });
+
+    expect(screen.getByText("ml-dsa-44")).toBeVisible();
+    expect(screen.getByTestId("account-public-key")).toHaveTextContent(
+      truncateMiddle(defaultPublicKey, 36)
+    );
+    expect(screen.queryByText("Proof of possession")).not.toBeInTheDocument();
+  });
+
   it("renders the aggregate key, reveal proof and all participants for a native multisig", () => {
     const account = mockNativeMultisigAccount(0, { proof: mockBlsProof });
     renderModal(account);

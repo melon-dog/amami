@@ -3,6 +3,15 @@ import { type ImplicitAccount } from "@amami/core";
 import { PublicInfoRow } from "../../PublicInfoRow";
 
 export const ImplicitAccountInfo = ({ account }: { account: ImplicitAccount }) => {
+  const defaultKey = account.keyring?.keys.find(key => key.name === "default");
+  const signingCurve = defaultKey?.scheme ?? account.curve;
+  const publicKey = defaultKey?.publicKey ?? account.pk;
+  const showProofOfPossession =
+    account.type === "secret_key" &&
+    account.curve === "bls" &&
+    signingCurve === "bls" &&
+    publicKey === account.pk;
+
   const derivationRows =
     account.type === "mnemonic" || account.type === "ledger"
       ? [
@@ -37,14 +46,14 @@ export const ImplicitAccountInfo = ({ account }: { account: ImplicitAccount }) =
           value={value}
         />
       ))}
-      <PublicInfoRow label="Signing curve" value={account.curve} />
+      <PublicInfoRow label="Signing curve" value={signingCurve} />
       <PublicInfoRow
         copyLabel="Copy public key"
         label="Public key"
         testId="account-public-key"
-        value={account.pk}
+        value={publicKey}
       />
-      {account.type === "secret_key" && account.curve === "bls" && (
+      {showProofOfPossession && (
         <PublicInfoRow
           copyLabel="Copy proof of possession"
           label="Proof of possession"
