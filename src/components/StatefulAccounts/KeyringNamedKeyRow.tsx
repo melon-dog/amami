@@ -40,7 +40,9 @@ export const KeyringNamedKeyRow = ({
       data-testid={isRescue ? "keyring-key-rescue_key" : `keyring-key-${entry.name}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="m-0 text-sm font-semibold text-gray-100">{algorithmLabel}</p>
+        <p className="m-0 font-mono text-xs font-semibold text-gray-100">
+          {algorithmLabel}
+        </p>
         <div className="flex items-center gap-1">
           {isRescue ? (
             <Button
@@ -49,7 +51,7 @@ export const KeyringNamedKeyRow = ({
               onClick={() => onAction({ type: "rotateRescue" })}
               size="xs"
               type="button"
-              variant="outline"
+              variant="ghost"
             >
               Rotate rescue key
             </Button>

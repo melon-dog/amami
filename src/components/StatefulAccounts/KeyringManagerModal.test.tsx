@@ -201,10 +201,10 @@ describe("<KeyringManagerModal />", () => {
       "ed25519 (tz1) ed25519"
     );
     expect(
-      screen.getByTestId("keyring-scheme-ed25519").querySelector(".opacity-60")
+      screen.getByTestId("keyring-scheme-ed25519").querySelector(".opacity-25")
     ).toBeInTheDocument();
     expect(screen.getByTestId("add-keyring-scheme-ed25519")).not.toHaveClass(
-      "opacity-60"
+      "opacity-25"
     );
     const rescueRow = screen.getByTestId("keyring-key-rescue_key");
     expect(rescueRow).not.toHaveClass("rounded-md", "border", "bg-gray-800/60");
@@ -232,7 +232,7 @@ describe("<KeyringManagerModal />", () => {
     );
     expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeDefined();
     expect(
-      screen.getByTestId("keyring-scheme-ed25519").querySelector(".opacity-60")
+      screen.getByTestId("keyring-scheme-ed25519").querySelector(".opacity-25")
     ).not.toBeInTheDocument();
     expect(screen.getByTestId("remove-keyring-key-ed25519")).toHaveClass(
       "text-orange-light"
