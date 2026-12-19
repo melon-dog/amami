@@ -27,7 +27,7 @@ import { CustomError } from "@amami/utils";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
-import { ReloadIcon } from "../../assets/icons";
+import { QuantumIcon, ReloadIcon } from "../../assets/icons";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
@@ -169,10 +169,10 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
 
   const statement = upgradeMaterial
     ? upgradeAcknowledgmentStatement({
-        account: account.address.pkh,
-        chainId: upgradeMaterial.chainId,
-        rescuePublicKey: upgradeMaterial.rescueKey.publicKey,
-      })
+      account: account.address.pkh,
+      chainId: upgradeMaterial.chainId,
+      rescuePublicKey: upgradeMaterial.rescueKey.publicKey,
+    })
     : undefined;
 
   return (
@@ -184,7 +184,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
         >
           <Dialog.CloseTrigger aria-label="Close" />
           <ModalHeader
-            icon={<ReloadIcon className="block-6 inline-6" />}
+            icon={<QuantumIcon className="block-6 inline-6" />}
             subtitle="Add a recovery key while keeping your current address and signing key."
             title="Upgrade your account"
           />

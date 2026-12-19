@@ -47,6 +47,7 @@ export * from "./OutgoingArrow";
 export * from "./OutlineExclamationCircle";
 export * from "./Pen";
 export * from "./Plus";
+export * from "./Quantum";
 export * from "./RefreshClock";
 export * from "./Reload";
 export * from "./Rotate";

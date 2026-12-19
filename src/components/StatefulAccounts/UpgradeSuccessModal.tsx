@@ -1,7 +1,7 @@
 import { Button, Dialog, useDynamicModalContext } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 
-import { CheckmarkIcon } from "../../assets/icons";
+import { QuantumIcon } from "../../assets/icons";
 import { ModalHeader } from "../ModalHeader";
 import { KeyringManagerModal } from "./KeyringManagerModal";
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
@@ -14,7 +14,7 @@ export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) =
       <Dialog.Content>
         <Dialog.CloseTrigger aria-label="Close" />
         <ModalHeader
-          icon={<CheckmarkIcon className="block-6 inline-6" />}
+          icon={<QuantumIcon className="block-6 inline-6" />}
           subtitle="Your account now has a recovery key. You can change your signing keys anytime in Manage keyring."
           title="Account upgraded"
         />
