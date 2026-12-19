@@ -36,7 +36,14 @@ import {
 } from "@amami/tezos";
 
 import { UpgradeAccountsModal } from "./UpgradeAccountsModal";
-import { act, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
+import {
+  act,
+  render,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "../../mocks/testUtils";
 
 const PASSWORD = "password123";
 const ED_SECRET = "edsk3QoqBuvdamxouPhin7swCvkQNgq4jP5KZPbwWNnwdZpSpJiEbq";
@@ -139,6 +146,42 @@ describe("<UpgradeAccountsModal />", () => {
     await goToSelect(user);
 
     expect(await screen.findByTestId("upgrade-accounts-list")).toBeInTheDocument();
+  });
+
+  it("shows a loading state while preparing the upgrades", async () => {
+    let resolveKey: (value: any) => void = () => {};
+    generateViennaKeyMaterialMock.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveKey = resolve;
+        })
+    );
+    const user = userEvent.setup();
+    renderModal();
+
+    await goToSelect(user);
+    await act(() =>
+      user.click(screen.getByTestId("upgrade-accounts-continue"))
+    );
+
+    const submit = screen.getByTestId("upgrade-accounts-submit");
+    expect(submit).toBeDisabled();
+    expect(within(submit).getByRole("status")).toBeInTheDocument();
+    expect(screen.getByTestId(`upgrade-account-${ED_PKH}`)).toHaveTextContent(
+      "Preparing…"
+    );
+
+    await act(async () => {
+      resolveKey({
+        name: "rescue_key",
+        scheme: "slh-dsa-sha2-128s",
+        publicKey: "SLpk1yg5nCRm73NpN4FZY2QzB2m2o3Z6TZwCgbquKLxsvrAGYkkAMA",
+        secretKey: "SLsk1dummy",
+      });
+    });
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    await waitFor(() => expect(submit).toBeEnabled());
   });
 
   it("upgrades the selected accounts in one run", async () => {

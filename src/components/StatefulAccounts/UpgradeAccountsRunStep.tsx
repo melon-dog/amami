@@ -48,6 +48,12 @@ type PreparedUpgrade = {
   minimumMutez: number;
 };
 
+/** Lets React paint the loading state before the next CPU-heavy key generation. */
+const yieldToUi = () =>
+  new Promise<void>(resolve => {
+    setTimeout(resolve, 0);
+  });
+
 export const UpgradeAccountsRunStep = ({
   accounts,
   onComplete,
@@ -83,41 +89,45 @@ export const UpgradeAccountsRunStep = ({
   } = form;
 
   useEffect(() => {
-    let cancelled = false;
+    const state = { cancelled: false };
     setPrepared(undefined);
     setPrepareError(undefined);
-    void Promise.all(
-      accounts.map(async account => {
-        const [rescueKey, states, managerKey] = await Promise.all([
-          generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"),
+    void (async () => {
+      const items: PreparedUpgrade[] = [];
+      for (const account of accounts) {
+        if (state.cancelled) {
+          return;
+        }
+        await yieldToUi();
+        const rescueKey = await generateViennaKeyMaterial(
+          "rescue_key",
+          "slh-dsa-sha2-128s"
+        );
+        const [states, managerKey] = await Promise.all([
           getRpcAccountStates([account.address.pkh], network),
           getManagerKey(account.address.pkh, network),
         ]);
-        const balance = states[0]?.balance ?? 0;
-        return {
+        items.push({
           account,
           rescueKey,
-          balance,
+          balance: states[0].balance,
           minimumMutez: minimumUpgradeBalanceMutez({
             account,
             rescuePublicKey: rescueKey.publicKey,
             needsReveal: managerKey === undefined,
           }),
-        };
-      })
-    )
-      .then(items => {
-        if (!cancelled) {
-          setPrepared(items);
-        }
-      })
-      .catch(error => {
-        if (!cancelled) {
-          setPrepareError(errorMessage(error));
-        }
-      });
+        });
+      }
+      if (!state.cancelled) {
+        setPrepared(items);
+      }
+    })().catch(error => {
+      if (!state.cancelled) {
+        setPrepareError(errorMessage(error));
+      }
+    });
     return () => {
-      cancelled = true;
+      state.cancelled = true;
     };
   }, [accounts, network]);
 
@@ -165,6 +175,8 @@ export const UpgradeAccountsRunStep = ({
       onComplete(results);
     })();
 
+  const isPreparing = prepared === undefined && !prepareError;
+
   return (
     <FormProvider {...form}>
       <UpgradeAccountsStepLayout
@@ -189,7 +201,8 @@ export const UpgradeAccountsRunStep = ({
               className="mbs-4 inline-full"
               data-testid="upgrade-accounts-submit"
               disabled={!isValid || isRunning || !prepared}
-              loading={isRunning}
+              loading={isRunning || isPreparing}
+              loadingText={isPreparing ? "Preparing…" : undefined}
               size="lg"
               type="submit"
             >
@@ -235,19 +248,14 @@ export const UpgradeAccountsRunStep = ({
                 </div>
                 <span className={`
                   text-xs
-                  ${STATUS_CLASS[entry.status]}
+                  ${isPreparing ? "text-gray-450" : STATUS_CLASS[entry.status]}
                 `}>
-                  {STATUS_TEXT[entry.status]}
+                  {isPreparing ? "Preparing…" : STATUS_TEXT[entry.status]}
                 </span>
               </div>
             );
           })}
         </div>
-        {prepared === undefined && !prepareError && (
-          <p className="mbs-4 text-xs text-gray-400" data-testid="upgrade-accounts-preparing">
-            Checking balances…
-          </p>
-        )}
         {prepareError && (
           <p className="mbs-4 text-xs text-orange-light">
             Could not prepare the upgrades: {prepareError}
