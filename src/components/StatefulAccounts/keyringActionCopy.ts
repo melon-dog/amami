@@ -9,14 +9,18 @@ export const getKeyringActionCopy = (
   switch (pendingAction.type) {
     case "add":
       return {
-        title: `Add a new ${pendingAction.scheme} key using add_key?`,
+        title: `Add a ${pendingAction.scheme} key?`,
+        subtitle:
+          "The key is generated locally and added to your account's keyring. You can sign with it or make it the default key later.",
         confirmLabel: "Add key",
         testId: "add-keyring-key-confirmation",
         requiresBackup: true,
       };
     case "remove":
       return {
-        title: `Remove key ${pendingAction.keyName} from the on-chain keyring?`,
+        title: `Remove the ${pendingAction.keyName} key?`,
+        subtitle:
+          "It will be removed from your keyring and can no longer sign operations.",
         confirmLabel: "Remove key",
         testId: "remove-keyring-key-confirmation",
         requiresBackup: false,
@@ -24,13 +28,17 @@ export const getKeyringActionCopy = (
     case "setDefault":
       return {
         title: `Make ${pendingAction.keyName} the default signing key?`,
+        subtitle:
+          "Future operations will be signed with it by default. Your other keys stay in the keyring.",
         confirmLabel: "Set as default",
         testId: "set-default-keyring-key-confirmation",
         requiresBackup: false,
       };
     case "rotateRescue":
       return {
-        title: "Replace the rescue key? Your other keys will stay unchanged.",
+        title: "Replace the rescue key?",
+        subtitle:
+          "Your other keys stay unchanged. The rescue key is only used to recover funds if a signing scheme is deprecated.",
         confirmLabel: "Rotate rescue key",
         testId: "rotate-rescue-key-confirmation",
         requiresBackup: true,

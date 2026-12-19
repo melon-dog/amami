@@ -141,6 +141,7 @@ export const KeyringManagerModal = ({
           onCancel={() => setPendingAction(undefined)}
           onConfirm={onConfirmAction}
           requiresBackup={actionCopy.requiresBackup}
+          subtitle={actionCopy.subtitle}
           testId={actionCopy.testId}
           title={actionCopy.title}
         />

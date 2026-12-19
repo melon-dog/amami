@@ -10,6 +10,7 @@ import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 
 export const KeyringPasswordModal = ({
   title,
+  subtitle,
   confirmLabel,
   testId,
   requiresBackup,
@@ -18,6 +19,7 @@ export const KeyringPasswordModal = ({
   onConfirm,
 }: {
   title: string;
+  subtitle?: string;
   confirmLabel: string;
   testId: string;
   requiresBackup: boolean;
@@ -57,6 +59,7 @@ export const KeyringPasswordModal = ({
               <ModalHeader
                 className="mbe-6"
                 icon={<KeyIcon className="block-6 inline-6" />}
+                subtitle={subtitle}
                 title={title}
               />
               <Dialog.Body>

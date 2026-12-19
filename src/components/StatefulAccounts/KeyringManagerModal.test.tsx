@@ -147,6 +147,15 @@ const addSchemeKey = async (
   await waitFor(() =>
     expect(screen.getByTestId("add-keyring-key-confirmation")).toBeInTheDocument()
   );
+  const confirmation = screen.getByTestId("add-keyring-key-confirmation");
+  expect(
+    within(confirmation).getByText(`Add a ${scheme} key?`)
+  ).toBeInTheDocument();
+  expect(
+    within(confirmation).getByText(
+      "The key is generated locally and added to your account's keyring. You can sign with it or make it the default key later."
+    )
+  ).toBeInTheDocument();
   await confirmPassword(user, "add-keyring-key-confirmation", true);
 };
 
@@ -633,7 +642,12 @@ describe("<KeyringManagerModal />", () => {
     );
     expect(
       within(screen.getByTestId("rotate-rescue-key-confirmation")).getByText(
-        "Replace the rescue key? Your other keys will stay unchanged."
+        "Replace the rescue key?"
+      )
+    ).toBeInTheDocument();
+    expect(
+      within(screen.getByTestId("rotate-rescue-key-confirmation")).getByText(
+        "Your other keys stay unchanged. The rescue key is only used to recover funds if a signing scheme is deprecated."
       )
     ).toBeInTheDocument();
     await confirmPassword(user, "rotate-rescue-key-confirmation", true);
