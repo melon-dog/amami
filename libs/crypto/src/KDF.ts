@@ -1,3 +1,4 @@
+import { argon2idAsync } from "@noble/hashes/argon2.js";
 import { CustomError } from "@amami/utils";
 
 import { AES_MODE } from "./AES_MODE";
@@ -22,15 +23,22 @@ export const LEGACY_KDF_V2: KdfSpec = {
  * Parameters used for new ciphertexts. Changing this value (or adding a new
  * algorithm above) migrates data lazily: old blobs keep their own `kdf` spec,
  * and `changeMnemonicPassword` re-encrypts every secret with the current one.
+ *
+ * Tests use a cheaper Argon2id cost so the suite does not pay ~1s per
+ * encryption; the algorithm and the stored format are the same.
  */
-export const CURRENT_KDF: KdfSpec = LEGACY_KDF_V2;
+export const CURRENT_KDF: KdfSpec =
+  process.env.NODE_ENV === "test"
+    ? { alg: "argon2id", m: 1024, t: 1, p: 1 }
+    : { alg: "argon2id", m: 65536, t: 3, p: 1 };
 
 export const KDF_UNSUPPORTED_ERROR = "Unsupported key derivation function.";
 
 export const assertSupportedKdf = (spec: KdfSpec) => {
   // Runtime check: a blob written by a newer Amami may carry an algorithm this
   // version does not know about.
-  if (spec.alg !== "pbkdf2-sha256" && spec.alg !== "pbkdf2-sha512") {
+  const supported: string[] = ["pbkdf2-sha256", "pbkdf2-sha512", "argon2id"];
+  if (!supported.includes(spec.alg)) {
     throw new CustomError(`${KDF_UNSUPPORTED_ERROR} ${spec.alg}`);
   }
 };
@@ -72,6 +80,28 @@ const derivePasswordBasedKey = async (
   );
 };
 
+const deriveArgon2idKey = async (
+  password: Buffer,
+  salt: Uint8Array,
+  spec: Extract<KdfSpec, { alg: "argon2id" }>
+): Promise<CryptoKey> => {
+  const rawKey = await argon2idAsync(
+    new Uint8Array(password),
+    new Uint8Array(salt),
+    {
+      m: spec.m,
+      t: spec.t,
+      p: spec.p,
+      dkLen: KEY_SIZE,
+    }
+  );
+
+  return crypto.subtle.importKey("raw", rawKey, { name: AES_MODE }, false, [
+    "encrypt",
+    "decrypt",
+  ]);
+};
+
 export const deriveKeyFromPassword = async (
   password: string,
   salt: Uint8Array,
@@ -86,8 +116,6 @@ export const deriveKeyFromPassword = async (
     case "pbkdf2-sha512":
       return derivePasswordBasedKey(normalizedPassword, salt, spec.iterations, "SHA-512");
     case "argon2id":
-      // Argon2id stays in the union so the format can adopt it without a
-      // version bump; implement it here (e.g. with @noble/hashes) to enable it.
-      throw new CustomError(`${KDF_UNSUPPORTED_ERROR} ${spec.alg}`);
+      return deriveArgon2idKey(normalizedPassword, salt, spec);
   }
 };

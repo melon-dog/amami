@@ -12,7 +12,15 @@ export type KdfSpec =
       passwordPadding?: "pad32";
     }
   | { alg: "pbkdf2-sha512"; iterations: number }
-  | { alg: "argon2id"; m: number; t: number; p: number };
+  | {
+      alg: "argon2id";
+      /** Memory cost in KiB. */
+      m: number;
+      /** Number of passes. */
+      t: number;
+      /** Parallelism (lanes). */
+      p: number;
+    };
 
 export type CipherSpec = "AES-256-GCM";
 
