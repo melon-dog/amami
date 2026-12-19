@@ -19,12 +19,12 @@ export const PrettyNumber = ({
 
   return (
     <div data-testid="pretty-number" {...props} className={cn("flex items-end", className)}>
-      <h2 className={`
+      <p className={`
         font-semibold
         ${intSize === "lg" ? "text-lg" : "text-base"}
-      `}>{integer}</h2>
+      `}>{integer}</p>
       {decimal && (
-        <h2
+        <p
           className={`
             truncate font-semibold
             ${fractionSize === "md" ? `text-base` : `text-sm`
@@ -32,7 +32,7 @@ export const PrettyNumber = ({
           `}
         >
           .{decimal}
-        </h2>
+        </p>
       )}
     </div>
   );

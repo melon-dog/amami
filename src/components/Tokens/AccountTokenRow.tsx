@@ -62,7 +62,7 @@ export const AccountTokenRow = ({
         inline-full
       " pkhDisplayLength={17} />
     </div>
-    <h2
+    <p
       className="
         text-end font-mono text-sm font-semibold min-inline-0
         @max-3xl:col-start-2 @max-3xl:row-start-1
@@ -70,7 +70,7 @@ export const AccountTokenRow = ({
       data-testid="token-balance"
     >
       {tokenPrettyAmount(token.balance, token, { showSymbol: false })}
-    </h2>
+    </p>
     <div className="
       flex justify-end
       @max-3xl:col-start-2 @max-3xl:row-start-2

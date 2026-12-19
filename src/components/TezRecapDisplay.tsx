@@ -15,7 +15,7 @@ export const TezRecapDisplay = (props: {
   if (props.compact) {
     return (
       <div className="flex items-baseline gap-2 min-inline-0">
-        <h2 className="truncate font-mono text-sm font-semibold">{tezAmount}</h2>
+        <p className="truncate font-mono text-sm font-semibold">{tezAmount}</p>
         {dollarAmount && <p className="truncate font-mono text-xs text-gray-400">{dollarAmount}</p>}
       </div>
     );
@@ -23,7 +23,7 @@ export const TezRecapDisplay = (props: {
 
   return (
     <div style={{ textAlign: props.center ? "center" : "initial" }}>
-      <h2 className="font-mono text-base font-semibold">{tezAmount}</h2>
+      <p className="font-mono text-base font-semibold">{tezAmount}</p>
       {dollarAmount && <p className="mbs-1.5 font-mono text-sm text-gray-400">{dollarAmount}</p>}
     </div>
   );

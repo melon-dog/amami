@@ -58,7 +58,7 @@ describe("<SignPage />", () => {
       expect(await screen.findByTestId("batch-operation-list")).toBeInTheDocument();
       expect(screen.getAllByTestId("batch-operation")).toHaveLength(2);
       expect(screen.getAllByTestId("recipient")).toHaveLength(2);
-      expect(screen.getByRole("heading", { name: `0.000001 ${TEZ}` })).toBeInTheDocument();
+      expect(screen.getByText(`0.000001 ${TEZ}`)).toBeInTheDocument();
     });
 
     it("shows the multisig as sender and the signer separately", async () => {

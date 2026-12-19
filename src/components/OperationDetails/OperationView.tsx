@@ -18,9 +18,9 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex gap-2">
           <OutgoingArrow />
-          <h2 className="font-mono text-sm font-semibold">
+          <p className="font-mono text-sm font-semibold">
             {prettyTezAmount(operation.amount)}
-          </h2>
+          </p>
         </div>
       );
 
@@ -33,11 +33,11 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
             <OutgoingArrow className="me-2" />
             {Number(operation.amount) > 1 && (
               <>
-                <h2 className="text-sm font-semibold text-gray-450">x{operation.amount}</h2>
+                <p className="text-sm font-semibold text-gray-450">x{operation.amount}</p>
                 &nbsp;
               </>
             )}
-            <h2 className="text-sm font-semibold">
+            <p className="text-sm font-semibold">
               <Tooltip
                 content={
                   <AspectRatio className="block-42.5 inline-42.5" ratio={1}>
@@ -62,7 +62,7 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
                   {tokenNameSafe(token)}
                 </a>
               </Tooltip>
-            </h2>
+            </p>
           </div>
         );
       }
@@ -70,7 +70,7 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex gap-2">
           <OutgoingArrow />
-          <h2 className="text-sm font-semibold">
+          <p className="text-sm font-semibold">
             <a
               data-testid="link"
               href={token ? safeExternalHref(tokenUri(token, network)) : undefined}
@@ -79,7 +79,7 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
             >
               {tokenTitle(token, operation.amount)}
             </a>
-          </h2>
+          </p>
         </div>
       );
     }
@@ -103,9 +103,9 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex gap-2">
           <BakerIcon />
-          <h2 className="text-sm font-semibold">
+          <p className="text-sm font-semibold">
             Stake: <span className="font-mono">{prettyTezAmount(operation.amount)}</span>
-          </h2>
+          </p>
         </div>
       );
 
@@ -113,9 +113,9 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex gap-2">
           <BakerIcon />
-          <h2 className="text-sm font-semibold">
+          <p className="text-sm font-semibold">
             Unstake: <span className="font-mono">{prettyTezAmount(operation.amount)}</span>
-          </h2>
+          </p>
         </div>
       );
 

@@ -24,7 +24,7 @@ describe("Batch <OperationView />", () => {
   it("displays tez transfer operation", () => {
     render(<OperationView operation={mockTezOperation(1)} />, { store });
 
-    const amount = screen.getByRole("heading", { name: `0.000001 ${TEZ}` });
+    const amount = screen.getByText(`0.000001 ${TEZ}`);
     expect(amount).toBeInTheDocument();
     expect(amount).toHaveClass("font-mono");
     expect(screen.getByTestId("outgoing-arrow-icon")).toBeInTheDocument();
@@ -48,7 +48,7 @@ describe("Batch <OperationView />", () => {
     it("displays unknown token operation", () => {
       render(<OperationView operation={{ ...mockFA12Operation(2), amount: "1234" }} />, { store });
 
-      expect(screen.getByRole("heading", { name: "1234 Unknown Token" })).toBeInTheDocument();
+      expect(screen.getByText("1234 Unknown Token")).toBeInTheDocument();
       expect(screen.getByTestId("outgoing-arrow-icon")).toBeInTheDocument();
       expect(screen.getByTestId("link")).not.toHaveAttribute("href");
     });
@@ -64,7 +64,7 @@ describe("Batch <OperationView />", () => {
 
       render(<OperationView operation={operation} />, { store });
 
-      expect(screen.getByRole("heading", { name: "0.001234 Hedgehoge" })).toBeInTheDocument();
+      expect(screen.getByText("0.001234 Hedgehoge")).toBeInTheDocument();
       expect(screen.getByTestId("outgoing-arrow-icon")).toBeInTheDocument();
       expect(screen.getByTestId("link")).toHaveAttribute(
         "href",
@@ -87,9 +87,7 @@ describe("Batch <OperationView />", () => {
 
       render(<OperationView operation={operation} />, { store });
 
-      expect(
-        screen.getByRole("heading", { name: "0.000000001234 youves uUSD" })
-      ).toBeInTheDocument();
+      expect(screen.getByText("0.000000001234 youves uUSD")).toBeInTheDocument();
       expect(screen.getByTestId("outgoing-arrow-icon")).toBeInTheDocument();
       expect(screen.getByTestId("link")).toHaveAttribute(
         "href",
@@ -111,8 +109,8 @@ describe("Batch <OperationView />", () => {
 
       render(<OperationView operation={operation} />, { store });
 
-      expect(screen.getByRole("heading", { name: "x12345" })).toBeInTheDocument();
-      expect(screen.getByRole("heading", { name: "Tezzardz #24" })).toBeInTheDocument();
+      expect(screen.getByText("x12345")).toBeInTheDocument();
+      expect(screen.getByText("Tezzardz #24")).toBeInTheDocument();
       expect(screen.getByTestId("outgoing-arrow-icon")).toBeInTheDocument();
 
       expect(screen.getByTestId("link")).toHaveAttribute(
