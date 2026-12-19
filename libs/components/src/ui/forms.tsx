@@ -64,6 +64,7 @@ const FieldLabel = forwardRef<HTMLLabelElement, FieldLabelProps>(
     return (
       <label
         className={cn(
+          "select-none",
           size === "sm"
             ? "mbe-1 block font-mono text-xs font-medium text-gray-400"
             : "mbe-3 block text-base font-semibold text-white",
@@ -248,7 +249,7 @@ const CheckboxRoot = forwardRef<HTMLInputElement, CheckboxRootProps>(function Ch
   return (
     <label
       className={cn(
-        "inline-flex items-center gap-2",
+        "inline-flex items-center gap-2 select-none",
         disabled ? "cursor-default" : "cursor-pointer",
         className
       )}
@@ -323,7 +324,7 @@ const CheckboxIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEle
 
 const CheckboxLabel = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(
   function CheckboxLabel({ className, ...props }, ref) {
-    return <span className={cn("text-sm", className)} ref={ref} {...props} />;
+    return <span className={cn("text-sm select-none", className)} ref={ref} {...props} />;
   }
 );
 
@@ -477,7 +478,7 @@ const RadioGroupItem = forwardRef<HTMLLabelElement, RadioGroupItemProps>(functio
   return (
     <label
       className={cn(
-        "flex items-center gap-3",
+        "flex items-center gap-3 select-none",
         context?.disabled ? "cursor-default opacity-60" : "cursor-pointer",
         className
       )}

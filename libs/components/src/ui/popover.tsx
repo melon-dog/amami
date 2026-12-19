@@ -438,7 +438,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
             className={cn(
               `
                 pointer-events-none z-50 rounded-sm bg-gray-700 px-2 py-1
-                text-xs whitespace-nowrap text-white shadow-sm
+                text-xs whitespace-nowrap text-white shadow-sm select-none
               `,
               contentClassName
             )}

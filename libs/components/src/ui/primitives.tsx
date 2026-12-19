@@ -56,7 +56,7 @@ export const Capsule = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"
   function Capsule({ className, ...props }, ref) {
     return (
       <div
-        className={cn("font-mono text-xs/normal font-normal", className)}
+        className={cn("font-mono text-xs/normal font-normal select-none", className)}
         ref={ref}
         {...props}
       />

@@ -37,7 +37,7 @@ export const SideNavbar = () => {
       <AppHeaderStrip topOffset={42}>
         <Link
           className="
-            flex items-end gap-2.5 block-9.5 transition-opacity
+            flex items-end gap-2.5 block-9.5 select-none transition-opacity
             hover:opacity-80
           "
           to="/home"
@@ -82,7 +82,7 @@ export const SideNavbar = () => {
               to={item.to}
             />
           ))}
-          <AppVersion className="mbs-6 text-start text-sm text-gray-450" />
+          <AppVersion className="mbs-6 text-start text-sm text-gray-450 select-none" />
         </div>
       </div>
     </div>
@@ -100,7 +100,7 @@ const UNSELECTED_MENU_ITEM_CLASSES = `
 `;
 
 const MENU_ITEM_CLASSES = `
-  relative mbe-1 flex items-center justify-start p-2.5
+  relative mbe-1 flex items-center justify-start p-2.5 select-none
   motion-safe:transition-colors motion-safe:duration-150
 `;
 
@@ -169,7 +169,7 @@ const TotalBalance = ({ network }: { network: string }) => {
 
   return (
     <div className="mbs-4" data-testid="total-balance">
-      <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase">Balance</p>
+      <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none">Balance</p>
       <div className={showDollarAmounts ? "min-block-12.5" : "min-block-6"}>
         {mutez !== undefined ? (
           <TezRecapDisplay balance={mutez} dollarBalance={usd} />
@@ -220,7 +220,7 @@ const StakedTotal = ({ network }: { network: string }) => {
 
   return (
     <div className="mbs-4 mbe-9.25" data-testid="total-staked">
-      <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase">Staked</p>
+      <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none">Staked</p>
       <div className={showDollarAmounts ? "min-block-10" : "min-block-5"}>
         {mutez !== undefined ? (
           <>

@@ -50,7 +50,7 @@ export const Select = ({
                 <List.Item
                   className="
                     mbe-1.25 cursor-pointer rounded-sm bg-transparent p-2.75
-                    text-gray-300
+                    text-gray-300 select-none
                     hover:bg-gray-500
                   "
                   key={option.value}

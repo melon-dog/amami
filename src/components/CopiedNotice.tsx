@@ -4,7 +4,7 @@ import { CheckIcon } from "../assets/icons/CheckIcon";
 export const CopiedNotice = () => (
   <div className="
     flex items-center gap-1.5 rounded-md border border-gray-600 bg-gray-800
-    px-2.5 py-1.5 shadow-lg
+    px-2.5 py-1.5 shadow-lg select-none
   ">
     <CheckIcon className="block-3 inline-3" stroke="var(--color-green)" />
     <p className="text-xs text-gray-300">Copied</p>
