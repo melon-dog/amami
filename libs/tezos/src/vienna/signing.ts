@@ -268,15 +268,34 @@ export const encodePlainOperationSignature = (
   }
 };
 
+const BLS_DUMMY_MESSAGE = new TextEncoder().encode("Amami dummy signature");
+
+let dummyBlsSignature: Bytes | undefined;
+
+/**
+ * A valid BLS signature used as a placeholder: the node rejects encoded
+ * signatures which are not valid curve points (unlike the other schemes).
+ */
+const getDummyBlsSignature = (): Bytes => {
+  if (!dummyBlsSignature) {
+    const scalar = new Uint8Array(32);
+    scalar[31] = 1;
+    const point = bls.hash(BLS_DUMMY_MESSAGE, BLS12_381_DST);
+    dummyBlsSignature = Uint8Array.from(bls.sign(point, scalar).toBytes());
+  }
+  return dummyBlsSignature;
+};
+
 export const encodeDummySignature = (scheme: ViennaKeyScheme): string => {
+  if (scheme === "bls") {
+    return encodeSignatureRaw(scheme, getDummyBlsSignature());
+  }
   const size = (() => {
     switch (scheme) {
       case "ed25519":
       case "secp256k1":
       case "p256":
         return 64;
-      case "bls":
-        return 96;
       case "ml-dsa-44":
         return 2420;
       case "slh-dsa-sha2-128s":

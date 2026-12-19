@@ -1,4 +1,5 @@
 import { blake2b } from "@noble/hashes/blake2.js";
+import { bls12_381 } from "@noble/curves/bls12-381.js";
 
 import { encodePublicKey, getScheme } from "@amami/pq-crypto";
 
@@ -27,7 +28,7 @@ import {
   signKeyringProof,
   verifyKeyringProof,
 } from "./keyringProof";
-import { verifyViennaSignature } from "./signing";
+import { encodeDummySignature, verifyViennaSignature } from "./signing";
 import { keyForSigner, keyringKeys, vectors } from "./testVectors";
 
 type ParameterPair = {
@@ -81,6 +82,27 @@ describe("Vienna key codec and official signatures", () => {
         vector.signed_bytes
       );
     }
+  });
+});
+
+describe("Vienna dummy signatures", () => {
+  it("encodes a valid BLS placeholder signature", () => {
+    const dummy = decodeSignatureRaw("bls", encodeDummySignature("bls"));
+
+    expect(dummy).toHaveLength(96);
+    expect(dummy).not.toEqual(new Uint8Array(96));
+    expect(() =>
+      bls12_381.longSignatures.Signature.fromBytes(dummy)
+    ).not.toThrow();
+  });
+
+  it("encodes placeholder signatures for every scheme", () => {
+    expect(decodeSignatureRaw("ml-dsa-44", encodeDummySignature("ml-dsa-44"))).toHaveLength(
+      2420
+    );
+    expect(
+      decodeSignatureRaw("slh-dsa-sha2-128s", encodeDummySignature("slh-dsa-sha2-128s"))
+    ).toHaveLength(7856);
   });
 });
 
