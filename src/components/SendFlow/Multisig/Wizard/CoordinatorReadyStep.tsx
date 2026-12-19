@@ -2,6 +2,7 @@ import { type NativeMultisigAccount } from "@amami/core";
 import { formatPkh } from "@amami/tezos";
 
 import { AddressField } from "../../AddressField";
+import { HashText } from "../../../HashText";
 import { PublicInfoRow } from "../../../PublicInfoRow";
 import { JsonPacketBox } from "./JsonPacketBox";
 
@@ -32,8 +33,9 @@ export const CoordinatorReadyStep = ({
     <div className="mbs-4">
       <p className="mbe-2 text-sm font-semibold text-gray-200">Participants</p>
       {account.signers.map(participant => (
-        <p className="font-mono text-xs break-all text-gray-400" key={participant.pkh}>
-          {participant.label?.trim() || formatPkh(participant.pkh, 8)} · {participant.pkh}
+        <p className="font-mono text-xs text-gray-400" key={participant.pkh}>
+          {participant.label?.trim() || formatPkh(participant.pkh, 8)} ·{" "}
+          <HashText hash={participant.pkh} />
         </p>
       ))}
     </div>

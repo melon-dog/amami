@@ -6,6 +6,7 @@ import {
 import { formatPkh } from "@amami/tezos";
 import { Button, Checkbox } from "@amami/components";
 
+import { HashText } from "../../../HashText";
 import { JsonPacketPasteField } from "./JsonPacketPasteField";
 
 const ParticipantSignatureRow = ({
@@ -104,8 +105,8 @@ export const CoordinatorRequestSignaturesStep = ({
     <div className="mbe-4 flex items-center justify-between gap-3">
       <div>
         <p className="font-mono text-xs text-gray-450">Request ID</p>
-        <p className="font-mono text-xs break-all text-gray-200" data-testid="native-request-id">
-          {proposal.id}
+        <p className="font-mono text-xs text-gray-200" data-testid="native-request-id">
+          <HashText hash={proposal.id} />
         </p>
       </div>
       <p

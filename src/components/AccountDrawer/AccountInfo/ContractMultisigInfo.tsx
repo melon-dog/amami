@@ -1,5 +1,6 @@
 import { type MultisigAccount } from "@amami/core";
 
+import { HASH_DISPLAY_LENGTH } from "../../HashText";
 import { PublicInfoRow } from "../../PublicInfoRow";
 
 export const ContractMultisigInfo = ({ account }: { account: MultisigAccount }) => (
@@ -16,6 +17,7 @@ export const ContractMultisigInfo = ({ account }: { account: MultisigAccount }) 
         key={signer.pkh}
         label={`Approver ${index + 1}`}
         testId={`approver-${index}`}
+        truncateLength={HASH_DISPLAY_LENGTH}
         value={signer.pkh}
       />
     ))}

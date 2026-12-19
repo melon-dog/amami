@@ -9,6 +9,7 @@ import { type PropsWithChildren } from "react";
 import { MultisigDecodedOperations } from "../../AccountDrawer/AssetsPanel/MultisigPendingOperations/MultisigDecodedOperations";
 import { AddressField } from "../AddressField";
 import { DetailRow } from "../../DetailRow";
+import { HashText } from "../../HashText";
 import { SignPageHeader } from "../SignPageHeader";
 
 export const MultisigApproveOrExecuteModalBody = ({
@@ -56,7 +57,7 @@ export const MultisigApproveOrExecuteModalBody = ({
           <DetailRow
             data-testid="operation-id"
             label="Operation ID"
-            value={<span className="font-mono">{operationId}</span>}
+            value={<HashText className="font-mono" hash={operationId} />}
           />
           <DetailRow
             data-testid="transaction-length"

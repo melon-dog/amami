@@ -3,6 +3,7 @@ import { mockMnemonicAccount, mockMultisigAccount, rawAccountFixture } from "@am
 import { type AmamiStore, addTestAccount, assetsActions, makeStore } from "@amami/state";
 import { formatPkh, truncateMiddle } from "@amami/tezos";
 
+import { truncateHash } from "../HashText";
 import { AddressTile } from "./AddressTile";
 import { render, screen } from "../../mocks/testUtils";
 
@@ -43,14 +44,14 @@ describe("<AddressTileIcon />", () => {
       expect(screen.getByText(formatPkh(account.address.pkh))).toBeVisible();
     });
 
-    it("shows the full address when requested", () => {
+    it("limits the address hash to 33 characters when full address is requested", () => {
       const account = mockMnemonicAccount(0);
       addTestAccount(store, account);
 
       render(<AddressTile address={account.address} showFullAddress={true} />, { store });
 
       expect(screen.getByTestId("address-tile-visible-address")).toHaveTextContent(
-        account.address.pkh
+        truncateHash(account.address.pkh)
       );
       expect(screen.getByTestId("address-tile-full-address")).toHaveAttribute(
         "title",
@@ -78,12 +79,12 @@ describe("<AddressTileIcon />", () => {
       );
     });
 
-    it("is not formatted when unknown", () => {
+    it("is truncated when unknown", () => {
       const account = mockMnemonicAccount(0);
 
       render(<AddressTile address={account.address} />, { store });
 
-      expect(screen.getByText(account.address.pkh)).toBeVisible();
+      expect(screen.getByText(truncateHash(account.address.pkh))).toBeVisible();
     });
   });
 

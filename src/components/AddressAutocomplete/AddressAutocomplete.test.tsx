@@ -4,6 +4,7 @@ import { mockImplicitAddress } from "@amami/tezos";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { AddressAutocomplete } from "./AddressAutocomplete";
+import { truncateHash } from "../HashText";
 import { fireEvent, render, screen, within } from "../../mocks/testUtils";
 
 type FormFields = { destination: string };
@@ -165,7 +166,9 @@ describe("<AddressAutocomplete />", () => {
     expect(within(suggestionsContainer).getByText(mockImplicitContact(0).name)).toBeVisible();
     expect(within(suggestionsContainer).getByText(mockImplicitContact(1).name)).toBeVisible();
     // this one is unknown and its full address will be shows
-    expect(within(suggestionsContainer).getByText(mockImplicitContact(2).pkh)).toBeVisible();
+    expect(
+      within(suggestionsContainer).getByText(truncateHash(mockImplicitContact(2).pkh))
+    ).toBeVisible();
   });
 
   test("choosing a suggestion sets the address and hides suggestions", () => {
@@ -220,7 +223,9 @@ describe("<AddressAutocomplete />", () => {
 
     expect(screen.queryByTestId("suggestions-list")).not.toBeInTheDocument();
     expect(screen.queryByLabelText("destination")).not.toBeInTheDocument();
-    expect(screen.getByTestId("address-tile")).toHaveTextContent(mockImplicitContact(1).pkh);
+    expect(screen.getByTestId("address-tile")).toHaveTextContent(
+      truncateHash(mockImplicitContact(1).pkh)
+    );
     expect(realInput).toHaveValue(mockImplicitContact(1).pkh);
   });
 
@@ -234,12 +239,14 @@ describe("<AddressAutocomplete />", () => {
     expect(realInput).toHaveValue("");
   });
 
-  it("uses the available width to show the full address in the selected tile", () => {
+  it("limits the address hash in the selected tile to 33 characters", () => {
     const contact = mockImplicitContact(0);
     render(<TestComponent defaultDestination={contact.pkh} />, { store });
 
     expect(screen.getByTestId("selected-address-content")).toHaveClass("flex-1", "min-inline-0");
-    expect(screen.getByTestId("address-tile-visible-address")).toHaveTextContent(contact.pkh);
+    expect(screen.getByTestId("address-tile-visible-address")).toHaveTextContent(
+      truncateHash(contact.pkh)
+    );
     expect(screen.getByTestId("address-tile-full-address")).toHaveAttribute("title", contact.pkh);
   });
 

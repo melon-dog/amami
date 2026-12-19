@@ -5,13 +5,14 @@ import { type ComponentProps, useEffect, useRef, useState } from "react";
 
 import { FileCopyIcon } from "../assets/icons";
 import { CopiedNotice } from "./CopiedNotice";
+import { HASH_DISPLAY_LENGTH } from "./HashText";
 
 export const CopyableAddress = ({
   pkh,
   formatAddress = true,
   copyable = true,
   copyIconSize = 16,
-  truncateLength,
+  truncateLength = HASH_DISPLAY_LENGTH,
   textClassName,
   ...rest
 }: {
@@ -29,9 +30,8 @@ export const CopyableAddress = ({
       copyIconSize={copyIconSize}
       copyValue={copyable ? pkh : undefined}
       textClassName={textClassName}
-      displayText={
-        truncateLength === undefined ? displayText : truncateMiddle(displayText, truncateLength)
-      }
+      displayText={truncateMiddle(displayText, truncateLength)}
+      title={pkh}
       {...rest}
     />
   );

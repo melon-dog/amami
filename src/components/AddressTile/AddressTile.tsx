@@ -4,6 +4,7 @@ import { type Address, formatPkh, truncateMiddle } from "@amami/tezos";
 
 import { AddressTileIcon } from "./AddressTileIcon";
 import { AccountBalance } from "../AccountBalance";
+import { truncateHash } from "../HashText";
 import { AddressTileAddress } from "./AddressTileAddress";
 
 /**
@@ -62,13 +63,14 @@ export const AddressTile = ({
               "ms-2.5 text-sm text-gray-300",
               showFullAddress && "flex-1 min-inline-0"
             )}
+            title={address.pkh}
           >
             {showFullAddress ? (
               <AddressTileAddress address={address.pkh} />
             ) : pkhVisibleChars !== undefined ? (
               <span title={address.pkh}>{formatPkh(address.pkh, pkhVisibleChars)}</span>
             ) : (
-              address.pkh
+              truncateHash(address.pkh)
             )}
           </p>
         ) : (

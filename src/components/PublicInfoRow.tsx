@@ -12,6 +12,7 @@ export const PublicInfoRow = ({
   emptyText = "Not available",
   testId,
   className,
+  truncateLength = PUBLIC_INFO_VALUE_LENGTH,
 }: {
   label: string;
   value?: string;
@@ -19,9 +20,10 @@ export const PublicInfoRow = ({
   emptyText?: string;
   testId?: string;
   className?: string;
+  truncateLength?: number;
 }) => {
   const displayValue = value
-    ? truncateMiddle(value, PUBLIC_INFO_VALUE_LENGTH)
+    ? truncateMiddle(value, truncateLength)
     : emptyText;
 
   return (

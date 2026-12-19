@@ -17,6 +17,7 @@ import { mockImplicitAddress } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { Dialog, Portal } from "@amami/components";
 
+import { truncateHash } from "../../HashText";
 import { FormPage, type FormValues } from "./FormPage";
 import { SignPage } from "./SignPage";
 import {
@@ -60,7 +61,7 @@ describe("<Form />", () => {
       render(fixture({ sender: mockImplicitAccount(0) }), { store });
 
       expect(screen.getAllByTestId("address-tile")[0]).toHaveTextContent(
-        mockImplicitAccount(0).address.pkh
+        truncateHash(mockImplicitAccount(0).address.pkh)
       );
     });
 

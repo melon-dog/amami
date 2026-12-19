@@ -6,6 +6,7 @@ import {
   shiftedChecksumSecretKey,
 } from "@amami/test-utils";
 
+import { truncateHash } from "../../HashText";
 import { RestoreMnemonic } from "./RestoreMnemonic";
 import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
 
@@ -124,7 +125,7 @@ describe("<RestoreMnemonic />", () => {
 
       expect(await screen.findByText("Special Recovery Phrase Detected")).toBeInTheDocument();
       expect(
-        screen.getByText("tz2XP1sHKe9YjpfQTt7oWcMgyxN8RkMURnHE")
+        screen.getByText(truncateHash("tz2XP1sHKe9YjpfQTt7oWcMgyxN8RkMURnHE"))
       ).toBeInTheDocument();
       expect(
         screen.getByText(

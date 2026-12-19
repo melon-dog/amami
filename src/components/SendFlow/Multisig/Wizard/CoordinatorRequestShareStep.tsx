@@ -7,6 +7,7 @@ import { Button } from "@amami/components";
 
 import { AddressField } from "../../AddressField";
 import { FormErrorMessage } from "../../../FormErrorMessage";
+import { HashText } from "../../../HashText";
 import { JsonPacketBox } from "./JsonPacketBox";
 
 export const CoordinatorRequestShareStep = ({
@@ -30,8 +31,8 @@ export const CoordinatorRequestShareStep = ({
     <AddressField address={account.address} label="Multisig" pkhVisibleChars={10} />
     <div className="mbs-4">
       <p className="mbe-1 font-mono text-xs text-gray-400">Request ID</p>
-      <p className="font-mono text-xs break-all text-gray-200" data-testid="native-request-id">
-        {proposal.id}
+      <p className="font-mono text-xs text-gray-200" data-testid="native-request-id">
+        <HashText hash={proposal.id} />
       </p>
     </div>
     {requestJson ? (

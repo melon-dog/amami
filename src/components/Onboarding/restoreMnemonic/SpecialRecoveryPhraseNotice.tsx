@@ -3,6 +3,7 @@ import { Button, Checkbox } from "@amami/components";
 import { useState } from "react";
 
 import { KeyIcon } from "../../../assets/icons";
+import { HashText } from "../../HashText";
 import { ModalContentWrapper } from "../ModalContentWrapper";
 
 export const SpecialRecoveryPhraseNotice = ({
@@ -28,7 +29,9 @@ export const SpecialRecoveryPhraseNotice = ({
           sent you.
         </p>
         <p className="mbs-4 text-sm text-gray-400">Account address</p>
-        <p className="mbs-2 text-center font-mono text-sm break-all">{pkh}</p>
+        <p className="mbs-2 text-center font-mono text-sm">
+          <HashText hash={pkh} />
+        </p>
         <p className="mbs-4 text-center text-sm/4.5 text-gray-400">
           Make sure it matches the address shown in the wallet this phrase came from.
         </p>

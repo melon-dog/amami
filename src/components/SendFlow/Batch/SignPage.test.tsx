@@ -10,6 +10,7 @@ import { executeParams } from "@amami/test-utils";
 import { TEZ } from "@amami/tezos";
 
 import { SignPage } from "./SignPage";
+import { truncateHash } from "../../HashText";
 import { render, screen, waitFor, within } from "../../../mocks/testUtils";
 
 const account = mockImplicitAccount(0);
@@ -72,8 +73,8 @@ describe("<SignPage />", () => {
 
       const addressTiles = screen.getAllByTestId("address-tile");
       expect(addressTiles.length).toBeGreaterThanOrEqual(2);
-      expect(addressTiles[0]).toHaveTextContent(multisig.address.pkh);
-      expect(addressTiles[1]).toHaveTextContent(signer.address.pkh);
+      expect(addressTiles[0]).toHaveTextContent(truncateHash(multisig.address.pkh));
+      expect(addressTiles[1]).toHaveTextContent(truncateHash(signer.address.pkh));
       expect(screen.getByText("Signer")).toBeInTheDocument();
       expect(within(addressTiles[1]).getByText(signer.label)).toBeInTheDocument();
     });

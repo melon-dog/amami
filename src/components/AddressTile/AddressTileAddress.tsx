@@ -2,6 +2,8 @@ import { useLayoutEffect, useRef, useState } from "react";
 
 import { truncateMiddle } from "@amami/tezos";
 
+import { HASH_DISPLAY_LENGTH, truncateHash } from "../HashText";
+
 export const AddressTileAddress = ({ address }: { address: string }) => {
   const containerRef = useRef<HTMLSpanElement>(null);
   const measurementRef = useRef<HTMLSpanElement>(null);
@@ -18,23 +20,28 @@ export const AddressTileAddress = ({ address }: { address: string }) => {
     const updateDisplayAddress = () => {
       const availableWidth = container.clientWidth;
 
-      if (availableWidth === 0) {
-        setDisplayAddress(address);
-        return;
-      }
-
       const measure = (value: string) => {
         measurement.textContent = value;
         return measurement.scrollWidth;
       };
 
-      if (measure(address) <= availableWidth) {
+      if (availableWidth === 0) {
+        setDisplayAddress(truncateHash(address));
+        return;
+      }
+
+      if (address.length <= HASH_DISPLAY_LENGTH && measure(address) <= availableWidth) {
         setDisplayAddress(address);
         return;
       }
 
+      if (measure(truncateHash(address)) <= availableWidth) {
+        setDisplayAddress(truncateHash(address));
+        return;
+      }
+
       let minimumLength = 7;
-      let maximumLength = address.length - 1;
+      let maximumLength = Math.min(address.length - 1, HASH_DISPLAY_LENGTH - 1);
       let fittingLength = minimumLength;
 
       while (minimumLength <= maximumLength) {

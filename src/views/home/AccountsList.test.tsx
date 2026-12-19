@@ -16,6 +16,8 @@ import {
 } from "@amami/state";
 import { mockImplicitAddress } from "@amami/tezos";
 
+import { truncateHash } from "../../components/HashText";
+
 import { AccountsList } from "./AccountsList";
 import { act, fireEvent, render, screen, userEvent, waitFor, within } from "../../mocks/testUtils";
 import { offboardKeepingSettings } from "../../utils/offboard";
@@ -202,7 +204,7 @@ describe("<AccountsList />", () => {
       const identifiers = getByTestId("account-identifier");
 
       expect(identifiers).toHaveTextContent(mockAccountLabel(i));
-      expect(identifiers).toHaveTextContent(mockImplicitAddress(i).pkh);
+      expect(identifiers).toHaveTextContent(truncateHash(mockImplicitAddress(i).pkh));
     });
   });
 

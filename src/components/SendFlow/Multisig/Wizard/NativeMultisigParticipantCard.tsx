@@ -2,6 +2,8 @@ import { type NativeMultisigParticipant } from "@amami/core";
 import { formatPkh } from "@amami/tezos";
 import { Button } from "@amami/components";
 
+import { HashText } from "../../../HashText";
+
 export const NativeMultisigParticipantCard = ({
   participant,
   onRemove,
@@ -20,7 +22,9 @@ export const NativeMultisigParticipantCard = ({
       <p className="truncate text-sm font-semibold text-gray-100">
         {participant.label?.trim() || formatPkh(participant.pkh, 8)}
       </p>
-      <p className="font-mono text-xs break-all text-gray-450">{participant.pkh}</p>
+      <p className="font-mono text-xs text-gray-450">
+        <HashText hash={participant.pkh} />
+      </p>
     </div>
     <div className="flex shrink-0 items-center gap-2">
       <span

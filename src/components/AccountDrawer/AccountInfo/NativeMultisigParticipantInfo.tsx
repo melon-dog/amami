@@ -1,5 +1,6 @@
 import { type NativeMultisigParticipant } from "@amami/core";
 
+import { HASH_DISPLAY_LENGTH } from "../../HashText";
 import { PublicInfoRow } from "../../PublicInfoRow";
 
 export const NativeMultisigParticipantInfo = ({
@@ -22,6 +23,7 @@ export const NativeMultisigParticipantInfo = ({
         copyLabel={`Copy participant ${number} address`}
         label="Address"
         testId={`${prefix}-address`}
+        truncateLength={HASH_DISPLAY_LENGTH}
         value={participant.pkh}
       />
       <PublicInfoRow

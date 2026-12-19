@@ -10,6 +10,7 @@ import { MultisigParticipantRow } from "../../AccountDrawer/AssetsPanel/Multisig
 import { DetailRow } from "../../DetailRow";
 import { FormLabel } from "../../FormLabel";
 import { AddressField } from "../AddressField";
+import { HashText } from "../../HashText";
 import { NativeMultisigSigningOperation } from "./NativeMultisigSigningOperation";
 
 export const NativeMultisigSigningRequestDetails = ({
@@ -37,7 +38,7 @@ export const NativeMultisigSigningRequestDetails = ({
       <DetailRow
         data-testid="signing-request-id"
         label="Request ID"
-        value={<span className="font-mono">{request.requestId}</span>}
+        value={<HashText className="font-mono" hash={request.requestId} />}
       />
       <DetailRow
         data-testid="signing-request-network"

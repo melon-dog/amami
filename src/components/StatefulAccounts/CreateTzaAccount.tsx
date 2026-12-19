@@ -25,6 +25,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { KeyIcon } from "../../assets/icons";
 import { useToast } from "../../hooks/useToast";
 import { CopyableText } from "../CopyableText";
+import { truncateHash } from "../HashText";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalContentWrapper } from "../Onboarding/ModalContentWrapper";
 import { PasswordInput } from "../PasswordInput";
@@ -174,10 +175,11 @@ export const CreateTzaAccount = ({
                 data-testid="tza-address"
               >
                 <CopyableText
-                  displayText={draft.account.address.pkh}
+                  displayText={truncateHash(draft.account.address.pkh)}
                   copyValue={draft.account.address.pkh}
                   copyAriaLabel="Copy tza address"
                   textClassName="font-mono text-xs break-all"
+                  title={draft.account.address.pkh}
                 />
               </div>
               <ul

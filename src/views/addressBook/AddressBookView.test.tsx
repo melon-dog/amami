@@ -2,6 +2,7 @@ import { type Contact, mockImplicitContact } from "@amami/core";
 import { type AmamiStore, contactsActions, makeStore, networksActions } from "@amami/state";
 import { GHOSTNET, mockContractAddress, mockImplicitAddress } from "@amami/tezos";
 
+import { truncateHash } from "../../components/HashText";
 import { AddressBookView } from "./AddressBookView";
 import { render, screen, userEvent, waitFor, within } from "../../mocks/testUtils";
 import { ObjktLogosContext } from "../../providers/ObjktLogosProvider";
@@ -80,11 +81,11 @@ describe("AddressBookView", () => {
       const names = screen.getAllByTestId("contact-row-name");
       const pkhs = screen.getAllByTestId("contact-row-pkh");
       expect(names[0]).toHaveTextContent(contact1["name"]);
-      expect(pkhs[0]).toHaveTextContent(contact1["pkh"]);
+      expect(pkhs[0]).toHaveTextContent(truncateHash(contact1["pkh"]));
       expect(names[1]).toHaveTextContent(contact2["name"]);
-      expect(pkhs[1]).toHaveTextContent(contact2["pkh"]);
+      expect(pkhs[1]).toHaveTextContent(truncateHash(contact2["pkh"]));
       expect(names[2]).toHaveTextContent(contact3["name"]);
-      expect(pkhs[2]).toHaveTextContent(contact3["pkh"]);
+      expect(pkhs[2]).toHaveTextContent(truncateHash(contact3["pkh"]));
     });
 
     it("uses the objkt profile logo when available", () => {
@@ -119,11 +120,11 @@ describe("AddressBookView", () => {
       const pkhs = screen.getAllByTestId("contact-row-pkh");
 
       expect(names[0]).toHaveTextContent("Label 0");
-      expect(pkhs[0]).toHaveTextContent(contractPkh3);
+      expect(pkhs[0]).toHaveTextContent(truncateHash(contractPkh3));
       expect(names[1]).toHaveTextContent("Label 1");
-      expect(pkhs[1]).toHaveTextContent(contractPkh2);
+      expect(pkhs[1]).toHaveTextContent(truncateHash(contractPkh2));
       expect(names[2]).toHaveTextContent("Label 2");
-      expect(pkhs[2]).toHaveTextContent(contractPkh1);
+      expect(pkhs[2]).toHaveTextContent(truncateHash(contractPkh1));
     });
   });
 });

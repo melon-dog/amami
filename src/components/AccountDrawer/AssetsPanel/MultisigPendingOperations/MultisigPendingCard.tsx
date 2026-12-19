@@ -2,6 +2,8 @@ import { Capsule } from "@amami/components";
 
 import { type ReactNode } from "react";
 
+import { HashText } from "../../../HashText";
+
 export const MultisigPendingCard = ({
   id,
   statusLabel = "Approved",
@@ -28,7 +30,7 @@ export const MultisigPendingCard = ({
   >
     <div className="mbe-2 flex items-center justify-between gap-3">
       <h2 className="font-mono text-xs tracking-wide text-gray-400 uppercase">
-        Pending #{id}
+        Pending #<HashText hash={id} />
       </h2>
       <div className="flex items-center gap-1.5">
         <span className="text-xs text-gray-450">{statusLabel}</span>

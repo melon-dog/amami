@@ -19,6 +19,7 @@ import {
 } from "./AccountTileBase";
 import { AccountTileIcon } from "./AccountTileIcon";
 import { AccountTileNFT } from "./AccountTileNFT";
+import { HashText } from "../HashText";
 import { hasNFTPreviewMedia } from "./nftThumbnail";
 import { color as identiconColor } from "../Identicon";
 import {
@@ -149,8 +150,8 @@ export const AccountTile = memo(function AccountTile({
                 </span>
               )}
             </div>
-            <p className="font-mono text-xs break-all text-gray-450" data-testid="account-address">
-              {pkh}
+            <p className="font-mono text-xs text-gray-450" data-testid="account-address">
+              <HashText hash={pkh} />
             </p>
           </div>
           <AccountTileBalances pkh={pkh} />

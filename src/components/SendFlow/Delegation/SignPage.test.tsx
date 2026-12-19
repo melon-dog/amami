@@ -5,6 +5,7 @@ import { TEZ } from "@amami/tezos";
 import { Dialog, Portal } from "@amami/components";
 
 import { SignPage } from "./SignPage";
+import { truncateHash } from "../../HashText";
 import { render, screen, waitFor } from "../../../mocks/testUtils";
 import { type SignPageProps } from "../utils";
 
@@ -94,7 +95,7 @@ describe("<SignPage />", () => {
     );
 
     const addressTiles = screen.getAllByTestId("address-tile");
-    expect(addressTiles[0]).toHaveTextContent(multisig.address.pkh);
+    expect(addressTiles[0]).toHaveTextContent(truncateHash(multisig.address.pkh));
     expect(screen.getByText("Signer")).toBeInTheDocument();
     expect(addressTiles[1]).toHaveTextContent(signer.label);
     expect(screen.getByTestId("network")).toHaveTextContent("Mainnet");

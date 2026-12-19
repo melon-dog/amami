@@ -19,6 +19,7 @@ import {
   truncateMiddle,
 } from "@amami/tezos";
 
+import { truncateHash } from "../../HashText";
 import { AccountInfoModal } from "./AccountInfoModal";
 import { render, screen, userEvent } from "../../../mocks/testUtils";
 
@@ -117,7 +118,7 @@ describe("<AccountInfoModal />", () => {
     expect(screen.getByTestId("multisig-threshold")).toHaveTextContent("2 of 2");
 
     expect(screen.getByTestId("participant-0-address")).toHaveTextContent(
-      mockBlsAddress().pkh
+      truncateHash(mockBlsAddress().pkh)
     );
     expect(screen.getByTestId("participant-0-public-key")).toHaveTextContent(
       truncateMiddle(mockBlsPublicKey, 36)
@@ -126,7 +127,7 @@ describe("<AccountInfoModal />", () => {
       truncateMiddle(mockBlsProof, 36)
     );
     expect(screen.getByTestId("participant-1-address")).toHaveTextContent(
-      mockBlsAddressB().pkh
+      truncateHash(mockBlsAddressB().pkh)
     );
     expect(screen.getByTestId("participant-1-public-key")).toHaveTextContent(
       truncateMiddle(mockBlsPublicKeyB, 36)
@@ -191,8 +192,12 @@ describe("<AccountInfoModal />", () => {
     renderModal({ ...mockMultisigAccount(0, signers), threshold: 2 });
 
     expect(screen.getByTestId("contract-threshold")).toHaveTextContent("2 of 2");
-    expect(screen.getByTestId("approver-0")).toHaveTextContent(signers[0].pkh);
-    expect(screen.getByTestId("approver-1")).toHaveTextContent(signers[1].pkh);
+    expect(screen.getByTestId("approver-0")).toHaveTextContent(
+      truncateHash(signers[0].pkh)
+    );
+    expect(screen.getByTestId("approver-1")).toHaveTextContent(
+      truncateHash(signers[1].pkh)
+    );
     expect(screen.getByRole("button", { name: "Copy approver 1 address" })).toBeVisible();
   });
 });

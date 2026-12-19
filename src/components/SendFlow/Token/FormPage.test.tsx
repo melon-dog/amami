@@ -12,6 +12,7 @@ import { executeParams } from "@amami/test-utils";
 import { parseContractPkh } from "@amami/tezos";
 import { Dialog, Portal } from "@amami/components";
 
+import { truncateHash } from "../../HashText";
 import { FormPage, type FormValues } from "./FormPage";
 import { SignPage } from "./SignPage";
 import {
@@ -62,7 +63,7 @@ describe("<FormPage />", () => {
       render(fixture({ sender: mockImplicitAccount(1) }), { store });
 
       expect(screen.getByTestId("address-tile")).toHaveTextContent(
-        mockImplicitAccount(1).address.pkh
+        truncateHash(mockImplicitAccount(1).address.pkh)
       );
     });
 
