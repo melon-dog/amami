@@ -13,8 +13,9 @@ import {
   accountsActions,
   addTestAccount,
   makeStore,
+  networksActions,
 } from "@amami/state";
-import { mockImplicitAddress } from "@amami/tezos";
+import { VNET, mockImplicitAddress, mockPk } from "@amami/tezos";
 
 import { truncateHash } from "../../components/HashText";
 
@@ -260,6 +261,47 @@ describe("<AccountsList />", () => {
     const titles = screen.getAllByTestId("group-title").map(element => element.textContent);
 
     expect(titles.slice(-2)).toEqual(["Ledger accounts", "Multisig accounts"]);
+  });
+
+  describe("upgrading accounts", () => {
+    it("offers the upgrade wizard when there are eligible accounts", () => {
+      store.dispatch(networksActions.setCurrent(VNET));
+      addTestAccount(store, mockSecretKeyAccount(0));
+
+      render(<AccountsList />, { store });
+
+      expect(screen.getByTestId("upgrade-accounts-button")).toHaveTextContent(
+        "Upgrade accounts (1)"
+      );
+    });
+
+    it("hides the upgrade wizard when every account is already upgraded", () => {
+      store.dispatch(networksActions.setCurrent(VNET));
+      addTestAccount(store, {
+        ...mockSecretKeyAccount(0),
+        keyring: {
+          keys: [
+            { name: "default", scheme: "ed25519", publicKey: mockPk(0) },
+          ],
+        },
+      });
+
+      render(<AccountsList />, { store });
+
+      expect(
+        screen.queryByTestId("upgrade-accounts-button")
+      ).not.toBeInTheDocument();
+    });
+
+    it("hides the upgrade wizard on standard networks", () => {
+      addTestAccount(store, mockSecretKeyAccount(0));
+
+      render(<AccountsList />, { store });
+
+      expect(
+        screen.queryByTestId("upgrade-accounts-button")
+      ).not.toBeInTheDocument();
+    });
   });
 });
 

@@ -1,6 +1,10 @@
 import { Button, useDynamicModalActions } from "@amami/components";
 import { type Account, getAccountGroupLabel } from "@amami/core";
-import { useVisibleAccounts } from "@amami/state";
+import {
+  useSelectedNetwork,
+  useVisibleAccounts,
+  useVisibleImplicitAccounts,
+} from "@amami/state";
 
 import { compact, groupBy } from "@amami/utils";
 
@@ -9,6 +13,8 @@ import { AddAccountIcon, KeyIcon } from "../../assets/icons";
 import { NestedScroll } from "../../components/NestedScroll";
 import { useOnboardingModal } from "../../components/Onboarding/useOnboardingModal";
 import { ChooseMultisigType } from "../../components/SendFlow/MultisigAccount/ChooseMultisigType";
+import { UpgradeAccountsModal } from "../../components/StatefulAccounts/UpgradeAccountsModal";
+import { getUpgradableAccounts } from "../../components/StatefulAccounts/upgradeEligibility";
 
 export const AccountsList = ({
   selectedAccountPkh,
@@ -18,6 +24,9 @@ export const AccountsList = ({
   onSelectAccount?: (account: Account) => void;
 }) => {
   const accounts = useVisibleAccounts();
+  const implicitAccounts = useVisibleImplicitAccounts();
+  const network = useSelectedNetwork();
+  const upgradableCount = getUpgradableAccounts(implicitAccounts, network).length;
   const accountsByKind = groupBy(accounts, getAccountGroupLabel);
   const { openWith } = useDynamicModalActions();
   const { onOpen, modalElement } = useOnboardingModal();
@@ -88,6 +97,29 @@ export const AccountsList = ({
                 Create New Multisig
               </p>
             </Button>
+            {upgradableCount > 0 && (
+              <Button
+                className="
+                  border border-dashed border-gray-500 bg-black block-22.5
+                  inline-full
+                "
+                data-testid="upgrade-accounts-button"
+                onClick={() =>
+                  openWith(<UpgradeAccountsModal />, { size: "lg" })
+                }
+                variant="outline"
+              >
+                <p className="
+                  flex items-center gap-1 text-sm font-normal text-gray-400
+                ">
+                  <KeyIcon
+                    className="shrink-0 block-3.5 inline-3.5"
+                    stroke="currentcolor"
+                  />
+                  Upgrade accounts ({upgradableCount})
+                </p>
+              </Button>
+            )}
           </div>
         </NestedScroll>
       </div>

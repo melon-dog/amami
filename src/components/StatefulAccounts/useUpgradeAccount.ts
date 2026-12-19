@@ -1,0 +1,125 @@
+import {
+  type ImplicitAccount,
+  type MnemonicAccount,
+  type SecretKeyAccount,
+} from "@amami/core";
+import { type AccountKeyScheme } from "@amami/pq-crypto";
+import {
+  useGetSecretKey,
+  usePendingKeyringSecret,
+  useSaveAccountKeyring,
+  useSelectedNetwork,
+  useSyncAccountKeyring,
+  useValidateMasterPassword,
+} from "@amami/state";
+import {
+  type ViennaKeyScheme,
+  getSchemeFromPublicKey,
+  submitUpgradeAccountOperation,
+  waitForViennaOperation,
+} from "@amami/tezos";
+import { TezosToolkit } from "@taquito/taquito";
+import { CustomError } from "@amami/utils";
+
+export type RescueKeyMaterial = {
+  name: string;
+  scheme: AccountKeyScheme;
+  publicKey: string;
+  secretKey: string;
+};
+
+export type UpgradeAccountParams = {
+  account: ImplicitAccount;
+  password: string;
+  rescueKey: RescueKeyMaterial;
+};
+
+/**
+ * Upgrades one implicit account in place, persisting its new keyring. Throws
+ * on failure; the caller decides how to surface it.
+ */
+export const useUpgradeAccount = () => {
+  const network = useSelectedNetwork();
+  const getSecretKey = useGetSecretKey();
+  const pendingSecret = usePendingKeyringSecret();
+  const saveAccountKeyring = useSaveAccountKeyring();
+  const syncAccountKeyring = useSyncAccountKeyring();
+  const validateMasterPassword = useValidateMasterPassword();
+
+  return async ({
+    account,
+    password,
+    rescueKey,
+  }: UpgradeAccountParams): Promise<ImplicitAccount> => {
+    if (account.type !== "mnemonic" && account.type !== "secret_key") {
+      throw new CustomError(
+        "Only mnemonic and secret-key accounts can be upgraded."
+      );
+    }
+    const scheme = getSchemeFromPublicKey(account.pk);
+    if (!scheme || scheme === "bls48") {
+      throw new CustomError("Unsupported account key scheme for Vienna.");
+    }
+    await validateMasterPassword?.(password);
+    const synced = await syncAccountKeyring(account, network);
+    if (synced.status === "synced") {
+      throw new CustomError(
+        "This account is already a stateful account on the selected network."
+      );
+    }
+    const secretKey = await getSecretKey(
+      account as MnemonicAccount | SecretKeyAccount,
+      password
+    );
+    const interimKeyring = {
+      keys: [
+        {
+          name: "default",
+          scheme,
+          publicKey: account.pk,
+        },
+        {
+          name: "rescue_key",
+          scheme: rescueKey.scheme,
+          publicKey: rescueKey.publicKey,
+        },
+      ],
+    };
+    const toolkit = new TezosToolkit(network.rpcUrl);
+    await pendingSecret.run(
+      {
+        pkh: account.address.pkh,
+        keyName: "rescue_key",
+        publicKey: rescueKey.publicKey,
+        secretKey: rescueKey.secretKey,
+        password,
+      },
+      () =>
+        submitUpgradeAccountOperation({
+          rpc: toolkit.rpc,
+          account: account.address.pkh,
+          publicKey: account.pk,
+          rescueKey: {
+            publicKey: rescueKey.publicKey,
+            secretKey: rescueKey.secretKey,
+          },
+          acknowledgmentKey: {
+            scheme: scheme as ViennaKeyScheme,
+            secretKey,
+          },
+        }),
+      submitted => waitForViennaOperation(toolkit.rpc, submitted.opHash)
+    );
+    await saveAccountKeyring({
+      pkh: account.address.pkh,
+      keyring: interimKeyring,
+      password,
+    });
+    const syncedAfterUpgrade = await syncAccountKeyring(account, network).catch(
+      () => undefined
+    );
+    return syncedAfterUpgrade?.status === "synced"
+      ? syncedAfterUpgrade.account
+      : { ...account, keyring: interimKeyring };
+  };
+};

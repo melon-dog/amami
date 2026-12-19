@@ -1,0 +1,95 @@
+import { Button } from "@amami/components";
+import { type ImplicitAccount } from "@amami/core";
+import { truncateMiddle } from "@amami/tezos";
+
+import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
+import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
+import type { UpgradeAccountsResults } from "./upgradeAccountsTypes";
+
+export const UpgradeAccountsResultStep = ({
+  accounts,
+  results,
+  onRetry,
+  onDone,
+}: {
+  accounts: ImplicitAccount[];
+  results: UpgradeAccountsResults;
+  onRetry: (failed: ImplicitAccount[]) => void;
+  onDone: () => void;
+}) => {
+  const done = accounts.filter(
+    account => results[account.address.pkh]?.status === "done"
+  );
+  const failed = accounts.filter(
+    account => results[account.address.pkh]?.status === "failed"
+  );
+
+  return (
+    <UpgradeAccountsStepLayout
+      footer={
+        <div className="flex gap-2 inline-full">
+          {failed.length > 0 && (
+            <Button
+              className="flex-1"
+              data-testid="upgrade-accounts-retry"
+              onClick={() => onRetry(failed)}
+              variant="secondary"
+            >
+              Retry failed
+            </Button>
+          )}
+          <Button
+            className="flex-1"
+            data-testid="upgrade-accounts-done"
+            onClick={onDone}
+          >
+            Done
+          </Button>
+        </div>
+      }
+    >
+      <div className="flex flex-col gap-4 inline-full">
+        <p
+          className="m-0 text-sm text-gray-200"
+          data-testid="upgrade-accounts-summary"
+        >
+          {done.length} of {accounts.length} accounts upgraded.
+        </p>
+        {failed.length > 0 && (
+          <div
+            className="flex flex-col gap-2"
+            data-testid="upgrade-accounts-failed"
+          >
+            {failed.map(account => (
+              <div
+                className="rounded-md border border-orange/50 bg-gray-800 p-3"
+                key={account.address.pkh}
+              >
+                <p className="m-0 text-xs text-gray-200">
+                  {account.label} ·{" "}
+                  <span className="font-mono">
+                    {truncateMiddle(account.address.pkh, 13)}
+                  </span>
+                </p>
+                <p className="mbs-1 text-xs text-orange-light">
+                  {results[account.address.pkh]?.error}
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+        {done.length > 0 && (
+          <p
+            className="
+              m-0 rounded-md border border-gray-700 bg-gray-800 p-3 text-xs
+              text-gray-400
+            "
+            data-testid="upgrade-accounts-backup"
+          >
+            {KEYRING_BACKUP_NOTICE}
+          </p>
+        )}
+      </div>
+    </UpgradeAccountsStepLayout>
+  );
+};

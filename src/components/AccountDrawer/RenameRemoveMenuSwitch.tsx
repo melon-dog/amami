@@ -12,8 +12,6 @@ import {
 } from "@amami/state";
 import {
   type RawPkh,
-  getSchemeFromPublicKey,
-  isStandaloneImplicitAccountPkh,
 } from "@amami/tezos";
 import { useNavigate } from "react-router";
 
@@ -34,6 +32,7 @@ import { getOffboardingRemovalDescription } from "../../utils/accountRemovalDesc
 import { offboardKeepingSettings } from "../../utils/offboard";
 import { KeyringManagerModal } from "../StatefulAccounts/KeyringManagerModal";
 import { UpgradeAccountModal } from "../StatefulAccounts/UpgradeAccountModal";
+import { canUpgradeAccount } from "../StatefulAccounts/upgradeEligibility";
 
 export const RenameRemoveMenuSwitch = ({
   account,
@@ -58,7 +57,6 @@ export const RenameRemoveMenuSwitch = ({
   const implicitAccount =
     account.type === "multisig" ? undefined : account;
   useSyncAccountKeyringOnMount(implicitAccount, network);
-  const scheme = implicitAccount ? getSchemeFromPublicKey(implicitAccount.pk) : undefined;
   const onManageKeyring =
     implicitAccount?.keyring
       ? () =>
@@ -67,13 +65,7 @@ export const RenameRemoveMenuSwitch = ({
           })
       : undefined;
   const canUpgradeToStateful =
-    !!network.experimental &&
-    !!implicitAccount &&
-    !implicitAccount.keyring &&
-    (implicitAccount.type === "mnemonic" || implicitAccount.type === "secret_key") &&
-    isStandaloneImplicitAccountPkh(implicitAccount.address.pkh) &&
-    !!scheme &&
-    scheme !== "bls48";
+    !!implicitAccount && canUpgradeAccount(implicitAccount, network);
   const onUpgradeToStateful = canUpgradeToStateful
     ? () =>
         openWith(<UpgradeAccountModal account={implicitAccount} />, {

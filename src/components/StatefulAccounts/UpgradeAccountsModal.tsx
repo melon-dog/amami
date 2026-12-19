@@ -1,0 +1,78 @@
+import { Dialog, Stepper, useDynamicModalContext } from "@amami/components";
+import { type ImplicitAccount } from "@amami/core";
+import { useState } from "react";
+
+import { QuantumIcon } from "../../assets/icons";
+import { ModalHeader } from "../ModalHeader";
+import { UpgradeAccountsResultStep } from "./UpgradeAccountsResultStep";
+import { UpgradeAccountsRunStep } from "./UpgradeAccountsRunStep";
+import { UpgradeAccountsSelectStep } from "./UpgradeAccountsSelectStep";
+import type { UpgradeAccountsResults } from "./upgradeAccountsTypes";
+
+type Step = "select" | "run" | "result";
+
+const STEP_INDEX: Record<Step, number> = { select: 0, run: 1, result: 2 };
+
+export const UpgradeAccountsModal = () => {
+  const { onClose } = useDynamicModalContext();
+  const [step, setStep] = useState<Step>("select");
+  const [selectedAccounts, setSelectedAccounts] = useState<ImplicitAccount[]>([]);
+  const [queue, setQueue] = useState<ImplicitAccount[]>([]);
+  const [results, setResults] = useState<UpgradeAccountsResults>({});
+  const [runId, setRunId] = useState(0);
+
+  const onSelect = (accounts: ImplicitAccount[]) => {
+    setSelectedAccounts(accounts);
+    setQueue(accounts);
+    setResults({});
+    setStep("run");
+  };
+
+  const onRunComplete = (runResults: UpgradeAccountsResults) => {
+    setResults(current => ({ ...current, ...runResults }));
+    setStep("result");
+  };
+
+  const onRetry = (failed: ImplicitAccount[]) => {
+    setQueue(failed);
+    setRunId(id => id + 1);
+    setStep("run");
+  };
+
+  return (
+    <Dialog.Positioner>
+      <Dialog.Content
+        className="flex flex-col max-block-[calc(100vh-4rem)] min-block-0"
+        size="lg"
+      >
+        <Dialog.CloseTrigger aria-label="Close" />
+        <ModalHeader
+          icon={<QuantumIcon className="block-6 inline-6" />}
+          subtitle="Make several accounts stateful in one guided run."
+          title="Upgrade accounts"
+        />
+        <Stepper
+          className="mbs-4 mbe-4"
+          currentStep={STEP_INDEX[step]}
+          steps={["Select", "Upgrade", "Done"]}
+        />
+        {step === "select" && <UpgradeAccountsSelectStep onContinue={onSelect} />}
+        {step === "run" && (
+          <UpgradeAccountsRunStep
+            accounts={queue}
+            key={runId}
+            onComplete={onRunComplete}
+          />
+        )}
+        {step === "result" && (
+          <UpgradeAccountsResultStep
+            accounts={selectedAccounts}
+            onDone={onClose}
+            onRetry={onRetry}
+            results={results}
+          />
+        )}
+      </Dialog.Content>
+    </Dialog.Positioner>
+  );
+};

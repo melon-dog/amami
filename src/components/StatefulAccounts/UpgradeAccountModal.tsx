@@ -1,28 +1,11 @@
 import { Button, Dialog, Field, useDynamicModalContext } from "@amami/components";
-import {
-  type ImplicitAccount,
-  type MnemonicAccount,
-  type SecretKeyAccount,
-} from "@amami/core";
+import { type ImplicitAccount } from "@amami/core";
 import {
   generateViennaKeyMaterial,
   useAsyncActionHandler,
-  useGetSecretKey,
-  usePendingKeyringSecret,
-  useSaveAccountKeyring,
   useSelectedNetwork,
-  useSyncAccountKeyring,
-  useValidateMasterPassword,
 } from "@amami/state";
-import {
-  type ViennaKeyScheme,
-  getRpcChainId,
-  getSchemeFromPublicKey,
-  submitUpgradeAccountOperation,
-  upgradeAcknowledgmentStatement,
-  waitForViennaOperation,
-} from "@amami/tezos";
-import { TezosToolkit } from "@taquito/taquito";
+import { getRpcChainId, upgradeAcknowledgmentStatement } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -34,15 +17,12 @@ import { PasswordInput } from "../PasswordInput";
 import { NetworkLabel } from "../SendFlow/FormPageHeader";
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeSummary } from "./UpgradeSummary";
+import { useUpgradeAccount } from "./useUpgradeAccount";
 
 export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) => {
   const { openWith } = useDynamicModalContext();
   const network = useSelectedNetwork();
-  const getSecretKey = useGetSecretKey();
-  const pendingSecret = usePendingKeyringSecret();
-  const saveAccountKeyring = useSaveAccountKeyring();
-  const syncAccountKeyring = useSyncAccountKeyring();
-  const validateMasterPassword = useValidateMasterPassword();
+  const upgradeAccount = useUpgradeAccount();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const [upgradeMaterial, setUpgradeMaterial] = useState<{
     rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
@@ -87,81 +67,16 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
 
   const onSubmit = ({ password }: { password: string }) =>
     handleAsyncAction(async () => {
-      if (account.type !== "mnemonic" && account.type !== "secret_key") {
-        throw new CustomError("Only mnemonic and secret-key accounts can be upgraded.");
-      }
-      const scheme = getSchemeFromPublicKey(account.pk);
-      if (!scheme || scheme === "bls48") {
-        throw new CustomError("Unsupported account key scheme for Vienna.");
-      }
-      await validateMasterPassword?.(password);
-      const synced = await syncAccountKeyring(account, network);
-      if (synced.status === "synced") {
-        throw new CustomError(
-          "This account is already a stateful account on the selected network."
-        );
-      }
       if (!upgradeMaterial) {
         throw new CustomError(
           "The upgrade material is not ready. Retry once the node responds."
         );
       }
-      const { rescueKey } = upgradeMaterial;
-      const secretKey = await getSecretKey(
-        account as MnemonicAccount | SecretKeyAccount,
-        password
-      );
-      const interimKeyring = {
-        keys: [
-          {
-            name: "default",
-            scheme,
-            publicKey: account.pk,
-          },
-          {
-            name: "rescue_key",
-            scheme: rescueKey.scheme,
-            publicKey: rescueKey.publicKey,
-          },
-        ],
-      };
-      const toolkit = new TezosToolkit(network.rpcUrl);
-      await pendingSecret.run(
-        {
-          pkh: account.address.pkh,
-          keyName: "rescue_key",
-          publicKey: rescueKey.publicKey,
-          secretKey: rescueKey.secretKey,
-          password,
-        },
-        () =>
-          submitUpgradeAccountOperation({
-            rpc: toolkit.rpc,
-            account: account.address.pkh,
-            publicKey: account.pk,
-            rescueKey: {
-              publicKey: rescueKey.publicKey,
-              secretKey: rescueKey.secretKey,
-            },
-            acknowledgmentKey: {
-              scheme: scheme as ViennaKeyScheme,
-              secretKey,
-            },
-          }),
-        submitted => waitForViennaOperation(toolkit.rpc, submitted.opHash)
-      );
-      await saveAccountKeyring({
-        pkh: account.address.pkh,
-        keyring: interimKeyring,
+      const updatedAccount = await upgradeAccount({
+        account,
         password,
+        rescueKey: upgradeMaterial.rescueKey,
       });
-      const syncedAfterUpgrade = await syncAccountKeyring(account, network).catch(
-        () => undefined
-      );
-      const updatedAccount: ImplicitAccount =
-        syncedAfterUpgrade?.status === "synced"
-          ? syncedAfterUpgrade.account
-          : { ...account, keyring: interimKeyring };
       await openWith(<UpgradeSuccessModal account={updatedAccount} />, {
         size: "md",
       });
