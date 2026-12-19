@@ -185,7 +185,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
           <Dialog.CloseTrigger aria-label="Close" />
           <ModalHeader
             icon={<QuantumIcon className="block-6 inline-6" />}
-            subtitle="Add a recovery key while keeping your current address and signing key."
+            subtitle="Future-proof your account without changing your address."
             title="Upgrade your account"
           />
           <form onSubmit={handleSubmit(onSubmit)}>

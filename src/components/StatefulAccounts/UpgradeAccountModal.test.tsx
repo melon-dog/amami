@@ -79,7 +79,7 @@ describe("<UpgradeAccountModal />", () => {
     expect(screen.getByText("Upgrade your account")).toBeVisible();
     expect(
       screen.getByText(
-        "Add a recovery key while keeping your current address and signing key."
+        "Future-proof your account without changing your address."
       )
     ).toBeVisible();
     expect(screen.queryByText(/experimental flow/i)).not.toBeInTheDocument();
