@@ -7,7 +7,7 @@ export type ToastOptions = {
   title?: string;
   description?: string;
   status?: ToastStatus;
-  duration?: number;
+  duration?: number | null;
   isClosable?: boolean;
   [key: string]: unknown;
 };

@@ -23,6 +23,8 @@ beforeEach(() => {
 
 afterEach(() => {
   act(() => toaster.dismiss());
+  delete document.documentElement.dataset.motion;
+  vi.useRealTimers();
 });
 
 describe("<Toaster />", () => {
@@ -64,5 +66,55 @@ describe("<Toaster />", () => {
 
     await waitFor(() => expect(hidePopover).toHaveBeenCalledTimes(1));
     expect(screen.queryByText("Test toast")).not.toBeInTheDocument();
+  });
+
+  it("animates a new toast in", () => {
+    render(<Toaster />);
+
+    act(() => {
+      toaster.create({ duration: Infinity, title: "Entering toast" });
+    });
+
+    expect(screen.getByText("Entering toast").closest("[role='status']")).toHaveClass(
+      "animate-toast-in"
+    );
+  });
+
+  it("keeps a dismissed toast mounted while it animates out", () => {
+    vi.useFakeTimers();
+    document.documentElement.dataset.motion = "full";
+    render(<Toaster />);
+
+    act(() => {
+      toaster.create({ duration: Infinity, title: "Leaving toast" });
+    });
+
+    act(() => toaster.dismiss());
+
+    expect(screen.getByText("Leaving toast")).toBeInTheDocument();
+    expect(screen.getByText("Leaving toast").closest("[role='status']")).toHaveClass(
+      "motion-safe:animate-toast-out"
+    );
+
+    act(() => vi.runAllTimers());
+
+    expect(screen.queryByText("Leaving toast")).not.toBeInTheDocument();
+  });
+
+  it("keeps a toast with a null duration until it is dismissed", () => {
+    vi.useFakeTimers();
+    render(<Toaster />);
+
+    act(() => {
+      toaster.create({ duration: null, title: "Sticky toast" });
+    });
+
+    act(() => vi.advanceTimersByTime(60_000));
+
+    expect(screen.getByText("Sticky toast")).toBeInTheDocument();
+
+    act(() => toaster.dismiss());
+
+    expect(screen.queryByText("Sticky toast")).not.toBeInTheDocument();
   });
 });

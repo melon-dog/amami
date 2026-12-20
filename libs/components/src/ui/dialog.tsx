@@ -15,7 +15,7 @@ import {
 
 import { CloseButton, PortalContainerContext } from "./primitives";
 import { registerTopLayerElement } from "./top-layer";
-import { cn } from "./utils";
+import { cn, isMotionEnabled } from "./utils";
 
 type DisclosureVariant = "dialog" | "drawer";
 
@@ -34,27 +34,6 @@ const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
   lg: "max-inline-208",
   xl: "max-inline-256",
   full: "max-inline-[calc(100dvw-2rem)]",
-};
-
-const isMotionEnabled = () => {
-  if (typeof document === "undefined") {
-    return false;
-  }
-
-  const motion = document.documentElement.dataset.motion;
-
-  if (motion === "full") {
-    return true;
-  }
-
-  if (motion === "reduced") {
-    return false;
-  }
-
-  return (
-    typeof window.matchMedia === "function" &&
-    window.matchMedia("(prefers-reduced-motion: no-preference)").matches
-  );
 };
 
 export type DialogRootProps = {

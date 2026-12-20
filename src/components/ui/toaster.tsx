@@ -1,7 +1,20 @@
 import { nanoid } from "@reduxjs/toolkit";
-import { useTopLayerElement } from "@amami/components";
+import {
+  Button,
+  cn,
+  isMotionEnabled,
+  useTopLayerElement,
+} from "@amami/components";
 import { type ReactNode, useEffect, useRef, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+
+import {
+  CheckmarkIcon,
+  CrossedCircleIcon,
+  NoticeIcon,
+  WarningIcon,
+  XMarkIcon,
+} from "../../assets/icons";
 
 type ToastStatus = "success" | "error" | "warning" | "info" | "loading";
 
@@ -14,7 +27,7 @@ export type ToastOptions = {
   action?: ToastAction;
   closable?: boolean;
   description?: ReactNode;
-  duration?: number;
+  duration?: number | null;
   id?: string;
   title?: ReactNode;
   type?: ToastStatus;
@@ -22,13 +35,18 @@ export type ToastOptions = {
 };
 
 type ToastItem = ToastOptions & {
+  exiting?: boolean;
   id: string;
   type: ToastStatus;
 };
 
+/** Must match the `--animate-toast-out` duration in `src/index.css`. */
+const TOAST_EXIT_DURATION = 160;
+
 let toasts: ToastItem[] = [];
 const listeners = new Set<() => void>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
+const exitTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 const emit = () => listeners.forEach(listener => listener());
 
@@ -44,7 +62,8 @@ const clearTimer = (id: string) => {
 const scheduleDismiss = (toast: ToastItem) => {
   clearTimer(toast.id);
 
-  if (toast.duration === Infinity || toast.type === "loading") {
+  // `null` and `Infinity` keep the toast until the user closes it.
+  if (toast.duration === Infinity || toast.duration === null || toast.type === "loading") {
     return;
   }
 
@@ -54,7 +73,39 @@ const scheduleDismiss = (toast: ToastItem) => {
 
 const remove = (id: string) => {
   clearTimer(id);
+  const exitTimer = exitTimers.get(id);
+
+  if (exitTimer) {
+    clearTimeout(exitTimer);
+    exitTimers.delete(id);
+  }
+
   toasts = toasts.filter(toast => toast.id !== id);
+  emit();
+};
+
+const startExit = (id: string) => {
+  const toast = toasts.find(item => item.id === id);
+
+  if (!toast || toast.exiting) {
+    return;
+  }
+
+  clearTimer(id);
+
+  if (!isMotionEnabled()) {
+    remove(id);
+    return;
+  }
+
+  toasts = toasts.map(item => (item.id === id ? { ...item, exiting: true } : item));
+  exitTimers.set(
+    id,
+    setTimeout(() => {
+      exitTimers.delete(id);
+      remove(id);
+    }, TOAST_EXIT_DURATION)
+  );
   emit();
 };
 
@@ -65,6 +116,14 @@ export const toaster = {
       id: options.id ?? nanoid(),
       type: options.type ?? "info",
     };
+
+    // Re-creating a toast that is leaving brings it back instead of duplicating it.
+    const exitTimer = exitTimers.get(toast.id);
+
+    if (exitTimer) {
+      clearTimeout(exitTimer);
+      exitTimers.delete(toast.id);
+    }
 
     toasts = [...toasts.filter(item => item.id !== toast.id), toast];
     scheduleDismiss(toast);
@@ -80,7 +139,20 @@ export const toaster = {
       return this.create({ ...options, id });
     }
 
-    const toast: ToastItem = { ...existing, ...options, id, type: options.type ?? existing.type };
+    const exitTimer = exitTimers.get(id);
+
+    if (exitTimer) {
+      clearTimeout(exitTimer);
+      exitTimers.delete(id);
+    }
+
+    const toast: ToastItem = {
+      ...existing,
+      ...options,
+      exiting: false,
+      id,
+      type: options.type ?? existing.type,
+    };
     toasts = toasts.map(item => (item.id === id ? toast : item));
     scheduleDismiss(toast);
     emit();
@@ -90,17 +162,15 @@ export const toaster = {
 
   dismiss(id?: string) {
     if (id) {
-      remove(id);
+      startExit(id);
       return;
     }
 
-    toasts.forEach(toast => clearTimer(toast.id));
-    toasts = [];
-    emit();
+    toasts.filter(toast => !toast.exiting).forEach(toast => startExit(toast.id));
   },
 
   isVisible(id: string) {
-    return toasts.some(toast => toast.id === id);
+    return toasts.some(toast => toast.id === id && !toast.exiting);
   },
 };
 
@@ -112,13 +182,33 @@ const subscribe = (listener: () => void) => {
 
 const getSnapshot = () => toasts;
 
-const statusClasses: Record<ToastStatus, string> = {
-  success: "bg-green-light text-black",
-  error: "bg-orange-light text-black",
-  warning: "bg-orange text-white",
-  info: "bg-white text-black",
-  loading: "bg-gray-700 text-white",
+const renderStatusIcon = (type: ToastStatus) => {
+  const className = "mbs-0.5 shrink-0 block-4 inline-4";
+
+  switch (type) {
+    case "success":
+      return <CheckmarkIcon className={className} />;
+    case "error":
+      return <CrossedCircleIcon className={className} />;
+    case "warning":
+      return <WarningIcon className={className} />;
+    case "loading":
+      return (
+        <span
+          aria-hidden="true"
+          className="
+            mbs-0.5 shrink-0 animate-spin rounded-full border-2 border-current
+            border-bs-transparent text-green-light block-4 inline-4
+          "
+        />
+      );
+    case "info":
+      return <NoticeIcon className={className} />;
+  }
 };
+
+const getToastAnimationClass = (exiting?: boolean) =>
+  exiting ? "motion-safe:animate-toast-out" : "animate-toast-in";
 
 export const Toaster = () => {
   const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
@@ -182,57 +272,42 @@ export const Toaster = () => {
         {items.map(toast => (
           <div
             key={toast.id}
-            role="status"
-            className={`
-              flex items-start gap-3 rounded-lg px-4 py-3 shadow-lg
-              ${statusClasses[toast.type]}
-            `}
+            role={toast.type === "error" ? "alert" : "status"}
+            className={cn(
+              `
+                flex items-start gap-3 rounded-lg border border-gray-700
+                bg-gray-900/95 px-4 py-3 shadow-lg backdrop-blur-xs
+              `,
+              getToastAnimationClass(toast.exiting)
+            )}
           >
-            {toast.type === "loading" && (
-              <span
-                aria-hidden="true"
-                className="
-                  mbs-0.5 shrink-0 animate-spin rounded-full border-2
-                  border-current border-bs-transparent block-4 inline-4
-                "
-              />
-            )}
+            {renderStatusIcon(toast.type)}
             <div className="flex-1 min-inline-0">
-              {toast.title && <div className="text-sm font-semibold">{toast.title}</div>}
-              {toast.description && <div className="text-sm">{toast.description}</div>}
+              {toast.title && (
+                <div className="text-sm font-semibold text-gray-100">{toast.title}</div>
+              )}
+              {toast.description && (
+                <div className="text-xs text-gray-400">{toast.description}</div>
+              )}
+              {toast.action && (
+                <div className="mbs-3 flex items-center gap-2">
+                  <Button onClick={toast.action.onClick} size="xs" type="button">
+                    {toast.action.label}
+                  </Button>
+                </div>
+              )}
             </div>
-            {toast.action && (
-              <button
-                onClick={toast.action.onClick}
-                type="button"
-                className="shrink-0 text-sm font-semibold underline"
-              >
-                {toast.action.label}
-              </button>
-            )}
             {toast.closable && (
-              <button
+              <Button
                 aria-label="Close"
-
+                className="shrink-0"
                 onClick={() => toaster.dismiss(toast.id)}
+                size="xs"
                 type="button"
-                className="
-                  shrink-0 rounded-sm p-0.5
-                  hover:bg-black/10
-                "
+                variant="ghost"
               >
-                <svg aria-hidden="true" viewBox="0 0 12 12" className="
-                  fill-none block-3 inline-3
-                ">
-                  <path
-                    d="M1 1L11 11M11 1L1 11"
-
-                    strokeLinecap="round"
-                    strokeWidth="1.5"
-                    className="stroke-current"
-                  />
-                </svg>
-              </button>
+                <XMarkIcon className="block-4 inline-4" />
+              </Button>
             )}
           </div>
         ))}
