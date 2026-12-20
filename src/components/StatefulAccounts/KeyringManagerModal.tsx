@@ -1,4 +1,4 @@
-import { Dialog } from "@amami/components";
+import { Button, Dialog } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import {
   KEYRING_FULL_ERROR,
@@ -19,6 +19,7 @@ import { getKeyringActionCopy } from "./keyringActionCopy";
 import { type KeyringListAction } from "./keyringActions";
 import { withKeyringBackupNotice } from "./keyringBackupNotice";
 import { KeyringPasswordModal } from "./KeyringPasswordModal";
+import { KeyringRestoreKeyModal } from "./KeyringRestoreKeyModal";
 import { KeyringSchemeList } from "./KeyringSchemeList";
 import { KeyringSyncStatusBanners } from "./KeyringSyncStatus";
 import { useKeyringMutations } from "./useKeyringMutations";
@@ -36,6 +37,7 @@ export const KeyringManagerModal = ({
     account.keyring ?? { keys: [] }
   );
   const [pendingAction, setPendingAction] = useState<KeyringListAction>();
+  const [restoreOpen, setRestoreOpen] = useState(false);
   const { syncStatus, syncError, refreshKeyring } = useKeyringSync({
     account,
     setKeyring,
@@ -129,6 +131,16 @@ export const KeyringManagerModal = ({
                   setPendingAction(action);
                 }}
               />
+              <Button
+                className="inline-full"
+                data-testid="restore-keyring-key"
+                disabled={isDisabled || isLoading}
+                onClick={() => setRestoreOpen(true)}
+                size="sm"
+                variant="outline"
+              >
+                Restore missing key
+              </Button>
             </div>
           </Dialog.Body>
         </Dialog.Content>
@@ -144,6 +156,13 @@ export const KeyringManagerModal = ({
           subtitle={actionCopy.subtitle}
           testId={actionCopy.testId}
           title={actionCopy.title}
+        />
+      )}
+      {restoreOpen && (
+        <KeyringRestoreKeyModal
+          account={account}
+          keyring={keyring}
+          onClose={() => setRestoreOpen(false)}
         />
       )}
     </>

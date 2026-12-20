@@ -11,6 +11,14 @@ import { accountsActions } from "../slices";
 import { type PreparedTzaAccount } from "../slices/accounts/State";
 import { savePreparedTzaAccount } from "../thunks/viennaAccount";
 
+/** A keyring entry exists on-chain but its secret is not stored on this device. */
+export class MissingKeyringSecretError extends CustomError {
+  constructor(keyName: string) {
+    super(`Missing secret key for keyring key "${keyName}".`);
+    this.name = "MissingKeyringSecretError";
+  }
+}
+
 /** Decrypts the secret key for the selected keyring entry on the current network. */
 export const useGetKeyringSecretKey = () => {
   const network = useSelectedNetwork();
@@ -40,19 +48,21 @@ export const useGetKeyringSecretKey = () => {
     if (encrypted) {
       return decrypt(encrypted, password);
     }
-    if (keyName === "default" && rawAccount.type === "secret_key") {
+    // The address key secret only stands in for a keyring entry that *is* the
+    // address key: after a default rotation the entry named "default" holds
+    // another key, and using the address secret would sign with the wrong key.
+    const isAddressKey = entry.publicKey === rawAccount.pk;
+    if (keyName === "default" && isAddressKey && rawAccount.type === "secret_key") {
       const encryptedSecretKey = encryptedSecretKeys[account.address.pkh];
       if (!encryptedSecretKey) {
-        throw new CustomError(
-          `Missing secret key for keyring key "${keyName}".`
-        );
+        throw new MissingKeyringSecretError(keyName);
       }
       return decrypt(encryptedSecretKey, password);
     }
-    if (keyName === "default" && rawAccount.type === "mnemonic") {
+    if (keyName === "default" && isAddressKey && rawAccount.type === "mnemonic") {
       return getAccountSecretKey(rawAccount as MnemonicAccount, password);
     }
-    throw new CustomError(`Missing secret key for keyring key "${keyName}".`);
+    throw new MissingKeyringSecretError(keyName);
   };
 };
 

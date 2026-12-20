@@ -21,6 +21,8 @@ import {
 import { TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
 
+import { pickSigningKey } from "./pickSigningKey";
+
 export const useKeyringMutations = ({
   account,
   keyring,
@@ -50,10 +52,21 @@ export const useKeyringMutations = ({
     if (!defaultEntry) {
       throw new CustomError('The keyring has no "default" key.');
     }
+    // Any keyring key may authorize add_key/remove_key. Try the default first
+    // and transparently fall back to another key whose secret is stored here.
+    const candidates = [
+      defaultEntry,
+      ...keyring.keys.filter(
+        key => key.name !== "default" && key.name !== "rescue_key"
+      ),
+    ];
+    const { candidate, secret } = await pickSigningKey(candidates, entry =>
+      getKeyringSecretKey(account, entry.name, password)
+    );
     return {
-      keyName: "default",
-      scheme: defaultEntry.scheme as ViennaKeyScheme,
-      secretKey: await getKeyringSecretKey(account, "default", password),
+      keyName: candidate.name,
+      scheme: candidate.scheme as ViennaKeyScheme,
+      secretKey: secret,
     };
   };
 

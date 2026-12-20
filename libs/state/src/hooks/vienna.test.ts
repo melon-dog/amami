@@ -81,6 +81,33 @@ describe("Vienna state hooks", () => {
     );
   });
 
+  it("does not use the address secret when default is another key", async () => {
+    const account: SecretKeyAccount = {
+      ...makeStatefulAccount(),
+      keyring: {
+        keys: [
+          { name: "default", scheme: "ml-dsa-44", publicKey: "mdpk1pq" },
+          { name: "ed25519", scheme: "ed25519", publicKey: ED_PUBLIC },
+        ],
+      },
+    };
+    addTestAccount(store, account);
+    store.dispatch(
+      accountsActions.addSecretKey({
+        pkh: account.address.pkh,
+        encryptedSecretKey: await encrypt(ED_SECRET, PASSWORD),
+      })
+    );
+    const { result } = renderHook(() => useGetKeyringSecretKey(), { store });
+
+    await expect(result.current(account, "default", PASSWORD)).rejects.toThrow(
+      'Missing secret key for keyring key "default".'
+    );
+    await expect(result.current(account, "ed25519", PASSWORD)).rejects.toThrow(
+      'Missing secret key for keyring key "ed25519".'
+    );
+  });
+
   it("saves updated keyring metadata with encrypted added and removed secrets", async () => {
     const account = makeStatefulAccount();
     addTestAccount(store, account);
