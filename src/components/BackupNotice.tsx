@@ -46,7 +46,7 @@ export const BackupNotice = () => {
               </p>
               <div className="mbs-3 flex items-center gap-2">
                 <Button onClick={onOpen} size="xs" type="button">
-                  Download backup
+                  Backup
                 </Button>
                 <Button
                   data-testid="backup-notice-dismiss"
