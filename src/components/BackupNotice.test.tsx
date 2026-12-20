@@ -18,17 +18,38 @@ describe("<BackupNotice />", () => {
     render(<BackupNotice />, { store });
 
     expect(screen.getByTestId("backup-notice")).toBeInTheDocument();
+    expect(screen.getByRole("alert")).toHaveTextContent("No backup yet");
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "The rescue key is not a backup and cannot recover a lost key."
+    );
     act(() => {
       store.dispatch(settingsActions.recordBackup(100));
     });
     expect(screen.queryByTestId("backup-notice")).not.toBeInTheDocument();
   });
 
-  it("reappears after a new secret and can be dismissed", () => {
+  it("warns that the backup is out of date after a new secret", () => {
     store.dispatch(settingsActions.recordBackup(100));
     render(<BackupNotice />, { store });
-    expect(screen.queryByTestId("backup-notice")).not.toBeInTheDocument();
 
+    act(() => {
+      store.dispatch(settingsActions.recordSecretSaved(200));
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "Your backup is out of date"
+    );
+    expect(screen.getByRole("alert")).toHaveTextContent(
+      "You saved new secrets after your last backup."
+    );
+    expect(screen.getByRole("alert")).not.toHaveTextContent(
+      "your funds cannot be recovered"
+    );
+  });
+
+  it("can be dismissed until the next secret", () => {
+    store.dispatch(settingsActions.recordBackup(100));
+    render(<BackupNotice />, { store });
     act(() => {
       store.dispatch(settingsActions.recordSecretSaved(200));
     });

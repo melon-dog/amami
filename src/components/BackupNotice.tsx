@@ -6,18 +6,19 @@ import {
   useAppSelector,
 } from "@amami/state";
 
-import { DownloadIcon } from "../assets/icons";
+import { WarningIcon } from "../assets/icons";
 import { useSaveBackup } from "../utils/useSaveBackup";
 
 /**
- * Non-blocking reminder to download a local backup. It sits on the bottom-left
- * corner so it never covers the toasts (bottom-right) and can be dismissed
- * until the next secret is saved.
+ * Non-blocking alert to download a local backup. It sits on the bottom-left
+ * corner of the content area so it never covers the toasts (bottom-right) and
+ * can be dismissed until the next secret is saved.
  */
 export const BackupNotice = () => {
   const settings = useAppSelector(state => state.settings);
   const dispatch = useAppDispatch();
   const { onOpen, content } = useSaveBackup();
+  const hasBackup = settings.lastBackupAt !== undefined;
 
   return (
     <>
@@ -29,24 +30,29 @@ export const BackupNotice = () => {
           "
           data-testid="backup-notice"
         >
-          <div className="
-            flex items-start gap-3 rounded-lg border border-gray-700
-            bg-gray-900/95 px-4 py-3 shadow-lg backdrop-blur-xs
-          ">
-            <DownloadIcon
-              className="mbs-0.5 shrink-0 text-green-light block-4 inline-4"
-              stroke="currentColor"
-            />
+          <div
+            className="
+              flex items-start gap-3 rounded-lg border border-orange/50
+              bg-gray-900/95 px-4 py-3 shadow-lg backdrop-blur-xs
+            "
+            role="alert"
+          >
+            <WarningIcon className="mbs-0.5 shrink-0 block-4 inline-4" />
             <div className="flex-1 min-inline-0">
-              <p className="m-0 text-sm font-semibold text-gray-100">
-                Back up your wallet
+              <p className="m-0 text-sm font-semibold text-orange-light">
+                {hasBackup ? "Your backup is out of date" : "No backup yet"}
               </p>
               <p className="mbs-1 text-xs text-gray-400">
-                Save a local backup so your keys never depend on Amami.
+                {hasBackup
+                  ? "You saved new secrets after your last backup. Download a new backup to include them."
+                  : "Your seed phrases and secret keys exist only on this device. Download a backup or write them down to keep a copy outside it."}
+              </p>
+              <p className="mbs-1 text-xs text-gray-450">
+                The rescue key is not a backup and cannot recover a lost key.
               </p>
               <div className="mbs-3 flex items-center gap-2">
                 <Button onClick={onOpen} size="xs" type="button">
-                  Backup
+                  Back up now
                 </Button>
                 <Button
                   data-testid="backup-notice-dismiss"
