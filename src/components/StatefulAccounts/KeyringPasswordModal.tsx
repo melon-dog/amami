@@ -1,4 +1,4 @@
-import { Button, Dialog, Field } from "@amami/components";
+import { Button, Dialog, Field, PASSWORD_MODAL_SIZE } from "@amami/components";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { KeyIcon } from "../../assets/icons";
@@ -53,7 +53,7 @@ export const KeyringPasswordModal = ({
         open
       >
         <Dialog.Positioner data-testid={`${testId}-positioner`}>
-          <Dialog.Content data-testid={testId} size="sm">
+          <Dialog.Content data-testid={testId} size={PASSWORD_MODAL_SIZE}>
             <Dialog.CloseTrigger aria-label="Close" disabled={isLoading} />
             <form onSubmit={handleSubmit(({ password }) => onConfirm(password))}>
               <ModalHeader

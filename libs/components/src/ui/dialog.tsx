@@ -21,6 +21,9 @@ type DisclosureVariant = "dialog" | "drawer";
 
 export type DialogSize = "sm" | "md" | "lg" | "xl" | "full";
 
+/** Standard size for modals which only ask for the wallet password. */
+export const PASSWORD_MODAL_SIZE: DialogSize = "md";
+
 const DIALOG_EXIT_DURATION = 140;
 const DIALOG_RESIZE_DURATION = 200;
 const DRAWER_EXIT_DURATION = 180;

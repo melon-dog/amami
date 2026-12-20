@@ -2,6 +2,7 @@ import { Button } from "@amami/components";
 import { type KeyringEntry } from "@amami/pq-crypto";
 
 import { CopyableText } from "../CopyableText";
+import { HoverReveal } from "../HoverReveal";
 import { type KeyringListAction } from "./keyringActions";
 import { KeyringTextButton } from "./KeyringTextButton";
 import { KEYRING_SCHEME_OPTIONS } from "./schemeOptions";
@@ -86,7 +87,7 @@ export const KeyringNamedKeyRow = ({
         className={isRescue ? "inline-full" : "mbs-2 inline-full"}
         copyAriaLabel={`Copy public key of ${entry.name}`}
         copyValue={entry.publicKey}
-        displayText={entry.publicKey}
+        displayText={<HoverReveal>{entry.publicKey}</HoverReveal>}
         textClassName="flex-1 truncate font-mono text-xs min-inline-0"
         title={entry.publicKey}
       />

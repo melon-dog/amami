@@ -6,7 +6,21 @@ import {
   addTestAccount,
   makeStore,
 } from "@amami/state";
-import { encrypt } from "@amami/crypto";
+import { type EncryptedData, encrypt } from "@amami/crypto";
+
+type CryptoModule = {
+  decrypt: (
+    data: EncryptedData,
+    password: string,
+    mode?: "V1" | "V2"
+  ) => Promise<string>;
+};
+
+const decryptMock = vi.hoisted(() => vi.fn());
+vi.mock("@amami/crypto", async () => {
+  const actual = await vi.importActual<CryptoModule>("@amami/crypto");
+  return { ...actual, decrypt: decryptMock };
+});
 
 import { WalletSecretsModal } from "./WalletSecretsModal";
 import { act, render, screen, userEvent, waitFor, within } from "../../../mocks/testUtils";
@@ -45,6 +59,9 @@ const unlock = async (user: ReturnType<typeof userEvent.setup>) => {
 
 beforeEach(async () => {
   store = makeStore();
+  const actualCrypto = await vi.importActual<CryptoModule>("@amami/crypto");
+  decryptMock.mockReset();
+  decryptMock.mockImplementation(actualCrypto.decrypt);
   mnemonic = mockMnemonicAccount(0, { label: "Seed account" });
   secretKeyAccount = mockSecretKeyAccount(1, "Key account");
   addTestAccount(store, secretKeyAccount);
@@ -137,9 +154,11 @@ describe("<WalletSecretsModal />", () => {
 
     const row = screen.getByTestId(`secret-seed:${mnemonic.seedFingerPrint}`);
     await act(() => user.click(within(row).getByRole("button", { name: "Reveal" })));
-    expect(
-      await screen.findByTestId(`secret-value-seed:${mnemonic.seedFingerPrint}`)
-    ).toHaveTextContent(SECRETS.seed);
+    const value = await screen.findByTestId(
+      `secret-value-seed:${mnemonic.seedFingerPrint}`
+    );
+    expect(value).toHaveTextContent(SECRETS.seed);
+    expect(within(value).getByText(SECRETS.seed)).toHaveClass("blur-xs");
 
     await act(() => user.click(within(row).getByRole("button", { name: "Hide" })));
     await waitFor(() =>
@@ -149,18 +168,47 @@ describe("<WalletSecretsModal />", () => {
     );
   });
 
-  it("copies a secret without revealing it", async () => {
+  it("shows a loading state while revealing", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await unlock(user);
+    let resolveDecrypt: (value: string) => void = () => {};
+    decryptMock.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveDecrypt = resolve;
+        })
+    );
+
+    const row = screen.getByTestId(`secret-seed:${mnemonic.seedFingerPrint}`);
+    await act(() =>
+      user.click(within(row).getByRole("button", { name: "Reveal" }))
+    );
+    expect(within(row).getByText("Revealing…")).toBeInTheDocument();
+    expect(within(row).getByRole("status")).toBeInTheDocument();
+
+    await act(async () => resolveDecrypt(SECRETS.seed));
+    expect(await within(row).findByText(SECRETS.seed)).toBeInTheDocument();
+  });
+
+  it("copies a revealed secret by clicking it", async () => {
     const user = userEvent.setup();
     const writeText = vi.spyOn(navigator.clipboard, "writeText");
     renderModal();
     await unlock(user);
 
     const row = screen.getByTestId(`secret-secret:${secretKeyAccount.address.pkh}`);
-    await act(() => user.click(within(row).getByRole("button", { name: "Copy" })));
+    await act(() =>
+      user.click(within(row).getByRole("button", { name: "Reveal" }))
+    );
+    const value = await within(row).findByTestId(
+      `secret-value-secret:${secretKeyAccount.address.pkh}`
+    );
+    await act(() => user.click(value));
 
     await waitFor(() =>
       expect(writeText).toHaveBeenCalledWith(SECRETS.address)
     );
-    expect(screen.queryByText(SECRETS.address)).not.toBeInTheDocument();
+    expect(await screen.findByText("Copied")).toBeInTheDocument();
   });
 });

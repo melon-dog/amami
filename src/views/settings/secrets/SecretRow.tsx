@@ -1,11 +1,13 @@
-import { Button } from "@amami/components";
+import { Button, Popover } from "@amami/components";
 import { decrypt } from "@amami/crypto";
 import { useEffect, useRef, useState } from "react";
 
+import { HoverReveal } from "../../../components/HoverReveal";
+import { CopiedNotice } from "../../../components/CopiedNotice";
 import { type WalletSecretEntry } from "./useWalletSecrets";
 
 const HIDE_DELAY_MS = 30_000;
-const COPIED_DELAY_MS = 2_000;
+const COPIED_DELAY_MS = 1_000;
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -18,6 +20,7 @@ export const SecretRow = ({
   password: string;
 }) => {
   const [revealed, setRevealed] = useState<string>();
+  const [isRevealing, setIsRevealing] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string>();
   const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
@@ -38,6 +41,7 @@ export const SecretRow = ({
       setRevealed(undefined);
       return;
     }
+    setIsRevealing(true);
     try {
       const value = await decrypt(entry.encrypted, password);
       setError(undefined);
@@ -45,13 +49,17 @@ export const SecretRow = ({
       schedule(() => setRevealed(undefined), HIDE_DELAY_MS);
     } catch (revealError) {
       setError(messageOf(revealError));
+    } finally {
+      setIsRevealing(false);
     }
   };
 
   const onCopy = async () => {
+    if (!revealed) {
+      return;
+    }
     try {
-      const value = await decrypt(entry.encrypted, password);
-      await navigator.clipboard.writeText(value);
+      await navigator.clipboard.writeText(revealed);
       setError(undefined);
       setCopied(true);
       schedule(() => setCopied(false), COPIED_DELAY_MS);
@@ -74,22 +82,47 @@ export const SecretRow = ({
             </p>
           )}
         </div>
-        <div className="flex shrink-0 gap-1">
-          <Button onClick={onReveal} size="xs" type="button" variant="ghost">
+        <div className="flex shrink-0 items-center gap-1">
+          <Button
+            disabled={isRevealing}
+            loading={isRevealing}
+            loadingText="Revealing…"
+            onClick={onReveal}
+            size="xs"
+            type="button"
+            variant="ghost"
+          >
             {revealed ? "Hide" : "Reveal"}
-          </Button>
-          <Button onClick={onCopy} size="xs" type="button" variant="ghost">
-            {copied ? "Copied" : "Copy"}
           </Button>
         </div>
       </div>
       {revealed && (
-        <p
-          className="m-0 font-mono text-xs break-all text-gray-300"
-          data-testid={`secret-value-${entry.id}`}
+        <Popover.Root
+          onOpenChange={({ open }) => {
+            if (!open) {
+              setCopied(false);
+            }
+          }}
+          open={copied}
+          positioning={{ placement: "bottom" }}
         >
-          {revealed}
-        </p>
+          <button
+            aria-expanded={copied}
+            aria-label="Copy secret"
+            className="
+              m-0 cursor-pointer border-0 bg-transparent p-0 text-start
+              font-mono text-xs break-all text-gray-300
+            "
+            data-testid={`secret-value-${entry.id}`}
+            onClick={onCopy}
+            type="button"
+          >
+            <HoverReveal>{revealed}</HoverReveal>
+          </button>
+          <Popover.Positioner>
+            <CopiedNotice />
+          </Popover.Positioner>
+        </Popover.Root>
       )}
       {error && (
         <p className="m-0 text-xs text-orange-light" data-testid={`secret-error-${entry.id}`}>

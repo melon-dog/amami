@@ -1,6 +1,7 @@
 import { type ImplicitAccount } from "@amami/core";
 
 import { AddressField } from "../SendFlow/AddressField";
+import { HoverReveal } from "../HoverReveal";
 import { UpgradeBenefits } from "./UpgradeBenefits";
 
 const renderStatement = (statement: string, rescuePublicKey?: string) => {
@@ -18,7 +19,7 @@ const renderStatement = (statement: string, rescuePublicKey?: string) => {
         className="font-semibold break-all text-green-light"
         data-testid="upgrade-statement-rescue-key"
       >
-        {rescuePublicKey}
+        <HoverReveal>{rescuePublicKey}</HoverReveal>
       </span>
       {statement.slice(index + rescuePublicKey.length)}
     </>

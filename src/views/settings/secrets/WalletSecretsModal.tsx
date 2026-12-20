@@ -1,4 +1,4 @@
-import { Button, Dialog, Field } from "@amami/components";
+import { Button, Dialog, Field, PASSWORD_MODAL_SIZE } from "@amami/components";
 import { useValidateMasterPassword } from "@amami/state";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
@@ -46,7 +46,7 @@ export const WalletSecretsModal = () => {
     <Dialog.Positioner>
       <Dialog.Content
         className="flex flex-col max-block-[calc(100vh-4rem)]"
-        size="md"
+        size={password === undefined ? PASSWORD_MODAL_SIZE : "lg"}
       >
         <Dialog.CloseTrigger aria-label="Close" />
         <ModalHeader
@@ -86,7 +86,7 @@ export const WalletSecretsModal = () => {
           </FormProvider>
         ) : (
           <Dialog.Body className="
-            mbs-2 overflow-x-hidden overflow-y-auto pe-6 min-block-0
+            mbs-6 overflow-x-hidden overflow-y-auto pe-6 min-block-0
           ">
             <WalletSecretsList entries={entries} password={password} />
           </Dialog.Body>

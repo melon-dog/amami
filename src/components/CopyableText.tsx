@@ -1,7 +1,7 @@
 import { Button, Popover, cn } from "@amami/components";
 import { formatPkh, truncateMiddle } from "@amami/tezos";
 
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { type ComponentProps, type ReactNode, useEffect, useRef, useState } from "react";
 
 import { FileCopyIcon } from "../assets/icons";
 import { CopiedNotice } from "./CopiedNotice";
@@ -46,7 +46,7 @@ export const CopyableText = ({
   className,
   ...rest
 }: {
-  displayText: string;
+  displayText: ReactNode;
   copyValue?: string;
   copyAriaLabel?: string;
   copyIconSize?: number;
