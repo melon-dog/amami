@@ -345,7 +345,7 @@ export const useDownloadBackupFile =
 
       const currentDate = new Date().toISOString().slice(0, 10);
       link.href = `data:text/json;charset=utf-8,${encodeURIComponent(rawBackup)}`;
-      link.download = `AmamiBackup_${currentDate}.json`;
+      link.download = `amami-backup-${currentDate}.json`;
 
       link.click();
       dispatch(settingsActions.recordBackup(Date.now()));

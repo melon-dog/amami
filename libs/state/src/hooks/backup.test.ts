@@ -323,7 +323,7 @@ describe("useDownloadBackupFile", () => {
 
     await act(() => downloadBackupFile("password"));
 
-    expect(linkMock.download).toEqual("AmamiBackup_2025-02-28.json");
+    expect(linkMock.download).toEqual("amami-backup-2025-02-28.json");
     expect(linkMock.click).toHaveBeenCalledTimes(1);
 
     const href: string = linkMock.href;
