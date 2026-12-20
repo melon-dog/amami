@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 26;
+export const VERSION = 27;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -230,6 +230,12 @@ export const mainStoreMigrations = {
   25: identity,
   // Accounts migration 26 only refreshes the keyring verification metadata.
   26: identity,
+  // Themes are a display preference; existing wallets start on the classic one.
+  27: (state: any) =>
+    produce(state, (draft: any) => {
+      draft.settings ??= {};
+      draft.settings.theme ??= "classic";
+    }),
 } as any;
 
 export const accountsMigrations = {
@@ -336,4 +342,6 @@ export const accountsMigrations = {
         }
       }
     }),
+  // Version 27 only adds a display preference to the main store.
+  27: identity,
 } as any;

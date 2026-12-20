@@ -4,9 +4,12 @@ import { AnimationsCard } from "./AnimationsCard";
 import { DollarAmountsCard } from "./DollarAmountsCard";
 import { SectionsCategory } from "./SectionsCategory";
 
+import { ThemeCard } from "./ThemeCard";
+
 export const PreferencesDrawerBody = () => (
   <div className="flex flex-col block-full">
     <PreferencesCategory title="Appearance">
+      <ThemeCard />
       <AnimationsCard />
       <DollarAmountsCard />
     </PreferencesCategory>

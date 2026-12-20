@@ -8,7 +8,7 @@ import { SideNavbar } from "../components/SideNavbar";
 import { PageSubtitleProvider, PageTopBar } from "../components/TopBar";
 import { LocationSync } from "../components/useIsActiveNavItem";
 
-const OTHER_NETWORK_GRADIENT = networkGradient("168, 85, 247");
+const OTHER_NETWORK_GRADIENT = networkGradient("--color-network-glow");
 
 export const AppLayout = ({ children }: PropsWithChildren) => {
   const network = useSelectedNetwork();

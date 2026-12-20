@@ -35,7 +35,7 @@ export const Separator = ({
   <div
     aria-orientation={orientation}
     className={cn(
-      "shrink-0 bg-white/10",
+      "shrink-0 bg-separator",
       orientation === "horizontal" ? "block-px inline-full" : `
         block-full inline-px
       `,

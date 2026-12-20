@@ -13,12 +13,24 @@ describe("settingsSlice", () => {
       animationsEnabled: true,
       hiddenSections: [],
       showDollarAmounts: true,
+      theme: "classic",
     });
     expect(makeSettingsInitialState(false)).toEqual({
       animationsEnabled: false,
       hiddenSections: [],
       showDollarAmounts: true,
+      theme: "classic",
     });
+  });
+
+  it("changes the color theme", () => {
+    store.dispatch(settingsActions.setTheme("sushi"));
+
+    expect(store.getState().settings.theme).toBe("sushi");
+
+    store.dispatch(settingsActions.setTheme("classic"));
+
+    expect(store.getState().settings.theme).toBe("classic");
   });
 
   it("can toggle animations", () => {

@@ -7,3 +7,5 @@ export const useHiddenSections = () => useAppSelector(state => state.settings.hi
 
 export const useShowDollarAmounts = () =>
   useAppSelector(state => state.settings.showDollarAmounts);
+
+export const useTheme = () => useAppSelector(state => state.settings.theme);

@@ -18,11 +18,21 @@ describe("<AppPreferences />", () => {
     expect(document.documentElement.dataset.motion).toBe("reduced");
   });
 
-  it("removes the attribute on unmount", () => {
+  it("applies the color theme to the document element", () => {
+    const { store } = render(<AppPreferences>content</AppPreferences>);
+
+    expect(document.documentElement.dataset.theme).toBe("classic");
+
+    act(() => store.dispatch(settingsActions.setTheme("sushi")));
+    expect(document.documentElement.dataset.theme).toBe("sushi");
+  });
+
+  it("removes the attributes on unmount", () => {
     const { unmount } = render(<AppPreferences>content</AppPreferences>);
 
     unmount();
 
     expect(document.documentElement.dataset.motion).toBeUndefined();
+    expect(document.documentElement.dataset.theme).toBeUndefined();
   });
 });

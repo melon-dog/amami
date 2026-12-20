@@ -1,0 +1,44 @@
+import { cn } from "@amami/components";
+import { type ThemeId, settingsActions, useAppDispatch, useTheme } from "@amami/state";
+
+import { CheckmarkIcon } from "../../../assets/icons";
+import { SettingsButtonRow } from "../../../components/SettingsRows";
+
+const THEMES: { id: ThemeId; label: string }[] = [
+  { id: "classic", label: "Classic" },
+  { id: "nori", label: "Nori" },
+  { id: "sushi", label: "Sushi" },
+];
+
+const SWATCH_CLASSES = "rounded-full block-3 inline-3";
+
+const ThemeSwatches = ({ theme }: { theme: ThemeId }) => (
+  <span className="flex items-center gap-1" data-theme={theme}>
+    <span className={cn(SWATCH_CLASSES, "bg-gray-900 ring-1 ring-gray-700")} />
+    <span className={cn(SWATCH_CLASSES, "bg-gray-500")} />
+    <span className={cn(SWATCH_CLASSES, "bg-green")} />
+  </span>
+);
+
+export const ThemeCard = () => {
+  const theme = useTheme();
+  const dispatch = useAppDispatch();
+
+  return (
+    <>
+      {THEMES.map(({ id, label }) => (
+        <SettingsButtonRow
+          key={id}
+          isSelected={theme === id}
+          onClick={() => dispatch(settingsActions.setTheme(id))}
+        >
+          <span className="flex items-center gap-3">
+            <ThemeSwatches theme={id} />
+            <span className="text-sm leading-[1.2] font-semibold">{label}</span>
+          </span>
+          {theme === id && <CheckmarkIcon className="block-4 inline-4" />}
+        </SettingsButtonRow>
+      ))}
+    </>
+  );
+};

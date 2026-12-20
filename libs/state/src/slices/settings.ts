@@ -1,9 +1,12 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+export type ThemeId = "classic" | "sushi" | "nori";
+
 type State = {
   animationsEnabled: boolean;
   hiddenSections: string[];
   showDollarAmounts: boolean;
+  theme: ThemeId;
   /** Timestamp of the last successful backup download. */
   lastBackupAt?: number;
   /** Timestamp of the last time important secret material was persisted. */
@@ -26,6 +29,7 @@ export const makeSettingsInitialState = (
   animationsEnabled,
   hiddenSections: [],
   showDollarAmounts,
+  theme: "classic",
 });
 
 const initialState = makeSettingsInitialState();
@@ -40,6 +44,9 @@ export const settingsSlice = createSlice({
     },
     setShowDollarAmounts: (state, { payload }: { payload: boolean }) => {
       state.showDollarAmounts = payload;
+    },
+    setTheme: (state, { payload }: { payload: ThemeId }) => {
+      state.theme = payload;
     },
     setSectionVisible: (
       state,

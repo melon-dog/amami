@@ -86,7 +86,7 @@ describe("<NFTsGrid />", () => {
       const nameOverlay = screen.getByTestId("nft-card-name");
       expect(nameOverlay).toHaveTextContent("some-nft");
       expect(nameOverlay).toHaveClass("translate-y-full", "group-hover:translate-y-0");
-      expect(nameOverlay).toHaveClass("bg-[rgba(0,0,0,0.65)]");
+      expect(nameOverlay).toHaveClass("bg-black/65");
     });
 
     it("renders the owned count anchored to the card", () => {

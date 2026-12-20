@@ -360,6 +360,13 @@ describe("migrations", () => {
       expect(mainStoreMigrations[7](state)).toEqual(state);
     });
 
+    test("27 defaults the theme to classic and keeps a stored one", () => {
+      expect(mainStoreMigrations[27]({})).toEqual({ settings: { theme: "classic" } });
+      expect(mainStoreMigrations[27]({ settings: { theme: "sushi" } })).toEqual({
+        settings: { theme: "sushi" },
+      });
+    });
+
     test("all migrations can run on a sparse root", async () => {
       let state: any = {};
       for (let version = 0; version <= VERSION; version++) {

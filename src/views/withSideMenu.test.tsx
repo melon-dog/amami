@@ -21,7 +21,7 @@ describe("withSideMenu", () => {
     render(withSideMenu(<></>));
 
     expect(screen.getByTestId("side-menu-content").getAttribute("style")).toContain(
-      "rgba(0, 231, 182, 0.35)"
+      "var(--color-content-glow)"
     );
   });
 
@@ -32,7 +32,7 @@ describe("withSideMenu", () => {
     render(withSideMenu(<></>), { store });
 
     expect(screen.getByTestId("side-menu-content").getAttribute("style")).toContain(
-      "rgba(168, 85, 247, 0.35)"
+      "var(--color-network-glow)"
     );
   });
 });

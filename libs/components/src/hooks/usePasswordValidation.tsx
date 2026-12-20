@@ -11,9 +11,9 @@ const DEFAULT_PASSWORD_FIELD_NAME = "password";
 const PASSWORD_REQUIREMENTS_COUNT = 4;
 const STRENGTH_SECTIONS_COUNT = 3;
 
-const WEAK_COLOR = "#E53E3E";
-const MEDIUM_COLOR = "#D69E2E";
-const STRONG_COLOR = "#38A169";
+const WEAK_COLOR = "var(--color-orange)";
+const MEDIUM_COLOR = "var(--color-purple)";
+const STRONG_COLOR = "var(--color-green)";
 
 type PasswordValidationMode = "password" | "passphrase";
 
