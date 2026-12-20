@@ -5,16 +5,15 @@ import {
   type NFTBalance,
   isNativeMultisigAccount,
 } from "@amami/core";
-import { useHasPendingMultisigOperations, useHasUnstakeRequests, useSelectedNetwork } from "@amami/state";
-import { Button, Tabs } from "@amami/components";
+import { useHasPendingMultisigOperations, useHasUnstakeRequests } from "@amami/state";
+import { Tabs } from "@amami/components";
 
+import { ApproversTab } from "./ApproversTab";
 import { EarnTab } from "./EarnTab";
 import { NftsTab } from "./NftsTab";
 import { OperationsTab } from "./OperationsTab";
 import { PendingTab } from "./PendingTab";
 import { TokensTab } from "./TokensTab";
-import { ExternalLinkIcon } from "../../../assets/icons";
-import { ExternalLink } from "../../ExternalLink";
 import { RoundStatusDot } from "../../RoundStatusDot";
 import { SmallTab } from "../../SmallTab";
 import { useNativeMultisigNeedsProof } from "../../SendFlow/Multisig/useNativeMultisigRevealGuard";
@@ -54,8 +53,7 @@ export const AssetsPanel = ({
   const showSetupPrompt = !!nativeSetupStatus && (hasActiveSetup || nativeNeedsProof);
   const showPendingTab =
     hasPendingMultisigOperations || hasPendingUnstakeRequests || showSetupPrompt;
-
-  const network = useSelectedNetwork();
+  const showApproversTab = account.type === "multisig";
 
   return (
     <Tabs.Root
@@ -64,8 +62,8 @@ export const AssetsPanel = ({
       defaultValue={initialTab ?? (showPendingTab ? "pending" : "operations")}
       key={`${account.address.pkh}:${initialTab ?? "default"}:${showPendingTab ? "pending" : "default"}`}
     >
-      <Tabs.List className="relative justify-between" data-testid="asset-panel-tablist">
-        <div className="flex">
+      <Tabs.List data-testid="asset-panel-tablist">
+        <div className="flex flex-1 justify-between">
           {showPendingTab && (
             <SmallTab data-testid="account-card-pending-tab" value="pending">
               <RoundStatusDot className="bg-orange-light" />
@@ -84,15 +82,11 @@ export const AssetsPanel = ({
           <SmallTab data-testid="account-card-earn-tab" value="earn">
             Earn
           </SmallTab>
-        </div>
-
-        <div className="absolute inset-e-0 inset-bs-1/2 -translate-y-1/2">
-          <ExternalLink href={`${network.tzktExplorerUrl}/${account.address.pkh}`}>
-            <Button className="p-0" variant="CTAWithIcon">
-              <p className="me-1.75 text-sm">View on TzKT</p>
-              <ExternalLinkIcon className="stroke-inherit block-3.5 inline-3.5" />
-            </Button>
-          </ExternalLink>
+          {showApproversTab && (
+            <SmallTab data-testid="account-card-approvers-tab" value="approvers">
+              Approvers
+            </SmallTab>
+          )}
         </div>
       </Tabs.List>
       <Tabs.ContentGroup className="block-full">
@@ -147,6 +141,17 @@ export const AssetsPanel = ({
         >
           <EarnTab account={account} />
         </Tabs.Content>
+
+        {showApproversTab && (
+          <Tabs.Content
+            className="overflow-x-hidden px-0 pbs-6"
+
+            data-testid="account-card-approvers-tab-panel"
+            value="approvers"
+          >
+            <ApproversTab signers={account.signers} threshold={account.threshold} />
+          </Tabs.Content>
+        )}
       </Tabs.ContentGroup>
     </Tabs.Root>
   );

@@ -19,7 +19,7 @@ import {
 } from "@amami/tzkt";
 
 import { AssetsPanel } from "./AssetsPanel";
-import { act, render, screen, userEvent, waitFor } from "../../../mocks/testUtils";
+import { act, render, screen, userEvent, waitFor, within } from "../../../mocks/testUtils";
 
 vi.mock("@amami/core", async () => ({
   ...(await vi.importActual("@amami/core")),
@@ -168,6 +168,35 @@ describe("<AssetsPanel />", () => {
       await screen.findByTestId("account-card-operations-tab");
       expect(screen.queryByTestId("continue-native-multisig-setup-button")).not.toBeInTheDocument();
       expect(isAccountRevealedOnChainMock).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("approvers tab", () => {
+    it("shows the approvers of a multisig account", async () => {
+      const user = userEvent.setup();
+      vi.mocked(getCombinedOperations).mockResolvedValue([]);
+      vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
+      const multisig = mockMultisigAccount(0);
+
+      render(<AssetsPanel account={multisig} nfts={[]} tokens={[]} />, { store });
+      await act(() => user.click(screen.getByTestId("account-card-approvers-tab")));
+
+      const panel = screen.getByTestId("account-card-approvers-tab-panel");
+      expect(panel).toBeVisible();
+      expect(
+        within(panel).getByText(`${multisig.threshold} of ${multisig.signers.length}`)
+      ).toBeInTheDocument();
+      expect(within(panel).getByTestId("multisig-tag-section")).toBeInTheDocument();
+    });
+
+    it("is not offered for implicit accounts", async () => {
+      vi.mocked(getCombinedOperations).mockResolvedValue([]);
+      vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
+
+      render(<AssetsPanel account={mockImplicitAccount(0)} nfts={[]} tokens={[]} />, { store });
+      await screen.findByTestId("account-card-operations-tab");
+
+      expect(screen.queryByTestId("account-card-approvers-tab")).not.toBeInTheDocument();
     });
   });
 
