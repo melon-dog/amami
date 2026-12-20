@@ -2,12 +2,14 @@ import { mockSecretKeyAccount } from "@amami/core";
 
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
+import { WalletSecretsModal } from "../../views/settings/secrets/WalletSecretsModal";
 import {
   act,
   dynamicModalContextMock,
   render,
   screen,
   userEvent,
+  waitFor,
 } from "../../mocks/testUtils";
 
 vi.mock("./KeyringManagerModal", () => ({
@@ -72,5 +74,27 @@ describe("<UpgradeSuccessModal />", () => {
       expect.anything(),
       { size: "md" }
     );
+  });
+
+  it("guides the user to inspect and write down their secrets", async () => {
+    const user = userEvent.setup();
+    render(<UpgradeSuccessModal account={account} />);
+
+    expect(screen.getByTestId("upgrade-success-secrets")).toHaveTextContent(
+      "Write down your secrets"
+    );
+    expect(screen.getByTestId("upgrade-success-secrets")).toHaveTextContent(
+      "The rescue key cannot recover a lost key"
+    );
+
+    await act(() =>
+      user.click(screen.getByTestId("upgrade-success-inspect-secrets"))
+    );
+
+    expect(dynamicModalContextMock.onClose).toHaveBeenCalled();
+    expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
+      expect.objectContaining({ type: WalletSecretsModal })
+    );
+    await waitFor(() => expect(window.location.hash).toBe("#/settings"));
   });
 });

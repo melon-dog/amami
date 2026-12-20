@@ -1,10 +1,13 @@
 import { Button, Dialog, useDynamicModalContext } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
+import { useNavigate } from "react-router";
 
 import { CheckmarkIcon, QuantumIcon } from "../../assets/icons";
 import { ModalHeader } from "../ModalHeader";
+import { WalletSecretsModal } from "../../views/settings/secrets/WalletSecretsModal";
 import { KeyringManagerModal } from "./KeyringManagerModal";
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
+import { UpgradeSuccessSecretsNotice } from "./UpgradeSuccessSecretsNotice";
 
 const SUCCESS_CHECKLIST = [
   "Your address stays the same.",
@@ -14,6 +17,12 @@ const SUCCESS_CHECKLIST = [
 
 export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) => {
   const { onClose, openWith } = useDynamicModalContext();
+  const navigate = useNavigate();
+  const onInspectSecrets = () => {
+    onClose();
+    void navigate("/settings");
+    void openWith(<WalletSecretsModal />);
+  };
 
   return (
     <Dialog.Positioner>
@@ -51,6 +60,7 @@ export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) =
           >
             {KEYRING_BACKUP_NOTICE}
           </p>
+          <UpgradeSuccessSecretsNotice onInspect={onInspectSecrets} />
         </Dialog.Body>
         <Dialog.Footer className="mbs-4 flex flex-col gap-2">
           <Button
@@ -63,6 +73,7 @@ export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) =
             }
             size="lg"
             type="button"
+            variant="secondary"
           >
             Open Manage keyring
           </Button>
@@ -72,7 +83,6 @@ export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) =
             onClick={onClose}
             size="lg"
             type="button"
-            variant="secondary"
           >
             Done
           </Button>
