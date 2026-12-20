@@ -98,6 +98,8 @@
   --animate-toast-out: toast-out 160ms ease-in forwards;
   --animate-toast-slot-in: toast-slot-in 200ms ease-out both;
   --animate-toast-slot-out: toast-slot-out 160ms ease-in forwards;
+  --animate-popover-in: popover-in 150ms ease-out both;
+  --animate-popover-out: popover-out 140ms ease-in forwards;
 
   @keyframes content-in {
     from {
@@ -157,6 +159,20 @@
   @keyframes toast-slot-out {
     to {
       grid-template-rows: 0fr;
+    }
+  }
+
+  @keyframes popover-in {
+    from {
+      opacity: 0;
+      transform: translateY(var(--popover-shift, 0)) scale(0.98);
+    }
+  }
+
+  @keyframes popover-out {
+    to {
+      opacity: 0;
+      transform: translateY(var(--popover-shift, 0)) scale(0.98);
     }
   }
 }
@@ -287,6 +303,30 @@
   }
 }
 
+/* Menus and popovers scale from the edge nearest to their trigger. */
+[data-placement^="bottom"] {
+  --popover-origin-y: top;
+  --popover-shift: -0.25rem;
+}
+
+[data-placement^="top"] {
+  --popover-origin-y: bottom;
+  --popover-shift: 0.25rem;
+}
+
+[data-placement$="start"] {
+  --popover-origin-x: left;
+}
+
+[data-placement$="end"] {
+  --popover-origin-x: right;
+}
+
+.animate-popover-in,
+.animate-popover-out {
+  transform-origin: var(--popover-origin-y, center) var(--popover-origin-x, center);
+}
+
 /* Functional animations keep a near-zero duration instead of `none` under
    reduced motion: it preserves `animationend` handlers and keeps
    `animation-name` stable, so toggling the motion preference never restarts a
@@ -297,6 +337,7 @@
   :root:not([data-motion]) .animate-content-in,
   :root:not([data-motion]) .animate-toast-in,
   :root:not([data-motion]) .animate-toast-slot-in,
+  :root:not([data-motion]) .animate-popover-in,
   :root:not([data-motion]) dialog[data-state="open"]::backdrop {
     animation-duration: 0.01ms;
   }
@@ -307,6 +348,7 @@
 :root[data-motion="reduced"] .animate-content-in,
 :root[data-motion="reduced"] .animate-toast-in,
 :root[data-motion="reduced"] .animate-toast-slot-in,
+:root[data-motion="reduced"] .animate-popover-in,
 :root[data-motion="reduced"] dialog[data-state="open"]::backdrop {
   animation-duration: 0.01ms;
 }

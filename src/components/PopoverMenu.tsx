@@ -1,7 +1,9 @@
-import { Button, Popover, useDisclosure } from "@amami/components";
-import { type PropsWithChildren } from "react";
+import { Button, Popover, Separator, useDisclosure } from "@amami/components";
+import { type PropsWithChildren, type ReactElement, type ReactNode } from "react";
 
 import { ThreeDotsIcon } from "../assets/icons";
+
+export const MENU_ICON_CLASSES = "stroke-inherit block-4 inline-4";
 
 type PopoverMenuProps = PropsWithChildren<{
   placement?: "bottom-start" | "bottom-end";
@@ -9,6 +11,7 @@ type PopoverMenuProps = PropsWithChildren<{
 
 export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMenuProps) => {
   const { onOpen, onClose, open } = useDisclosure();
+
   return (
     <Popover.Root
       onOpenChange={e => {
@@ -19,21 +22,19 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
         }
       }}
       open={open}
-      positioning={{
-        placement,
-      }}
+      positioning={{ placement }}
     >
       <Popover.Trigger asChild>
         <Button
-          className="
-            grid shrink-0 place-items-center rounded-full text-gray-300
-            transition-transform duration-200 block-8 inline-8
-            hover:scale-105 hover:text-green
-            active:scale-95
-            data-[open=true]:text-green
-          "
           aria-expanded={open}
+          aria-haspopup="menu"
           aria-label="More options"
+          className="
+            grid shrink-0 place-items-center rounded-md text-gray-400
+            transition-colors block-8 inline-8
+            hover:bg-gray-800 hover:text-gray-100
+            data-[open=true]:bg-gray-800 data-[open=true]:text-gray-100
+          "
           data-testid="popover-cta"
           data-open={open}
           unstyled
@@ -42,9 +43,9 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>
-        <Popover.Content>
+        <Popover.Content role="menu">
           <Popover.Body
-            className="rounded-lg"
+            className="min-inline-52"
             onClick={event => {
               if ((event.target as HTMLElement).closest("button")) {
                 onClose();
@@ -58,3 +59,46 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
     </Popover.Root>
   );
 };
+
+type PopoverMenuItemProps = {
+  disabled?: boolean;
+  icon?: ReactElement;
+  label: ReactNode;
+  onClick: () => void;
+  separated?: boolean;
+  testId?: string;
+  title?: string;
+  tone?: "default" | "danger";
+};
+
+export const PopoverMenuItem = ({
+  disabled = false,
+  icon,
+  label,
+  onClick,
+  separated = false,
+  testId,
+  title,
+  tone = "default",
+}: PopoverMenuItemProps) => (
+  <>
+    {separated && <Separator className="mbs-1 mbe-1" />}
+    <Button
+      className="
+        data-[tone=danger]:text-orange-light
+        data-[tone=danger]:hover:bg-orange/10
+        data-[tone=danger]:hover:text-orange-light
+      "
+      data-testid={testId}
+      data-tone={tone}
+      disabled={disabled}
+      onClick={onClick}
+      role="menuitem"
+      title={title}
+      variant="popover"
+    >
+      {icon}
+      <span className="flex-1 truncate text-start">{label}</span>
+    </Button>
+  </>
+);

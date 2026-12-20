@@ -42,16 +42,14 @@ export const Select = ({
       </Popover.Trigger>
       {showOptions && (
         <Popover.Positioner>
-          <Popover.Content className="
-            rounded-lg border-gray-500 bg-gray-700 p-3.75
-          ">
+          <Popover.Content className="p-3.75">
             <List.Root className="m-0 list-none" data-testid={`${testId}-options`}>
               {options.map(option => (
                 <List.Item
                   className="
-                    mbe-1.25 cursor-pointer rounded-sm bg-transparent p-2.75
-                    text-gray-300 select-none
-                    hover:bg-gray-500
+                    mbe-1.25 cursor-pointer rounded-md bg-transparent p-2.75
+                    text-gray-200 select-none
+                    hover:bg-gray-800
                   "
                   key={option.value}
                   onClick={() => {

@@ -12,7 +12,11 @@ import { Fragment } from "react";
 
 import { UpsertNetworkModal } from "./UpsertNetworkModal";
 import { PenIcon, PlusIcon, TrashIcon } from "../../../assets/icons";
-import { PopoverMenu } from "../../../components/PopoverMenu";
+import {
+  MENU_ICON_CLASSES,
+  PopoverMenu,
+  PopoverMenuItem,
+} from "../../../components/PopoverMenu";
 
 export const NetworkSettingsDrawerBody = () => {
   const { openWith } = useDynamicModalActions();
@@ -69,20 +73,18 @@ export const NetworkSettingsDrawerBody = () => {
                 {!isDefault(network) && !network.experimental && (
                   <div className="flex items-center justify-center" data-testid="popover-menu">
                     <PopoverMenu>
-                      <Button
+                      <PopoverMenuItem
+                        icon={<PenIcon className={MENU_ICON_CLASSES} />}
+                        label="Edit"
                         onClick={() => openWith(<UpsertNetworkModal network={network} />)}
-                        variant="popover"
-                      >
-                        <p className="me-1">Edit</p>
-                        <PenIcon className="stroke-inherit block-4.5 inline-4.5" />
-                      </Button>
-                      <Separator className="mbs-1" />
-                      <Button onClick={() => removeNetwork(network)} variant="popover">
-                        <p className="me-1">Remove</p>
-                        <TrashIcon className="
-                          stroke-inherit block-4.5 inline-4.5
-                        " />
-                      </Button>
+                      />
+                      <PopoverMenuItem
+                        icon={<TrashIcon className={MENU_ICON_CLASSES} />}
+                        label="Remove"
+                        onClick={() => removeNetwork(network)}
+                        separated
+                        tone="danger"
+                      />
                     </PopoverMenu>
                   </div>
                 )}

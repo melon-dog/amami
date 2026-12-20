@@ -50,7 +50,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   CTAWithIcon:
     "gap-0! font-normal! bg-transparent px-[7px] py-2 text-gray-300 stroke-gray-450 hover:text-green hover:stroke-green disabled:text-gray-450",
   popover:
-    "h-6 w-full justify-end bg-transparent p-0 text-sm text-gray-300 stroke-gray-450 hover:text-green hover:stroke-green disabled:text-gray-450",
+    "h-8 w-full justify-start gap-2 rounded-md bg-transparent px-2.5 text-sm text-gray-200 stroke-gray-400 hover:bg-gray-800 hover:text-gray-100 hover:stroke-gray-100 disabled:text-gray-450",
   unstyled: "border-0 bg-transparent p-0",
 };
 

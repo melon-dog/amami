@@ -51,7 +51,7 @@ describe("<AccountsList />", () => {
       );
       fireEvent.click(within(mnemonicGroup).getByTestId("popover-cta"));
       await act(() =>
-        user.click(within(screen.getByRole("dialog")).getByTestId("popover-remove"))
+        user.click(within(screen.getByRole("menu")).getByTestId("popover-remove"))
       );
 
       expect(within(mnemonicGroup).getByTestId("popover-cta")).toHaveAttribute(
@@ -74,9 +74,9 @@ describe("<AccountsList />", () => {
 
       const cta = within(seedPhrase1).getByTestId(/^popover-cta$/i);
       fireEvent.click(cta);
-      await waitFor(() => expect(screen.getByRole("dialog")).toHaveTextContent("Remove"));
+      await waitFor(() => expect(screen.getByRole("menu")).toHaveTextContent("Remove"));
 
-      const removeBtn = screen.getByRole("button", { name: /^remove$/i });
+      const removeBtn = screen.getByRole("menuitem", { name: /^remove$/i });
 
       await act(() => user.click(removeBtn));
 
@@ -153,7 +153,7 @@ describe("<AccountsList />", () => {
 
     fireEvent.click(screen.getByTestId("popover-cta"));
 
-    const positioner = screen.getByRole("dialog").parentElement;
+    const positioner = screen.getByRole("menu").parentElement;
     expect(positioner).toHaveAttribute("data-placement", "bottom-end");
     expect(positioner).toHaveStyle({ position: "fixed" });
   });

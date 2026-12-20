@@ -25,11 +25,12 @@ import {
 import { createPortal } from "react-dom";
 
 import { useTopLayerElement } from "./top-layer";
-import { cn } from "./utils";
+import { cn, isMotionEnabled } from "./utils";
 
 type PopoverContextValue = {
   close: () => void;
   floatingStyles: CSSProperties;
+  isClosing: boolean;
   open: boolean;
   placement: string;
   setFloating: (node: HTMLElement | null) => void;
@@ -37,6 +38,21 @@ type PopoverContextValue = {
 };
 
 const PopoverContext = createContext<PopoverContextValue | undefined>(undefined);
+
+/** Must match the popover exit animation in `src/index.css`. */
+const POPOVER_EXIT_DURATION = 140;
+
+const getPopoverAnimationClass = (context: PopoverContextValue | undefined) => {
+  if (!context) {
+    return undefined;
+  }
+
+  if (context.isClosing) {
+    return "motion-safe:animate-popover-out";
+  }
+
+  return context.open ? "animate-popover-in" : undefined;
+};
 
 type PopoverRootProps = HTMLAttributes<HTMLDivElement> & {
   autoFocus?: boolean;
@@ -64,8 +80,30 @@ const PopoverRoot = forwardRef<HTMLDivElement, PopoverRootProps>(function Popove
 ) {
   const rootRef = useRef<HTMLDivElement>(null);
   const [internalOpen, setInternalOpen] = useState(false);
+  const [isMounted, setIsMounted] = useState(openProp ?? false);
   const open = openProp ?? internalOpen;
   const resolvedPlacement = placement ?? positioning?.placement ?? "bottom-start";
+  const isClosing = isMounted && !open;
+
+  useEffect(() => {
+    if (open) {
+      setIsMounted(true);
+      return;
+    }
+
+    if (!isMounted) {
+      return;
+    }
+
+    if (!isMotionEnabled()) {
+      setIsMounted(false);
+      return;
+    }
+
+    const timer = setTimeout(() => setIsMounted(false), POPOVER_EXIT_DURATION);
+
+    return () => clearTimeout(timer);
+  }, [isMounted, open]);
 
   const { refs, floatingStyles } = useFloating({
     open,
@@ -132,6 +170,7 @@ const PopoverRoot = forwardRef<HTMLDivElement, PopoverRootProps>(function Popove
       value={{
         close: () => setOpen(false),
         floatingStyles,
+        isClosing,
         open,
         placement: resolvedPlacement,
         setFloating: refs.setFloating,
@@ -192,9 +231,10 @@ const PopoverPositioner = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
 
     return createPortal(
       <div
-        className={cn("z-50", className)}
+        className={cn("z-50", context.isClosing && "pointer-events-none", className)}
         data-placement={context.placement}
-        hidden={!context.open}
+        data-state={context.isClosing ? "closing" : context.open ? "open" : "closed"}
+        hidden={!context.open && !context.isClosing}
         ref={node => {
           context.setFloating(node);
 
@@ -214,13 +254,17 @@ const PopoverPositioner = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivEleme
 
 const PopoverContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   function PopoverContent({ className, ...props }, ref) {
+    const context = useContext(PopoverContext);
+
     return (
       <div
         className={cn(
           `
-            rounded-xl border border-gray-600 bg-gray-800 shadow-xl inline-max
-            max-inline-[calc(100vw-2rem)] min-inline-24
+            rounded-xl border border-gray-700 bg-gray-900/95 shadow-2xl
+            backdrop-blur-xs inline-max max-inline-[calc(100vw-2rem)]
+            min-inline-24
           `,
+          getPopoverAnimationClass(context),
           className
         )}
         ref={ref}
@@ -235,7 +279,7 @@ const PopoverBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(f
   { className, ...props },
   ref
 ) {
-  return <div className={cn("p-3", className)} ref={ref} {...props} />;
+  return <div className={cn("p-1", className)} ref={ref} {...props} />;
 });
 
 const PopoverArrow = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
@@ -307,9 +351,18 @@ const MenuContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(f
   { className, ...props },
   ref
 ) {
+  const context = useContext(PopoverContext);
+
   return (
     <div
-      className={cn("rounded-lg border border-gray-600 bg-gray-800 shadow-xl", className)}
+      className={cn(
+        `
+          rounded-xl border border-gray-700 bg-gray-900/95 p-1 shadow-2xl
+          backdrop-blur-xs
+        `,
+        getPopoverAnimationClass(context),
+        className
+      )}
       ref={ref}
       role="menu"
       {...props}
@@ -330,7 +383,16 @@ const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function MenuItem(
 
   return (
     <button
-      className={cn("flex items-center text-start inline-full", className)}
+      className={cn(
+        `
+          flex items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-sm
+          text-gray-200 inline-full
+          hover:bg-gray-800 hover:text-gray-100
+          focus-visible:outline-2 focus-visible:outline-green
+          disabled:text-gray-500
+        `,
+        className
+      )}
       onClick={event => {
         onClick?.(event);
 
