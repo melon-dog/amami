@@ -106,29 +106,29 @@ export const UpgradeAccountsSelectStep = ({
         </>
       }
     >
-      <div className="flex flex-col gap-3" data-testid="upgrade-accounts-list">
+      <div className="flex flex-col gap-2" data-testid="upgrade-accounts-list">
         {available.map(account => (
-          <div
+          <Checkbox.Root
+            checked={selected.has(account.address.pkh)}
             className="
-              flex items-center justify-between gap-3 border-be border-gray-800
-              pbe-3
+              items-center gap-3 rounded-lg border border-gray-800
+              bg-gray-900/40 px-3 py-2.5 transition-colors inline-full
+              hover:border-gray-700
+              data-[state=checked]:border-green/40
+              data-[state=checked]:bg-green/5
             "
             key={account.address.pkh}
+            onCheckedChange={() => toggle(account.address.pkh)}
           >
-            <Checkbox.Root
-              checked={selected.has(account.address.pkh)}
-              onCheckedChange={() => toggle(account.address.pkh)}
-            >
-              <Checkbox.HiddenInput />
-              <Checkbox.Control>
-                <Checkbox.Indicator />
-              </Checkbox.Control>
-              <Checkbox.Label>{account.label}</Checkbox.Label>
-            </Checkbox.Root>
-            <span className="font-mono text-xs text-gray-450">
+            <Checkbox.HiddenInput />
+            <Checkbox.Control>
+              <Checkbox.Indicator />
+            </Checkbox.Control>
+            <Checkbox.Label>{account.label}</Checkbox.Label>
+            <span className="ms-auto font-mono text-xs text-gray-450">
               {truncateMiddle(account.address.pkh, 13)}
             </span>
-          </div>
+          </Checkbox.Root>
         ))}
       </div>
     </UpgradeAccountsStepLayout>

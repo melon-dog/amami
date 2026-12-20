@@ -250,8 +250,9 @@ const CheckboxRoot = forwardRef<HTMLInputElement, CheckboxRootProps>(function Ch
 
   return (
     <label
+      data-state={checked ? "checked" : "unchecked"}
       className={cn(
-        "inline-flex items-center gap-2 select-none",
+        "group inline-flex items-center gap-2 select-none",
         disabled ? "cursor-default" : "cursor-pointer",
         className
       )}
@@ -282,14 +283,17 @@ const CheckboxControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEleme
     return (
       <span
         aria-hidden="true"
+        data-state={context?.checked ? "checked" : "unchecked"}
         className={cn(
           `
-            flex shrink-0 items-center justify-center rounded-sm border-2
-            border-gray-400 bg-transparent text-white transition-colors block-5
-            inline-5
-            peer-focus-visible:outline-2 peer-focus-visible:outline-green
+            flex shrink-0 items-center justify-center rounded-sm border
+            border-gray-500 bg-gray-900/60 text-green-light transition-colors
+            block-4 inline-4
+            peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2
+            peer-focus-visible:outline-green
+            data-[state=checked]:border-green data-[state=checked]:bg-green/15
+            group-hover:data-[state=unchecked]:border-gray-400
           `,
-          context?.checked && "border-green bg-green",
           context?.disabled && "opacity-60",
           className
         )}
@@ -310,7 +314,7 @@ const CheckboxIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEle
 
     return (
       <span className={cn("flex items-center justify-center", className)} ref={ref} {...props}>
-        <svg aria-hidden="true" fill="none" height="10" viewBox="0 0 12 10" width="12">
+        <svg aria-hidden="true" fill="none" height="8" viewBox="0 0 12 10" width="10">
           <path
             d="M1 5L4.5 8.5L11 1.5"
             stroke="currentColor"
@@ -326,7 +330,7 @@ const CheckboxIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEle
 
 const CheckboxLabel = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(
   function CheckboxLabel({ className, ...props }, ref) {
-    return <span className={cn("text-sm select-none", className)} ref={ref} {...props} />;
+    return <span className={cn("text-sm text-gray-200 select-none", className)} ref={ref} {...props} />;
   }
 );
 

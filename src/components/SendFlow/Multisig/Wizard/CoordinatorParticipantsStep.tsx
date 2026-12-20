@@ -56,30 +56,30 @@ export const CoordinatorParticipantsStep = ({
           {ownedTz4Accounts.map(account => {
             const pkh = account.address.pkh;
             return (
-              <div
+              <Checkbox.Root
+                checked={selectedOwnedPkhs.includes(pkh)}
                 className="
-                  flex items-center justify-between gap-3 rounded-md border
-                  border-gray-800 bg-gray-800/40 p-3
+                  items-center gap-3 rounded-lg border border-gray-800
+                  bg-gray-900/40 p-3 transition-colors inline-full
+                  hover:border-gray-700
+                  data-[state=checked]:border-green/40
+                  data-[state=checked]:bg-green/5
                 "
+                data-testid={`owned-participant-${pkh}`}
                 key={pkh}
+                onCheckedChange={() => toggleOwnedParticipant(pkh)}
               >
-                <Checkbox.Root
-                  checked={selectedOwnedPkhs.includes(pkh)}
-                  data-testid={`owned-participant-${pkh}`}
-                  onCheckedChange={() => toggleOwnedParticipant(pkh)}
-                >
-                  <Checkbox.HiddenInput />
-                  <Checkbox.Control>
-                    <Checkbox.Indicator />
-                  </Checkbox.Control>
-                  <Checkbox.Label>
-                    <span className="font-semibold text-gray-100">{account.label}</span>
-                    <span className="block font-mono text-xs text-gray-450">
-                      {formatPkh(pkh, 10)}
-                    </span>
-                  </Checkbox.Label>
-                </Checkbox.Root>
-              </div>
+                <Checkbox.HiddenInput />
+                <Checkbox.Control>
+                  <Checkbox.Indicator />
+                </Checkbox.Control>
+                <Checkbox.Label>
+                  <span className="font-semibold text-gray-100">{account.label}</span>
+                  <span className="block font-mono text-xs text-gray-450">
+                    {formatPkh(pkh, 10)}
+                  </span>
+                </Checkbox.Label>
+              </Checkbox.Root>
             );
           })}
         </div>

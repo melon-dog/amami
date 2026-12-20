@@ -24,14 +24,19 @@ const ParticipantSignatureRow = ({
 }) => (
   <div
     className="
-      flex items-center justify-between gap-3 border-bs border-gray-800 py-2.5
+      -mx-2 flex items-center justify-between gap-3 rounded-md border-bs
+      border-gray-800 px-2 py-2.5 transition-colors
       first:border-transparent
+      hover:bg-gray-800/40
+      data-[state=checked]:bg-green/5
     "
+    data-state={isSelected ? "checked" : "unchecked"}
     data-testid={`signature-participant-row-${participant.pkh}`}
   >
     {isLocal && !share ? (
       <Checkbox.Root
         checked={isSelected}
+        className="flex-1"
         data-testid={`select-local-signer-${participant.pkh}`}
         onCheckedChange={onToggleSelect}
       >
