@@ -86,7 +86,7 @@ export const WalletSecretsModal = () => {
           </FormProvider>
         ) : (
           <Dialog.Body className="
-            mbs-6 overflow-x-hidden overflow-y-auto pe-6 min-block-0
+            mbs-6 overflow-x-hidden overflow-y-auto ps-5 pe-6 min-block-0
           ">
             <WalletSecretsList entries={entries} password={password} />
           </Dialog.Body>

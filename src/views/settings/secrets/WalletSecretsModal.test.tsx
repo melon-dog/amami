@@ -158,7 +158,9 @@ describe("<WalletSecretsModal />", () => {
       `secret-value-seed:${mnemonic.seedFingerPrint}`
     );
     expect(value).toHaveTextContent(SECRETS.seed);
-    expect(within(value).getByText(SECRETS.seed)).toHaveClass("blur-xs");
+    expect(
+      within(value).getByTestId("hover-reveal-overlay")
+    ).toHaveClass("backdrop-blur-xs");
 
     await act(() => user.click(within(row).getByRole("button", { name: "Hide" })));
     await waitFor(() =>
@@ -172,7 +174,7 @@ describe("<WalletSecretsModal />", () => {
     const user = userEvent.setup();
     renderModal();
     await unlock(user);
-    let resolveDecrypt: (value: string) => void = () => {};
+    let resolveDecrypt: (value: string) => void = () => { };
     decryptMock.mockImplementationOnce(
       () =>
         new Promise(resolve => {

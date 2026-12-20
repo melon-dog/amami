@@ -70,7 +70,7 @@ export const SecretRow = ({
 
   return (
     <div
-      className="flex flex-col gap-1 border-be border-gray-800 pbe-3"
+      className="flex flex-col gap-1 border-be border-gray-800 pbs-3 pbe-3"
       data-testid={`secret-${entry.id}`}
     >
       <div className="flex items-center justify-between gap-2">
