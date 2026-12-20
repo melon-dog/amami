@@ -2,6 +2,7 @@ import { configureStore } from "@reduxjs/toolkit";
 import { type Storage } from "redux-persist";
 
 import { makePersistedReducer, makeReducer } from "./reducer";
+import { secretActivityMiddleware } from "./secretActivityMiddleware";
 
 // Create initial store without persistence
 export const makeStore = () => {
@@ -23,7 +24,7 @@ export const makeStore = () => {
             "persist/REGISTER",
           ],
         },
-      }),
+      }).concat(secretActivityMiddleware),
   });
 };
 
@@ -45,7 +46,7 @@ export const makePersistedStore = (storage?: Storage) =>
             "persist/REGISTER",
           ],
         },
-      }),
+      }).concat(secretActivityMiddleware),
   });
 
 export type AmamiStore = ReturnType<typeof makeStore>;

@@ -3,6 +3,7 @@ import { type PropsWithChildren } from "react";
 import { Outlet } from "react-router";
 
 import { MAINNET_GRADIENT, networkGradient } from "./web-ui";
+import { BackupNotice } from "../components/BackupNotice";
 import { SideNavbar } from "../components/SideNavbar";
 import { PageSubtitleProvider, PageTopBar } from "../components/TopBar";
 import { LocationSync } from "../components/useIsActiveNavItem";
@@ -26,6 +27,7 @@ export const AppLayout = ({ children }: PropsWithChildren) => {
         <PageSubtitleProvider>
           <PageTopBar />
           <div className="flex flex-1 flex-col min-block-0">{children ?? <Outlet />}</div>
+          <BackupNotice />
         </PageSubtitleProvider>
       </div>
     </div>

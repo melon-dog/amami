@@ -63,16 +63,26 @@ const assertSupportedCipher = (data: EncryptedData) => {
   }
 };
 
+export type DecryptOptions = {
+  /**
+   * Count a failure as a wrong-password attempt. Disable it for internal
+   * re-encryption of already-authenticated data, where a failure only means a
+   * legacy format mismatch.
+   */
+  trackAttempts?: boolean;
+};
+
 export const decrypt = async (
   data: EncryptedData,
   password: string,
-  mode: DecryptMode = "V2"
+  mode: DecryptMode = "V2",
+  { trackAttempts = true }: DecryptOptions = {}
 ): Promise<string> => {
   const { iv, salt, data: encrypted } = data;
   const kdf = resolveKdf(data, mode);
   assertSupportedCipher(data);
   try {
-    if (getAttemptsCount() >= 3) {
+    if (trackAttempts && getAttemptsCount() >= 3) {
       const minutesSinceLastAttempt = differenceInMinutes(
         new Date(),
         new Date(localStorage.getItem("failedDecryptTime")!)
@@ -96,6 +106,9 @@ export const decrypt = async (
   } catch (err: any) {
     if (err?.message === TOO_MANY_ATTEMPTS_ERROR) {
       throw err;
+    }
+    if (!trackAttempts) {
+      throw new CustomError("Error decrypting data: Invalid password");
     }
     setAttemptsCount(getAttemptsCount() + 1);
     localStorage.setItem("failedDecryptTime", new Date().toISOString());

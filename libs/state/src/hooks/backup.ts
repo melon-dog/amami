@@ -1,7 +1,12 @@
 import { CustomError } from "@amami/utils";
 
+import {
+  type ReencryptProgress,
+  reencryptBackupSecrets,
+} from "./backupReencrypt";
+import { useAppDispatch } from "./useAppDispatch";
 import { VERSION } from "../migrations";
-import { type AccountsState } from "../slices";
+import { type AccountsState, settingsActions } from "../slices";
 
 const INVALID_BACKUP_ERROR = "Invalid backup file.";
 const NO_SUPPORTED_ACCOUNTS_ERROR = "The backup does not contain any supported accounts.";
@@ -318,18 +323,31 @@ export const makeVersionedBackup = (
 });
 
 export const useDownloadBackupFile =
-  (appVersion: string, flush?: () => Promise<void>) => async () => {
-    // Redux-persist writes with throttling. Flush before reading localStorage so
-    // the backup always contains the latest accounts.
-    await flush?.();
+  (appVersion: string, flush?: () => Promise<void>) => {
+    const dispatch = useAppDispatch();
 
-    const rawBackup = JSON.stringify(makeVersionedBackup(appVersion));
+    return async (
+      password: string,
+      onProgress?: (progress: ReencryptProgress) => void
+    ) => {
+      // Redux-persist writes with throttling. Flush before reading localStorage
+      // so the backup always contains the latest accounts.
+      await flush?.();
 
-    const link = document.createElement("a");
+      const backup = await reencryptBackupSecrets(
+        makeVersionedBackup(appVersion),
+        password,
+        onProgress
+      );
+      const rawBackup = JSON.stringify(backup);
 
-    const currentDate = new Date().toISOString().slice(0, 10);
-    link.href = `data:text/json;charset=utf-8,${encodeURIComponent(rawBackup)}`;
-    link.download = `AmamiBackup_${currentDate}.json`;
+      const link = document.createElement("a");
 
-    link.click();
+      const currentDate = new Date().toISOString().slice(0, 10);
+      link.href = `data:text/json;charset=utf-8,${encodeURIComponent(rawBackup)}`;
+      link.download = `AmamiBackup_${currentDate}.json`;
+
+      link.click();
+      dispatch(settingsActions.recordBackup(Date.now()));
+    };
   };

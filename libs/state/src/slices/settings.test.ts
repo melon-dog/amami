@@ -1,5 +1,6 @@
-import { makeSettingsInitialState, settingsActions } from "./settings";
+import { makeSettingsInitialState, settingsActions, shouldShowBackupNotice } from "./settings";
 import { type AmamiStore, makeStore } from "../store";
+import { accountsActions } from "./accounts";
 
 let store: AmamiStore;
 beforeEach(() => {
@@ -59,5 +60,38 @@ describe("settingsSlice", () => {
     store.dispatch(settingsActions.reset());
 
     expect(store.getState().settings).toEqual(makeSettingsInitialState());
+  });
+
+  it("reminds the user to back up until a backup is downloaded", () => {
+    const shouldShow = () => shouldShowBackupNotice(store.getState().settings);
+
+    expect(shouldShow()).toBe(true);
+    store.dispatch(settingsActions.recordBackup(100));
+    expect(shouldShow()).toBe(false);
+
+    store.dispatch(settingsActions.recordSecretSaved(200));
+    expect(shouldShow()).toBe(true);
+    store.dispatch(settingsActions.dismissBackupNotice(300));
+    expect(shouldShow()).toBe(false);
+
+    store.dispatch(settingsActions.recordSecretSaved(400));
+    expect(shouldShow()).toBe(true);
+    store.dispatch(settingsActions.recordBackup(500));
+    expect(shouldShow()).toBe(false);
+  });
+
+  it("records secret-saving actions through the middleware", () => {
+    expect(store.getState().settings.lastSecretSavedAt).toBeUndefined();
+
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        networkName: "mainnet",
+        pkh: "tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb",
+        keyName: "default",
+        encryptedSecretKey: { iv: "", salt: "", data: "" },
+      })
+    );
+
+    expect(store.getState().settings.lastSecretSavedAt).toBeDefined();
   });
 });

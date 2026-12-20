@@ -321,7 +321,7 @@ describe("useDownloadBackupFile", () => {
 
     vi.spyOn(document, "createElement").mockReturnValueOnce(linkMock as any);
 
-    await act(() => downloadBackupFile());
+    await act(() => downloadBackupFile("password"));
 
     expect(linkMock.download).toEqual("AmamiBackup_2025-02-28.json");
     expect(linkMock.click).toHaveBeenCalledTimes(1);
@@ -337,14 +337,19 @@ describe("useDownloadBackupFile", () => {
       "persist:accounts": expect.any(String),
       "persist:root": expect.any(String),
     });
+    const originalAccounts = JSON.parse(backup["persist:accounts"]);
     const storedAccounts = JSON.parse(data["persist:accounts"]);
     const storedRoot = JSON.parse(data["persist:root"]);
     expect(storedAccounts._persist).toEqual(JSON.stringify({ version: VERSION, rehydrated: true }));
     expect(storedRoot._persist).toEqual(JSON.stringify({ version: VERSION, rehydrated: true }));
-    delete storedAccounts._persist;
+    // The fixture secrets are not decryptable with this password, so they are
+    // kept untouched instead of failing the whole backup.
+    expect(storedAccounts.seedPhrases).toEqual(originalAccounts.seedPhrases);
+    expect(storedAccounts.items).toEqual(originalAccounts.items);
+    expect(storedAccounts.defaultAccount).toEqual(originalAccounts.defaultAccount);
     delete storedRoot._persist;
-    expect(storedAccounts).toEqual(JSON.parse(backup["persist:accounts"]));
     expect(storedRoot).toEqual(JSON.parse(backup["persist:root"]));
+    expect(store.getState().settings.lastBackupAt).toBeDefined();
   });
 
   it("flushes persistence before reading the storage", async () => {
@@ -357,7 +362,7 @@ describe("useDownloadBackupFile", () => {
 
     vi.spyOn(document, "createElement").mockReturnValueOnce(linkMock as any);
 
-    await act(() => downloadBackupFile());
+    await act(() => downloadBackupFile("password"));
 
     expect(flush).toHaveBeenCalledTimes(1);
     expect(flush.mock.invocationCallOrder[0]).toBeLessThan(
@@ -416,3 +421,4 @@ describe("backup round-trip", () => {
     expect(accounts._persist).toEqual(JSON.stringify({ version: VERSION, rehydrated: true }));
   });
 });
+

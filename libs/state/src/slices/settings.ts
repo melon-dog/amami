@@ -4,7 +4,15 @@ type State = {
   animationsEnabled: boolean;
   hiddenSections: string[];
   showDollarAmounts: boolean;
+  /** Timestamp of the last successful backup download. */
+  lastBackupAt?: number;
+  /** Timestamp of the last time important secret material was persisted. */
+  lastSecretSavedAt?: number;
+  /** Timestamp until which the backup notice stays dismissed. */
+  backupNoticeDismissedAt?: number;
 };
+
+export type SettingsState = State;
 
 const prefersReducedMotion = () =>
   typeof window !== "undefined" &&
@@ -45,7 +53,34 @@ export const settingsSlice = createSlice({
         state.hiddenSections.push(section);
       }
     },
+    recordBackup: (state, { payload }: { payload: number }) => {
+      state.lastBackupAt = payload;
+      state.backupNoticeDismissedAt = undefined;
+    },
+    recordSecretSaved: (state, { payload }: { payload: number }) => {
+      state.lastSecretSavedAt = payload;
+      state.backupNoticeDismissedAt = undefined;
+    },
+    dismissBackupNotice: (state, { payload }: { payload: number }) => {
+      state.backupNoticeDismissedAt = payload;
+    },
   },
 });
+
+/** Whether the user should be reminded to download a local backup. */
+export const shouldShowBackupNotice = (state: SettingsState): boolean => {
+  const { lastBackupAt, lastSecretSavedAt, backupNoticeDismissedAt } = state;
+  const needsBackup =
+    lastBackupAt === undefined ||
+    (lastSecretSavedAt !== undefined && lastSecretSavedAt > lastBackupAt);
+  if (!needsBackup) {
+    return false;
+  }
+  const latestActivity = Math.max(lastBackupAt ?? 0, lastSecretSavedAt ?? 0);
+  return (
+    backupNoticeDismissedAt === undefined ||
+    backupNoticeDismissedAt < latestActivity
+  );
+};
 
 export const settingsActions = settingsSlice.actions;

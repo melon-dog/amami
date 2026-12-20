@@ -5,6 +5,7 @@ export { useResetState } from "./useResetState";
 
 export * from "./assets";
 export * from "./backup";
+export * from "./backupReencrypt";
 export * from "./batches";
 export * from "./beacon";
 export * from "./contacts";

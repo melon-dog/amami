@@ -34,6 +34,16 @@ export const CURRENT_KDF: KdfSpec =
 
 export const KDF_UNSUPPORTED_ERROR = "Unsupported key derivation function.";
 
+const KDF_DISPLAY_NAMES: Record<KdfSpec["alg"], string> = {
+  "pbkdf2-sha256": "PBKDF2-SHA256",
+  "pbkdf2-sha512": "PBKDF2-SHA512",
+  argon2id: "Argon2id",
+};
+
+/** Human-readable name of the KDF behind a spec, for UI copy. */
+export const kdfDisplayName = (spec: KdfSpec): string =>
+  KDF_DISPLAY_NAMES[spec.alg];
+
 export const assertSupportedKdf = (spec: KdfSpec) => {
   // Runtime check: a blob written by a newer Amami may carry an algorithm this
   // version does not know about.

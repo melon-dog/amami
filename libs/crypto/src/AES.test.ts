@@ -7,6 +7,7 @@ import {
   LEGACY_KDF_V1,
   LEGACY_KDF_V2,
   deriveKeyFromPassword,
+  kdfDisplayName,
 } from "./KDF";
 import { type KdfSpec } from "./types";
 
@@ -86,6 +87,7 @@ describe("AES", () => {
 
     expect(encrypted.kdf).toEqual(CURRENT_KDF);
     expect(encrypted.cipher).toBe("AES-256-GCM");
+    expect(kdfDisplayName(CURRENT_KDF)).toBe("Argon2id");
   });
 
   it("decrypts legacy blobs without kdf metadata using the V2 defaults", async () => {
