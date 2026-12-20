@@ -141,11 +141,11 @@ describe("<UpgradeAccountsModal />", () => {
     expect(screen.getByTestId("upgrade-benefit-address")).toHaveTextContent(
       "Keep your address"
     );
-    expect(screen.getByTestId("upgrade-benefit-recovery")).toHaveTextContent(
-      "Post-quantum recovery"
+    expect(screen.getByTestId("upgrade-benefit-rescue")).toHaveTextContent(
+      "Post-quantum rescue key"
     );
     expect(
-      screen.getByText(/The recovery key is not a wallet backup/)
+      screen.getByText(/The rescue key is not a wallet backup/)
     ).toBeInTheDocument();
     expect(screen.getByTestId("network")).toHaveTextContent("Viennanet");
 
@@ -197,18 +197,23 @@ describe("<UpgradeAccountsModal />", () => {
     expect(
       screen.queryByTestId("shared-rescue-key-warning")
     ).not.toBeInTheDocument();
-    expect(screen.getByText(/each one gets its own recovery key/)).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("custom-rescue-key-toggle")
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/each one gets its own rescue key/)).toBeInTheDocument();
 
     await act(() => user.click(screen.getByTestId("reuse-rescue-key")));
 
+    expect(screen.getByTestId("custom-rescue-key-toggle")).toBeInTheDocument();
+
     expect(
-      screen.queryByText(/each one gets its own recovery key/)
+      screen.queryByText(/each one gets its own rescue key/)
     ).not.toBeInTheDocument();
-    expect(screen.getByText(/they all share one recovery key/)).toBeInTheDocument();
+    expect(screen.getByText(/they all share one rescue key/)).toBeInTheDocument();
 
     const warning = screen.getByTestId("shared-rescue-key-warning");
     expect(warning).toHaveTextContent(
-      "You only need to back up one recovery key."
+      "You only need to back up one rescue key."
     );
     expect(warning).toHaveTextContent("Your accounts will be publicly linked");
     expect(warning).toHaveTextContent(
@@ -262,7 +267,7 @@ describe("<UpgradeAccountsModal />", () => {
     );
     expect(
       screen.getByTestId("upgrade-accounts-checklist")
-    ).toHaveTextContent("Your post-quantum recovery key is ready.");
+    ).toHaveTextContent("Your post-quantum rescue key is ready.");
     expect(
       screen.getByTestId("upgrade-success-secrets")
     ).toBeInTheDocument();

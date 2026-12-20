@@ -15,6 +15,7 @@ import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
 import { NetworkLabel } from "../SendFlow/FormPageHeader";
+import { CustomRescueKeyField, type CustomRescueKeyState } from "./CustomRescueKeyField";
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeSummary } from "./UpgradeSummary";
 import { useUpgradeAccount } from "./useUpgradeAccount";
@@ -30,6 +31,10 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   }>();
   const [materialError, setMaterialError] = useState<string>();
   const [materialAttempt, setMaterialAttempt] = useState(0);
+  const [customRescueKey, setCustomRescueKey] = useState<CustomRescueKeyState>({
+    enabled: false,
+  });
+  const rescueKey = customRescueKey.key ?? upgradeMaterial?.rescueKey;
 
   useEffect(() => {
     let cancelled = false;
@@ -67,7 +72,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
 
   const onSubmit = ({ password }: { password: string }) =>
     handleAsyncAction(async () => {
-      if (!upgradeMaterial) {
+      if (!rescueKey) {
         throw new CustomError(
           "The upgrade material is not ready. Retry once the node responds."
         );
@@ -75,20 +80,21 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
       const updatedAccount = await upgradeAccount({
         account,
         password,
-        rescueKey: upgradeMaterial.rescueKey,
+        rescueKey,
       });
       await openWith(<UpgradeSuccessModal account={updatedAccount} />, {
         size: "md",
       });
     });
 
-  const statement = upgradeMaterial
-    ? upgradeAcknowledgmentStatement({
-      account: account.address.pkh,
-      chainId: upgradeMaterial.chainId,
-      rescuePublicKey: upgradeMaterial.rescueKey.publicKey,
-    })
-    : undefined;
+  const statement =
+    upgradeMaterial && rescueKey
+      ? upgradeAcknowledgmentStatement({
+        account: account.address.pkh,
+        chainId: upgradeMaterial.chainId,
+        rescuePublicKey: rescueKey.publicKey,
+      })
+      : undefined;
 
   return (
     <FormProvider {...form}>
@@ -110,7 +116,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               </div>
               <UpgradeSummary
                 account={account}
-                rescuePublicKey={upgradeMaterial?.rescueKey.publicKey}
+                rescuePublicKey={rescueKey?.publicKey}
                 statement={statement}
               />
               {!upgradeMaterial && !materialError && (
@@ -118,7 +124,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                   className="mbs-4 text-xs text-gray-400"
                   data-testid="upgrade-material-loading"
                 >
-                  Preparing your recovery key…
+                  Preparing your rescue key…
                 </p>
               )}
               {materialError && (
@@ -130,7 +136,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                   data-testid="upgrade-material-error"
                 >
                   <p className="m-0 text-xs text-orange-light">
-                    We couldn't prepare your recovery key. Check your connection
+                    We couldn't prepare your rescue key. Check your connection
                     and try again.
                   </p>
                   <Button
@@ -143,6 +149,9 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                   </Button>
                 </div>
               )}
+              <div className="mbs-4">
+                <CustomRescueKeyField onChange={setCustomRescueKey} />
+              </div>
               <Field.Root className="mbs-4" invalid={!!errors.password}>
                 <PasswordInput
                   data-testid="password"
@@ -158,7 +167,12 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               <Button
                 className="inline-full"
                 data-testid="upgrade-account-submit"
-                disabled={!isValid || isLoading || !upgradeMaterial}
+                disabled={
+                  !isValid ||
+                  isLoading ||
+                  !upgradeMaterial ||
+                  (customRescueKey.enabled && !customRescueKey.key)
+                }
                 loading={isLoading}
                 size="lg"
                 type="submit"

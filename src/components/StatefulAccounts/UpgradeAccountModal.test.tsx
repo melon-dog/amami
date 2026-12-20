@@ -11,6 +11,11 @@ import {
   mockToast,
 } from "@amami/state";
 import { decrypt, encrypt } from "@amami/crypto";
+import {
+  deriveRescueKey,
+  encodePublicKey,
+  encodeSecretKey,
+} from "@amami/pq-crypto";
 
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeAccountModal } from "./UpgradeAccountModal";
@@ -110,16 +115,16 @@ describe("<UpgradeAccountModal />", () => {
     expect(
       screen.getByTestId("upgrade-benefit-signing-keys")
     ).toHaveTextContent("Add, switch or rotate signing keys");
-    expect(screen.getByTestId("upgrade-benefit-recovery")).toHaveTextContent(
-      "Post-quantum recovery"
+    expect(screen.getByTestId("upgrade-benefit-rescue")).toHaveTextContent(
+      "Post-quantum rescue key"
     );
-    expect(screen.getByTestId("upgrade-benefit-recovery")).toHaveTextContent(
-      "A recovery key helps protect your funds"
+    expect(screen.getByTestId("upgrade-benefit-rescue")).toHaveTextContent(
+      "A rescue key helps protect your funds"
     );
     expect(screen.getAllByTestId("upgrade-benefit-arrow")).toHaveLength(2);
     expect(
       screen.getByText(
-        /The recovery key is not a wallet backup\. It cannot restore a forgotten password, seed phrase or secret key\./
+        /The rescue key is not a wallet backup\. It cannot restore a forgotten password, seed phrase or secret key\./
       )
     ).toBeVisible();
 
@@ -219,6 +224,41 @@ describe("<UpgradeAccountModal />", () => {
     expect(screen.getByText("Account upgraded")).toBeVisible();
   });
 
+  it("uses a custom rescue key when provided", async () => {
+    const user = userEvent.setup();
+    render(<UpgradeAccountModal account={account} />, { store });
+    const pair = deriveRescueKey({ seed: new Uint8Array(32).fill(9) });
+    const secretKey = encodeSecretKey("slh-dsa-sha2-128s", {
+      sk: pair.secretKey,
+      pk: pair.publicKey,
+    });
+    const publicKey = encodePublicKey("slh-dsa-sha2-128s", pair.publicKey);
+
+    await screen.findByTestId("upgrade-acknowledgment");
+    await act(() => user.click(screen.getByTestId("custom-rescue-key-toggle")));
+    await act(() =>
+      user.type(screen.getByTestId("custom-rescue-key-input"), secretKey)
+    );
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("upgrade-account-submit")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("upgrade-account-submit")));
+
+    await waitFor(() =>
+      expect(submitUpgradeAccountOperation).toHaveBeenCalledTimes(1)
+    );
+    expect(submitUpgradeAccountOperation).toHaveBeenCalledWith(
+      expect.objectContaining({
+        rescueKey: expect.objectContaining({ publicKey }),
+      })
+    );
+    expect(screen.getByTestId("upgrade-statement-rescue-key")).toHaveTextContent(
+      publicKey
+    );
+  });
+
   it("upgrades a BLS account with its BLS acknowledgment key", async () => {
     const blsAccount = mockBlsSecretKeyAccount("BLS account");
     addTestAccount(store, blsAccount);
@@ -272,7 +312,7 @@ describe("<UpgradeAccountModal />", () => {
     render(<UpgradeAccountModal account={account} />, { store });
 
     expect(await screen.findByTestId("upgrade-material-error")).toHaveTextContent(
-      "We couldn't prepare your recovery key."
+      "We couldn't prepare your rescue key."
     );
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
     await act(() => user.tab());

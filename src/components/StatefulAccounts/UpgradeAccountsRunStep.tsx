@@ -58,11 +58,13 @@ export const UpgradeAccountsRunStep = ({
   accounts,
   onComplete,
   reuseRescueKey,
+  sharedRescueKey,
   sharedRescueKeyRef,
 }: {
   accounts: ImplicitAccount[];
   onComplete: (results: UpgradeAccountsResults) => void;
   reuseRescueKey: boolean;
+  sharedRescueKey?: RescueKeyMaterial;
   sharedRescueKeyRef: { current: RescueKeyMaterial | undefined };
 }) => {
   const network = useSelectedNetwork();
@@ -104,7 +106,7 @@ export const UpgradeAccountsRunStep = ({
         }
         await yieldToUi();
         let rescueKey = reuseRescueKey
-          ? sharedRescueKeyRef.current
+          ? (sharedRescueKeyRef.current ?? sharedRescueKey)
           : undefined;
         if (!rescueKey) {
           rescueKey = await generateViennaKeyMaterial(
@@ -141,7 +143,7 @@ export const UpgradeAccountsRunStep = ({
     return () => {
       state.cancelled = true;
     };
-  }, [accounts, network, reuseRescueKey, sharedRescueKeyRef]);
+  }, [accounts, network, reuseRescueKey, sharedRescueKey, sharedRescueKeyRef]);
 
   const setStatus = (
     pkh: string,

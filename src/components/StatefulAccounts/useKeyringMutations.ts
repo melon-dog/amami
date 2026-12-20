@@ -23,6 +23,7 @@ import { CustomError } from "@amami/utils";
 
 import { persistor } from "../../utils/persistor";
 import { pickSigningKey } from "./pickSigningKey";
+import { type RescueKeyMaterial } from "./rescueKeyInput";
 
 export const useKeyringMutations = ({
   account,
@@ -264,15 +265,17 @@ export const useKeyringMutations = ({
     return updated;
   };
 
-  const rotateRescueKey = async (password: string): Promise<Keyring> => {
+  const rotateRescueKey = async (
+    password: string,
+    customRescueKey?: RescueKeyMaterial
+  ): Promise<Keyring> => {
     assertMutable();
     if (!defaultEntry) {
       throw new CustomError('The keyring has no "default" key.');
     }
-    const newRescueKey = await generateViennaKeyMaterial(
-      "rescue_key",
-      "slh-dsa-sha2-128s"
-    );
+    const newRescueKey =
+      customRescueKey ??
+      (await generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"));
     const toolkit = new TezosToolkit(network.rpcUrl);
     await pendingSecret.run(
       {

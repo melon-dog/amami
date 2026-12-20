@@ -19,7 +19,7 @@ export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) =
         <Dialog.CloseTrigger aria-label="Close" />
         <ModalHeader
           icon={<QuantumIcon className="block-6 inline-6" />}
-          subtitle="Your account is upgraded and your recovery key is ready."
+          subtitle="Your account is upgraded and your rescue key is ready."
           title="Account upgraded"
         />
         <Dialog.Body className="mbs-6">

@@ -36,10 +36,10 @@ const BENEFITS: Array<{
     ),
   },
   {
-    id: "recovery",
-    title: "Post-quantum recovery",
+    id: "rescue",
+    title: "Post-quantum rescue key",
     description:
-      "A recovery key helps protect your funds if the current signing method becomes unsafe.",
+      "A rescue key helps protect your funds if the current signing method becomes unsafe.",
     icon: <QuantumIcon className="text-green-light block-4 inline-4" />,
   },
 ];
@@ -89,7 +89,7 @@ export const UpgradeBenefits = () => (
       ))}
     </div>
     <p className="mbs-3 text-xs text-gray-400">
-      The recovery key is not a wallet backup. It cannot restore a forgotten
+      The rescue key is not a wallet backup. It cannot restore a forgotten
       password, seed phrase or secret key.
     </p>
   </>

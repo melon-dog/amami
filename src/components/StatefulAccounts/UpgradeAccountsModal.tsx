@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 
 import { QuantumIcon } from "../../assets/icons";
 import { ModalHeader } from "../ModalHeader";
+import { type CustomRescueKeyState } from "./CustomRescueKeyField";
 import { UpgradeAccountsIntroStep } from "./UpgradeAccountsIntroStep";
 import { UpgradeAccountsResultStep } from "./UpgradeAccountsResultStep";
 import { UpgradeAccountsRunStep } from "./UpgradeAccountsRunStep";
@@ -24,7 +25,9 @@ export const UpgradeAccountsModal = () => {
   const { onClose } = useDynamicModalContext();
   const [step, setStep] = useState<Step>("intro");
   const [reuseRescueKey, setReuseRescueKey] = useState(false);
-  // Shared across run retries so the same recovery key is reused.
+  const [customSharedRescueKey, setCustomSharedRescueKey] =
+    useState<CustomRescueKeyState>({ enabled: false });
+  // Shared across run retries so the same rescue key is reused.
   const sharedRescueKeyRef = useRef<RescueKeyMaterial | undefined>(undefined);
   const [selectedAccounts, setSelectedAccounts] = useState<ImplicitAccount[]>([]);
   const [queue, setQueue] = useState<ImplicitAccount[]>([]);
@@ -68,8 +71,15 @@ export const UpgradeAccountsModal = () => {
         />
         {step === "intro" && (
           <UpgradeAccountsIntroStep
+            customRescueKey={customSharedRescueKey}
             onContinue={() => setStep("select")}
-            onReuseRescueKeyChange={setReuseRescueKey}
+            onCustomRescueKeyChange={setCustomSharedRescueKey}
+            onReuseRescueKeyChange={checked => {
+              setReuseRescueKey(checked);
+              if (!checked) {
+                setCustomSharedRescueKey({ enabled: false });
+              }
+            }}
             reuseRescueKey={reuseRescueKey}
           />
         )}
@@ -80,6 +90,9 @@ export const UpgradeAccountsModal = () => {
             key={runId}
             onComplete={onRunComplete}
             reuseRescueKey={reuseRescueKey}
+            sharedRescueKey={
+              reuseRescueKey ? customSharedRescueKey.key : undefined
+            }
             sharedRescueKeyRef={sharedRescueKeyRef}
           />
         )}

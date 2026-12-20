@@ -78,7 +78,7 @@ export const KeyringSchemeList = ({
         className="flex flex-col gap-3"
       >
         <KeyringSectionHeader
-          description="Never signs operations and cannot be removed. Rotate it to replace the recovery key."
+          description="Never signs operations and cannot be removed. Rotate it to replace the rescue key."
           id="rescue-key-heading"
           title="Rescue key"
         />

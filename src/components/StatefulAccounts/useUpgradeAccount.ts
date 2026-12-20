@@ -3,7 +3,6 @@ import {
   type MnemonicAccount,
   type SecretKeyAccount,
 } from "@amami/core";
-import { type AccountKeyScheme } from "@amami/pq-crypto";
 import {
   useGetSecretKey,
   usePendingKeyringSecret,
@@ -22,13 +21,9 @@ import { TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
 
 import { persistor } from "../../utils/persistor";
+import { type RescueKeyMaterial } from "./rescueKeyInput";
 
-export type RescueKeyMaterial = {
-  name: string;
-  scheme: AccountKeyScheme;
-  publicKey: string;
-  secretKey: string;
-};
+export type { RescueKeyMaterial };
 
 export type UpgradeAccountParams = {
   account: ImplicitAccount;

@@ -1,4 +1,5 @@
 import { Button, Dialog, Field, PASSWORD_MODAL_SIZE } from "@amami/components";
+import { type ReactNode } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { KeyIcon } from "../../assets/icons";
@@ -18,6 +19,8 @@ export const KeyringPasswordModal = ({
   onCancel,
   onConfirm,
   tone = "primary",
+  children,
+  isConfirmDisabled = false,
 }: {
   title: string;
   subtitle?: string;
@@ -28,6 +31,8 @@ export const KeyringPasswordModal = ({
   onCancel: () => void;
   onConfirm: (password: string) => Promise<void>;
   tone?: "primary" | "warning";
+  children?: ReactNode;
+  isConfirmDisabled?: boolean;
 }) => {
   const form = useForm<{ password: string }>({
     mode: "onTouched",
@@ -76,6 +81,7 @@ export const KeyringPasswordModal = ({
                     {KEYRING_BACKUP_NOTICE}
                   </p>
                 )}
+                {children}
                 <Field.Root invalid={!!errors.password}>
                   <PasswordInput
                     autoFocus
@@ -92,7 +98,7 @@ export const KeyringPasswordModal = ({
                 <Button
                   className="inline-full"
                   data-testid={`${testId}-confirm`}
-                  disabled={!isValid || isLoading}
+                  disabled={!isValid || isLoading || isConfirmDisabled}
                   loading={isLoading}
                   size="lg"
                   type="submit"

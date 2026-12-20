@@ -86,7 +86,7 @@ export const UpgradeAccountsSelectStep = ({
         <>
           <p className="mbe-4 text-sm text-gray-400">
             Select the accounts to upgrade. Each one keeps its address and
-            current signing key, and gets its own recovery key.
+            current signing key, and gets its own rescue key.
           </p>
           <Button
             className="inline-full"

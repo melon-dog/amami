@@ -20,7 +20,7 @@ import { type KeyringListAction } from "./keyringActions";
 import { withKeyringBackupNotice } from "./keyringBackupNotice";
 import { KeyringPasswordModal } from "./KeyringPasswordModal";
 import { KeyringRestoreKeyModal } from "./KeyringRestoreKeyModal";
-import { KeyringSchemeList } from "./KeyringSchemeList";
+import { CustomRescueKeyField, type CustomRescueKeyState } from "./CustomRescueKeyField";import { KeyringSchemeList } from "./KeyringSchemeList";
 import { KeyringSyncStatusBanners } from "./KeyringSyncStatus";
 import { useKeyringMutations } from "./useKeyringMutations";
 import { useKeyringSync } from "./useKeyringSync";
@@ -37,6 +37,9 @@ export const KeyringManagerModal = ({
     account.keyring ?? { keys: [] }
   );
   const [pendingAction, setPendingAction] = useState<KeyringListAction>();
+  const [customRescueKey, setCustomRescueKey] = useState<CustomRescueKeyState>({
+    enabled: false,
+  });
   const [restoreOpen, setRestoreOpen] = useState(false);
   const { syncStatus, syncError, refreshKeyring } = useKeyringSync({
     account,
@@ -85,12 +88,16 @@ export const KeyringManagerModal = ({
           message = "Key set as default.";
           break;
         case "rotateRescue":
-          updated = await mutations.rotateRescueKey(password);
+          updated = await mutations.rotateRescueKey(
+            password,
+            customRescueKey.key
+          );
           message = "Rescue key rotated.";
           break;
       }
       setKeyring(updated);
       setPendingAction(undefined);
+      setCustomRescueKey({ enabled: false });
       await refreshKeyring(false).catch(() => undefined);
       toast({
         description: actionCopy?.requiresBackup
@@ -148,16 +155,30 @@ export const KeyringManagerModal = ({
       {actionCopy && (
         <KeyringPasswordModal
           confirmLabel={actionCopy.confirmLabel}
+          isConfirmDisabled={
+            pendingAction?.type === "rotateRescue" &&
+            customRescueKey.enabled &&
+            !customRescueKey.key
+          }
           isLoading={isLoading}
           key={actionCopy.testId}
-          onCancel={() => setPendingAction(undefined)}
+          onCancel={() => {
+            setPendingAction(undefined);
+            setCustomRescueKey({ enabled: false });
+          }}
           onConfirm={onConfirmAction}
           requiresBackup={actionCopy.requiresBackup}
           subtitle={actionCopy.subtitle}
           testId={actionCopy.testId}
           title={actionCopy.title}
           tone={actionCopy.tone}
-        />
+        >
+          {pendingAction?.type === "rotateRescue" && (
+            <div className="mbe-4">
+              <CustomRescueKeyField onChange={setCustomRescueKey} />
+            </div>
+          )}
+        </KeyringPasswordModal>
       )}
       {restoreOpen && (
         <KeyringRestoreKeyModal

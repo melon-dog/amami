@@ -10,7 +10,12 @@ import {
   savePreparedTzaAccount,
 } from "@amami/state";
 import { decrypt } from "@amami/crypto";
-import { type AccountKeyScheme } from "@amami/pq-crypto";
+import {
+  type AccountKeyScheme,
+  deriveRescueKey,
+  encodePublicKey,
+  encodeSecretKey,
+} from "@amami/pq-crypto";
 
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 import { KeyringManagerModal } from "./KeyringManagerModal";
@@ -628,6 +633,46 @@ describe("<KeyringManagerModal />", () => {
     expect(screen.getByTestId("ledger-keyring-readonly")).toBeInTheDocument();
     expect(screen.getByTestId("add-keyring-scheme-ed25519")).toBeDisabled();
     expect(screen.getByTestId("rotate-rescue-key")).toBeDisabled();
+  });
+
+  it("rotates the rescue key with a custom key", async () => {
+    const user = userEvent.setup();
+    const store = await setupStore();
+    await renderModal(store);
+    const pair = deriveRescueKey({ seed: new Uint8Array(32).fill(5) });
+    const secretKey = encodeSecretKey("slh-dsa-sha2-128s", {
+      sk: pair.secretKey,
+      pk: pair.publicKey,
+    });
+    const publicKey = encodePublicKey("slh-dsa-sha2-128s", pair.publicKey);
+
+    await act(() => user.click(screen.getByTestId("rotate-rescue-key")));
+    await waitFor(() =>
+      expect(
+        screen.getByTestId("rotate-rescue-key-confirmation")
+      ).toBeInTheDocument()
+    );
+    await act(() => user.click(screen.getByTestId("custom-rescue-key-toggle")));
+    await act(() =>
+      user.type(screen.getByTestId("custom-rescue-key-input"), secretKey)
+    );
+    await confirmPassword(user, "rotate-rescue-key-confirmation", true);
+
+    await waitFor(() =>
+      expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
+        expect.objectContaining({
+          change: expect.objectContaining({
+            kind: "set_keys",
+            keys: expect.arrayContaining([
+              expect.objectContaining({
+                name: "rescue_key",
+                publicKey,
+              }),
+            ]),
+          }),
+        })
+      )
+    );
   });
 
   it("rotates the rescue key with set_keys", async () => {
