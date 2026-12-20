@@ -1,28 +1,17 @@
 import { Button, Dialog, useDynamicModalContext } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
-import { useNavigate } from "react-router";
 
 import { CheckmarkIcon, QuantumIcon } from "../../assets/icons";
 import { ModalHeader } from "../ModalHeader";
-import { WalletSecretsModal } from "../../views/settings/secrets/WalletSecretsModal";
 import { KeyringManagerModal } from "./KeyringManagerModal";
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 import { UpgradeSuccessSecretsNotice } from "./UpgradeSuccessSecretsNotice";
-
-const SUCCESS_CHECKLIST = [
-  "Your address stays the same.",
-  "Your post-quantum recovery key is ready.",
-  "You can change your signing keys anytime in Manage keyring.",
-];
+import { UPGRADE_SUCCESS_CHECKLIST } from "./upgradeSuccessCopy";
+import { useInspectSecrets } from "./useInspectSecrets";
 
 export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) => {
   const { onClose, openWith } = useDynamicModalContext();
-  const navigate = useNavigate();
-  const onInspectSecrets = () => {
-    onClose();
-    void navigate("/settings");
-    void openWith(<WalletSecretsModal />);
-  };
+  const onInspectSecrets = useInspectSecrets(onClose);
 
   return (
     <Dialog.Positioner>
@@ -38,7 +27,7 @@ export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) =
             className="m-0 flex list-none flex-col gap-2.5 p-0"
             data-testid="upgrade-success-checklist"
           >
-            {SUCCESS_CHECKLIST.map(item => (
+            {UPGRADE_SUCCESS_CHECKLIST.map(item => (
               <li
                 className="flex items-start gap-2 text-sm text-gray-300"
                 key={item}

@@ -210,6 +210,15 @@ describe("<UpgradeAccountsModal />", () => {
     expect(screen.getByTestId("upgrade-accounts-backup")).toHaveTextContent(
       "Download a new Amami backup after this operation"
     );
+    expect(screen.getByTestId("upgrade-accounts-checklist")).toHaveTextContent(
+      "Your address stays the same."
+    );
+    expect(
+      screen.getByTestId("upgrade-accounts-checklist")
+    ).toHaveTextContent("Your post-quantum recovery key is ready.");
+    expect(
+      screen.getByTestId("upgrade-success-secrets")
+    ).toBeInTheDocument();
   });
 
   it("excludes accounts already initialized on-chain", async () => {

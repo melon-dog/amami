@@ -2,9 +2,13 @@ import { Button } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import { truncateMiddle } from "@amami/tezos";
 
+import { CheckmarkIcon } from "../../assets/icons";
 import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
+import { UpgradeSuccessSecretsNotice } from "./UpgradeSuccessSecretsNotice";
 import { KEYRING_BACKUP_NOTICE } from "./keyringBackupNotice";
 import type { UpgradeAccountsResults } from "./upgradeAccountsTypes";
+import { UPGRADE_SUCCESS_CHECKLIST } from "./upgradeSuccessCopy";
+import { useInspectSecrets } from "./useInspectSecrets";
 
 export const UpgradeAccountsResultStep = ({
   accounts,
@@ -17,6 +21,7 @@ export const UpgradeAccountsResultStep = ({
   onRetry: (failed: ImplicitAccount[]) => void;
   onDone: () => void;
 }) => {
+  const onInspectSecrets = useInspectSecrets(onDone);
   const done = accounts.filter(
     account => results[account.address.pkh]?.status === "done"
   );
@@ -79,15 +84,35 @@ export const UpgradeAccountsResultStep = ({
           </div>
         )}
         {done.length > 0 && (
-          <p
-            className="
-              m-0 rounded-md border border-gray-700 bg-gray-800 p-3 text-xs
-              text-gray-400
-            "
-            data-testid="upgrade-accounts-backup"
-          >
-            {KEYRING_BACKUP_NOTICE}
-          </p>
+          <>
+            <ul
+              className="m-0 flex list-none flex-col gap-2.5 p-0"
+              data-testid="upgrade-accounts-checklist"
+            >
+              {UPGRADE_SUCCESS_CHECKLIST.map(item => (
+                <li
+                  className="flex items-start gap-2 text-sm text-gray-300"
+                  key={item}
+                >
+                  <CheckmarkIcon
+                    aria-hidden="true"
+                    className="mbs-0.5 shrink-0 block-5 inline-5"
+                  />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            <p
+              className="
+                m-0 rounded-md border border-gray-700 bg-gray-800 p-3 text-xs
+                text-gray-400
+              "
+              data-testid="upgrade-accounts-backup"
+            >
+              {KEYRING_BACKUP_NOTICE}
+            </p>
+            <UpgradeSuccessSecretsNotice onInspect={onInspectSecrets} />
+          </>
         )}
       </div>
     </UpgradeAccountsStepLayout>
