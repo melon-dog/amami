@@ -300,8 +300,11 @@ describe("<KeyringManagerModal />", () => {
     );
     const firstModal = await screen.findByTestId("add-keyring-key-confirmation");
     expect(firstModal.closest("dialog")).toHaveAttribute("open");
+    expect(
+      within(firstModal).queryByRole("button", { name: "Cancel" })
+    ).not.toBeInTheDocument();
     await act(() =>
-      user.click(within(firstModal).getByRole("button", { name: "Cancel" }))
+      user.click(within(firstModal).getByRole("button", { name: "Close" }))
     );
     await waitFor(() =>
       expect(

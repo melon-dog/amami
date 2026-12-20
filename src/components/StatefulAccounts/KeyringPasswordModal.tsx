@@ -17,6 +17,7 @@ export const KeyringPasswordModal = ({
   isLoading,
   onCancel,
   onConfirm,
+  tone = "primary",
 }: {
   title: string;
   subtitle?: string;
@@ -26,6 +27,7 @@ export const KeyringPasswordModal = ({
   isLoading: boolean;
   onCancel: () => void;
   onConfirm: (password: string) => Promise<void>;
+  tone?: "primary" | "warning";
 }) => {
   const form = useForm<{ password: string }>({
     mode: "onTouched",
@@ -87,29 +89,17 @@ export const KeyringPasswordModal = ({
                 </Field.Root>
               </Dialog.Body>
               <Dialog.Footer>
-                <div className="flex gap-2">
-                  <Button
-                    className="flex-1"
-                    disabled={isLoading}
-                    onClick={onCancel}
-                    size="sm"
-                    type="button"
-                    variant="secondary"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    className="flex-1"
-                    data-testid={`${testId}-confirm`}
-                    disabled={!isValid || isLoading}
-                    loading={isLoading}
-                    size="sm"
-                    type="submit"
-                    variant="warning"
-                  >
-                    {confirmLabel}
-                  </Button>
-                </div>
+                <Button
+                  className="inline-full"
+                  data-testid={`${testId}-confirm`}
+                  disabled={!isValid || isLoading}
+                  loading={isLoading}
+                  size="lg"
+                  type="submit"
+                  variant={tone}
+                >
+                  {confirmLabel}
+                </Button>
               </Dialog.Footer>
             </form>
           </Dialog.Content>

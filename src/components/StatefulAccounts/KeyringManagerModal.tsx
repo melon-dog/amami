@@ -156,6 +156,7 @@ export const KeyringManagerModal = ({
           subtitle={actionCopy.subtitle}
           testId={actionCopy.testId}
           title={actionCopy.title}
+          tone={actionCopy.tone}
         />
       )}
       {restoreOpen && (
