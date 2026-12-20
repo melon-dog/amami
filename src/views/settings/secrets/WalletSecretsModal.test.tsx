@@ -1,0 +1,166 @@
+import { Dialog, Portal } from "@amami/components";
+import { type SecretKeyAccount, mockMnemonicAccount, mockSecretKeyAccount } from "@amami/core";
+import {
+  type AmamiStore,
+  accountsActions,
+  addTestAccount,
+  makeStore,
+} from "@amami/state";
+import { encrypt } from "@amami/crypto";
+
+import { WalletSecretsModal } from "./WalletSecretsModal";
+import { act, render, screen, userEvent, waitFor, within } from "../../../mocks/testUtils";
+
+const PASSWORD = "password123";
+const SECRETS = {
+  seed: "seed phrase secret",
+  address: "address secret key",
+  keyring: "keyring secret",
+  pending: "pending secret",
+  draft: "draft secret",
+};
+
+let store: AmamiStore;
+let mnemonic: ReturnType<typeof mockMnemonicAccount>;
+let secretKeyAccount: SecretKeyAccount;
+
+const renderModal = () =>
+  render(
+    <Dialog.Root open={true}>
+      <Portal>
+        <WalletSecretsModal />
+      </Portal>
+    </Dialog.Root>,
+    { store }
+  );
+
+const unlock = async (user: ReturnType<typeof userEvent.setup>) => {
+  await act(() =>
+    user.type(screen.getByTestId("wallet-secrets-password"), PASSWORD)
+  );
+  await act(() => user.tab());
+  await act(() => user.click(screen.getByTestId("wallet-secrets-unlock")));
+  await screen.findByText("Seed phrases");
+};
+
+beforeEach(async () => {
+  store = makeStore();
+  mnemonic = mockMnemonicAccount(0, { label: "Seed account" });
+  secretKeyAccount = mockSecretKeyAccount(1, "Key account");
+  addTestAccount(store, secretKeyAccount);
+  store.dispatch(
+    accountsActions.addMnemonicAccounts({
+      seedFingerprint: mnemonic.seedFingerPrint,
+      accounts: [mnemonic],
+      encryptedMnemonic: await encrypt(SECRETS.seed, PASSWORD),
+    })
+  );
+  store.dispatch(
+    accountsActions.addSecretKey({
+      pkh: secretKeyAccount.address.pkh,
+      encryptedSecretKey: await encrypt(SECRETS.address, PASSWORD),
+    })
+  );
+  store.dispatch(
+    accountsActions.addKeyringSecretKey({
+      networkName: "mainnet",
+      pkh: secretKeyAccount.address.pkh,
+      keyName: "default",
+      encryptedSecretKey: await encrypt(SECRETS.keyring, PASSWORD),
+    })
+  );
+  store.dispatch(
+    accountsActions.stagePendingKeyringSecret({
+      networkName: "mainnet",
+      pkh: secretKeyAccount.address.pkh,
+      keyName: "pending",
+      encryptedSecretKey: await encrypt(SECRETS.pending, PASSWORD),
+      publicKey: "edpkusomekey",
+      stagedAt: 1,
+    })
+  );
+  store.dispatch(
+    accountsActions.saveTzaDraft({
+      networkName: "mainnet",
+      draft: {
+        account: {
+          ...secretKeyAccount,
+          address: { type: "implicit", pkh: "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik" },
+          label: "Draft account",
+        },
+        encryptedSecretKey: await encrypt(SECRETS.draft, PASSWORD),
+        encryptedKeyringSecretKeys: {},
+      },
+    })
+  );
+});
+
+describe("<WalletSecretsModal />", () => {
+  it("requires the wallet password before listing secrets", async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    expect(screen.queryByText("Seed phrases")).not.toBeInTheDocument();
+    await act(() =>
+      user.type(screen.getByTestId("wallet-secrets-password"), PASSWORD)
+    );
+    await act(() => user.tab());
+    await act(() => user.click(screen.getByTestId("wallet-secrets-unlock")));
+
+    expect(await screen.findByText("Seed phrases")).toBeInTheDocument();
+    expect(screen.getByText("Secret keys")).toBeInTheDocument();
+    expect(screen.getByText("Keyring keys")).toBeInTheDocument();
+    expect(screen.getByText("Pending")).toBeInTheDocument();
+    expect(screen.queryByText(SECRETS.seed)).not.toBeInTheDocument();
+  });
+
+  it("rejects a wrong password", async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    await act(() =>
+      user.type(screen.getByTestId("wallet-secrets-password"), "wrong password")
+    );
+    await act(() => user.tab());
+    await act(() => user.click(screen.getByTestId("wallet-secrets-unlock")));
+
+    expect(
+      await screen.findByText("Error decrypting data: Invalid password")
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Seed phrases")).not.toBeInTheDocument();
+  });
+
+  it("reveals and hides a single secret", async () => {
+    const user = userEvent.setup();
+    renderModal();
+    await unlock(user);
+
+    const row = screen.getByTestId(`secret-seed:${mnemonic.seedFingerPrint}`);
+    await act(() => user.click(within(row).getByRole("button", { name: "Reveal" })));
+    expect(
+      await screen.findByTestId(`secret-value-seed:${mnemonic.seedFingerPrint}`)
+    ).toHaveTextContent(SECRETS.seed);
+
+    await act(() => user.click(within(row).getByRole("button", { name: "Hide" })));
+    await waitFor(() =>
+      expect(
+        screen.queryByTestId(`secret-value-seed:${mnemonic.seedFingerPrint}`)
+      ).not.toBeInTheDocument()
+    );
+  });
+
+  it("copies a secret without revealing it", async () => {
+    const user = userEvent.setup();
+    const writeText = vi.spyOn(navigator.clipboard, "writeText");
+    renderModal();
+    await unlock(user);
+
+    const row = screen.getByTestId(`secret-secret:${secretKeyAccount.address.pkh}`);
+    await act(() => user.click(within(row).getByRole("button", { name: "Copy" })));
+
+    await waitFor(() =>
+      expect(writeText).toHaveBeenCalledWith(SECRETS.address)
+    );
+    expect(screen.queryByText(SECRETS.address)).not.toBeInTheDocument();
+  });
+});

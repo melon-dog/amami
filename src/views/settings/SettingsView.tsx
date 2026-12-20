@@ -8,11 +8,12 @@ import { ErrorLogsDrawerCard } from "./ErrorLogsDrawerCard";
 import { HiddenAccountsDrawerCard } from "./HiddenAccountsDrawerCard";
 import { NetworkSettingsDrawerCard } from "./network/NetworkSettingsDrawerCard";
 import { PreferencesDrawerCard } from "./preferences/PreferencesDrawerCard";
-import { DownloadIcon } from "../../assets/icons";
+import { DownloadIcon, KeyIcon } from "../../assets/icons";
 import { ChangePasswordForm } from "../../components/ChangePassword/ChangePasswordForm";
 import { SettingsButtonRow, SettingsCardWithDrawerIcon } from "../../components/SettingsRows";
 import { useOffboardingModal } from "../../components/Offboarding/useOffboardingModal";
 import { useSaveBackup } from "../../utils/useSaveBackup";
+import { WalletSecretsModal } from "./secrets/WalletSecretsModal";
 
 export const SettingsView = () => (
   <div className="flex flex-col block-full">
@@ -37,12 +38,17 @@ const GeneralSection = () => (
 
 const BackupSection = () => {
   const { onOpen, content } = useSaveBackup();
+  const { openWith } = useDynamicModalActions();
 
   return (
     <SectionContainer title="Backup">
       <SettingsButtonRow onClick={onOpen}>
         <h2 className="text-sm leading-[1.2] font-semibold">Download backup file</h2>
         <DownloadIcon className="block-4 inline-4" />
+      </SettingsButtonRow>
+      <SettingsButtonRow onClick={() => openWith(<WalletSecretsModal />)}>
+        <h2 className="text-sm leading-[1.2] font-semibold">Inspect wallet secrets</h2>
+        <KeyIcon className="block-4 inline-4" />
       </SettingsButtonRow>
       {content}
     </SectionContainer>
