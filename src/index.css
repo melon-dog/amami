@@ -96,6 +96,8 @@
   --animate-drawer-out: drawer-out 180ms ease-in forwards;
   --animate-toast-in: toast-in 200ms ease-out both;
   --animate-toast-out: toast-out 160ms ease-in forwards;
+  --animate-toast-slot-in: toast-slot-in 200ms ease-out both;
+  --animate-toast-slot-out: toast-slot-out 160ms ease-in forwards;
 
   @keyframes content-in {
     from {
@@ -141,7 +143,20 @@
   @keyframes toast-out {
     to {
       opacity: 0;
-      transform: translateX(0.5rem) scale(0.98);
+    }
+  }
+
+  /* The slot animates its own height so the bottom-anchored stack grows and
+     shrinks smoothly instead of jumping when a toast is added or removed. */
+  @keyframes toast-slot-in {
+    from {
+      grid-template-rows: 0fr;
+    }
+  }
+
+  @keyframes toast-slot-out {
+    to {
+      grid-template-rows: 0fr;
     }
   }
 }
@@ -281,6 +296,7 @@
   :root:not([data-motion]) .animate-drawer-in,
   :root:not([data-motion]) .animate-content-in,
   :root:not([data-motion]) .animate-toast-in,
+  :root:not([data-motion]) .animate-toast-slot-in,
   :root:not([data-motion]) dialog[data-state="open"]::backdrop {
     animation-duration: 0.01ms;
   }
@@ -290,6 +306,7 @@
 :root[data-motion="reduced"] .animate-drawer-in,
 :root[data-motion="reduced"] .animate-content-in,
 :root[data-motion="reduced"] .animate-toast-in,
+:root[data-motion="reduced"] .animate-toast-slot-in,
 :root[data-motion="reduced"] dialog[data-state="open"]::backdrop {
   animation-duration: 0.01ms;
 }

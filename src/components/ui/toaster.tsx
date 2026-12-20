@@ -40,8 +40,11 @@ type ToastItem = ToastOptions & {
   type: ToastStatus;
 };
 
-/** Must match the `--animate-toast-out` duration in `src/index.css`. */
+/** Must match the toast exit animations in `src/index.css`. */
 const TOAST_EXIT_DURATION = 160;
+
+/** Auto-dismiss delay when the caller does not set one. */
+const DEFAULT_TOAST_DURATION = 8000;
 
 let toasts: ToastItem[] = [];
 const listeners = new Set<() => void>();
@@ -67,7 +70,7 @@ const scheduleDismiss = (toast: ToastItem) => {
     return;
   }
 
-  const timer = setTimeout(() => toaster.dismiss(toast.id), toast.duration ?? 5000);
+  const timer = setTimeout(() => toaster.dismiss(toast.id), toast.duration ?? DEFAULT_TOAST_DURATION);
   timers.set(toast.id, timer);
 };
 
@@ -210,6 +213,9 @@ const renderStatusIcon = (type: ToastStatus) => {
 const getToastAnimationClass = (exiting?: boolean) =>
   exiting ? "motion-safe:animate-toast-out" : "animate-toast-in";
 
+const getToastSlotAnimationClass = (exiting?: boolean) =>
+  exiting ? "motion-safe:animate-toast-slot-out" : "animate-toast-slot-in";
+
 export const Toaster = () => {
   const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const portalTarget = useTopLayerElement();
@@ -268,47 +274,62 @@ export const Toaster = () => {
         inline-[min(24rem,calc(100vw-2rem))]
       "
     >
-      <div className="pointer-events-auto flex flex-col gap-2">
+      <div className="pointer-events-auto flex flex-col">
         {items.map(toast => (
           <div
             key={toast.id}
-            role={toast.type === "error" ? "alert" : "status"}
             className={cn(
-              `
-                flex items-start gap-3 rounded-lg border border-gray-700
-                bg-gray-900/95 px-4 py-3 shadow-lg backdrop-blur-xs
-              `,
-              getToastAnimationClass(toast.exiting)
+              "grid grid-rows-[1fr]",
+              getToastSlotAnimationClass(toast.exiting)
             )}
           >
-            {renderStatusIcon(toast.type)}
-            <div className="flex-1 min-inline-0">
-              {toast.title && (
-                <div className="text-sm font-semibold text-gray-100">{toast.title}</div>
+            <div
+              className={cn(
+                "flex flex-col overflow-hidden min-block-0",
+                toast.exiting && "justify-end"
               )}
-              {toast.description && (
-                <div className="text-xs text-gray-400">{toast.description}</div>
-              )}
-              {toast.action && (
-                <div className="mbs-3 flex items-center gap-2">
-                  <Button onClick={toast.action.onClick} size="xs" type="button">
-                    {toast.action.label}
-                  </Button>
-                </div>
-              )}
-            </div>
-            {toast.closable && (
-              <Button
-                aria-label="Close"
-                className="shrink-0"
-                onClick={() => toaster.dismiss(toast.id)}
-                size="xs"
-                type="button"
-                variant="ghost"
+            >
+              <div
+                role={toast.type === "error" ? "alert" : "status"}
+                className={cn(
+                  `
+                    mbs-2 flex items-start gap-3 rounded-lg border
+                    border-gray-700 bg-gray-900/95 px-4 py-3 shadow-lg
+                    backdrop-blur-xs
+                  `,
+                  getToastAnimationClass(toast.exiting)
+                )}
               >
-                <XMarkIcon className="block-4 inline-4" />
-              </Button>
-            )}
+                {renderStatusIcon(toast.type)}
+                <div className="flex-1 min-inline-0">
+                  {toast.title && (
+                    <div className="text-sm font-semibold text-gray-100">{toast.title}</div>
+                  )}
+                  {toast.description && (
+                    <div className="text-xs text-gray-400">{toast.description}</div>
+                  )}
+                  {toast.action && (
+                    <div className="mbs-3 flex items-center gap-2">
+                      <Button onClick={toast.action.onClick} size="xs" type="button">
+                        {toast.action.label}
+                      </Button>
+                    </div>
+                  )}
+                </div>
+                {toast.closable && (
+                  <Button
+                    aria-label="Close"
+                    className="shrink-0"
+                    onClick={() => toaster.dismiss(toast.id)}
+                    size="xs"
+                    type="button"
+                    variant="ghost"
+                  >
+                    <XMarkIcon className="block-4 inline-4" />
+                  </Button>
+                )}
+              </div>
+            </div>
           </div>
         ))}
       </div>
