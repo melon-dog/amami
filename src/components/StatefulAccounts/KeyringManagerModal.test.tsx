@@ -397,9 +397,11 @@ describe("<KeyringManagerModal />", () => {
     expect(schemeRow).toHaveTextContent(defaultKey.publicKey);
     const schemeKey = within(schemeRow).getByTitle(defaultKey.publicKey);
     expect(schemeKey).toHaveClass("inline-full");
-    expect(
-      within(schemeKey).getByText(defaultKey.publicKey).parentElement
-    ).toHaveClass("flex-1", "truncate", "min-inline-0");
+    expect(within(schemeKey).getByText(defaultKey.publicKey)).toHaveClass(
+      "flex-1",
+      "truncate",
+      "min-inline-0"
+    );
     await act(() =>
       user.click(
         within(schemeRow).getByRole("button", {

@@ -5,7 +5,6 @@ import {
 } from "@amami/pq-crypto";
 
 import { CopyableText } from "../CopyableText";
-import { HoverReveal } from "../HoverReveal";
 import { KeyringBadge } from "./KeyringBadge";
 import { type KeyringListAction } from "./keyringActions";
 import { KeyringTextButton } from "./KeyringTextButton";
@@ -82,7 +81,7 @@ export const KeyringSchemeRow = ({
           className="inline-full"
           copyAriaLabel={`Copy public key of ${entry.name}`}
           copyValue={entry.publicKey}
-          displayText={<HoverReveal>{entry.publicKey}</HoverReveal>}
+          displayText={entry.publicKey}
           textClassName="flex-1 truncate font-mono text-xs min-inline-0"
           title={entry.publicKey}
         />
