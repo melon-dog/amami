@@ -20,7 +20,9 @@ export const AppLayout = ({ children }: PropsWithChildren) => {
       <LocationSync />
       <SideNavbar />
       <div
-        className="flex flex-1 flex-col overflow-x-hidden px-6 block-full"
+        className="
+          relative flex flex-1 flex-col overflow-x-hidden px-6 block-full
+        "
         data-testid="side-menu-content"
         style={{ background }}
       >

@@ -24,13 +24,14 @@ export const BackupNotice = () => {
       {shouldShowBackupNotice(settings) && (
         <div
           className="
-            fixed inset-s-4 inset-be-4 z-40 inline-[min(24rem,calc(100vw-2rem))]
+            absolute inset-s-6 inset-be-4 z-40
+            inline-[min(24rem,calc(100vw-2rem))]
           "
           data-testid="backup-notice"
         >
           <div className="
             flex items-start gap-3 rounded-lg border border-gray-700
-            bg-gray-900/95 px-4 py-3 shadow-lg
+            bg-gray-900/95 px-4 py-3 shadow-lg backdrop-blur-xs
           ">
             <DownloadIcon
               className="mbs-0.5 shrink-0 text-green-light block-4 inline-4"
