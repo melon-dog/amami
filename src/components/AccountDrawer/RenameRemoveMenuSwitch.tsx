@@ -30,6 +30,7 @@ import { RenameRemoveMenu } from "../RenameRemoveMenu";
 import { useToast } from "../../hooks/useToast";
 import { getOffboardingRemovalDescription } from "../../utils/accountRemovalDescription";
 import { offboardKeepingSettings } from "../../utils/offboard";
+import { openExternalUrl } from "../../utils/open-external-url";
 import { KeyringManagerModal } from "../StatefulAccounts/KeyringManagerModal";
 import { UpgradeAccountModal } from "../StatefulAccounts/UpgradeAccountModal";
 import { canUpgradeAccount } from "../StatefulAccounts/upgradeEligibility";
@@ -54,6 +55,8 @@ export const RenameRemoveMenuSwitch = ({
   const removeAccount = useRemoveAccount();
   const removeNativeMultisigAccount = useRemoveNativeMultisigAccount();
   const onShowAccountInfo = () => openWith(<AccountInfoModal account={account} />);
+  const onViewOnTzkt = () =>
+    openExternalUrl(`${network.tzktExplorerUrl}/${account.address.pkh}`);
   const implicitAccount =
     account.type === "multisig" ? undefined : account;
   useSyncAccountKeyringOnMount(implicitAccount, network);
@@ -197,6 +200,7 @@ export const RenameRemoveMenuSwitch = ({
       onShareReadyJson={onShareReadyJson}
       onShowAccountInfo={onShowAccountInfo}
       onUpgradeToStateful={onUpgradeToStateful}
+      onViewOnTzkt={onViewOnTzkt}
       signMultisigRequest={signMultisigRequest}
     />
   );

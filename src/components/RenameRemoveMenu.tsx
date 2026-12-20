@@ -2,7 +2,7 @@ import { Button, Separator } from "@amami/components";
 import { type ReactElement } from "react";
 
 import { PopoverMenu } from "./PopoverMenu";
-import { EyeSlashIcon, PenIcon, TrashIcon } from "../assets/icons";
+import { ExternalLinkIcon, EyeSlashIcon, PenIcon, TrashIcon } from "../assets/icons";
 
 const ICON_CLASSES = "stroke-inherit block-4.5 inline-4.5";
 
@@ -22,6 +22,7 @@ export const RenameRemoveMenu = ({
   signMultisigRequest,
   onManageKeyring,
   onUpgradeToStateful,
+  onViewOnTzkt,
 }: {
   onRename: () => void;
   onRemove?: () => void;
@@ -32,6 +33,7 @@ export const RenameRemoveMenu = ({
   signMultisigRequest?: SignMultisigRequestAction;
   onManageKeyring?: () => void;
   onUpgradeToStateful?: () => void;
+  onViewOnTzkt?: () => void;
 }) => {
   const itemHeight =
     onRemove ||
@@ -41,7 +43,8 @@ export const RenameRemoveMenu = ({
     onContinueSetup ||
     signMultisigRequest ||
     onManageKeyring ||
-    onUpgradeToStateful
+    onUpgradeToStateful ||
+    onViewOnTzkt
       ? "24px"
       : "28px";
 
@@ -55,6 +58,18 @@ export const RenameRemoveMenu = ({
             label="Rename"
             onClick={onRename}
           />
+          {onViewOnTzkt && (
+            <>
+              <Separator className="my-1" />
+              <MenuItem
+                height={itemHeight}
+                icon={<ExternalLinkIcon className={ICON_CLASSES} />}
+                label="View on TzKT"
+                onClick={onViewOnTzkt}
+                testId="popover-view-on-tzkt"
+              />
+            </>
+          )}
           {onShowAccountInfo && (
             <>
               <Separator className="my-1" />

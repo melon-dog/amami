@@ -46,6 +46,26 @@ describe("<RenameRemoveMenu />", () => {
     expect(mockOnHide).toHaveBeenCalled();
     expect(screen.queryByText("Remove")).not.toBeInTheDocument();
   });
+  it("runs the tzkt action", async () => {
+    const user = userEvent.setup();
+    const onViewOnTzkt = vi.fn();
+    render(<RenameRemoveMenu onRename={vi.fn()} onViewOnTzkt={onViewOnTzkt} />);
+
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+    await act(() => user.click(screen.getByText("View on TzKT")));
+
+    expect(onViewOnTzkt).toHaveBeenCalled();
+  });
+
+  it("hides the tzkt link without an action", async () => {
+    const user = userEvent.setup();
+    render(<RenameRemoveMenu onRename={vi.fn()} />);
+
+    await act(() => user.click(screen.getByTestId("popover-cta")));
+
+    expect(screen.queryByText("View on TzKT")).not.toBeInTheDocument();
+  });
+
   it("runs keyring management and upgrade actions", async () => {
     const user = userEvent.setup();
     const onManageKeyring = vi.fn();

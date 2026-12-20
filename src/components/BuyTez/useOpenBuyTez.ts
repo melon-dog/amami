@@ -2,6 +2,8 @@ import { useSelectedNetwork } from "@amami/state";
 
 import { useCallback } from "react";
 
+import { openExternalUrl } from "../../utils/open-external-url";
+
 export const MAINNET_BUY_TEZ_URL = "https://tezos.com/get-started/#get-tez";
 
 /**
@@ -13,10 +15,7 @@ export const useOpenBuyTez = () => {
 
   return useCallback(() => {
     const url = network.name === "mainnet" ? MAINNET_BUY_TEZ_URL : network.buyTezUrl;
-    if (!url) {
-      return;
-    }
 
-    window.open(url, "_blank", "noopener,noreferrer");
+    openExternalUrl(url);
   }, [network.buyTezUrl, network.name]);
 };
