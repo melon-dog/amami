@@ -117,7 +117,13 @@ const renderModal = () => render(<UpgradeAccountsModal />, { store });
 const goToSelect = async (user: ReturnType<typeof userEvent.setup>) =>
   act(() => user.click(screen.getByTestId("upgrade-accounts-intro-continue")));
 
-const startRun = async (user: ReturnType<typeof userEvent.setup>) => {
+const startRun = async (
+  user: ReturnType<typeof userEvent.setup>,
+  { sharedRescueKey = false } = {}
+) => {
+  if (sharedRescueKey) {
+    await act(() => user.click(screen.getByTestId("reuse-rescue-key")));
+  }
   await goToSelect(user);
   await act(() => user.click(screen.getByTestId("upgrade-accounts-continue")));
   await act(() => user.type(screen.getByTestId("password"), PASSWORD));
@@ -182,6 +188,47 @@ describe("<UpgradeAccountsModal />", () => {
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
     await act(() => user.tab());
     await waitFor(() => expect(submit).toBeEnabled());
+  });
+
+  it("warns about the trade-offs of a shared rescue key", async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    expect(
+      screen.queryByTestId("shared-rescue-key-warning")
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/each one gets its own recovery key/)).toBeInTheDocument();
+
+    await act(() => user.click(screen.getByTestId("reuse-rescue-key")));
+
+    expect(
+      screen.queryByText(/each one gets its own recovery key/)
+    ).not.toBeInTheDocument();
+    expect(screen.getByText(/they all share one recovery key/)).toBeInTheDocument();
+
+    const warning = screen.getByTestId("shared-rescue-key-warning");
+    expect(warning).toHaveTextContent(
+      "You only need to back up one recovery key."
+    );
+    expect(warning).toHaveTextContent("Your accounts will be publicly linked");
+    expect(warning).toHaveTextContent(
+      "If it is compromised or lost, every account sharing it is affected."
+    );
+  });
+
+  it("reuses one rescue key for every account when enabled", async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    await startRun(user, { sharedRescueKey: true });
+
+    await screen.findByTestId("upgrade-accounts-summary");
+    expect(generateViennaKeyMaterialMock).toHaveBeenCalledTimes(1);
+    const rescueKeys = vi
+      .mocked(submitUpgradeAccountOperation)
+      .mock.calls.map(call => call[0].rescueKey.publicKey);
+    expect(rescueKeys).toHaveLength(2);
+    expect(new Set(rescueKeys).size).toBe(1);
   });
 
   it("upgrades the selected accounts in one run", async () => {

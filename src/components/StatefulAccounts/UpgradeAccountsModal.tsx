@@ -1,6 +1,6 @@
 import { Dialog, Stepper, useDynamicModalContext } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { QuantumIcon } from "../../assets/icons";
 import { ModalHeader } from "../ModalHeader";
@@ -9,6 +9,7 @@ import { UpgradeAccountsResultStep } from "./UpgradeAccountsResultStep";
 import { UpgradeAccountsRunStep } from "./UpgradeAccountsRunStep";
 import { UpgradeAccountsSelectStep } from "./UpgradeAccountsSelectStep";
 import type { UpgradeAccountsResults } from "./upgradeAccountsTypes";
+import { type RescueKeyMaterial } from "./useUpgradeAccount";
 
 type Step = "intro" | "select" | "run" | "result";
 
@@ -22,6 +23,9 @@ const STEP_INDEX: Record<Step, number> = {
 export const UpgradeAccountsModal = () => {
   const { onClose } = useDynamicModalContext();
   const [step, setStep] = useState<Step>("intro");
+  const [reuseRescueKey, setReuseRescueKey] = useState(false);
+  // Shared across run retries so the same recovery key is reused.
+  const sharedRescueKeyRef = useRef<RescueKeyMaterial | undefined>(undefined);
   const [selectedAccounts, setSelectedAccounts] = useState<ImplicitAccount[]>([]);
   const [queue, setQueue] = useState<ImplicitAccount[]>([]);
   const [results, setResults] = useState<UpgradeAccountsResults>({});
@@ -63,7 +67,11 @@ export const UpgradeAccountsModal = () => {
           steps={["Intro", "Select", "Upgrade", "Done"]}
         />
         {step === "intro" && (
-          <UpgradeAccountsIntroStep onContinue={() => setStep("select")} />
+          <UpgradeAccountsIntroStep
+            onContinue={() => setStep("select")}
+            onReuseRescueKeyChange={setReuseRescueKey}
+            reuseRescueKey={reuseRescueKey}
+          />
         )}
         {step === "select" && <UpgradeAccountsSelectStep onContinue={onSelect} />}
         {step === "run" && (
@@ -71,6 +79,8 @@ export const UpgradeAccountsModal = () => {
             accounts={queue}
             key={runId}
             onComplete={onRunComplete}
+            reuseRescueKey={reuseRescueKey}
+            sharedRescueKeyRef={sharedRescueKeyRef}
           />
         )}
         {step === "result" && (

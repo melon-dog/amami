@@ -22,7 +22,7 @@ import type {
   UpgradeAccountsResults,
   UpgradeStepStatus,
 } from "./upgradeAccountsTypes";
-import { useUpgradeAccount } from "./useUpgradeAccount";
+import { type RescueKeyMaterial, useUpgradeAccount } from "./useUpgradeAccount";
 
 const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
@@ -57,9 +57,13 @@ const yieldToUi = () =>
 export const UpgradeAccountsRunStep = ({
   accounts,
   onComplete,
+  reuseRescueKey,
+  sharedRescueKeyRef,
 }: {
   accounts: ImplicitAccount[];
   onComplete: (results: UpgradeAccountsResults) => void;
+  reuseRescueKey: boolean;
+  sharedRescueKeyRef: { current: RescueKeyMaterial | undefined };
 }) => {
   const network = useSelectedNetwork();
   const upgradeAccount = useUpgradeAccount();
@@ -99,10 +103,18 @@ export const UpgradeAccountsRunStep = ({
           return;
         }
         await yieldToUi();
-        const rescueKey = await generateViennaKeyMaterial(
-          "rescue_key",
-          "slh-dsa-sha2-128s"
-        );
+        let rescueKey = reuseRescueKey
+          ? sharedRescueKeyRef.current
+          : undefined;
+        if (!rescueKey) {
+          rescueKey = await generateViennaKeyMaterial(
+            "rescue_key",
+            "slh-dsa-sha2-128s"
+          );
+          if (reuseRescueKey) {
+            sharedRescueKeyRef.current = rescueKey;
+          }
+        }
         const [states, managerKey] = await Promise.all([
           getRpcAccountStates([account.address.pkh], network),
           getManagerKey(account.address.pkh, network),
@@ -129,7 +141,7 @@ export const UpgradeAccountsRunStep = ({
     return () => {
       state.cancelled = true;
     };
-  }, [accounts, network]);
+  }, [accounts, network, reuseRescueKey, sharedRescueKeyRef]);
 
   const setStatus = (
     pkh: string,
