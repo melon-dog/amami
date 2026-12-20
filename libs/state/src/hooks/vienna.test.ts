@@ -210,6 +210,39 @@ describe("Vienna state hooks", () => {
     );
   });
 
+  it("flushes persistence after staging and before injecting", async () => {
+    const account = makeStatefulAccount();
+    const order: string[] = [];
+    const flush = vi.fn(async () => {
+      order.push("flush");
+    });
+    const { result } = renderHook(() => usePendingKeyringSecret(flush), {
+      store,
+    });
+
+    await act(async () => {
+      await result.current.run(
+        {
+          pkh: account.address.pkh,
+          keyName: "added",
+          publicKey: "edpk1added",
+          secretKey: "added-secret",
+          password: PASSWORD,
+        },
+        async () => {
+          order.push("inject");
+          return "opHash";
+        },
+        async () => {
+          order.push("wait");
+        }
+      );
+    });
+
+    expect(flush).toHaveBeenCalledTimes(1);
+    expect(order).toEqual(["flush", "inject", "wait"]);
+  });
+
   it("stages a mutation secret before injection, promotes after inclusion and discards failed injections", async () => {
     const account = makeStatefulAccount();
     const { result } = renderHook(() => usePendingKeyringSecret(), { store });

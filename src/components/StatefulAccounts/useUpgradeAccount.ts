@@ -21,6 +21,8 @@ import {
 import { TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
 
+import { persistor } from "../../utils/persistor";
+
 export type RescueKeyMaterial = {
   name: string;
   scheme: AccountKeyScheme;
@@ -41,7 +43,7 @@ export type UpgradeAccountParams = {
 export const useUpgradeAccount = () => {
   const network = useSelectedNetwork();
   const getSecretKey = useGetSecretKey();
-  const pendingSecret = usePendingKeyringSecret();
+  const pendingSecret = usePendingKeyringSecret(() => persistor.flush());
   const saveAccountKeyring = useSaveAccountKeyring();
   const syncAccountKeyring = useSyncAccountKeyring();
   const validateMasterPassword = useValidateMasterPassword();

@@ -21,6 +21,7 @@ import {
 import { TezosToolkit } from "@taquito/taquito";
 import { CustomError } from "@amami/utils";
 
+import { persistor } from "../../utils/persistor";
 import { pickSigningKey } from "./pickSigningKey";
 
 export const useKeyringMutations = ({
@@ -32,7 +33,7 @@ export const useKeyringMutations = ({
 }) => {
   const network = useSelectedNetwork();
   const getKeyringSecretKey = useGetKeyringSecretKey();
-  const pendingSecret = usePendingKeyringSecret();
+  const pendingSecret = usePendingKeyringSecret(() => persistor.flush());
   const saveAccountKeyring = useSaveAccountKeyring();
   const pkh = account.address.pkh;
   const defaultEntry = keyring.keys.find(key => key.name === "default");

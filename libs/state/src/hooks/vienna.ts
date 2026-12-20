@@ -139,7 +139,7 @@ export const useSaveAccountKeyring = () => {
   };
 };
 
-export const usePendingKeyringSecret = () => {
+export const usePendingKeyringSecret = (flush?: () => Promise<void>) => {
   const dispatch = useAppDispatch();
   const network = useSelectedNetwork();
   const networkName = network.name;
@@ -207,6 +207,9 @@ export const usePendingKeyringSecret = () => {
   ): Promise<T> => {
     try {
       await Promise.all(secrets.map(stage));
+      // Persist the staged secrets before injecting: if the app stops after
+      // injection, they must survive to reconcile with chain state.
+      await flush?.();
     } catch (error) {
       for (const secret of secrets) {
         discard(secret.pkh, secret.keyName);
