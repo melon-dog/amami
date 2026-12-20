@@ -93,6 +93,7 @@ describe("<Toaster />", () => {
     const getCard = () => screen.getByText("Settled toast").closest("[role='status']");
 
     expect(getCard()).not.toHaveClass("animate-toast-in");
+    expect(getCard()?.parentElement).toHaveClass("overflow-visible");
 
     const topLayer = document.createElement("div");
     document.body.appendChild(topLayer);
@@ -124,6 +125,9 @@ describe("<Toaster />", () => {
     expect(screen.getByText("Leaving toast")).toBeInTheDocument();
     expect(screen.getByText("Leaving toast").closest("[role='status']")).toHaveClass(
       "motion-safe:animate-toast-out"
+    );
+    expect(screen.getByText("Leaving toast").closest("[role='status']")?.parentElement).toHaveClass(
+      "overflow-hidden"
     );
 
     act(() => vi.runAllTimers());

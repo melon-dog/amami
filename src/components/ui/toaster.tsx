@@ -260,6 +260,9 @@ const getToastSlotAnimationClass = ({ entered, exiting }: ToastItem) => {
   return entered ? undefined : "animate-toast-slot-in";
 };
 
+const getToastOverflowClass = ({ entered, exiting }: ToastItem) =>
+  entered && !exiting ? "overflow-visible" : "overflow-hidden";
+
 export const Toaster = () => {
   const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
   const portalTarget = useTopLayerElement();
@@ -329,8 +332,9 @@ export const Toaster = () => {
           >
             <div
               className={cn(
-                "flex flex-col overflow-hidden min-block-0",
-                toast.exiting && "justify-end"
+                "flex flex-col min-block-0",
+                toast.exiting && "justify-end",
+                getToastOverflowClass(toast)
               )}
             >
               <div
