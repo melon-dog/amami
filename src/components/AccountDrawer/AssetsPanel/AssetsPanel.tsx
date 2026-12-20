@@ -57,7 +57,7 @@ export const AssetsPanel = ({
 
   return (
     <Tabs.Root
-      className="mbs-5 flex flex-col inline-full"
+      className="mbs-14 flex flex-col inline-full"
       data-testid="asset-panel"
       defaultValue={initialTab ?? (showPendingTab ? "pending" : "operations")}
       key={`${account.address.pkh}:${initialTab ?? "default"}:${showPendingTab ? "pending" : "default"}`}
