@@ -80,6 +80,36 @@ describe("<Toaster />", () => {
     );
   });
 
+  it("does not replay the entrance animation when the portal target changes", () => {
+    vi.useFakeTimers();
+    render(<Toaster />);
+
+    act(() => {
+      toaster.create({ duration: Infinity, title: "Settled toast" });
+    });
+
+    act(() => vi.advanceTimersByTime(200));
+
+    const getCard = () => screen.getByText("Settled toast").closest("[role='status']");
+
+    expect(getCard()).not.toHaveClass("animate-toast-in");
+
+    const topLayer = document.createElement("div");
+    document.body.appendChild(topLayer);
+
+    let unregister: (() => void) | undefined;
+
+    act(() => {
+      unregister = registerTopLayerElement(topLayer);
+    });
+
+    expect(getCard()).not.toHaveClass("animate-toast-in");
+    expect(getCard()?.parentElement?.parentElement).not.toHaveClass("animate-toast-slot-in");
+
+    act(() => unregister?.());
+    topLayer.remove();
+  });
+
   it("keeps a dismissed toast mounted while it animates out", () => {
     vi.useFakeTimers();
     document.documentElement.dataset.motion = "full";

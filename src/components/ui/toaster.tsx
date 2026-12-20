@@ -35,6 +35,7 @@ export type ToastOptions = {
 };
 
 type ToastItem = ToastOptions & {
+  entered?: boolean;
   exiting?: boolean;
   id: string;
   type: ToastStatus;
@@ -43,6 +44,9 @@ type ToastItem = ToastOptions & {
 /** Must match the toast exit animations in `src/index.css`. */
 const TOAST_EXIT_DURATION = 160;
 
+/** Must match the toast entrance animations in `src/index.css`. */
+const TOAST_ENTER_DURATION = 200;
+
 /** Auto-dismiss delay when the caller does not set one. */
 const DEFAULT_TOAST_DURATION = 8000;
 
@@ -50,6 +54,7 @@ let toasts: ToastItem[] = [];
 const listeners = new Set<() => void>();
 const timers = new Map<string, ReturnType<typeof setTimeout>>();
 const exitTimers = new Map<string, ReturnType<typeof setTimeout>>();
+const enterTimers = new Map<string, ReturnType<typeof setTimeout>>();
 
 const emit = () => listeners.forEach(listener => listener());
 
@@ -74,7 +79,33 @@ const scheduleDismiss = (toast: ToastItem) => {
   timers.set(toast.id, timer);
 };
 
+const clearEnterTimer = (id: string) => {
+  const timer = enterTimers.get(id);
+
+  if (timer) {
+    clearTimeout(timer);
+    enterTimers.delete(id);
+  }
+};
+
+/**
+ * Marks the toast as entered once its entrance animation is over. The portal
+ * target changes when dialogs open or close, which remounts the toast subtree;
+ * without this flag the entrance animation would replay on every remount.
+ */
+const scheduleEntered = (id: string) => {
+  enterTimers.set(
+    id,
+    setTimeout(() => {
+      enterTimers.delete(id);
+      toasts = toasts.map(toast => (toast.id === id ? { ...toast, entered: true } : toast));
+      emit();
+    }, TOAST_ENTER_DURATION)
+  );
+};
+
 const remove = (id: string) => {
+  clearEnterTimer(id);
   clearTimer(id);
   const exitTimer = exitTimers.get(id);
 
@@ -128,8 +159,11 @@ export const toaster = {
       exitTimers.delete(toast.id);
     }
 
+    clearEnterTimer(toast.id);
+
     toasts = [...toasts.filter(item => item.id !== toast.id), toast];
     scheduleDismiss(toast);
+    scheduleEntered(toast.id);
     emit();
 
     return toast.id;
@@ -210,11 +244,21 @@ const renderStatusIcon = (type: ToastStatus) => {
   }
 };
 
-const getToastAnimationClass = (exiting?: boolean) =>
-  exiting ? "motion-safe:animate-toast-out" : "animate-toast-in";
+const getToastAnimationClass = ({ entered, exiting }: ToastItem) => {
+  if (exiting) {
+    return "motion-safe:animate-toast-out";
+  }
 
-const getToastSlotAnimationClass = (exiting?: boolean) =>
-  exiting ? "motion-safe:animate-toast-slot-out" : "animate-toast-slot-in";
+  return entered ? undefined : "animate-toast-in";
+};
+
+const getToastSlotAnimationClass = ({ entered, exiting }: ToastItem) => {
+  if (exiting) {
+    return "motion-safe:animate-toast-slot-out";
+  }
+
+  return entered ? undefined : "animate-toast-slot-in";
+};
 
 export const Toaster = () => {
   const items = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
@@ -280,7 +324,7 @@ export const Toaster = () => {
             key={toast.id}
             className={cn(
               "grid grid-rows-[1fr]",
-              getToastSlotAnimationClass(toast.exiting)
+              getToastSlotAnimationClass(toast)
             )}
           >
             <div
@@ -297,7 +341,7 @@ export const Toaster = () => {
                     border-gray-700 bg-gray-900/95 px-4 py-3 shadow-lg
                     backdrop-blur-xs
                   `,
-                  getToastAnimationClass(toast.exiting)
+                  getToastAnimationClass(toast)
                 )}
               >
                 {renderStatusIcon(toast.type)}
