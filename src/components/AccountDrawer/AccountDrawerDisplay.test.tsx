@@ -129,19 +129,14 @@ describe("<AccountDrawerDisplay />", () => {
     expect(screen.getByTestId("account-drawer-header-info")).toHaveClass("justify-center");
   });
 
-  it('displays "Buy Tez" button', async () => {
+  it("provides clear, keyboard-accessible quick actions in the balance line", async () => {
     render(<AccountCard accountPkh={pkh} />, { store });
 
-    await waitFor(() => expect(screen.getByText("Buy Tez")).toBeVisible());
-  });
-
-  it("provides clear, keyboard-accessible quick actions", async () => {
-    render(<AccountCard accountPkh={pkh} />, { store });
-
-    expect(await screen.findByRole("button", { name: "Send" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Receive" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Buy Tez" })).toBeVisible();
-    expect(screen.getByRole("button", { name: "Delegate" })).toBeVisible();
+    const headerInfo = await screen.findByTestId("account-drawer-header-info");
+    expect(within(headerInfo).getByRole("button", { name: "Send" })).toBeVisible();
+    expect(within(headerInfo).getByRole("button", { name: "Receive" })).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Buy Tez" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Delegate" })).not.toBeInTheDocument();
   });
 
   it("places the close control in the account header", async () => {
@@ -163,40 +158,44 @@ describe("<AccountDrawerDisplay />", () => {
   });
 
   describe("tzkt link", () => {
-    beforeEach(() => store.dispatch(networksActions.setCurrent(GHOSTNET)));
-
-    it("is displayed", async () => {
-      render(<AccountCard accountPkh={pkh} />, { store });
-      await waitFor(() => expect(screen.getByTestId("asset-panel-tablist")).toBeVisible());
-
-      const tzktLink = within(screen.getByTestId("asset-panel-tablist")).getByRole("link", {
-        name: "View on TzKT",
-      });
-      expect(tzktLink).toBeVisible();
+    beforeEach(() => {
+      store.dispatch(networksActions.setCurrent(GHOSTNET));
+      vi.spyOn(window, "open").mockImplementation(() => null);
     });
 
-    it("opens correct page according to selected network", async () => {
+    const openTzktLink = async (user: ReturnType<typeof userEvent.setup>) => {
+      await act(() => user.click(screen.getByTestId("popover-cta")));
+      await act(() => user.click(screen.getByText("View on TzKT")));
+    };
+
+    it("is available from the account menu", async () => {
+      const user = userEvent.setup();
       render(<AccountCard accountPkh={pkh} />, { store });
       await waitFor(() => expect(screen.getByTestId("asset-panel-tablist")).toBeVisible());
 
-      const tzktLink = within(screen.getByTestId("asset-panel-tablist")).getByRole("link", {
-        name: "View on TzKT",
-      });
-      const expectedLink = "https://ghostnet.tzkt.io/" + pkh;
-      expect(tzktLink).toHaveProperty("href", expectedLink);
+      await openTzktLink(user);
+
+      expect(window.open).toHaveBeenCalledWith(
+        `${GHOSTNET.tzktExplorerUrl}/${pkh}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
     });
 
     it("is updated on network change", async () => {
+      const user = userEvent.setup();
       render(<AccountCard accountPkh={pkh} />, { store });
       await waitFor(() => expect(screen.getByTestId("asset-panel-tablist")).toBeVisible());
 
       await act(() => store.dispatch(networksActions.setCurrent(MAINNET)));
 
-      const tzktLink = within(screen.getByTestId("asset-panel-tablist")).getByRole("link", {
-        name: "View on TzKT",
-      });
-      const expectedLink = "https://tzkt.io/" + pkh;
-      expect(tzktLink).toHaveProperty("href", expectedLink);
+      await openTzktLink(user);
+
+      expect(window.open).toHaveBeenCalledWith(
+        `${MAINNET.tzktExplorerUrl}/${pkh}`,
+        "_blank",
+        "noopener,noreferrer"
+      );
     });
   });
 
@@ -232,7 +231,6 @@ describe("<AccountDrawerDisplay />", () => {
 
       const sendButton = await screen.findByRole("button", { name: "Send" });
       await waitFor(() => expect(sendButton).toBeDisabled());
-      expect(screen.getByRole("button", { name: "Delegate" })).toBeDisabled();
       expect(screen.getByTestId("native-multisig-setup-blocked-hint")).toHaveTextContent(
         "Complete the multisig setup before sending operations."
       );
@@ -263,7 +261,6 @@ describe("<AccountDrawerDisplay />", () => {
 
       const signRequest = await screen.findByRole("button", { name: "Sign request" });
       expect(signRequest).toBeDisabled();
-      expect(screen.queryByText("Buy Tez")).not.toBeInTheDocument();
       expect(screen.getByTestId("native-multisig-sign-request-hint")).toHaveTextContent(
         "Import a tz4 account that is a signer in this multisig to sign requests."
       );
@@ -473,12 +470,6 @@ describe("<AccountDrawerDisplay />", () => {
       multisigsFixture.forEach(account => addTestAccount(store, account));
     });
 
-    it('hides "Buy Tez" button', async () => {
-      render(<AccountCard accountPkh={multisigAccount.address.pkh} />, { store });
-
-      await waitFor(() => expect(screen.queryByText("Buy Tez")).not.toBeInTheDocument());
-    });
-
     it("does not offer Sign request for contract multisigs", async () => {
       render(<AccountCard accountPkh={multisigAccount.address.pkh} />, { store });
 
@@ -488,15 +479,18 @@ describe("<AccountDrawerDisplay />", () => {
       ).not.toBeInTheDocument();
     });
 
-    it("displays signers", async () => {
+    it("displays signers in the approvers tab", async () => {
+      const user = userEvent.setup();
       render(<AccountCard accountPkh={multisigAccount.address.pkh} />, { store });
-      await screen.findByTestId("multisig-tag-section");
 
-      const signers = screen.getByTestId("multisig-tag-section");
-      expect(signers).toBeInTheDocument();
-      const { getByText } = within(signers);
+      await act(() => user.click(screen.getByRole("tab", { name: "Approvers" })));
 
-      expect(getByText(formatPkh(multisigAccount.signers[0].pkh))).toBeInTheDocument();
+      const panel = screen.getByTestId("account-card-approvers-tab-panel");
+      expect(panel).toBeVisible();
+      const signers = within(panel).getByTestId("multisig-tag-section");
+      expect(
+        within(signers).getByText(formatPkh(multisigAccount.signers[0].pkh))
+      ).toBeInTheDocument();
     });
 
     it("displays pending operation if any", async () => {

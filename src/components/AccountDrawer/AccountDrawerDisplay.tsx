@@ -19,20 +19,15 @@ import { mutezToTez } from "@amami/tezos";
 import { type ReactElement, useEffect, useMemo } from "react";
 
 import { AssetsPanel, type AssetsPanelTab } from "./AssetsPanel/AssetsPanel";
-import { MultisigApprovers } from "./MultisigApprovers";
 import { RenameRemoveMenuSwitch } from "./RenameRemoveMenuSwitch";
 import {
-  BakerIcon,
   IncomingArrow,
   KeyIcon,
   OutgoingArrow,
-  PlusIcon,
 } from "../../assets/icons";
 import { AccountTileIcon } from "../AccountTile/AccountTileIcon";
-import { useOpenBuyTez } from "../BuyTez/useOpenBuyTez";
 import { CloseDrawerButton } from "../CloseDrawerButton";
 import { CopyableAddress } from "../CopyableText";
-import { NoticeModal as DelegateNoticeModal } from "../SendFlow/Delegation/NoticeModal";
 import { NativeMultisigRequestWizardModal } from "../SendFlow/Multisig/Wizard/NativeMultisigRequestWizardModal";
 import {
   NATIVE_MULTISIG_SIGN_REQUEST_HINT,
@@ -65,6 +60,7 @@ const ActionButton = ({
   onClick,
   disabled = false,
   hint,
+  compact = false,
   testId = "account-drawer-cta-button",
 }: {
   label: string;
@@ -72,17 +68,19 @@ const ActionButton = ({
   onClick: () => void;
   disabled?: boolean;
   hint?: string;
+  compact?: boolean;
   testId?: string;
 }) => (
   <button
-    className="
-      group flex flex-1 items-center justify-center gap-2 rounded-lg px-1 py-2
+    className={`
+      group flex items-center justify-center gap-2 rounded-lg
       text-gray-300 transition-colors min-inline-0
       hover:text-green
       focus-visible:outline-2 focus-visible:outline-offset-2
       focus-visible:outline-green
       disabled:pointer-events-none disabled:opacity-50
-    "
+      ${compact ? "shrink-0 px-2 py-1" : "flex-1 px-1 py-2"}
+    `}
     data-testid={testId}
     disabled={disabled}
     onClick={onClick}
@@ -108,7 +106,6 @@ export const AccountDrawerDisplay = ({
   account,
   initialAssetsTab,
 }: Props) => {
-  const isMultisig = account.type === "multisig";
   const isNativeMultisig = isNativeMultisigAccount(account);
   const implicitAccounts = useImplicitAccounts();
   const localNativeMultisigSigner = getLocalNativeMultisigSigners(
@@ -118,7 +115,6 @@ export const AccountDrawerDisplay = ({
   const nativeNeedsProof = useNativeMultisigNeedsProof(account);
   const { openWith } = useDynamicModalActions();
   const { run: runNativeMultisigAction } = useNativeMultisigRevealGuard();
-  const openBuyTez = useOpenBuyTez();
   const pkh = account.address.pkh;
   const balance = useAccountBalance(pkh);
   const isInitialized = useIsAssetsInitialized();
@@ -179,50 +175,36 @@ export const AccountDrawerDisplay = ({
               truncateLength={21}
             />
           </div>
-          {displayBalance !== undefined && (
-            <div className="flex items-baseline gap-2 min-inline-0">
+          <div className="flex items-center gap-2 min-inline-0">
+            {displayBalance !== undefined && (
               <TezRecapDisplay
                 balance={displayBalance}
                 compact
                 dollarBalance={showDollarAmounts ? dollarBalance : undefined}
               />
+            )}
+            <div className="ms-auto flex shrink-0 items-center gap-1">
+              <ActionButton
+                compact
+                disabled={nativeNeedsProof}
+                hint={NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
+                icon={<OutgoingArrow className="block-5 inline-5" stroke="currentColor" />}
+                label="Send"
+                onClick={() => void runNativeMultisigAction(account, onSend)}
+              />
+              <ActionButton
+                compact
+                icon={<IncomingArrow className="block-5 inline-5" stroke="currentColor" />}
+                label="Receive"
+                onClick={onReceive}
+              />
             </div>
-          )}
+          </div>
         </div>
       </div>
 
-      <div className="mbs-6 flex items-center gap-1 inline-full">
-        <ActionButton
-          disabled={nativeNeedsProof}
-          hint={NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
-          icon={<OutgoingArrow className="block-5 inline-5" stroke="currentColor" />}
-          label="Send"
-          onClick={() => void runNativeMultisigAction(account, onSend)}
-        />
-        <ActionButton
-          icon={<IncomingArrow className="block-5 inline-5" stroke="currentColor" />}
-          label="Receive"
-          onClick={onReceive}
-        />
-        {!isMultisig && (
-          <ActionButton
-            icon={<PlusIcon className="block-5 inline-5" stroke="currentColor" />}
-            label="Buy Tez"
-            onClick={openBuyTez}
-          />
-        )}
-        <ActionButton
-          disabled={nativeNeedsProof}
-          hint={NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
-          icon={<BakerIcon className="block-5 inline-5" stroke="currentColor" />}
-          label="Delegate"
-          onClick={() =>
-            void runNativeMultisigAction(account, () =>
-              openWith(<DelegateNoticeModal account={account} />)
-            )
-          }
-        />
-        {isNativeMultisig && (
+      {isNativeMultisig && (
+        <div className="mbs-6 flex items-center gap-1 inline-full">
           <ActionButton
             disabled={!localNativeMultisigSigner}
             hint={NATIVE_MULTISIG_SIGN_REQUEST_HINT}
@@ -241,8 +223,8 @@ export const AccountDrawerDisplay = ({
             }}
             testId="account-drawer-sign-request-button"
           />
-        )}
-      </div>
+        </div>
+      )}
       {isNativeMultisig && !localNativeMultisigSigner && (
         <p
           className="mbs-2 text-xs text-gray-450"
@@ -258,9 +240,6 @@ export const AccountDrawerDisplay = ({
         >
           {NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
         </p>
-      )}
-      {isMultisig && (
-        <MultisigApprovers signers={account.signers} threshold={account.threshold} />
       )}
       <AssetsPanel account={account} initialTab={initialAssetsTab} nfts={nfts} tokens={tokens} />
     </div>
