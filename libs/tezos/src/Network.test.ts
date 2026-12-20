@@ -4,7 +4,6 @@ import {
   NetworkIndexerUnavailableError,
   SHADOWNET,
   VIENNANET,
-  VNET,
   getObjktUrl,
   getTzktApiUrl,
   hasIndexer,
@@ -22,12 +21,9 @@ describe("Network", () => {
       expect(isDefault(GHOSTNET)).toBe(false);
     });
 
-    it("keeps the official Vienna testnets out of the default networks", () => {
-      expect(isDefault(VNET)).toBe(false);
+    it("keeps the official Vienna testnet out of the default networks", () => {
       expect(isDefault(VIENNANET)).toBe(false);
-      expect(VNET.rpcUrl).toBe("https://vnet-12-18.testnet.nomadic-labs.com/rpc");
       expect(VIENNANET.rpcUrl).toBe("https://rpc.viennanet.teztnets.com");
-      expect(VNET.experimental).toBe(true);
       expect(VIENNANET.experimental).toBe(true);
     });
   });
@@ -39,9 +35,8 @@ describe("Network", () => {
     });
 
     it("rejects RPC-only networks with a typed error", () => {
-      expect(hasIndexer(VNET)).toBe(false);
       expect(hasIndexer(VIENNANET)).toBe(false);
-      expect(() => getTzktApiUrl(VNET)).toThrow(NetworkIndexerUnavailableError);
+      expect(() => getTzktApiUrl(VIENNANET)).toThrow(NetworkIndexerUnavailableError);
       expect(() => getTzktApiUrl({ ...MAINNET, tzktApiUrl: "" })).toThrow(
         'Network "mainnet" has no TzKT indexer configured.'
       );

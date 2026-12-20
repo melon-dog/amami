@@ -1,7 +1,7 @@
-import { VNET } from "./Network";
+import { VIENNANET } from "./Network";
 
 const RUN = process.env.VIENNA_E2E === "1";
-const FAUCET_API = "https://vnet-12-18-faucet.testnet.nomadic-labs.com/api";
+const FAUCET_API = "https://faucet.viennanet.teztnets.com/api";
 
 const request = async (url: string): Promise<unknown> => {
   const response = await fetch(url);
@@ -18,17 +18,17 @@ describe.skipIf(!RUN)("Vienna testnet smoke checks", () => {
 
   it("exposes the Vienna upgrader and keyring RPC endpoints", async () => {
     const header = (await request(
-      `${VNET.rpcUrl}/chains/main/blocks/head/header`
+      `${VIENNANET.rpcUrl}/chains/main/blocks/head/header`
     )) as { protocol?: string };
     expect(typeof header.protocol).toBe("string");
 
     const upgrader = await request(
-      `${VNET.rpcUrl}/chains/main/blocks/head/context/upgrader/contract_hash`
+      `${VIENNANET.rpcUrl}/chains/main/blocks/head/context/upgrader/contract_hash`
     );
     expect(typeof upgrader).toBe("string");
     expect(String(upgrader)).toMatch(/^KT1/);
 
-    const chainId = await request(`${VNET.rpcUrl}/chains/main/chain_id`);
+    const chainId = await request(`${VIENNANET.rpcUrl}/chains/main/chain_id`);
     expect(typeof chainId).toBe("string");
   });
 

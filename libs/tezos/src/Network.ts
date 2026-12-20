@@ -19,17 +19,10 @@ export const SHADOWNET: Network = {
 };
 
 /**
- * Vienna proposal test networks. They are RPC-only experimental presets: they
- * stay outside {@link DefaultNetworks}, have no TzKT indexer and are marked in
+ * Vienna proposal test network. It is an RPC-only experimental preset: it
+ * stays outside {@link DefaultNetworks}, has no TzKT indexer and is marked in
  * the UI.
  */
-export const VNET: Network = {
-  name: "vnet",
-  rpcUrl: "https://vnet-12-18.testnet.nomadic-labs.com/rpc",
-  buyTezUrl: "https://vnet-12-18-faucet.testnet.nomadic-labs.com/",
-  experimental: true,
-};
-
 export const VIENNANET: Network = {
   name: "viennanet",
   rpcUrl: "https://rpc.viennanet.teztnets.com",
@@ -37,7 +30,7 @@ export const VIENNANET: Network = {
   experimental: true,
 };
 
-export const ExperimentalNetworks: Network[] = [VNET, VIENNANET];
+export const ExperimentalNetworks: Network[] = [VIENNANET];
 
 export class NetworkIndexerUnavailableError extends CustomError {
   constructor(networkName: NetworkName) {

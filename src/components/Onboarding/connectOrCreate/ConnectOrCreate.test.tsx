@@ -1,5 +1,5 @@
 import { type AmamiStore, makeStore, networksActions } from "@amami/state";
-import { VNET } from "@amami/tezos";
+import { VIENNANET } from "@amami/tezos";
 
 import { ConnectOrCreate } from "./ConnectOrCreate";
 import { act, render, screen, userEvent } from "../../../mocks/testUtils";
@@ -68,7 +68,7 @@ describe("<ConnectOrCreate />", () => {
   });
   test("offers tza address creation on experimental networks", async () => {
     const user = userEvent.setup();
-    store.dispatch(networksActions.setCurrent(VNET));
+    store.dispatch(networksActions.setCurrent(VIENNANET));
     render(fixture(), { store });
 
     const createButton = screen.getByTestId("create-tza-address-button");

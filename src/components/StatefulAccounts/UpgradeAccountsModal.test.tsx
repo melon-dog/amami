@@ -25,7 +25,7 @@ vi.mock("@amami/tezos", async () => ({
 }));
 
 import {
-  VNET,
+  VIENNANET,
   getManagerKey,
   getRpcAccountStates,
   mockBlsPublicKey,
@@ -56,7 +56,7 @@ let blsAccount: SecretKeyAccount;
 
 beforeEach(async () => {
   store = makeStore();
-  store.dispatch(networksActions.setCurrent(VNET));
+  store.dispatch(networksActions.setCurrent(VIENNANET));
   edAccount = {
     ...mockSecretKeyAccount(0),
     label: "Ed account",
@@ -141,7 +141,7 @@ describe("<UpgradeAccountsModal />", () => {
     expect(
       screen.getByText(/The recovery key is not a wallet backup/)
     ).toBeInTheDocument();
-    expect(screen.getByTestId("network")).toHaveTextContent("Vnet");
+    expect(screen.getByTestId("network")).toHaveTextContent("Viennanet");
 
     await goToSelect(user);
 

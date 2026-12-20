@@ -1,6 +1,6 @@
 import { mockImplicitAccount, rawAccountFixture } from "@amami/core";
 import { accountsActions, addTestAccount, makeStore, networksActions } from "@amami/state";
-import { VNET, mockImplicitAddress } from "@amami/tezos";
+import { VIENNANET, mockImplicitAddress } from "@amami/tezos";
 import { getAccounts } from "@amami/tzkt";
 
 import { renderHook, waitFor } from "./testUtils";
@@ -63,7 +63,7 @@ describe("usePollAccountStates", () => {
     const store = makeStore();
     const account = mockImplicitAccount(0);
     addTestAccount(store, account);
-    store.dispatch(networksActions.setCurrent(VNET));
+    store.dispatch(networksActions.setCurrent(VIENNANET));
     vi.mocked(getAccounts).mockResolvedValue([
       rawAccountFixture({
         address: account.address.pkh,
@@ -83,7 +83,7 @@ describe("usePollAccountStates", () => {
         delegate: null,
       })
     );
-    expect(getAccounts).toHaveBeenCalledWith([account.address.pkh], VNET);
+    expect(getAccounts).toHaveBeenCalledWith([account.address.pkh], VIENNANET);
   });
 
   it("does not request hidden accounts", async () => {

@@ -15,7 +15,7 @@ import {
   makeStore,
   networksActions,
 } from "@amami/state";
-import { VNET, mockImplicitAddress, mockPk } from "@amami/tezos";
+import { VIENNANET, mockImplicitAddress, mockPk } from "@amami/tezos";
 
 import { truncateHash } from "../../components/HashText";
 
@@ -265,7 +265,7 @@ describe("<AccountsList />", () => {
 
   describe("upgrading accounts", () => {
     it("offers the upgrade wizard when there are eligible accounts", () => {
-      store.dispatch(networksActions.setCurrent(VNET));
+      store.dispatch(networksActions.setCurrent(VIENNANET));
       addTestAccount(store, mockSecretKeyAccount(0));
 
       render(<AccountsList />, { store });
@@ -276,7 +276,7 @@ describe("<AccountsList />", () => {
     });
 
     it("hides the upgrade wizard when every account is already upgraded", () => {
-      store.dispatch(networksActions.setCurrent(VNET));
+      store.dispatch(networksActions.setCurrent(VIENNANET));
       addTestAccount(store, {
         ...mockSecretKeyAccount(0),
         keyring: {

@@ -8,7 +8,7 @@ import {
   getRpcUpgraderAddress,
   isAccountRevealedOnChain,
 } from "./fetch";
-import { MAINNET, VNET } from "./Network";
+import { MAINNET, VIENNANET } from "./Network";
 
 const getManagerKeyMock = vi.hoisted(() => vi.fn());
 
@@ -60,7 +60,7 @@ describe("getRpcAccountStates", () => {
       } as Response;
     });
 
-    await expect(getRpcAccountStates(["tz1abc"], VNET)).resolves.toEqual([
+    await expect(getRpcAccountStates(["tz1abc"], VIENNANET)).resolves.toEqual([
       {
         address: "tz1abc",
         balance: 1200000,
@@ -71,7 +71,7 @@ describe("getRpcAccountStates", () => {
     ]);
     expect(fetchMock).toHaveBeenCalledTimes(3);
     expect(fetchMock).toHaveBeenCalledWith(
-      `${VNET.rpcUrl}/chains/main/blocks/head/context/contracts/tz1abc/balance`
+      `${VIENNANET.rpcUrl}/chains/main/blocks/head/context/contracts/tz1abc/balance`
     );
   });
 
@@ -82,7 +82,7 @@ describe("getRpcAccountStates", () => {
       json: async () => ({}),
     } as Response);
 
-    await expect(getRpcAccountStates(["tz1missing"], VNET)).resolves.toEqual([
+    await expect(getRpcAccountStates(["tz1missing"], VIENNANET)).resolves.toEqual([
       {
         address: "tz1missing",
         balance: 0,
@@ -108,7 +108,7 @@ describe("getRpcAccountStates", () => {
       } as Response);
 
     await expect(
-      getRpcContractCounter(VNET.rpcUrl, "tz1retry")
+      getRpcContractCounter(VIENNANET.rpcUrl, "tz1retry")
     ).resolves.toBe("7");
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -120,7 +120,7 @@ describe("getRpcAccountStates", () => {
       json: async () => [],
     } as Response);
 
-    await expect(getRpcAccountStates(["tz1error"], VNET)).rejects.toThrow(
+    await expect(getRpcAccountStates(["tz1error"], VIENNANET)).rejects.toThrow(
       "RPC request failed"
     );
   });
@@ -139,7 +139,7 @@ describe("getRpcAccountStates", () => {
       return { status: 200, ok: true, json: async () => body } as Response;
     });
 
-    await expect(getRpcAccountStates(["tz1abc"], VNET)).resolves.toEqual([
+    await expect(getRpcAccountStates(["tz1abc"], VIENNANET)).resolves.toEqual([
       {
         address: "tz1abc",
         balance: 2000000,
@@ -158,7 +158,7 @@ describe("Vienna RPC helpers", () => {
       ok: true,
       json: async () => "KT1UpgradeToStatefuLAccountNow2YZN5k",
     } as Response);
-    await expect(getRpcUpgraderAddress(VNET.rpcUrl)).resolves.toBe(
+    await expect(getRpcUpgraderAddress(VIENNANET.rpcUrl)).resolves.toBe(
       "KT1UpgradeToStatefuLAccountNow2YZN5k"
     );
   });
@@ -186,7 +186,7 @@ describe("Vienna RPC helpers", () => {
       return { status: 200, ok: true, json: async () => "SLpk1" } as Response;
     });
 
-    await expect(getRpcKeyringState(VNET.rpcUrl, "tza1")).resolves.toEqual({
+    await expect(getRpcKeyringState(VIENNANET.rpcUrl, "tza1")).resolves.toEqual({
       keys: [
         { name: "default", publicKey: "mdpk1" },
         { name: "rescue_key", publicKey: "SLpk1" },
@@ -203,7 +203,7 @@ describe("Vienna RPC helpers", () => {
       ok: true,
       json: async () => null,
     } as Response);
-    await expect(getRpcKeyringState(VNET.rpcUrl, "tz1abc")).resolves.toEqual({
+    await expect(getRpcKeyringState(VIENNANET.rpcUrl, "tz1abc")).resolves.toEqual({
       keys: null,
       authenticatorHash: null,
       rescueKey: null,
@@ -217,7 +217,7 @@ describe("Vienna RPC helpers", () => {
       ok: true,
       json: async () => "NetXdQprcVkpaWU",
     } as Response);
-    await expect(getRpcChainId(VNET.rpcUrl)).resolves.toBe("NetXdQprcVkpaWU");
+    await expect(getRpcChainId(VIENNANET.rpcUrl)).resolves.toBe("NetXdQprcVkpaWU");
   });
 });
 
@@ -238,12 +238,12 @@ describe("getRpcDelegates", () => {
       return { status: 200, ok: true, json: async () => ({ current_voting_power: "1000" }) } as Response;
     });
 
-    await expect(getRpcDelegates(VNET)).resolves.toEqual([
+    await expect(getRpcDelegates(VIENNANET)).resolves.toEqual([
       { address: "tz1high", stakingBalance: 1000 },
       { address: "tz1low", stakingBalance: 200 },
     ]);
     expect(fetchMock).toHaveBeenCalledWith(
-      `${VNET.rpcUrl}/chains/main/blocks/head/context/delegates?active=true`
+      `${VIENNANET.rpcUrl}/chains/main/blocks/head/context/delegates?active=true`
     );
   });
 
@@ -259,7 +259,7 @@ describe("getRpcDelegates", () => {
       return { status: 200, ok: true, json: async () => ({ current_voting_power: "300" }) } as Response;
     });
 
-    await expect(getRpcDelegates(VNET)).resolves.toEqual([
+    await expect(getRpcDelegates(VIENNANET)).resolves.toEqual([
       { address: "tz1ok", stakingBalance: 300 },
       { address: "tz1broken", stakingBalance: 0 },
     ]);
@@ -272,6 +272,6 @@ describe("getRpcDelegates", () => {
       json: async () => [],
     } as Response);
 
-    await expect(getRpcDelegates(VNET)).rejects.toThrow("RPC request failed");
+    await expect(getRpcDelegates(VIENNANET)).rejects.toThrow("RPC request failed");
   });
 });

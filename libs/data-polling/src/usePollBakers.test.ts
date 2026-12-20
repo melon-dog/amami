@@ -1,5 +1,5 @@
 import { makeStore, networksActions } from "@amami/state";
-import { VNET } from "@amami/tezos";
+import { VIENNANET } from "@amami/tezos";
 import { getBakers } from "@amami/tzkt";
 
 import { renderHook, waitFor } from "./testUtils";
@@ -37,7 +37,7 @@ describe("usePollBakers", () => {
 
   it("polls bakers on RPC-only networks", async () => {
     const store = makeStore();
-    store.dispatch(networksActions.setCurrent(VNET));
+    store.dispatch(networksActions.setCurrent(VIENNANET));
     const mockBakers = [
       {
         address: "tz1KkkHxdHByHRB7x1qMUthmU38fUmCrwnZW",
@@ -50,6 +50,6 @@ describe("usePollBakers", () => {
     renderHook(() => usePollBakers(), { store });
 
     await waitFor(() => expect(store.getState().assets.bakers).toEqual(mockBakers));
-    expect(getBakers).toHaveBeenCalledWith(VNET);
+    expect(getBakers).toHaveBeenCalledWith(VIENNANET);
   });
 });

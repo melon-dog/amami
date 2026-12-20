@@ -3,7 +3,6 @@ import {
   MAINNET,
   SHADOWNET,
   VIENNANET,
-  VNET,
   mockImplicitAddress,
 } from "@amami/tezos";
 
@@ -42,19 +41,19 @@ describe("networkHooks", () => {
   });
 
   describe("useAvailableNetworks", () => {
-    it("returns default networks plus the experimental Vienna testnets by default", () => {
+    it("returns default networks plus the experimental Vienna testnet by default", () => {
       const {
         result: { current },
       } = renderHook(() => useAvailableNetworks(), { store });
-      expect(current).toEqual([MAINNET, SHADOWNET, VNET, VIENNANET]);
+      expect(current).toEqual([MAINNET, SHADOWNET, VIENNANET]);
     });
 
     it("does not duplicate experimental testnets already stored as custom networks", () => {
-      store.dispatch(networksActions.upsertNetwork(VNET));
+      store.dispatch(networksActions.upsertNetwork(VIENNANET));
       const {
         result: { current },
       } = renderHook(() => useAvailableNetworks(), { store });
-      expect(current).toEqual([MAINNET, SHADOWNET, VNET, VIENNANET]);
+      expect(current).toEqual([MAINNET, SHADOWNET, VIENNANET]);
     });
 
     it("returns custom networks if any", () => {
@@ -63,7 +62,7 @@ describe("networkHooks", () => {
       const {
         result: { current },
       } = renderHook(() => useAvailableNetworks(), { store });
-      expect(current).toEqual([MAINNET, SHADOWNET, customNetwork, VNET, VIENNANET]);
+      expect(current).toEqual([MAINNET, SHADOWNET, customNetwork, VIENNANET]);
     });
   });
 

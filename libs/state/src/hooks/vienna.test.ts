@@ -1,7 +1,7 @@
 import { type SecretKeyAccount, mockSecretKeyAccount } from "@amami/core";
 import { type EncryptedData, decrypt, encrypt } from "@amami/crypto";
 import { type Keyring } from "@amami/pq-crypto";
-import { VNET } from "@amami/tezos";
+import { VIENNANET } from "@amami/tezos";
 
 import { accountsActions, networksActions } from "../slices";
 import { type AmamiStore, makeStore } from "../store";
@@ -194,7 +194,7 @@ describe("Vienna state hooks", () => {
     expect(result.current[0].keyring).toEqual(account.keyring);
 
     act(() => {
-      store.dispatch(networksActions.setCurrent(VNET));
+      store.dispatch(networksActions.setCurrent(VIENNANET));
     });
     expect(result.current[0].keyring).toBeUndefined();
   });
@@ -202,7 +202,7 @@ describe("Vienna state hooks", () => {
   it("does not expose a keyring saved on another network", async () => {
     const account = makeStatefulAccount();
     addTestAccount(store, account);
-    store.dispatch(networksActions.setCurrent(VNET));
+    store.dispatch(networksActions.setCurrent(VIENNANET));
     const { result } = renderHook(() => useGetKeyringSecretKey(), { store });
 
     await expect(result.current(account, "pq", PASSWORD)).rejects.toThrow(

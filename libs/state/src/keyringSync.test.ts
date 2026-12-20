@@ -1,6 +1,6 @@
 import { mockImplicitAccount } from "@amami/core";
 import { deriveRescueKey, encodePublicKey } from "@amami/pq-crypto";
-import { VNET, bytesToHex, keyringAuthenticatorHash } from "@amami/tezos";
+import { VIENNANET, bytesToHex, keyringAuthenticatorHash } from "@amami/tezos";
 
 const rpcMocks = vi.hoisted(() => ({
   getRpcKeyringState: vi.fn(),
@@ -62,7 +62,7 @@ describe("syncAccountKeyring", () => {
     const result = await syncAccountKeyring(
       { dispatch: store.dispatch as any, getState: store.getState },
       account,
-      VNET
+      VIENNANET
     );
 
     expect(result.status).toBe("synced");
@@ -78,7 +78,7 @@ describe("syncAccountKeyring", () => {
       },
     ]);
     const cached =
-      store.getState().accounts.keyrings[VNET.name]?.[account.address.pkh];
+      store.getState().accounts.keyrings[VIENNANET.name]?.[account.address.pkh];
     expect(cached).toEqual({
       keyring: result.keyring,
       authenticatorHash,
@@ -93,7 +93,7 @@ describe("syncAccountKeyring", () => {
     const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
     store.dispatch(
       accountsActions.stagePendingKeyringSecret({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyName: "rescue_key",
         publicKey: SLH_PUBLIC,
@@ -104,16 +104,16 @@ describe("syncAccountKeyring", () => {
     await syncAccountKeyring(
       { dispatch: store.dispatch as any, getState: store.getState },
       account,
-      VNET
+      VIENNANET
     );
 
     expect(
-      store.getState().accounts.keyringSecretKeys[VNET.name]?.[
+      store.getState().accounts.keyringSecretKeys[VIENNANET.name]?.[
         account.address.pkh
       ]?.rescue_key
     ).toEqual(encryptedSecretKey);
     expect(
-      store.getState().accounts.pendingKeyringSecrets[VNET.name]?.[
+      store.getState().accounts.pendingKeyringSecrets[VIENNANET.name]?.[
         account.address.pkh
       ]?.rescue_key
     ).toBeUndefined();
@@ -125,7 +125,7 @@ describe("syncAccountKeyring", () => {
     const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
     store.dispatch(
       accountsActions.stagePendingKeyringSecret({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyName: "stale",
         publicKey: "edpk1stale",
@@ -135,7 +135,7 @@ describe("syncAccountKeyring", () => {
     );
     store.dispatch(
       accountsActions.stagePendingKeyringSecret({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyName: "inflight",
         publicKey: "edpk1inflight",
@@ -147,11 +147,11 @@ describe("syncAccountKeyring", () => {
     await syncAccountKeyring(
       { dispatch: store.dispatch as any, getState: store.getState },
       account,
-      VNET
+      VIENNANET
     );
 
     const pending =
-      store.getState().accounts.pendingKeyringSecrets[VNET.name]?.[
+      store.getState().accounts.pendingKeyringSecrets[VIENNANET.name]?.[
         account.address.pkh
       ];
     expect(pending?.stale).toBeUndefined();
@@ -172,7 +172,7 @@ describe("syncAccountKeyring", () => {
     });
     store.dispatch(
       accountsActions.stagePendingKeyringSecret({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyName: "added",
         publicKey: "edpk1added",
@@ -182,7 +182,7 @@ describe("syncAccountKeyring", () => {
     );
     store.dispatch(
       accountsActions.addKeyringSecretKey({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyName: "added",
         encryptedSecretKey: { iv: "00", salt: "00", data: "00" },
@@ -192,16 +192,16 @@ describe("syncAccountKeyring", () => {
     await syncAccountKeyring(
       { dispatch: store.dispatch as any, getState: store.getState },
       account,
-      VNET
+      VIENNANET
     );
 
     expect(
-      store.getState().accounts.pendingKeyringSecrets[VNET.name]?.[
+      store.getState().accounts.pendingKeyringSecrets[VIENNANET.name]?.[
         account.address.pkh
       ]?.added
     ).toBeUndefined();
     expect(
-      store.getState().accounts.keyringSecretKeys[VNET.name]?.[
+      store.getState().accounts.keyringSecretKeys[VIENNANET.name]?.[
         account.address.pkh
       ]?.added
     ).toBeUndefined();
@@ -213,7 +213,7 @@ describe("syncAccountKeyring", () => {
     const rescueSecret = { iv: "01", salt: "02", data: "03" };
     store.dispatch(
       accountsActions.addKeyringSecretKey({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyName: "rescue_key",
         encryptedSecretKey: rescueSecret,
@@ -221,7 +221,7 @@ describe("syncAccountKeyring", () => {
     );
     store.dispatch(
       accountsActions.addKeyringSecretKey({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyName: "ed25519",
         encryptedSecretKey: { iv: "04", salt: "05", data: "06" },
@@ -231,11 +231,11 @@ describe("syncAccountKeyring", () => {
     await syncAccountKeyring(
       { dispatch: store.dispatch as any, getState: store.getState },
       account,
-      VNET
+      VIENNANET
     );
 
     const secrets =
-      store.getState().accounts.keyringSecretKeys[VNET.name]?.[
+      store.getState().accounts.keyringSecretKeys[VIENNANET.name]?.[
         account.address.pkh
       ];
     expect(secrets?.rescue_key).toEqual(rescueSecret);
@@ -252,7 +252,7 @@ describe("syncAccountKeyring", () => {
     };
     store.dispatch(
       accountsActions.setAccountKeyring({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyring,
       })
@@ -274,13 +274,13 @@ describe("syncAccountKeyring", () => {
     const result = await syncAccountKeyring(
       { dispatch: store.dispatch as any, getState: store.getState },
       account,
-      VNET
+      VIENNANET
     );
 
     expect(result.status).toBe("legacy");
     expect(result.account.keyring).toBeUndefined();
     expect(
-      store.getState().accounts.keyrings[VNET.name]?.[account.address.pkh]
+      store.getState().accounts.keyrings[VIENNANET.name]?.[account.address.pkh]
     ).toBeUndefined();
     expect(
       store.getState().accounts.keyrings.mainnet?.[account.address.pkh]?.keyring
@@ -299,8 +299,8 @@ describe("syncAccountKeyring", () => {
       getState: store.getState,
     };
 
-    const first = syncAccountKeyring(context, account, VNET);
-    const second = syncAccountKeyring(context, account, VNET);
+    const first = syncAccountKeyring(context, account, VIENNANET);
+    const second = syncAccountKeyring(context, account, VIENNANET);
     expect(second).toBe(first);
     expect(rpcMocks.getRpcKeyringState).toHaveBeenCalledTimes(1);
 
@@ -308,7 +308,7 @@ describe("syncAccountKeyring", () => {
     await expect(first).resolves.toMatchObject({ status: "synced" });
 
     rpcMocks.getRpcKeyringState.mockResolvedValue(statefulRpc());
-    await syncAccountKeyring(context, account, VNET);
+    await syncAccountKeyring(context, account, VIENNANET);
     expect(rpcMocks.getRpcKeyringState).toHaveBeenCalledTimes(2);
   });
 
@@ -316,7 +316,7 @@ describe("syncAccountKeyring", () => {
     const { store, account } = setupStore();
     store.dispatch(
       accountsActions.setAccountKeyring({
-        networkName: VNET.name,
+        networkName: VIENNANET.name,
         pkh: account.address.pkh,
         keyring: {
           keys: [
@@ -332,11 +332,11 @@ describe("syncAccountKeyring", () => {
       syncAccountKeyring(
         { dispatch: store.dispatch as any, getState: store.getState },
         account,
-        VNET
+        VIENNANET
       )
     ).rejects.toThrow("Unable to verify the on-chain keyring: RPC unavailable");
     expect(
-      store.getState().accounts.keyrings[VNET.name]?.[account.address.pkh]
+      store.getState().accounts.keyrings[VIENNANET.name]?.[account.address.pkh]
     ).toBeDefined();
   });
 
@@ -347,7 +347,7 @@ describe("syncAccountKeyring", () => {
     const result = await syncAccountKeyring(
       { dispatch: store.dispatch as any, getState: store.getState },
       account,
-      VNET
+      VIENNANET
     );
 
     expect(result).toEqual({ status: "unavailable", account });
@@ -364,11 +364,11 @@ describe("syncAccountKeyring", () => {
       syncAccountKeyring(
         { dispatch: store.dispatch as any, getState: store.getState },
         account,
-        VNET
+        VIENNANET
       )
     ).rejects.toThrow("does not match its authenticator hash");
     expect(
-      store.getState().accounts.keyrings[VNET.name]?.[account.address.pkh]
+      store.getState().accounts.keyrings[VIENNANET.name]?.[account.address.pkh]
     ).toBeUndefined();
   });
 
@@ -382,7 +382,7 @@ describe("syncAccountKeyring", () => {
       syncAccountKeyring(
         { dispatch: store.dispatch as any, getState: store.getState },
         account,
-        VNET
+        VIENNANET
       )
     ).rejects.toThrow("rescue key does not match");
 
@@ -394,7 +394,7 @@ describe("syncAccountKeyring", () => {
       syncAccountKeyring(
         { dispatch: store.dispatch as any, getState: store.getState },
         account,
-        VNET
+        VIENNANET
       )
     ).rejects.toThrow("manager key does not match");
   });
