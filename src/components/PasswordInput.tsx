@@ -65,9 +65,19 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
       <FormLabel htmlFor={inputName}>{label}</FormLabel>
       <InputGroup
         className="mbs-3"
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+            setShowPassword(false);
+          }
+        }}
         endElement={
           isVisibilityLocked ? undefined : (
-            <Button onClick={() => setShowPassword(val => !val)} tabIndex={-1} unstyled>
+            <Button
+              onClick={() => setShowPassword(val => !val)}
+              onMouseDown={event => event.preventDefault()}
+              tabIndex={-1}
+              unstyled
+            >
               {showPassword ? (
                 <EyeSlashIcon data-testid="eye-slash-icon" />
               ) : (

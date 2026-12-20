@@ -44,6 +44,23 @@ describe("<PasswordInput/>", () => {
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
   });
 
+  it("hides the password when the input loses focus", async () => {
+    const user = userEvent.setup();
+    render(fixture());
+
+    const input = screen.getByLabelText("Password");
+
+    await act(() => user.click(input));
+    await act(() => user.click(screen.getByTestId("eye-icon")));
+
+    expect(input).toHaveAttribute("type", "text");
+
+    await act(() => user.tab());
+
+    expect(input).toHaveAttribute("type", "password");
+    expect(screen.getByTestId("eye-icon")).toBeInTheDocument();
+  });
+
   it("hides and locks the visibility toggle", async () => {
     const user = userEvent.setup();
 
