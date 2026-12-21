@@ -24,7 +24,7 @@ import { CustomError } from "@amami/utils";
 
 import { persistor } from "../../utils/persistor";
 import { pickSigningKey } from "./pickSigningKey";
-import { deriveRescueKeyFromSeed } from "./rescueKeyDerivation";
+import { useRescueKeyDerivation } from "./useRescueKeyDerivation";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 
 export type RescueKeyChoice =
@@ -42,6 +42,7 @@ export const useKeyringMutations = ({
   const network = useSelectedNetwork();
   const getKeyringSecretKey = useGetKeyringSecretKey();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
+  const rescueKeyDerivation = useRescueKeyDerivation();
   const pendingSecret = usePendingKeyringSecret(() => persistor.flush());
   const saveAccountKeyring = useSaveAccountKeyring();
   const pkh = account.address.pkh;
@@ -292,12 +293,10 @@ export const useKeyringMutations = ({
             "A seed phrase is required to derive the rescue key."
           );
         }
-        newRescueKey = deriveRescueKeyFromSeed({
+        newRescueKey = rescueKeyDerivation.deriveNextRescueKey({
           mnemonic: await getDecryptedMnemonic(account, password),
-          accountPkh: pkh,
-          currentPublicKey: keyring.keys.find(
-            key => key.name === "rescue_key"
-          )?.publicKey,
+          seedFingerPrint: account.seedFingerPrint,
+          pkh,
         });
         break;
       case "random":

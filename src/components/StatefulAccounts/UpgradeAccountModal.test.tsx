@@ -20,7 +20,7 @@ import {
 } from "@amami/pq-crypto";
 
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
-import { CURRENT_RESCUE_KEY_DERIVATION } from "./rescueKeyDerivation";
+import { deriveRescueKey as deriveTzipRescueKey } from "./pqKeyDerivation";
 import { UpgradeAccountModal } from "./UpgradeAccountModal";
 import {
   act,
@@ -290,10 +290,10 @@ describe("<UpgradeAccountModal />", () => {
         encryptedMnemonic: await encrypt(mnemonic1, PASSWORD),
       })
     );
-    const derived = CURRENT_RESCUE_KEY_DERIVATION.derive({
+    const derived = deriveTzipRescueKey({
       mnemonic: mnemonic1,
-      accountPkh: mnemonicAccount.address.pkh,
-      index: 0,
+      accountIndex: 0,
+      keyIndex: 0,
     });
     render(<UpgradeAccountModal account={mnemonicAccount} />, { store });
 

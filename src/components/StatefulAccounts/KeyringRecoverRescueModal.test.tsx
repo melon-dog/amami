@@ -1,5 +1,10 @@
 import { mockMnemonicAccount } from "@amami/core";
-import { type AmamiStore, accountsActions, makeStore } from "@amami/state";
+import {
+  type AmamiStore,
+  accountsActions,
+  makeStore,
+  settingsActions,
+} from "@amami/state";
 import { decrypt, encrypt } from "@amami/crypto";
 import { mnemonic1 } from "@amami/test-utils";
 
@@ -79,6 +84,16 @@ describe("<KeyringRecoverRescueModal />", () => {
 
   it("rejects a seed which does not match the on-chain rescue key", async () => {
     const user = userEvent.setup();
+    store.dispatch(
+      settingsActions.assignSlip28AccountIndex({
+        seedFingerPrint: mnemonicAccount.seedFingerPrint,
+        pkh: mnemonicAccount.address.pkh,
+        index: 0,
+      })
+    );
+    store.dispatch(
+      settingsActions.recordRescueKeyIndex({ pkh: mnemonicAccount.address.pkh, index: 0 })
+    );
     renderModal(vi.fn(), "tz1UZFB9kGauB6F5c2gfJo4hVcvrD8MeJ3Vf");
 
     await submit(user);

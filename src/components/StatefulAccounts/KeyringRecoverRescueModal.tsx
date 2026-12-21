@@ -16,7 +16,7 @@ import { KeyIcon } from "../../assets/icons";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
-import { findDerivedRescueKey } from "./rescueKeyDerivation";
+import { useRescueKeyDerivation } from "./useRescueKeyDerivation";
 import { useToast } from "../../hooks/useToast";
 
 const messageOf = (error: unknown): string =>
@@ -35,6 +35,7 @@ export const KeyringRecoverRescueModal = ({
   const network = useSelectedNetwork();
   const dispatch = useAppDispatch();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
+  const rescueKeyDerivation = useRescueKeyDerivation();
   const validateMasterPassword = useValidateMasterPassword();
   const toast = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -57,9 +58,10 @@ export const KeyringRecoverRescueModal = ({
     try {
       await validateMasterPassword?.(password);
       const mnemonic = await getDecryptedMnemonic(account, password);
-      const derived = findDerivedRescueKey({
+      const derived = rescueKeyDerivation.matchStoredRescueKey({
         mnemonic,
-        accountPkh: account.address.pkh,
+        seedFingerPrint: account.seedFingerPrint,
+        pkh: account.address.pkh,
         publicKeys: keyring.keys.map(key => key.publicKey),
       });
       if (!derived) {

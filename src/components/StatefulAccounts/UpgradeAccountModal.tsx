@@ -18,9 +18,9 @@ import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
 import { NetworkLabel } from "../SendFlow/FormPageHeader";
 import { type CustomRescueKeyState } from "./CustomRescueKeyField";
-import { deriveRescueKeyFromSeed } from "./rescueKeyDerivation";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
+import { useRescueKeyDerivation } from "./useRescueKeyDerivation";
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeSummary } from "./UpgradeSummary";
 import { useUpgradeAccount } from "./useUpgradeAccount";
@@ -31,6 +31,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const upgradeAccount = useUpgradeAccount();
   const validateMasterPassword = useValidateMasterPassword();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
+  const rescueKeyDerivation = useRescueKeyDerivation();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const [upgradeMaterial, setUpgradeMaterial] = useState<{
     rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
@@ -88,15 +89,18 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
       await validateMasterPassword?.(value);
       let next: RescueKeyMaterial | undefined;
       switch (rescueKeySource) {
-        case "seed":
-          next = deriveRescueKeyFromSeed({
-            mnemonic: await getDecryptedMnemonic(
-              account as Extract<ImplicitAccount, { type: "mnemonic" }>,
-              value
-            ),
-            accountPkh: account.address.pkh,
+        case "seed": {
+          const mnemonicAccount = account as Extract<
+            ImplicitAccount,
+            { type: "mnemonic" }
+          >;
+          next = rescueKeyDerivation.deriveNextRescueKey({
+            mnemonic: await getDecryptedMnemonic(mnemonicAccount, value),
+            seedFingerPrint: mnemonicAccount.seedFingerPrint,
+            pkh: mnemonicAccount.address.pkh,
           });
           break;
+        }
         case "random":
           next = upgradeMaterial?.rescueKey;
           break;
