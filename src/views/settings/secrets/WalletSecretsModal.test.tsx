@@ -290,6 +290,21 @@ describe("<WalletSecretsModal />", () => {
     expect(
       screen.queryByRole("button", { name: "Cancel" })
     ).not.toBeInTheDocument();
+
+    // The list stays frozen while the scan stores new secrets.
+    const newSecretId = `keyring:mainnet:${secretKeyAccount.address.pkh}:frozen`;
+    await act(async () =>
+      store.dispatch(
+        accountsActions.addKeyringSecretKey({
+          networkName: "mainnet",
+          pkh: secretKeyAccount.address.pkh,
+          keyName: "frozen",
+          encryptedSecretKey: await encrypt("frozen-secret", PASSWORD),
+        })
+      )
+    );
+    expect(screen.queryByTestId(`secret-${newSecretId}`)).not.toBeInTheDocument();
+
     await act(async () =>
       resolveScan({
         accounts: 1,
@@ -299,6 +314,7 @@ describe("<WalletSecretsModal />", () => {
         elapsedMs: 1,
       })
     );
+    expect(await screen.findByTestId(`secret-${newSecretId}`)).toBeInTheDocument();
   });
 
   it("copies a revealed secret by clicking it", async () => {

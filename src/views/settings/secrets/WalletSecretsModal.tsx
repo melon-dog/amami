@@ -17,7 +17,7 @@ import { useSeedKeyRecovery } from "../../../components/StatefulAccounts/useSeed
 import { FormErrorMessage } from "../../../components/FormErrorMessage";
 import { ModalHeader } from "../../../components/ModalHeader";
 import { PasswordInput } from "../../../components/PasswordInput";
-import { useWalletSecrets } from "./useWalletSecrets";
+import { type WalletSecretEntry, useWalletSecrets } from "./useWalletSecrets";
 import { WalletSecretsList } from "./WalletSecretsList";
 
 const messageOf = (error: unknown): string =>
@@ -29,7 +29,7 @@ const messageOf = (error: unknown): string =>
  * to the store, logged or persisted.
  */
 export const WalletSecretsModal = () => {
-  const entries = useWalletSecrets();
+  const liveEntries = useWalletSecrets();
   const validateMasterPassword = useValidateMasterPassword();
   const accounts = useAppSelector(state => state.accounts.items);
   const network = useSelectedNetwork();
@@ -42,6 +42,9 @@ export const WalletSecretsModal = () => {
   const [seedIndex, setSeedIndex] = useState<number>();
   const [scanSummary, setScanSummary] = useState<string>();
   const [isScanAll, setIsScanAll] = useState(false);
+  // Keep the list stable while the scan stores secrets, then refresh once.
+  const [frozenEntries, setFrozenEntries] = useState<WalletSecretEntry[]>();
+  const entries = frozenEntries ?? liveEntries;
   const cancelRef = useRef(cancel);
   cancelRef.current = cancel;
 
@@ -76,46 +79,51 @@ export const WalletSecretsModal = () => {
       return;
     }
     setScanSummary(undefined);
+    setFrozenEntries(liveEntries);
     setIsScanAll(true);
     let matched = 0;
     let recovered = 0;
     let elapsedMs = 0;
-    for (let index = 0; index < seeds.length; index++) {
-      const seed = seeds[index];
-      const account = mnemonicAccounts.find(a => a.seedFingerPrint === seed);
-      if (!account) {
-        continue;
-      }
-      setSeedIndex(index);
-      try {
-        // The matching is scoped to the selected network, so refresh the
-        // keyrings of the seed first (best effort, like Manage keyring).
-        for (const groupAccount of mnemonicAccounts.filter(
-          candidate => candidate.seedFingerPrint === seed
-        )) {
-          await syncAccountKeyring(groupAccount, network).catch(
-            () => undefined
-          );
+    try {
+      for (let index = 0; index < seeds.length; index++) {
+        const seed = seeds[index];
+        const account = mnemonicAccounts.find(a => a.seedFingerPrint === seed);
+        if (!account) {
+          continue;
         }
-        const mnemonic = await getDecryptedMnemonic(account, password);
-        const result = await scan({ mnemonic, seedFingerPrint: seed });
-        matched += result.matched;
-        elapsedMs += result.elapsedMs;
-        const recovery = await recoverMatchedKeys({
-          mnemonic,
-          seedFingerPrint: seed,
-          password,
-        });
-        recovered += recovery.recovered;
-      } catch {
-        // A seed which cannot be decrypted is skipped.
+        setSeedIndex(index);
+        try {
+          // The matching is scoped to the selected network, so refresh the
+          // keyrings of the seed first (best effort, like Manage keyring).
+          for (const groupAccount of mnemonicAccounts.filter(
+            candidate => candidate.seedFingerPrint === seed
+          )) {
+            await syncAccountKeyring(groupAccount, network).catch(
+              () => undefined
+            );
+          }
+          const mnemonic = await getDecryptedMnemonic(account, password);
+          const result = await scan({ mnemonic, seedFingerPrint: seed });
+          matched += result.matched;
+          elapsedMs += result.elapsedMs;
+          const recovery = await recoverMatchedKeys({
+            mnemonic,
+            seedFingerPrint: seed,
+            password,
+          });
+          recovered += recovery.recovered;
+        } catch {
+          // A seed which cannot be decrypted is skipped.
+        }
       }
-    }
     setSeedIndex(undefined);
     setIsScanAll(false);
     setScanSummary(
       `${matched} key(s) matched · ${recovered} recovered across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
     );
+    } finally {
+      setFrozenEntries(undefined);
+    }
   };
 
   const onSubmit = async ({ password: value }: { password: string }) => {
