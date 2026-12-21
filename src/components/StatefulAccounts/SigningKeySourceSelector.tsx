@@ -108,6 +108,15 @@ export const SigningKeySourceSelector = ({
         ))}
       </div>
       <p className="m-0 text-xs text-gray-400">{description}</p>
+      {selected !== "seed" && (
+        <p
+          className="m-0 text-xs text-orange-light"
+          data-testid="signing-key-warning"
+        >
+          Stop if you don't know what you are doing: this key cannot be
+          recovered from your seed. Back it up somewhere safe.
+        </p>
+      )}
       {selected === "specific" && (
         <Field.Root invalid={!!specificKey.error}>
           <Input

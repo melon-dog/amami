@@ -4,6 +4,7 @@ import { render, screen } from "../../mocks/testUtils";
 const renderSelector = (props: {
   scheme: "ed25519" | "slh-dsa-sha2-128s";
   hasSeed: boolean;
+  value?: "seed" | "random" | "specific";
 }) =>
   render(
     <SigningKeySourceSelector
@@ -12,7 +13,7 @@ const renderSelector = (props: {
       onSpecificKeyChange={vi.fn()}
       scheme={props.scheme}
       specificKey={{}}
-      value={props.hasSeed ? "seed" : "random"}
+      value={props.value ?? (props.hasSeed ? "seed" : "random")}
     />
   );
 
@@ -41,5 +42,18 @@ describe("<SigningKeySourceSelector />", () => {
     expect(
       screen.queryByTestId("signing-key-source-seed")
     ).not.toBeInTheDocument();
+  });
+
+  it("warns when the key cannot be derived from the seed", () => {
+    renderSelector({ scheme: "slh-dsa-sha2-128s", hasSeed: true });
+    expect(screen.queryByTestId("signing-key-warning")).not.toBeInTheDocument();
+
+    renderSelector({ scheme: "slh-dsa-sha2-128s", hasSeed: true, value: "random" });
+    expect(screen.getAllByTestId("signing-key-warning")[0]).toHaveTextContent(
+      "Stop if you don't know what you are doing"
+    );
+
+    renderSelector({ scheme: "slh-dsa-sha2-128s", hasSeed: true, value: "specific" });
+    expect(screen.getAllByTestId("signing-key-warning")).toHaveLength(2);
   });
 });
