@@ -1,5 +1,19 @@
 # Changelog
 
+## [0.20.0](https://github.com/melon-dog/amami/compare/v0.19.0...v0.20.0) (2026-12-21)
+
+
+### Features
+
+* **linux:** publish an AppImage ([52634ad](https://github.com/melon-dog/amami/commit/52634ad065fdeae3380acc49f144799e4e958a799e7e776345fd626dd2e1b97f))
+* **linux:** publish an AppImage ([34eea73](https://github.com/melon-dog/amami/commit/34eea73a374e7ce4731e7a9167253f48e3f33d18e28f4b7f6c8110c6950eb793))
+
+
+### Bug Fixes
+
+* **linux:** declare the amami:// handler once ([107b50d](https://github.com/melon-dog/amami/commit/107b50dba95831a83263017ab64bd4f9478f0ca21e0341c6da32ecf3e01ea8db))
+* **updater:** update an AppImage as an AppImage ([71da471](https://github.com/melon-dog/amami/commit/71da471746f020243aa814835e3730f0861e4ae993cb0c833b9d5effd0cca0bd))
+
 ## [0.19.0](https://github.com/melon-dog/amami/compare/v0.18.0...v0.19.0) (2026-12-17)
 
 
