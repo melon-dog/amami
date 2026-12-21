@@ -32,7 +32,7 @@ export type PqScanResult = {
 
 const KEYS_PER_ACCOUNT = 60;
 /** Minimum time a cached account stays on screen, so the progress bar is visible. */
-const CACHED_ACCOUNT_DELAY_MS = 1_000;
+const CACHED_ACCOUNT_DELAY_MS = 500;
 const MAX_KEY_INDEX = 20;
 const MAX_ACCOUNT_INDEX = 20;
 
