@@ -58,9 +58,10 @@ export const SelectApproversFormPage = (props: SelectApproversFormPageProps) => 
               <Button className="block ps-0" onClick={addSigner} variant="specialCTA">
                 + Add Approver
               </Button>
-
-              <ContractThresholdField signersCount={signersCount} />
             </Dialog.Body>
+            <div className="mbs-4 shrink-0">
+              <ContractThresholdField signersCount={signersCount} />
+            </div>
             <Dialog.Footer className="shrink-0">
               <Button
                 className="inline-full"
