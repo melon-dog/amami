@@ -54,6 +54,9 @@ const getPopoverAnimationClass = (context: PopoverContextValue | undefined) => {
   return context.open ? "animate-popover-in" : undefined;
 };
 
+const getTooltipAnimationClass = (isClosing: boolean) =>
+  isClosing ? "motion-safe:animate-popover-out" : "animate-popover-in";
+
 type PopoverRootProps = HTMLAttributes<HTMLDivElement> & {
   autoFocus?: boolean;
   children: ReactNode;
@@ -445,6 +448,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
   ref
 ) {
   const [open, setOpen] = useState(defaultOpen);
+  const [isMounted, setIsMounted] = useState(open);
   const topLayerElement = useTopLayerElement();
   const { refs, floatingStyles } = useFloating({
     open,
@@ -453,6 +457,28 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
     middleware: [offset(8), flip({ padding: 8 }), shift({ padding: 8 })],
     whileElementsMounted: autoUpdate,
   });
+  const isClosing = isMounted && !open;
+
+  // Keep the tooltip mounted while its exit animation runs.
+  useEffect(() => {
+    if (open) {
+      setIsMounted(true);
+      return;
+    }
+
+    if (!isMounted) {
+      return;
+    }
+
+    if (!isMotionEnabled()) {
+      setIsMounted(false);
+      return;
+    }
+
+    const timer = setTimeout(() => setIsMounted(false), POPOVER_EXIT_DURATION);
+
+    return () => clearTimeout(timer);
+  }, [isMounted, open]);
 
   if (disabled) {
     return <>{children}</>;
@@ -493,34 +519,39 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
       ref={refs.setReference}
     >
       {children}
-      {open && typeof document !== "undefined"
+      {isMounted && typeof document !== "undefined"
         ? createPortal(
           <div
-            {...(restContentProps as HTMLAttributes<HTMLDivElement>)}
-            className={cn(
-              `
-                pointer-events-none z-50 animate-popover-in rounded-md border
-                border-gray-700 bg-gray-900/95 px-2 py-1 text-xs wrap-break-word
-                text-gray-100 shadow-lg backdrop-blur-xs select-none
-                max-inline-[min(20rem,calc(100vw-2rem))]
-              `,
-              contentClassName
-            )}
+            className="pointer-events-none z-50"
             data-placement={positioning?.placement ?? "top"}
             ref={setFloatingRef}
-            role="tooltip"
-            style={{
-              ...floatingStyles,
-              ...(background ? { background: background as string } : {}),
-              ...(backgroundColor ? { backgroundColor: backgroundColor as string } : {}),
-              ...(border ? { border: border as string } : {}),
-              ...(borderColor ? { borderColor: borderColor as string } : {}),
-              ...(borderRadius ? { borderRadius: borderRadius as string } : {}),
-              ...(padding ? { padding: padding as string } : {}),
-              ...style,
-            }}
+            style={floatingStyles}
           >
-            {content}
+            <div
+              {...(restContentProps as HTMLAttributes<HTMLDivElement>)}
+              className={cn(
+                `
+                  rounded-md border border-gray-700 bg-gray-900/95 px-2 py-1
+                  text-xs wrap-break-word text-gray-100 shadow-lg
+                  backdrop-blur-xs select-none
+                  max-inline-[min(20rem,calc(100vw-2rem))]
+                `,
+                getTooltipAnimationClass(isClosing),
+                contentClassName
+              )}
+              role="tooltip"
+              style={{
+                ...(background ? { background: background as string } : {}),
+                ...(backgroundColor ? { backgroundColor: backgroundColor as string } : {}),
+                ...(border ? { border: border as string } : {}),
+                ...(borderColor ? { borderColor: borderColor as string } : {}),
+                ...(borderRadius ? { borderRadius: borderRadius as string } : {}),
+                ...(padding ? { padding: padding as string } : {}),
+                ...style,
+              }}
+            >
+              {content}
+            </div>
           </div>,
           topLayerElement ?? document.body
         )
