@@ -65,6 +65,9 @@ describe("<UpgradeSuccessModal />", () => {
     expect(
       screen.queryByTestId("upgrade-success-backup-reminder")
     ).not.toBeInTheDocument();
+    expect(
+      screen.queryByTestId("upgrade-success-secrets")
+    ).not.toBeInTheDocument();
   });
 
   it("opens Manage keyring for the upgraded account", async () => {

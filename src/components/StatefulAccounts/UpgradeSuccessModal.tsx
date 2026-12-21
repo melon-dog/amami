@@ -57,7 +57,9 @@ export const UpgradeSuccessModal = ({
               {KEYRING_BACKUP_NOTICE}
             </p>
           )}
-          <UpgradeSuccessSecretsNotice onInspect={onInspectSecrets} />
+          {requiresBackup && (
+            <UpgradeSuccessSecretsNotice onInspect={onInspectSecrets} />
+          )}
         </Dialog.Body>
         <Dialog.Footer className="mbs-4 flex flex-col gap-2">
           <Button

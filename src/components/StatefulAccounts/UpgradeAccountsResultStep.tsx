@@ -115,7 +115,9 @@ export const UpgradeAccountsResultStep = ({
                 {KEYRING_BACKUP_NOTICE}
               </p>
             )}
-            <UpgradeSuccessSecretsNotice onInspect={onInspectSecrets} />
+            {requiresBackup && (
+              <UpgradeSuccessSecretsNotice onInspect={onInspectSecrets} />
+            )}
           </>
         )}
       </div>
