@@ -2,11 +2,12 @@ import {
   type RootState,
   nextKeyringKeyIndex,
   nextRescueKeyIndex,
-  nextSlip28AccountIndex,
   settingsActions,
   useAppDispatch,
 } from "@amami/state";
 import { useStore } from "react-redux";
+
+import { accountIndexFor } from "./slip28AccountIndex";
 
 import {
   type PqScheme,
@@ -30,22 +31,8 @@ export const usePqKeyDerivation = () => {
   // one async run, before React re-renders the hook.
   const settings = () => store.getState().settings;
 
-  const accountIndexFor = (seedFingerPrint: string, pkh: string): number => {
-    const current = settings();
-    const stored = current.slip28AccountIndices[seedFingerPrint]?.[pkh];
-    if (stored !== undefined) {
-      return stored;
-    }
-    const index = nextSlip28AccountIndex(current, seedFingerPrint);
-    dispatch(
-      settingsActions.assignSlip28AccountIndex({
-        seedFingerPrint,
-        pkh,
-        index,
-      })
-    );
-    return index;
-  };
+  const accountIndex = (seedFingerPrint: string, pkh: string) =>
+    accountIndexFor(settings(), dispatch, seedFingerPrint, pkh);
 
   /** Derives a fresh rescue key, never reusing an index. */
   const deriveNextRescueKey = ({
@@ -57,9 +44,9 @@ export const usePqKeyDerivation = () => {
     seedFingerPrint: string;
     pkh: string;
   }): RescueKeyMaterial => {
-    const accountIndex = accountIndexFor(seedFingerPrint, pkh);
+    const index = accountIndex(seedFingerPrint, pkh);
     const keyIndex = nextRescueKeyIndex(settings(), pkh);
-    const key = deriveRescueKey({ mnemonic, accountIndex, keyIndex });
+    const key = deriveRescueKey({ mnemonic, accountIndex: index, keyIndex });
     dispatch(settingsActions.recordRescueKeyIndex({ pkh, index: keyIndex }));
     return key;
   };
@@ -189,11 +176,11 @@ export const usePqKeyDerivation = () => {
     pkh: string;
     scheme: PqScheme;
   }): RescueKeyMaterial => {
-    const accountIndex = accountIndexFor(seedFingerPrint, pkh);
+    const index = accountIndex(seedFingerPrint, pkh);
     const keyIndex = nextKeyringKeyIndex(settings(), pkh, scheme);
     const key = deriveKeyringKey({
       mnemonic,
-      accountIndex,
+      accountIndex: index,
       scheme,
       keyIndex,
     });

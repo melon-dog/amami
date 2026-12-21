@@ -61,9 +61,32 @@ describe("usePqKeyDiscovery", () => {
       });
     });
 
-    // Account 0 has a match, account 1 is empty: two accounts are scanned.
     expect(summary).toEqual(
-      expect.objectContaining({ accounts: 2, derived: 120, matched: 1 })
+      expect.objectContaining({ accounts: 1, derived: 60, matched: 1 })
+    );
+    expect(
+      store.getState().settings.pqDerivedKeys[account.seedFingerPrint]
+    ).toHaveLength(60);
+  });
+
+  it("scans hidden accounts too", async () => {
+    const hidden = mockMnemonicAccount(1, { label: "Hidden account" });
+    store.dispatch(accountsActions.addAccount(hidden));
+    store.dispatch(
+      accountsActions.setAccountHidden({ pkh: hidden.address.pkh, hidden: true })
+    );
+    const { result } = renderHook(() => usePqKeyDiscovery(), { store });
+
+    let summary: Awaited<ReturnType<typeof result.current.scan>> | undefined;
+    await act(async () => {
+      summary = await result.current.scan({
+        mnemonic: "test mnemonic",
+        seedFingerPrint: account.seedFingerPrint,
+      });
+    });
+
+    expect(summary).toEqual(
+      expect.objectContaining({ accounts: 2, derived: 120 })
     );
     expect(
       store.getState().settings.pqDerivedKeys[account.seedFingerPrint]
@@ -87,7 +110,7 @@ describe("usePqKeyDiscovery", () => {
     });
 
     expect(second).toEqual(
-      expect.objectContaining({ accounts: 2, cachedAccounts: 2, derived: 0 })
+      expect.objectContaining({ accounts: 1, cachedAccounts: 1, derived: 0 })
     );
     expect(vi.mocked(deriveRescueKey).mock.calls.length).toBe(callsBefore);
   });

@@ -1,3 +1,4 @@
+import { type MnemonicAccount } from "@amami/core";
 import {
   type DerivedPqKey,
   type RootState,
@@ -13,6 +14,7 @@ import {
   deriveKeyringKey,
   deriveRescueKey,
 } from "./pqKeyDerivation";
+import { accountIndexFor } from "./slip28AccountIndex";
 
 export type PqScanProgress = {
   accountIndex: number;
@@ -34,7 +36,6 @@ const KEYS_PER_ACCOUNT = 60;
 /** Minimum time a cached account stays on screen, so the progress bar is visible. */
 const CACHED_ACCOUNT_DELAY_MS = 500;
 const MAX_KEY_INDEX = 20;
-const MAX_ACCOUNT_INDEX = 20;
 
 const pathId = (key: DerivedPqKey) =>
   `${key.role}:${key.scheme}:${key.accountIndex}:${key.keyIndex}`;
@@ -107,9 +108,9 @@ function* deriveCandidates({
 }
 
 /**
- * Derives and caches every TZIP key of a seed, account by account, until an
- * account has no key matching a local keyring. No early stop within an account,
- * and already cached accounts are reused unless `force` is set.
+ * Derives and caches every TZIP key of a seed for each of its accounts (hidden
+ * ones included). No early stop, and already cached accounts are reused unless
+ * `force` is set.
  */
 export const usePqKeyDiscovery = () => {
   const dispatch = useAppDispatch();
@@ -152,18 +153,33 @@ export const usePqKeyDiscovery = () => {
     let accounts = 0;
     let cachedAccounts = 0;
 
+    const seedAccounts = store
+      .getState()
+      .accounts.items.filter(
+        (item): item is MnemonicAccount =>
+          item.type === "mnemonic" &&
+          item.seedFingerPrint === seedFingerPrint
+      );
+    const accountIndices = [
+      ...new Set(
+        seedAccounts.map(account =>
+          accountIndexFor(
+            store.getState().settings,
+            dispatch,
+            seedFingerPrint,
+            account.address.pkh
+          )
+        )
+      ),
+    ];
+
     try {
-      for (
-        let accountIndex = 0;
-        accountIndex < MAX_ACCOUNT_INDEX;
-        accountIndex++
-      ) {
+      for (const accountIndex of accountIndices) {
         const cached = [...byPath.values()].filter(
           key => key.accountIndex === accountIndex
         );
         const isCached = !force && cached.length === KEYS_PER_ACCOUNT;
 
-        let accountMatched = 0;
         if (isCached) {
           cachedAccounts += 1;
           // Fill the bar progressively instead of jumping to the end.
@@ -175,7 +191,6 @@ export const usePqKeyDiscovery = () => {
             const entry = cached[index];
             if (known.has(entry.publicKey)) {
               matched += 1;
-              accountMatched += 1;
             }
             await sleep(stepDelayMs);
             setProgress({
@@ -198,7 +213,6 @@ export const usePqKeyDiscovery = () => {
             keyIndex += 1;
             if (known.has(entry.publicKey)) {
               matched += 1;
-              accountMatched += 1;
             }
             setProgress({
               accountIndex,
@@ -216,7 +230,7 @@ export const usePqKeyDiscovery = () => {
             keys: [...byPath.values()],
           })
         );
-        if (isCancelled() || accountMatched === 0) {
+        if (isCancelled()) {
           break;
         }
       }
