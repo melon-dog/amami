@@ -12,6 +12,7 @@ import { useEffect, useRef } from "react";
 
 import { useToast } from "../../../hooks/useToast";
 import { type MasterPasswordStep, type OnboardingStep } from "../OnboardingStep";
+import { useDiscoverPqKeys } from "../../StatefulAccounts/useDiscoverPqKeys";
 import { EnterAndConfirmPassword } from "./password/EnterAndConfirmPassword";
 import { EnterPassword } from "./password/EnterPassword";
 
@@ -28,6 +29,7 @@ export const MasterPassword = ({
 }) => {
   const restoreFromMnemonic = useRestoreFromMnemonic();
   const restoreFromSecretKey = useRestoreFromSecretKey();
+  const discoverPqKeys = useDiscoverPqKeys();
   const checkPassword = useValidateMasterPassword();
   const passwordHasBeenSet = useIsPasswordSet();
   const isMountedRef = useRef(true);
@@ -78,12 +80,15 @@ export const MasterPassword = ({
         case "secret_key":
           await restoreFromSecretKey(account.secretKey, password, account.label);
           break;
-        case "mnemonic":
-          await restoreFromMnemonic({
+        case "mnemonic": {
+          const restored = await restoreFromMnemonic({
             ...account,
             password,
             curve: account.curve,
           });
+          await discoverPqKeys({ accounts: restored, password });
+          break;
+        }
       }
       toast({ description: "Account successfully created!", status: "success" });
       onClose?.();

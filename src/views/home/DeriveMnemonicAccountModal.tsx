@@ -5,6 +5,7 @@ import { Dialog } from "@amami/components";
 import { useState } from "react";
 
 import { EnterPassword } from "../../components/Onboarding/masterPassword/password/EnterPassword";
+import { useDiscoverPqKeys } from "../../components/StatefulAccounts/useDiscoverPqKeys";
 import { NameAccountDisplay } from "../../components/Onboarding/nameAccount/NameAccountDisplay";
 import { useToast } from "../../hooks/useToast";
 
@@ -19,15 +20,17 @@ export const DeriveMnemonicAccountModal = ({
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const toast = useToast();
   const deriveMnemonicAccount = useDeriveMnemonicAccount();
+  const discoverPqKeys = useDiscoverPqKeys();
 
   const handleSubmit = ({ name, password }: { name: string; password: string }) =>
     handleAsyncAction(
       async () => {
-        await deriveMnemonicAccount({
+        const created = await deriveMnemonicAccount({
           fingerPrint,
           password,
           label: name.trim() || DEFAULT_ADDRESS_LABEL,
         });
+        await discoverPqKeys({ accounts: [created], password });
         onDone();
 
         toast({
