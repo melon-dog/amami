@@ -20,6 +20,7 @@ import { PasswordInput } from "../PasswordInput";
 import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
 import { minimumUpgradeBalanceMutez } from "./upgradeFunding";
 import { deriveRescueKeyFromSeed } from "./rescueKeyDerivation";
+import { type RescueKeySource } from "./RescueKeySourceSelector";
 import type {
   UpgradeAccountsResults,
   UpgradeStepStatus,
@@ -59,16 +60,17 @@ const yieldToUi = () =>
 export const UpgradeAccountsRunStep = ({
   accounts,
   onComplete,
-  reuseRescueKey,
+  rescueKeySource,
   sharedRescueKey,
   sharedRescueKeyRef,
 }: {
   accounts: ImplicitAccount[];
   onComplete: (results: UpgradeAccountsResults) => void;
-  reuseRescueKey: boolean;
+  rescueKeySource: RescueKeySource;
   sharedRescueKey?: RescueKeyMaterial;
   sharedRescueKeyRef: { current: RescueKeyMaterial | undefined };
 }) => {
+  const reuseRescueKey = rescueKeySource !== "seed";
   const network = useSelectedNetwork();
   const upgradeAccount = useUpgradeAccount();
   const validateMasterPassword = useValidateMasterPassword();
@@ -182,9 +184,9 @@ export const UpgradeAccountsRunStep = ({
           const effectiveRescueKey =
             !reuseRescueKey && account.type === "mnemonic"
               ? deriveRescueKeyFromSeed({
-                  mnemonic: await getDecryptedMnemonic(account, password),
-                  accountPkh: pkh,
-                })
+                mnemonic: await getDecryptedMnemonic(account, password),
+                accountPkh: pkh,
+              })
               : rescueKey;
           await upgradeAccount({
             account,
@@ -210,7 +212,7 @@ export const UpgradeAccountsRunStep = ({
       <UpgradeAccountsStepLayout
         footer={
           <>
-            <p className="mbe-4 text-sm text-gray-400">
+            <p className="mbe-2 text-sm text-gray-400">
               Enter your wallet password once. Each account is upgraded in its
               own operation, one after another.
             </p>

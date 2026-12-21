@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { QuantumIcon } from "../../assets/icons";
 import { ModalHeader } from "../ModalHeader";
 import { type CustomRescueKeyState } from "./CustomRescueKeyField";
+import { type RescueKeySource } from "./RescueKeySourceSelector";
 import { UpgradeAccountsIntroStep } from "./UpgradeAccountsIntroStep";
 import { UpgradeAccountsResultStep } from "./UpgradeAccountsResultStep";
 import { UpgradeAccountsRunStep } from "./UpgradeAccountsRunStep";
@@ -24,7 +25,8 @@ const STEP_INDEX: Record<Step, number> = {
 export const UpgradeAccountsModal = () => {
   const { onClose } = useDynamicModalContext();
   const [step, setStep] = useState<Step>("intro");
-  const [reuseRescueKey, setReuseRescueKey] = useState(false);
+  const [rescueKeySource, setRescueKeySource] =
+    useState<RescueKeySource>("seed");
   const [customSharedRescueKey, setCustomSharedRescueKey] =
     useState<CustomRescueKeyState>({ enabled: false });
   // Shared across run retries so the same rescue key is reused.
@@ -74,13 +76,13 @@ export const UpgradeAccountsModal = () => {
             customRescueKey={customSharedRescueKey}
             onContinue={() => setStep("select")}
             onCustomRescueKeyChange={setCustomSharedRescueKey}
-            onReuseRescueKeyChange={checked => {
-              setReuseRescueKey(checked);
-              if (!checked) {
+            onRescueKeySourceChange={source => {
+              setRescueKeySource(source);
+              if (source !== "custom") {
                 setCustomSharedRescueKey({ enabled: false });
               }
             }}
-            reuseRescueKey={reuseRescueKey}
+            rescueKeySource={rescueKeySource}
           />
         )}
         {step === "select" && <UpgradeAccountsSelectStep onContinue={onSelect} />}
@@ -89,9 +91,9 @@ export const UpgradeAccountsModal = () => {
             accounts={queue}
             key={runId}
             onComplete={onRunComplete}
-            reuseRescueKey={reuseRescueKey}
+            rescueKeySource={rescueKeySource}
             sharedRescueKey={
-              reuseRescueKey ? customSharedRescueKey.key : undefined
+              rescueKeySource === "custom" ? customSharedRescueKey.key : undefined
             }
             sharedRescueKeyRef={sharedRescueKeyRef}
           />

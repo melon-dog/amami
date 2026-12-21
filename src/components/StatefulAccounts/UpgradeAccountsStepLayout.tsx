@@ -1,4 +1,4 @@
-import { Dialog } from "@amami/components";
+import { Dialog, cn } from "@amami/components";
 import { type ComponentProps, type ReactNode } from "react";
 
 /**
@@ -11,16 +11,21 @@ export const UpgradeAccountsStepLayout = ({
   children,
   footer,
   onSubmit,
+  bodyClassName,
 }: {
   children: ReactNode;
   footer?: ReactNode;
   onSubmit?: ComponentProps<"form">["onSubmit"];
+  bodyClassName?: string;
 }) => {
   const content = (
     <>
-      <Dialog.Body className="
-        flex-1 overflow-x-hidden overflow-y-auto pe-6 min-block-0
-      ">
+      <Dialog.Body
+        className={cn(
+          "flex-1 overflow-x-hidden overflow-y-auto min-block-0",
+          bodyClassName ?? "pe-6"
+        )}
+      >
         {children}
       </Dialog.Body>
       {footer && <Dialog.Footer className="shrink-0">{footer}</Dialog.Footer>}

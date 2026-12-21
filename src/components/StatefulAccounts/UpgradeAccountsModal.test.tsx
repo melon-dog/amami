@@ -122,7 +122,7 @@ const startRun = async (
   { sharedRescueKey = false } = {}
 ) => {
   if (sharedRescueKey) {
-    await act(() => user.click(screen.getByTestId("reuse-rescue-key")));
+    await act(() => user.click(screen.getByTestId("rescue-key-source-random")));
   }
   await goToSelect(user);
   await act(() => user.click(screen.getByTestId("upgrade-accounts-continue")));
@@ -190,35 +190,36 @@ describe("<UpgradeAccountsModal />", () => {
     await waitFor(() => expect(submit).toBeEnabled());
   });
 
-  it("warns about the trade-offs of a shared rescue key", async () => {
+  it("lets the user choose the rescue key source", async () => {
     const user = userEvent.setup();
     renderModal();
 
-    expect(
-      screen.queryByTestId("shared-rescue-key-warning")
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByTestId("custom-rescue-key-toggle")
-    ).not.toBeInTheDocument();
+    expect(screen.getByTestId("rescue-key-source-seed")).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    expect(screen.getByTestId("rescue-key-source-details")).toHaveTextContent(
+      "Each address derives its own rescue key from its seed"
+    );
     expect(screen.getByText(/each one gets its own rescue key/)).toBeInTheDocument();
 
-    await act(() => user.click(screen.getByTestId("reuse-rescue-key")));
+    await act(() => user.click(screen.getByTestId("rescue-key-source-random")));
 
-    expect(screen.getByTestId("custom-rescue-key-toggle")).toBeInTheDocument();
-
+    expect(screen.getByTestId("rescue-key-source-details")).toHaveTextContent(
+      "One random rescue key shared by every selected account"
+    );
     expect(
       screen.queryByText(/each one gets its own rescue key/)
     ).not.toBeInTheDocument();
     expect(screen.getByText(/they all share one rescue key/)).toBeInTheDocument();
 
-    const warning = screen.getByTestId("shared-rescue-key-warning");
-    expect(warning).toHaveTextContent(
-      "You only need to back up one rescue key."
+    await act(() => user.click(screen.getByTestId("rescue-key-source-custom")));
+
+    expect(screen.getByTestId("custom-rescue-key-input")).toBeInTheDocument();
+    expect(screen.getByTestId("rescue-key-source-details")).toHaveTextContent(
+      "One rescue key you already hold offline"
     );
-    expect(warning).toHaveTextContent("Your accounts will be publicly linked");
-    expect(warning).toHaveTextContent(
-      "If it is compromised or lost, every account sharing it is affected."
-    );
+    expect(screen.getByTestId("upgrade-accounts-intro-continue")).toBeDisabled();
   });
 
   it("reuses one rescue key for every account when enabled", async () => {
