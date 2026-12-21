@@ -1,6 +1,7 @@
 import { FormLabel } from "../../FormLabel";
 import { Button, Field, Input } from "@amami/components";
 
+import { type ReactNode } from "react";
 import { useForm } from "react-hook-form";
 
 import { EditAccountIcon } from "../../../assets/icons";
@@ -12,10 +13,13 @@ export const NameAccountDisplay = ({
   onSubmit,
   title = DEFAULT_TITLE,
   subtitle,
+  extra,
 }: {
   onSubmit: (p: { accountName: string }) => void;
   title?: string;
   subtitle?: string;
+  /** Additional fields rendered inside the form, before the submit button. */
+  extra?: ReactNode;
 }) => {
   const { register, handleSubmit } = useForm<{
     accountName: string;
@@ -34,6 +38,7 @@ export const NameAccountDisplay = ({
             placeholder="Optional"
           />
         </Field.Root>
+        {extra}
 
         <Button className="mbs-8 inline-full" size="lg" type="submit">
           Continue

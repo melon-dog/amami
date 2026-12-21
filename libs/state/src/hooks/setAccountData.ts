@@ -90,20 +90,22 @@ export const useRestoreFromMnemonic = () => {
   };
 };
 
+/** Maximum number of accounts derived in one batch. */
+export const MAX_DERIVE_ACCOUNTS = 20;
+
 /**
- * Adds account to a mnemonic group.
+ * Adds several accounts to a mnemonic group.
  *
- * The account is not guaranteed to not been used before.
- * It could have been revealed (and used) in the past, but skipped after deleting a group and restoring it after.
- *
- * New account is added to the {@link accountsSlice}.
+ * The accounts are not guaranteed to not have been used before.
+ * They could have been revealed (and used) in the past but skipped after deleting a group and restoring it after.
  *
  * @param fingerPrint - Hash of the mnemonic. Generated with {@link generateHash}. We use it to group together accounts derived from the same mnemonic
  * @param password - User's password, used for decrypting the mnemonic.
- * @param label - Account name prefix, used to create a unique account name.
- * @param derivationPath - Derivation path for the account that's being added.
+ * @param label - Account name prefix, used to create unique account names.
+ * @param count - Number of accounts to derive, from 1 to {@link MAX_DERIVE_ACCOUNTS}.
+ * @param derivationPath - Derivation path for the accounts that are being added.
  */
-export const useDeriveMnemonicAccount = () => {
+export const useDeriveMnemonicAccounts = () => {
   const encryptedMnemonics = useSeedPhrases();
   const implicitAccounts = useImplicitAccounts();
   const getNextAvailableAccountLabels = useGetNextAvailableAccountLabels();
@@ -113,15 +115,22 @@ export const useDeriveMnemonicAccount = () => {
     fingerPrint,
     password,
     label,
+    count = 1,
     derivationPath,
     curve,
   }: {
     fingerPrint: string;
     password: string;
     label: string;
+    count?: number;
     derivationPath?: string;
     curve?: Curves;
-  }) => {
+  }): Promise<MnemonicAccount[]> => {
+    if (!Number.isInteger(count) || count < 1 || count > MAX_DERIVE_ACCOUNTS) {
+      throw new CustomError(
+        `You can derive between 1 and ${MAX_DERIVE_ACCOUNTS} accounts at once.`
+      );
+    }
     const encryptedSeedphrase = encryptedMnemonics[fingerPrint];
     if (!encryptedSeedphrase) {
       throw new CustomError(`No seedphrase found with fingerprint: ${fingerPrint}`);
@@ -144,35 +153,56 @@ export const useDeriveMnemonicAccount = () => {
       existingGroupAccounts[existingGroupAccounts.length - 1].derivationPath,
       derivationPathTemplate
     );
-
-    const nextDerivationPath = makeDerivationPath(
-      derivationPathTemplate,
-      nextIndex,
-      derivationPath
-    );
     const nextCurve = curve || existingCurve;
-
-    const { pk, pkh } = await derivePublicKeyPair(seedphrase, nextDerivationPath, nextCurve);
-
-    const uniqueLabel = getNextAvailableAccountLabels(label, 1, {
+    const labels = getNextAvailableAccountLabels(label, count, {
       numbered: label === DEFAULT_ADDRESS_LABEL,
-    })[0];
-    const account: MnemonicAccount = {
-      type: "mnemonic",
-      curve: nextCurve,
-      pk,
-      address: { type: "implicit", pkh },
-      derivationPath: nextDerivationPath,
-      seedFingerPrint: fingerPrint,
-      derivationPathTemplate,
-      label: uniqueLabel,
-      isVerified: true,
-    };
+    });
 
-    dispatch(accountsActions.addAccount(account));
+    const accounts: MnemonicAccount[] = [];
+    for (let offset = 0; offset < count; offset++) {
+      const accountDerivationPath = makeDerivationPath(
+        derivationPathTemplate,
+        nextIndex + offset,
+        derivationPath
+      );
+      const { pk, pkh } = await derivePublicKeyPair(
+        seedphrase,
+        accountDerivationPath,
+        nextCurve
+      );
+      accounts.push({
+        type: "mnemonic",
+        curve: nextCurve,
+        pk,
+        address: { type: "implicit", pkh },
+        derivationPath: accountDerivationPath,
+        seedFingerPrint: fingerPrint,
+        derivationPathTemplate,
+        label: labels[offset],
+        isVerified: true,
+      });
+    }
 
-    return account;
+    for (const account of accounts) {
+      dispatch(accountsActions.addAccount(account));
+    }
+
+    return accounts;
   };
+};
+
+/** Derives a single account; kept for callers which do not need a batch. */
+export const useDeriveMnemonicAccount = () => {
+  const deriveAccounts = useDeriveMnemonicAccounts();
+
+  return async (params: {
+    fingerPrint: string;
+    password: string;
+    label: string;
+    derivationPath?: string;
+    curve?: Curves;
+  }): Promise<MnemonicAccount> =>
+    (await deriveAccounts({ ...params, count: 1 }))[0];
 };
 
 export const useRestoreFromSecretKey = () => {

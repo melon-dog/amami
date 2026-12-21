@@ -19,6 +19,7 @@ import { type Curves } from "@taquito/signer";
 import { useRemoveDependenciesAndMultisigs } from "./removeAccountDependencies";
 import {
   useDeriveMnemonicAccount,
+  useDeriveMnemonicAccounts,
   useRemoveAccount,
   useRemoveMnemonic,
   useRemoveNonMnemonic,
@@ -265,6 +266,70 @@ describe.each(["ed25519", "secp256k1", "p256"] as const)(
             [MOCK_FINGERPRINT]: MOCK_ENCRYPTED,
           });
           expect(vi.mocked(decrypt)).toHaveBeenCalledWith(MOCK_ENCRYPTED, PASSWORD);
+        });
+
+        it("derives several accounts in one batch", async () => {
+          const existingAccounts = [
+            (await mnemonicAccount(0, LABEL_BASE, curve)) as MnemonicAccount,
+          ];
+          store.dispatch(
+            accountsActions.addMnemonicAccounts({
+              seedFingerprint: MOCK_FINGERPRINT,
+              accounts: existingAccounts,
+              encryptedMnemonic: MOCK_ENCRYPTED,
+            })
+          );
+
+          const {
+            result: { current: deriveMnemonicAccounts },
+          } = renderHook(() => useDeriveMnemonicAccounts(), { store });
+          let created: MnemonicAccount[] = [];
+          await act(async () => {
+            created = await deriveMnemonicAccounts({
+              fingerPrint: MOCK_FINGERPRINT,
+              password: PASSWORD,
+              label: LABEL_BASE,
+              count: 3,
+            });
+          });
+
+          expect(created).toHaveLength(3);
+          expect(created.map(account => account.derivationPath)).toEqual([
+            makeDerivationPath(DERIVATION_PATH_TEMPLATE, 1),
+            makeDerivationPath(DERIVATION_PATH_TEMPLATE, 2),
+            makeDerivationPath(DERIVATION_PATH_TEMPLATE, 3),
+          ]);
+          expect(new Set(created.map(account => account.address.pkh)).size).toBe(3);
+          expect(store.getState().accounts.items).toEqual([
+            ...existingAccounts,
+            ...created,
+          ]);
+        });
+
+        it("rejects batches above the maximum", async () => {
+          const existingAccounts = [
+            (await mnemonicAccount(0, LABEL_BASE, curve)) as MnemonicAccount,
+          ];
+          store.dispatch(
+            accountsActions.addMnemonicAccounts({
+              seedFingerprint: MOCK_FINGERPRINT,
+              accounts: existingAccounts,
+              encryptedMnemonic: MOCK_ENCRYPTED,
+            })
+          );
+          const {
+            result: { current: deriveMnemonicAccounts },
+          } = renderHook(() => useDeriveMnemonicAccounts(), { store });
+
+          await expect(
+            deriveMnemonicAccounts({
+              fingerPrint: MOCK_FINGERPRINT,
+              password: PASSWORD,
+              label: LABEL_BASE,
+              count: 21,
+            })
+          ).rejects.toThrow("You can derive between 1 and 20 accounts at once.");
+          expect(store.getState().accounts.items).toEqual(existingAccounts);
         });
 
         it("uses decrypt with encrypted mnemonic stored for the group", async () => {

@@ -13,6 +13,7 @@ describe("<DeriveMnemonicAccountModal />", () => {
     });
 
     expect(screen.getByTestId("name")).toBeInTheDocument();
+    expect(screen.getByTestId("derive-count")).toHaveAttribute("max", "20");
     expect(
       screen.getByText("Name the new account derived from mockFing")
     ).toBeInTheDocument();
