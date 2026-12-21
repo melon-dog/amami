@@ -367,6 +367,22 @@ describe("migrations", () => {
       });
     });
 
+    test("28 defaults the post-quantum derivation indices", () => {
+      expect(mainStoreMigrations[28]({ settings: {} })).toEqual({
+        settings: { pqKeyIndices: {}, slip28AccountIndices: {} },
+      });
+      expect(
+        mainStoreMigrations[28]({
+          settings: { pqKeyIndices: { tz1: { rescue: 1 } } },
+        })
+      ).toEqual({
+        settings: {
+          pqKeyIndices: { tz1: { rescue: 1 } },
+          slip28AccountIndices: {},
+        },
+      });
+    });
+
     test("all migrations can run on a sparse root", async () => {
       let state: any = {};
       for (let version = 0; version <= VERSION; version++) {

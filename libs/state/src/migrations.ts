@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 27;
+export const VERSION = 28;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -236,6 +236,13 @@ export const mainStoreMigrations = {
       draft.settings ??= {};
       draft.settings.theme ??= "classic";
     }),
+  // Post-quantum key derivation indices (SLIP-28 accounts and key high-water marks).
+  28: (state: any) =>
+    produce(state, (draft: any) => {
+      draft.settings ??= {};
+      draft.settings.pqKeyIndices ??= {};
+      draft.settings.slip28AccountIndices ??= {};
+    }),
 } as any;
 
 export const accountsMigrations = {
@@ -344,4 +351,5 @@ export const accountsMigrations = {
     }),
   // Version 27 only adds a display preference to the main store.
   27: identity,
+  28: identity,
 } as any;

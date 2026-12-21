@@ -1,4 +1,11 @@
-import { makeSettingsInitialState, settingsActions, shouldShowBackupNotice } from "./settings";
+import {
+  makeSettingsInitialState,
+  nextKeyringKeyIndex,
+  nextRescueKeyIndex,
+  nextSlip28AccountIndex,
+  settingsActions,
+  shouldShowBackupNotice,
+} from "./settings";
 import { type AmamiStore, makeStore } from "../store";
 import { accountsActions } from "./accounts";
 
@@ -13,12 +20,16 @@ describe("settingsSlice", () => {
       animationsEnabled: true,
       hiddenSections: [],
       showDollarAmounts: true,
+      pqKeyIndices: {},
+      slip28AccountIndices: {},
       theme: "classic",
     });
     expect(makeSettingsInitialState(false)).toEqual({
       animationsEnabled: false,
       hiddenSections: [],
       showDollarAmounts: true,
+      pqKeyIndices: {},
+      slip28AccountIndices: {},
       theme: "classic",
     });
   });
@@ -90,6 +101,41 @@ describe("settingsSlice", () => {
     expect(shouldShow()).toBe(true);
     store.dispatch(settingsActions.recordBackup(500));
     expect(shouldShow()).toBe(false);
+  });
+
+  it("tracks SLIP-28 account indices consecutively per seed", () => {
+    const seed = "seed-1";
+    expect(nextSlip28AccountIndex(store.getState().settings, seed)).toBe(0);
+    store.dispatch(
+      settingsActions.assignSlip28AccountIndex({ seedFingerPrint: seed, pkh: "tz1a", index: 0 })
+    );
+    store.dispatch(
+      settingsActions.assignSlip28AccountIndex({ seedFingerPrint: seed, pkh: "tz1b", index: 1 })
+    );
+
+    expect(nextSlip28AccountIndex(store.getState().settings, seed)).toBe(2);
+    expect(nextSlip28AccountIndex(store.getState().settings, "seed-2")).toBe(0);
+  });
+
+  it("never reuses a post-quantum key index", () => {
+    const state = store.getState().settings;
+    expect(nextRescueKeyIndex(state, "tz1a")).toBe(0);
+    expect(nextKeyringKeyIndex(state, "tz1a", "ml-dsa-44")).toBe(0);
+
+    store.dispatch(
+      settingsActions.recordRescueKeyIndex({ pkh: "tz1a", index: 0 })
+    );
+    store.dispatch(
+      settingsActions.recordKeyringKeyIndex({ pkh: "tz1a", scheme: "ml-dsa-44", index: 3 })
+    );
+    store.dispatch(
+      settingsActions.recordKeyringKeyIndex({ pkh: "tz1a", scheme: "ml-dsa-44", index: 1 })
+    );
+
+    const updated = store.getState().settings;
+    expect(nextRescueKeyIndex(updated, "tz1a")).toBe(1);
+    expect(nextKeyringKeyIndex(updated, "tz1a", "ml-dsa-44")).toBe(4);
+    expect(nextKeyringKeyIndex(updated, "tz1a", "slh-dsa-sha2-128s")).toBe(0);
   });
 
   it("records secret-saving actions through the middleware", () => {
