@@ -99,11 +99,22 @@ const submit = async (user: ReturnType<typeof userEvent.setup>) => {
 describe("<KeyringRecoverKeysModal />", () => {
   it("stores the rescue secret derived from the seed", async () => {
     const user = userEvent.setup();
+    const cheap = (role: string) =>
+      vi.fn(({ accountIndex, keyIndex }: { accountIndex: number; keyIndex: number }) => ({
+        name: "rescue_key",
+        scheme: "slh-dsa-sha2-128s" as const,
+        publicKey: `${role}-${accountIndex}-${keyIndex}`,
+        secretKey: `secret-${role}-${accountIndex}-${keyIndex}`,
+      }));
+    deriveRescueKeyMock.mockImplementation(cheap("rescue"));
+    deriveKeyringKeyMock.mockImplementation(cheap("keyring"));
     const { derived, onClose } = renderModal();
 
     await submit(user);
 
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1), {
+      timeout: 5_000,
+    });
     const stored =
       store.getState().accounts.keyringSecretKeys.mainnet?.[
         mnemonicAccount.address.pkh

@@ -17,6 +17,17 @@ type CryptoModule = {
   ) => Promise<string>;
 };
 
+const discoveryMock = vi.hoisted(() => ({
+  scan: vi.fn(),
+  cancel: vi.fn(),
+  progress: undefined as
+    | { accountIndex: number; keyIndex: number; keysPerAccount: number; derived: number; matched: number }
+    | undefined,
+}));
+vi.mock("../../../components/StatefulAccounts/usePqKeyDiscovery", () => ({
+  usePqKeyDiscovery: () => discoveryMock,
+}));
+
 const decryptMock = vi.hoisted(() => vi.fn());
 vi.mock("@amami/crypto", async () => {
   const actual = await vi.importActual<CryptoModule>("@amami/crypto");
@@ -247,6 +258,47 @@ describe("<WalletSecretsModal />", () => {
         `secret-derived-keyring:mainnet:${secretKeyAccount.address.pkh}:default`
       )
     ).not.toBeInTheDocument();
+  });
+
+  it("shows the scan progress without a cancel button", async () => {
+    const user = userEvent.setup();
+    let resolveScan: (value: unknown) => void = () => {};
+    discoveryMock.scan.mockReset();
+    discoveryMock.scan.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveScan = resolve;
+        })
+    );
+    discoveryMock.progress = {
+      accountIndex: 0,
+      keyIndex: 10,
+      keysPerAccount: 60,
+      derived: 10,
+      matched: 0,
+    };
+    renderModal();
+    await unlock(user);
+
+    await act(() => user.click(screen.getByTestId("wallet-secrets-scan")));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("scan-progress-text")).toHaveTextContent(
+        "Account 0 · 10 of 60"
+      )
+    );
+    expect(
+      screen.queryByRole("button", { name: "Cancel" })
+    ).not.toBeInTheDocument();
+    await act(async () =>
+      resolveScan({
+        accounts: 1,
+        cachedAccounts: 0,
+        derived: 60,
+        matched: 0,
+        elapsedMs: 1,
+      })
+    );
   });
 
   it("copies a revealed secret by clicking it", async () => {

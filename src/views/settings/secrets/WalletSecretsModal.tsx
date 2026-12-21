@@ -1,9 +1,16 @@
 import { Button, Dialog, Field, PASSWORD_MODAL_SIZE } from "@amami/components";
-import { useValidateMasterPassword } from "@amami/state";
-import { useState } from "react";
+import { type MnemonicAccount } from "@amami/core";
+import {
+  useAppSelector,
+  useGetDecryptedMnemonic,
+  useValidateMasterPassword,
+} from "@amami/state";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { LockIcon } from "../../../assets/icons";
+import { PqScanProgress } from "../../../components/StatefulAccounts/PqScanProgress";
+import { usePqKeyDiscovery } from "../../../components/StatefulAccounts/usePqKeyDiscovery";
 import { FormErrorMessage } from "../../../components/FormErrorMessage";
 import { ModalHeader } from "../../../components/ModalHeader";
 import { PasswordInput } from "../../../components/PasswordInput";
@@ -21,8 +28,41 @@ const messageOf = (error: unknown): string =>
 export const WalletSecretsModal = () => {
   const entries = useWalletSecrets();
   const validateMasterPassword = useValidateMasterPassword();
+  const accounts = useAppSelector(state => state.accounts.items);
+  const getDecryptedMnemonic = useGetDecryptedMnemonic();
+  const { scan, cancel, progress } = usePqKeyDiscovery();
   const [password, setPassword] = useState<string>();
   const [passwordError, setPasswordError] = useState<string>();
+  const [seedIndex, setSeedIndex] = useState<number>();
+  const [scanSummary, setScanSummary] = useState<string>();
+  const [isScanAll, setIsScanAll] = useState(false);
+  const [displayProgress, setDisplayProgress] = useState<typeof progress>();
+  const cancelRef = useRef(cancel);
+  cancelRef.current = cancel;
+
+  useEffect(
+    () => () => {
+      cancelRef.current();
+    },
+    []
+  );
+
+  useEffect(() => {
+    if (progress) {
+      setDisplayProgress(progress);
+    }
+  }, [progress]);
+  const mnemonicAccounts = useMemo(
+    () =>
+      accounts.filter(
+        (account): account is MnemonicAccount => account.type === "mnemonic"
+      ),
+    [accounts]
+  );
+  const seeds = useMemo(
+    () => [...new Set(mnemonicAccounts.map(a => a.seedFingerPrint))],
+    [mnemonicAccounts]
+  );
   const form = useForm<{ password: string }>({
     mode: "onTouched",
     defaultValues: { password: "" },
@@ -31,6 +71,39 @@ export const WalletSecretsModal = () => {
     handleSubmit,
     formState: { errors, isValid },
   } = form;
+
+  const onScanAll = async () => {
+    if (!password) {
+      return;
+    }
+    setScanSummary(undefined);
+    setDisplayProgress(undefined);
+    setIsScanAll(true);
+    let matched = 0;
+    let elapsedMs = 0;
+    for (let index = 0; index < seeds.length; index++) {
+      const seed = seeds[index];
+      const account = mnemonicAccounts.find(a => a.seedFingerPrint === seed);
+      if (!account) {
+        continue;
+      }
+      setSeedIndex(index);
+      try {
+        const mnemonic = await getDecryptedMnemonic(account, password);
+        const result = await scan({ mnemonic, seedFingerPrint: seed });
+        matched += result.matched;
+        elapsedMs += result.elapsedMs;
+      } catch {
+        // A seed which cannot be decrypted is skipped.
+      }
+    }
+    setSeedIndex(undefined);
+    setIsScanAll(false);
+    setDisplayProgress(undefined);
+    setScanSummary(
+      `${matched} key(s) matched across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
+    );
+  };
 
   const onSubmit = async ({ password: value }: { password: string }) => {
     try {
@@ -89,6 +162,51 @@ export const WalletSecretsModal = () => {
             mbs-6 overflow-x-hidden overflow-y-auto ps-5 pe-6 min-block-0
           ">
             <WalletSecretsList entries={entries} password={password} />
+            <div
+              className="
+                mbs-6 flex flex-col gap-3 border-bs border-gray-800 pbs-4
+              "
+              data-testid="wallet-secrets-scan-section"
+            >
+              <p className="
+                m-0 text-xs font-semibold tracking-[0.08em] text-gray-450
+                uppercase
+              ">
+                Seed key scan
+              </p>
+              {isScanAll ? (
+                <>
+                  <PqScanProgress progress={progress ?? displayProgress} />
+                  <p
+                    className="m-0 font-mono text-xs text-gray-450"
+                    data-testid="wallet-secrets-scan-seed"
+                  >
+                    Seed {(seedIndex ?? 0) + 1} of {seeds.length}
+                  </p>
+                </>
+              ) : (
+                <>
+                  {scanSummary && (
+                    <p
+                      className="m-0 text-xs text-gray-400"
+                      data-testid="wallet-secrets-scan-summary"
+                    >
+                      {scanSummary}
+                    </p>
+                  )}
+                  <Button
+                    data-testid="wallet-secrets-scan"
+                    disabled={seeds.length === 0}
+                    onClick={() => void onScanAll()}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    Scan keys from seed
+                  </Button>
+                </>
+              )}
+            </div>
           </Dialog.Body>
         )}
       </Dialog.Content>

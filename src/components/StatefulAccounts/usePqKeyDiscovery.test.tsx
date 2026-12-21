@@ -1,6 +1,7 @@
 import { mockMnemonicAccount } from "@amami/core";
 import { type AmamiStore, accountsActions, makeStore } from "@amami/state";
 
+import { deriveRescueKey } from "./pqKeyDerivation";
 import { usePqKeyDiscovery } from "./usePqKeyDiscovery";
 import { act, renderHook } from "../../mocks/testUtils";
 
@@ -67,5 +68,27 @@ describe("usePqKeyDiscovery", () => {
     expect(
       store.getState().settings.pqDerivedKeys[account.seedFingerPrint]
     ).toHaveLength(120);
+  });
+
+  it("reuses cached account indices on the next scan", async () => {
+    const { result } = renderHook(() => usePqKeyDiscovery(), { store });
+    const params = {
+      mnemonic: "test mnemonic",
+      seedFingerPrint: account.seedFingerPrint,
+    };
+
+    await act(async () => {
+      await result.current.scan(params);
+    });
+    const callsBefore = vi.mocked(deriveRescueKey).mock.calls.length;
+    let second: Awaited<ReturnType<typeof result.current.scan>> | undefined;
+    await act(async () => {
+      second = await result.current.scan(params);
+    });
+
+    expect(second).toEqual(
+      expect.objectContaining({ accounts: 2, cachedAccounts: 2, derived: 0 })
+    );
+    expect(vi.mocked(deriveRescueKey).mock.calls.length).toBe(callsBefore);
   });
 });

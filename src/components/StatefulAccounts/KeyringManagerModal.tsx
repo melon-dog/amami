@@ -27,7 +27,6 @@ import {
 import { KeyringRecoverKeysModal } from "./KeyringRecoverKeysModal";
 import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
 import { KeyringRestoreKeyModal } from "./KeyringRestoreKeyModal";
-import { KeyringScanModal } from "./KeyringScanModal";
 import { type CustomRescueKeyState } from "./CustomRescueKeyField";import { KeyringSchemeList } from "./KeyringSchemeList";
 import { KeyringSyncStatusBanners } from "./KeyringSyncStatus";
 import { isPqScheme } from "./parseSigningKey";
@@ -58,7 +57,6 @@ export const KeyringManagerModal = ({
     useState<SpecificSigningKeyState>({});
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [recoverOpen, setRecoverOpen] = useState(false);
-  const [scanOpen, setScanOpen] = useState(false);
   const { syncStatus, syncError, refreshKeyring } = useKeyringSync({
     account,
     setKeyring,
@@ -203,16 +201,6 @@ export const KeyringManagerModal = ({
                     >
                       Recover keys from seed
                     </Button>
-                    <Button
-                      className="inline-full"
-                      data-testid="scan-keys-from-seed"
-                      disabled={isDisabled || isLoading}
-                      onClick={() => setScanOpen(true)}
-                      size="sm"
-                      variant="outline"
-                    >
-                      Scan keys from seed
-                    </Button>
                   </>
                 )}
               </div>
@@ -282,12 +270,6 @@ export const KeyringManagerModal = ({
           account={account}
           keyring={keyring}
           onClose={() => setRecoverOpen(false)}
-        />
-      )}
-      {scanOpen && account.type === "mnemonic" && (
-        <KeyringScanModal
-          account={account}
-          onClose={() => setScanOpen(false)}
         />
       )}
     </>

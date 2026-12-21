@@ -24,6 +24,7 @@ export type PqScanProgress = {
 
 export type PqScanResult = {
   accounts: number;
+  cachedAccounts: number;
   derived: number;
   matched: number;
   elapsedMs: number;
@@ -32,6 +33,9 @@ export type PqScanResult = {
 const KEYS_PER_ACCOUNT = 60;
 const MAX_KEY_INDEX = 20;
 const MAX_ACCOUNT_INDEX = 20;
+
+const pathId = (key: DerivedPqKey) =>
+  `${key.role}:${key.scheme}:${key.accountIndex}:${key.keyIndex}`;
 
 const yieldToUi = () =>
   new Promise<void>(resolve => {
@@ -97,7 +101,8 @@ function* deriveCandidates({
 
 /**
  * Derives and caches every TZIP key of a seed, account by account, until an
- * account has no key matching a local keyring. No early stop within an account.
+ * account has no key matching a local keyring. No early stop within an account,
+ * and already cached accounts are reused unless `force` is set.
  */
 export const usePqKeyDiscovery = () => {
   const dispatch = useAppDispatch();
@@ -116,9 +121,11 @@ export const usePqKeyDiscovery = () => {
   const scan = async ({
     mnemonic,
     seedFingerPrint,
+    force = false,
   }: {
     mnemonic: string;
     seedFingerPrint: string;
+    force?: boolean;
   }): Promise<PqScanResult> => {
     cancelledRef.current = false;
     setIsScanning(true);
@@ -128,9 +135,15 @@ export const usePqKeyDiscovery = () => {
       network.name,
       seedFingerPrint
     );
-    const keys: DerivedPqKey[] = [];
+    const byPath = new Map<string, DerivedPqKey>(
+      (store.getState().settings.pqDerivedKeys[seedFingerPrint] ?? []).map(
+        key => [pathId(key), key]
+      )
+    );
+    let derived = 0;
     let matched = 0;
     let accounts = 0;
+    let cachedAccounts = 0;
 
     try {
       for (
@@ -138,32 +151,55 @@ export const usePqKeyDiscovery = () => {
         accountIndex < MAX_ACCOUNT_INDEX;
         accountIndex++
       ) {
+        const cached = [...byPath.values()].filter(
+          key => key.accountIndex === accountIndex
+        );
+        const isCached = !force && cached.length === KEYS_PER_ACCOUNT;
+
         let accountMatched = 0;
-        let keyIndex = 0;
-        for (const entry of deriveCandidates({ mnemonic, accountIndex })) {
-          if (isCancelled()) {
-            break;
-          }
-          await yieldToUi();
-          keys.push(entry);
-          keyIndex += 1;
-          if (known.has(entry.publicKey)) {
-            matched += 1;
-            accountMatched += 1;
+        if (isCached) {
+          cachedAccounts += 1;
+          for (const entry of cached) {
+            if (known.has(entry.publicKey)) {
+              matched += 1;
+              accountMatched += 1;
+            }
           }
           setProgress({
             accountIndex,
-            keyIndex,
+            keyIndex: KEYS_PER_ACCOUNT,
             keysPerAccount: KEYS_PER_ACCOUNT,
-            derived: keys.length,
+            derived,
             matched,
           });
+        } else {
+          let keyIndex = 0;
+          for (const entry of deriveCandidates({ mnemonic, accountIndex })) {
+            if (isCancelled()) {
+              break;
+            }
+            await yieldToUi();
+            byPath.set(pathId(entry), entry);
+            derived += 1;
+            keyIndex += 1;
+            if (known.has(entry.publicKey)) {
+              matched += 1;
+              accountMatched += 1;
+            }
+            setProgress({
+              accountIndex,
+              keyIndex,
+              keysPerAccount: KEYS_PER_ACCOUNT,
+              derived,
+              matched,
+            });
+          }
         }
         accounts += 1;
         dispatch(
           settingsActions.recordDerivedPqKeys({
             seedFingerPrint,
-            keys: [...keys],
+            keys: [...byPath.values()],
           })
         );
         if (isCancelled() || accountMatched === 0) {
@@ -175,7 +211,13 @@ export const usePqKeyDiscovery = () => {
       setProgress(undefined);
     }
 
-    return { accounts, derived: keys.length, matched, elapsedMs: Date.now() - startedAt };
+    return {
+      accounts,
+      cachedAccounts,
+      derived,
+      matched,
+      elapsedMs: Date.now() - startedAt,
+    };
   };
 
   return { cancel, isScanning, progress, scan };
