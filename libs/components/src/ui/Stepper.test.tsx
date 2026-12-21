@@ -11,6 +11,7 @@ describe("Stepper", () => {
     const step2 = screen.getByTestId("wizard-step-2");
 
     expect(step0).toHaveTextContent("✓");
+    expect(step0.querySelector("span")).toHaveClass("text-black");
     expect(step1).toHaveAttribute("aria-current", "step");
     expect(step1).toHaveTextContent("2");
     expect(step2).toHaveTextContent("3");
