@@ -2,28 +2,19 @@ import { Button, Dialog, Field } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import { type Keyring } from "@amami/pq-crypto";
 import {
-  type DerivedPqKey,
-  type RootState,
-  accountsActions,
-  derivedPqKeysOf,
-  useAppDispatch,
   useGetDecryptedMnemonic,
-  useSelectedNetwork,
   useValidateMasterPassword,
 } from "@amami/state";
-import { encrypt } from "@amami/crypto";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
-import { useStore } from "react-redux";
 
 import { KeyIcon } from "../../assets/icons";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
 import { PqScanProgress } from "./PqScanProgress";
-import { deriveKeyringKey, deriveRescueKey } from "./pqKeyDerivation";
-import { type RescueKeyMaterial } from "./rescueKeyInput";
 import { usePqKeyDiscovery } from "./usePqKeyDiscovery";
+import { useSeedKeyRecovery } from "./useSeedKeyRecovery";
 import { useToast } from "../../hooks/useToast";
 
 const messageOf = (error: unknown): string =>
@@ -43,12 +34,10 @@ export const KeyringRecoverKeysModal = ({
   keyring: Keyring;
   onClose: () => void;
 }) => {
-  const network = useSelectedNetwork();
-  const dispatch = useAppDispatch();
-  const store = useStore<RootState>();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const validateMasterPassword = useValidateMasterPassword();
   const { scan, progress } = usePqKeyDiscovery();
+  const recoverMatchedKeys = useSeedKeyRecovery();
   const toast = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>();
@@ -61,23 +50,6 @@ export const KeyringRecoverKeysModal = ({
     formState: { errors, isValid },
   } = form;
 
-  const materialFor = (
-    mnemonic: string,
-    match: DerivedPqKey
-  ): RescueKeyMaterial =>
-    match.role === "rescue"
-      ? deriveRescueKey({
-          mnemonic,
-          accountIndex: match.accountIndex,
-          keyIndex: match.keyIndex,
-        })
-      : deriveKeyringKey({
-          mnemonic,
-          accountIndex: match.accountIndex,
-          scheme: match.scheme,
-          keyIndex: match.keyIndex,
-        });
-
   const onSubmit = async ({ password }: { password: string }) => {
     if (account.type !== "mnemonic") {
       return;
@@ -88,35 +60,16 @@ export const KeyringRecoverKeysModal = ({
       await validateMasterPassword?.(password);
       const mnemonic = await getDecryptedMnemonic(account, password);
       await scan({ mnemonic, seedFingerPrint: account.seedFingerPrint });
-      const cache = derivedPqKeysOf(
-        store.getState().settings,
-        account.seedFingerPrint
-      );
-      const nameByPublicKey = new Map(
-        keyring.keys.map(key => [key.publicKey, key.name])
-      );
-      const matches = cache.filter(match =>
-        nameByPublicKey.has(match.publicKey)
-      );
-      if (matches.length === 0) {
+      const { matched, recovered } = await recoverMatchedKeys({
+        mnemonic,
+        seedFingerPrint: account.seedFingerPrint,
+        password,
+        keyrings: { [account.address.pkh]: keyring },
+      });
+      if (matched === 0) {
         throw new Error(
           "This seed does not match any key of this account's keyring."
         );
-      }
-      let recovered = 0;
-      for (const match of matches) {
-        const keyName = nameByPublicKey.get(match.publicKey)!;
-        const material = materialFor(mnemonic, match);
-        const encryptedSecretKey = await encrypt(material.secretKey, password);
-        dispatch(
-          accountsActions.addKeyringSecretKey({
-            networkName: network.name,
-            pkh: account.address.pkh,
-            keyName,
-            encryptedSecretKey,
-          })
-        );
-        recovered += 1;
       }
       toast({
         description: `${recovered} key secret(s) recovered from your seed.`,

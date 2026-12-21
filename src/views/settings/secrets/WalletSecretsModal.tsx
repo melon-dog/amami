@@ -13,6 +13,7 @@ import { FormProvider, useForm } from "react-hook-form";
 import { LockIcon } from "../../../assets/icons";
 import { PqScanProgress } from "../../../components/StatefulAccounts/PqScanProgress";
 import { usePqKeyDiscovery } from "../../../components/StatefulAccounts/usePqKeyDiscovery";
+import { useSeedKeyRecovery } from "../../../components/StatefulAccounts/useSeedKeyRecovery";
 import { FormErrorMessage } from "../../../components/FormErrorMessage";
 import { ModalHeader } from "../../../components/ModalHeader";
 import { PasswordInput } from "../../../components/PasswordInput";
@@ -35,6 +36,7 @@ export const WalletSecretsModal = () => {
   const syncAccountKeyring = useSyncAccountKeyring();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const { scan, cancel, progress } = usePqKeyDiscovery();
+  const recoverMatchedKeys = useSeedKeyRecovery();
   const [password, setPassword] = useState<string>();
   const [passwordError, setPasswordError] = useState<string>();
   const [seedIndex, setSeedIndex] = useState<number>();
@@ -76,6 +78,7 @@ export const WalletSecretsModal = () => {
     setScanSummary(undefined);
     setIsScanAll(true);
     let matched = 0;
+    let recovered = 0;
     let elapsedMs = 0;
     for (let index = 0; index < seeds.length; index++) {
       const seed = seeds[index];
@@ -98,6 +101,12 @@ export const WalletSecretsModal = () => {
         const result = await scan({ mnemonic, seedFingerPrint: seed });
         matched += result.matched;
         elapsedMs += result.elapsedMs;
+        const recovery = await recoverMatchedKeys({
+          mnemonic,
+          seedFingerPrint: seed,
+          password,
+        });
+        recovered += recovery.recovered;
       } catch {
         // A seed which cannot be decrypted is skipped.
       }
@@ -105,7 +114,7 @@ export const WalletSecretsModal = () => {
     setSeedIndex(undefined);
     setIsScanAll(false);
     setScanSummary(
-      `${matched} key(s) matched across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
+      `${matched} key(s) matched · ${recovered} recovered across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
     );
   };
 
