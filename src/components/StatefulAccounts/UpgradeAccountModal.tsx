@@ -172,7 +172,11 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
           />
           <Dialog.Body
             className={cn(
-              "mbs-2 overflow-y-auto min-block-0",
+              `
+                mbs-2 overflow-y-auto ease-out min-block-0
+                motion-safe:transition-[padding-inline-end]
+                motion-safe:duration-150
+              `,
               hasOverflow && "pe-6"
             )}
             ref={setNode}
