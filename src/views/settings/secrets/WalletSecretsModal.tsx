@@ -1,4 +1,4 @@
-import { Button, Dialog, Field, PASSWORD_MODAL_SIZE } from "@amami/components";
+import { Button, Dialog, Field, PASSWORD_MODAL_SIZE, cn } from "@amami/components";
 import { type MnemonicAccount } from "@amami/core";
 import {
   useAppSelector,
@@ -17,6 +17,7 @@ import { useSeedKeyRecovery } from "../../../components/StatefulAccounts/useSeed
 import { FormErrorMessage } from "../../../components/FormErrorMessage";
 import { ModalHeader } from "../../../components/ModalHeader";
 import { PasswordInput } from "../../../components/PasswordInput";
+import { useHasOverflowY } from "../../../hooks/useHasOverflowY";
 import { type WalletSecretEntry, useWalletSecrets } from "./useWalletSecrets";
 import { WalletSecretsList } from "./WalletSecretsList";
 
@@ -45,6 +46,7 @@ export const WalletSecretsModal = () => {
   // Keep the list stable while the scan stores secrets, then refresh once.
   const [frozenEntries, setFrozenEntries] = useState<WalletSecretEntry[]>();
   const entries = frozenEntries ?? liveEntries;
+  const { hasOverflow, setNode } = useHasOverflowY<HTMLDivElement>(entries);
   const cancelRef = useRef(cancel);
   cancelRef.current = cancel;
 
@@ -199,10 +201,16 @@ export const WalletSecretsModal = () => {
             mbs-6 flex min-block-0 flex-1 flex-col overflow-hidden ps-5 pe-6
           ">
             <div
-              className="
-                min-block-0 flex-1 overflow-x-hidden overflow-y-auto pbe-4
-              "
+              className={cn(
+                `
+                  min-block-0 flex-1 overflow-x-hidden overflow-y-auto pbe-4
+                  ease-out motion-safe:transition-[padding-inline-end]
+                  motion-safe:duration-150
+                `,
+                hasOverflow && "pe-6"
+              )}
               data-testid="wallet-secrets-scroll"
+              ref={setNode}
             >
               <WalletSecretsList entries={entries} password={password} />
             </div>
