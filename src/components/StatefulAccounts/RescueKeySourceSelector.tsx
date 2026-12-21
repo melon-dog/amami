@@ -31,7 +31,7 @@ const DESCRIPTIONS: Record<
       "Uses an SLH-DSA rescue key you already hold offline. It is convenient if you already wrote one down, but reusing it across addresses links them publicly.",
   },
   batch: {
-    seed: "Each address derives its own rescue key from its seed, so they are not linked on-chain. Addresses without a seed get a random key.",
+    seed: "Each address derives its own rescue key from its seed, so they are not linked on-chain. Only addresses with a seed phrase can use this option.",
     random:
       "One random rescue key shared by every selected account. It cannot be re-derived, so back it up separately. Sharing it links the accounts publicly.",
     custom:
@@ -83,7 +83,8 @@ export const RescueKeySourceSelector = ({
       >
         {DESCRIPTIONS[context][selected.value]}
       </p>
-      {selected.value !== "seed" && <KeySourceWarning />}
+      {selected.value === "random" && <KeySourceWarning kind="random" />}
+      {selected.value === "custom" && <KeySourceWarning kind="specific" />}
       {selected.value === "custom" && (
         <CustomRescueKeyField
           alwaysOn

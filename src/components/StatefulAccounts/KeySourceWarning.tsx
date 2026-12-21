@@ -1,9 +1,15 @@
-/** Single source of the warning shown when a new key cannot be re-derived. */
-export const UNRECOVERABLE_KEY_WARNING =
-  "Stop if you don't know what you are doing: this key cannot be recovered from your seed. Back it up somewhere safe.";
+export type UnrecoverableKeyKind = "random" | "specific";
 
-export const KeySourceWarning = () => (
+/** Single source of the warnings shown when a key cannot be re-derived. */
+export const KEY_SOURCE_WARNINGS: Record<UnrecoverableKeyKind, string> = {
+  random:
+    "This key is generated randomly and cannot be recovered from your seed. Write it down on paper or keep it in an Amami backup before continuing - you can find it in Manage keyring or Settings → Inspect wallet secrets.",
+  specific:
+    "Keep this key safe: it cannot be recovered from your seed, and reusing it in several addresses links them publicly.",
+};
+
+export const KeySourceWarning = ({ kind }: { kind: UnrecoverableKeyKind }) => (
   <p className="m-0 text-xs text-orange-light" data-testid="key-source-warning">
-    {UNRECOVERABLE_KEY_WARNING}
+    {KEY_SOURCE_WARNINGS[kind]}
   </p>
 );

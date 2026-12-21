@@ -50,10 +50,13 @@ describe("<SigningKeySourceSelector />", () => {
 
     renderSelector({ scheme: "slh-dsa-sha2-128s", hasSeed: true, value: "random" });
     expect(screen.getAllByTestId("key-source-warning")[0]).toHaveTextContent(
-      "Stop if you don't know what you are doing"
+      "This key is generated randomly"
     );
 
     renderSelector({ scheme: "slh-dsa-sha2-128s", hasSeed: true, value: "specific" });
     expect(screen.getAllByTestId("key-source-warning")).toHaveLength(2);
+    expect(screen.getAllByTestId("key-source-warning")[1]).toHaveTextContent(
+      "Keep this key safe"
+    );
   });
 });

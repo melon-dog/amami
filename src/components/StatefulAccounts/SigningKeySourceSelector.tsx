@@ -109,7 +109,9 @@ export const SigningKeySourceSelector = ({
         ))}
       </div>
       <p className="m-0 text-xs text-gray-400">{description}</p>
-      {selected !== "seed" && <KeySourceWarning />}
+      {selected !== "seed" && (
+        <KeySourceWarning kind={selected === "specific" ? "specific" : "random"} />
+      )}
       {selected === "specific" && (
         <Field.Root invalid={!!specificKey.error}>
           <Input
