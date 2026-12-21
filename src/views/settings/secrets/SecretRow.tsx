@@ -92,7 +92,7 @@ export const SecretRow = ({
                   data-testid={`secret-derived-${entry.id}`}
                   tabIndex={0}
                 >
-                  Derived from seed
+                  Derived
                 </span>
               </Tooltip>
             )}
