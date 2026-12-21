@@ -1,0 +1,292 @@
+[
+  {
+    "description": "keyring key: account 0, ML-DSA-44, index 0",
+    "mnemonic": "all all all all all all all all all all all all",
+    "passphrase": "",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "default",
+      "ML-DSA-44",
+      "0"
+    ],
+    "scheme": "ML-DSA-44",
+    "input_values": {
+      "seed": "a6e7e17b1b683a25f0db4b8689689b485a6089cf5215f720af29c62d76f51631"
+    },
+    "public_key_sha256": "73e1345a144f1be7b1320b221bc1b11b70359db240d7bd9305f05b015314d083",
+    "public_key_hash": "tz5MQtCr85GasQ1WV2qyANum6Lk8suuZdG9J"
+  },
+  {
+    "description": "keyring key: account 0, ML-DSA-44, index 1",
+    "mnemonic": "all all all all all all all all all all all all",
+    "passphrase": "",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "default",
+      "ML-DSA-44",
+      "1"
+    ],
+    "scheme": "ML-DSA-44",
+    "input_values": {
+      "seed": "61f257725bb5279cfba90225af11fe9457bf743ab320321a87ec47bf732b2214"
+    },
+    "public_key_sha256": "8b5559669d15eb86b93496fc004b85b007deb041c5682cb0267205f7673e2d42",
+    "public_key_hash": "tz5UCpQD2KVuUvCxgacHoxKmAWyN62byowQy"
+  },
+  {
+    "description": "keyring key: account 0, SLH-DSA-SHA2-128s, index 0",
+    "mnemonic": "all all all all all all all all all all all all",
+    "passphrase": "",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "default",
+      "SLH-DSA-SHA2-128s",
+      "0"
+    ],
+    "scheme": "SLH-DSA-SHA2-128s",
+    "input_values": {
+      "SK.seed": "61ebdc68e1cf4acbfbab6d2f465eecba",
+      "SK.prf": "425d73883419fd48517a7281ddadddf4",
+      "PK.seed": "e0722b0701a03972b41d12a6f4e2a844"
+    },
+    "public_key_sha256": "27f8901428dc7ee41c3eebf0ebb90797956191aff2f7e1fed85cc5e0d5f52c94",
+    "public_key_hash": "tz6Kqfkb1Js3uEbpqhHaKUpLLyLc1Yb6stNT",
+    "public_key": "SLpk2tjFyF8rz6TtXjr2MJxrx4as4Zi6dhaXoem4yuWvRfaoyFieqc"
+  },
+  {
+    "description": "keyring key: account 1, ML-DSA-44, index 0",
+    "mnemonic": "all all all all all all all all all all all all",
+    "passphrase": "",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "1",
+      "default",
+      "ML-DSA-44",
+      "0"
+    ],
+    "scheme": "ML-DSA-44",
+    "input_values": {
+      "seed": "2bc61b62c88da92039a3a91907db9c8efbf310239c01691de94b21f87a7654c9"
+    },
+    "public_key_sha256": "4a05ad432b1f2da5300067859eacd14f9b33cd2a57773c98545742e645f8b1a4",
+    "public_key_hash": "tz5b4JScR8R5cUrf3J8vvLCmF7SjHJ79w8K9"
+  },
+  {
+    "description": "rescue key: account 0, index 0",
+    "mnemonic": "all all all all all all all all all all all all",
+    "passphrase": "",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "rescue",
+      "SLH-DSA-SHA2-128s",
+      "0"
+    ],
+    "scheme": "SLH-DSA-SHA2-128s",
+    "input_values": {
+      "SK.seed": "41136471e583fc2f9cdabf95f6c2e8ed",
+      "SK.prf": "11560f72c86b5e5a4dbe8559c2360430",
+      "PK.seed": "287ea2e7042bea995132f3dfa8af548f"
+    },
+    "public_key_sha256": "d51a81d8dd16364731685b3217c017c83637ea5ac94a5e923e5898be89a01ddf",
+    "public_key_hash": "tz6P4Lef959jVfoLb6QDFBZZDBrZs9pjoVaP",
+    "public_key": "SLpk1ViUDAqHfntKMMDJxfaZ4jrWyiedrLTUtuYJFKBvpBqSTG684e"
+  },
+  {
+    "description": "rescue key: account 0, index 1",
+    "mnemonic": "all all all all all all all all all all all all",
+    "passphrase": "",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "rescue",
+      "SLH-DSA-SHA2-128s",
+      "1"
+    ],
+    "scheme": "SLH-DSA-SHA2-128s",
+    "input_values": {
+      "SK.seed": "557e97ad64107cb5b4729a3e9ca3b4cc",
+      "SK.prf": "10d287d3fa11d38a0c098be5290b1a74",
+      "PK.seed": "77f79dfef441e47f96dc11e822739b5d"
+    },
+    "public_key_sha256": "db6d0db7cf812d1f40d328f52b6627fd647f4ea0c7afc6a69b90286e3b08c751",
+    "public_key_hash": "tz6QAfWHiH3WnAoxN2zuhn3qrBr2HLoKXZay",
+    "public_key": "SLpk26iVPtZzCrWzBE6C5YhRYBCzw1c4GoZ1ZeAiaupqyxBEpNFjbm"
+  },
+  {
+    "description": "rescue key: account 1, index 0",
+    "mnemonic": "all all all all all all all all all all all all",
+    "passphrase": "",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "1",
+      "rescue",
+      "SLH-DSA-SHA2-128s",
+      "0"
+    ],
+    "scheme": "SLH-DSA-SHA2-128s",
+    "input_values": {
+      "SK.seed": "d2e8aa047f2e9bf3b6ca37afad75e246",
+      "SK.prf": "9a1d62b4bebbebceb9076f6884ea0964",
+      "PK.seed": "34c97f0b21ca61159e65e330786766a2"
+    },
+    "public_key_sha256": "e3d5c7235b3114d2c47a6749a57b13f11d7cbca0d36fe4c086f935ac7973d2a3",
+    "public_key_hash": "tz6RLMAadvnfe5ZdxVkRSFwJVFQZkQyV64gW",
+    "public_key": "SLpk1b8Tq1HgZCxnLDk7fCtp6e92DBVbWrRwFsQ7LrS1VuBShsW6uM"
+  },
+  {
+    "description": "keyring key: account 0, ML-DSA-44, index 0",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "TREZOR",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "default",
+      "ML-DSA-44",
+      "0"
+    ],
+    "scheme": "ML-DSA-44",
+    "input_values": {
+      "seed": "21f375a6e846760a1329e1d63f0627df777fda7acaf90d4e713d2df01d1672c6"
+    },
+    "public_key_sha256": "8e5a07ef5fa2a75c14c25c5ad1b2801e02381369f94356ad82d81b95beba13f2",
+    "public_key_hash": "tz5g4crewunS1h3b6eEPLooYfn4zEhVefGGQ"
+  },
+  {
+    "description": "keyring key: account 0, ML-DSA-44, index 1",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "TREZOR",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "default",
+      "ML-DSA-44",
+      "1"
+    ],
+    "scheme": "ML-DSA-44",
+    "input_values": {
+      "seed": "e5dc25f16d26460836eafba2cad2bb9018f0de4c5a74f952bdea6b11ded0f017"
+    },
+    "public_key_sha256": "9f2c13a6979b2be78e1cc571a2bdc81e60dc88d58860674255a051fb5b38c540",
+    "public_key_hash": "tz5ZihmZxKwxcwFhyFofYmm8jVyhHZjgMwjk"
+  },
+  {
+    "description": "keyring key: account 0, SLH-DSA-SHA2-128s, index 0",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "TREZOR",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "default",
+      "SLH-DSA-SHA2-128s",
+      "0"
+    ],
+    "scheme": "SLH-DSA-SHA2-128s",
+    "input_values": {
+      "SK.seed": "bfd5aa007391cce49479ed8bbc9807cf",
+      "SK.prf": "94c6e52a5c0528c1be415dc5ceef3a34",
+      "PK.seed": "c7fadcdf54279316523d50caca166653"
+    },
+    "public_key_sha256": "72a0c453cb6d789a87e9def2a316d7ef5bd4efe2d09241c4863cf4f9d4555221",
+    "public_key_hash": "tz6Gfx2q3ktAsHsYQRD2pDoag7MsEPKXGe5a",
+    "public_key": "SLpk2hxJkWj7ud93HyS4UR1nwYYH1i2H6USg61hWEQqBeaueA1DAMv"
+  },
+  {
+    "description": "keyring key: account 1, ML-DSA-44, index 0",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "TREZOR",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "1",
+      "default",
+      "ML-DSA-44",
+      "0"
+    ],
+    "scheme": "ML-DSA-44",
+    "input_values": {
+      "seed": "ae92aebf8aef74d63a74aff933ef42965dd4fcd048ce601ee0171c70eda3a2bb"
+    },
+    "public_key_sha256": "889cd836cd568f4c9556ff533de46495d3e1ac0d916e4e64ea8bb5273ef261c0",
+    "public_key_hash": "tz5draEozhf1AM8bqzGHtwLRaeZu77vaseoM"
+  },
+  {
+    "description": "rescue key: account 0, index 0",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "TREZOR",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "rescue",
+      "SLH-DSA-SHA2-128s",
+      "0"
+    ],
+    "scheme": "SLH-DSA-SHA2-128s",
+    "input_values": {
+      "SK.seed": "8b008707dcc08e4b051f0c2221779a21",
+      "SK.prf": "947c804d11458f2e5a25fd48bf5df80c",
+      "PK.seed": "bf9be942ad066e0ea112a5b81fce7e4c"
+    },
+    "public_key_sha256": "538d8c3e1e8c4015a9d3aa068e74766d1e482dca4c57177ee8966874d31a8c63",
+    "public_key_hash": "tz6DT1VZPPJL8ybxQBSeT23ekSaraY5zQU7f",
+    "public_key": "SLpk2eGUzAt6tqr4eZ6twKM8ZLP9m7Jxgfaxz5BUBzUMYmPYecmosm"
+  },
+  {
+    "description": "rescue key: account 0, index 1",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "TREZOR",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "0",
+      "rescue",
+      "SLH-DSA-SHA2-128s",
+      "1"
+    ],
+    "scheme": "SLH-DSA-SHA2-128s",
+    "input_values": {
+      "SK.seed": "dca97bedce1932cd2be07dbb9f8d569d",
+      "SK.prf": "76a9c74e1b2d2a9b984b9a592dfcaf6b",
+      "PK.seed": "ed12073be676f3135842c733091b0190"
+    },
+    "public_key_sha256": "cc23df15039a5c6ce8653dd7ac32d1236e5a91b9332d9d9affa0e649754ec07c",
+    "public_key_hash": "tz6THotXpuCvdwXGNiEAoBwduCSFeEbM6axb",
+    "public_key": "SLpk2zHjWEYfdboKye9W5PpceyZ9QbQAZQ3H7Amwr1bPyH2zR9JVAR"
+  },
+  {
+    "description": "rescue key: account 1, index 0",
+    "mnemonic": "abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon abandon about",
+    "passphrase": "TREZOR",
+    "path": [
+      "SLIP-0028",
+      "1729",
+      "1",
+      "rescue",
+      "SLH-DSA-SHA2-128s",
+      "0"
+    ],
+    "scheme": "SLH-DSA-SHA2-128s",
+    "input_values": {
+      "SK.seed": "3052673455bcf8a1a312748b219ede62",
+      "SK.prf": "a400c9e4b56e74795ffede9208611d0a",
+      "PK.seed": "63d6b08479eb4f08f3f1a95f96da8da6"
+    },
+    "public_key_sha256": "f8f9d94cb68c52f33228e0cec5e6c83c2d9af50aae052fadb5cfd371869f437a",
+    "public_key_hash": "tz6KqcW8hBgLK2ThMPQTXGxGbhADWWupb6jS",
+    "public_key": "SLpk1wrLC78FbUb1MedeJd7otGAb5QMU9FE7SDPrHMRkVX4RdpmBnr"
+  }
+]
