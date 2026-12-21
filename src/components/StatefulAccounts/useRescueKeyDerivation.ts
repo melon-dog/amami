@@ -6,8 +6,7 @@ import {
   useAppSelector,
 } from "@amami/state";
 
-import { deriveRescueKey as deriveTzipRescueKey } from "./pqKeyDerivation";
-import { findDerivedRescueKey } from "./rescueKeyDerivation";
+import { deriveRescueKey } from "./pqKeyDerivation";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 
 /** Bounded account scan used when the SLIP-28 index of the account is unknown. */
@@ -50,15 +49,12 @@ export const useRescueKeyDerivation = () => {
   }): RescueKeyMaterial => {
     const accountIndex = accountIndexFor(seedFingerPrint, pkh);
     const keyIndex = nextRescueKeyIndex(settings, pkh);
-    const key = deriveTzipRescueKey({ mnemonic, accountIndex, keyIndex });
+    const key = deriveRescueKey({ mnemonic, accountIndex, keyIndex });
     dispatch(settingsActions.recordRescueKeyIndex({ pkh, index: keyIndex }));
     return key;
   };
 
-  /**
-   * Finds the derivation which produced an on-chain rescue key. The scheme
-   * recorded for the account is tried first to keep the scan short.
-   */
+  /** Finds the derivation which produced an on-chain rescue key. */
   const matchStoredRescueKey = ({
     mnemonic,
     seedFingerPrint,
@@ -72,38 +68,29 @@ export const useRescueKeyDerivation = () => {
   }): RescueKeyMaterial | undefined => {
     const wanted = new Set(publicKeys);
     const storedAccount = settings.slip28AccountIndices[seedFingerPrint]?.[pkh];
-    const scanTzip = () => {
-      const accounts =
-        storedAccount === undefined
-          ? Array.from({ length: MAX_ACCOUNT_SCAN }, (_, index) => index)
-          : [storedAccount];
-      for (const accountIndex of accounts) {
-        for (let keyIndex = 0; keyIndex < MAX_KEY_SCAN; keyIndex++) {
-          const key = deriveTzipRescueKey({ mnemonic, accountIndex, keyIndex });
-          if (wanted.has(key.publicKey)) {
-            dispatch(
-              settingsActions.assignSlip28AccountIndex({
-                seedFingerPrint,
-                pkh,
-                index: accountIndex,
-              })
-            );
-            dispatch(
-              settingsActions.recordRescueKeyIndex({ pkh, index: keyIndex })
-            );
-            return key;
-          }
+    const accounts =
+      storedAccount === undefined
+        ? Array.from({ length: MAX_ACCOUNT_SCAN }, (_, index) => index)
+        : [storedAccount];
+    for (const accountIndex of accounts) {
+      for (let keyIndex = 0; keyIndex < MAX_KEY_SCAN; keyIndex++) {
+        const key = deriveRescueKey({ mnemonic, accountIndex, keyIndex });
+        if (wanted.has(key.publicKey)) {
+          dispatch(
+            settingsActions.assignSlip28AccountIndex({
+              seedFingerPrint,
+              pkh,
+              index: accountIndex,
+            })
+          );
+          dispatch(
+            settingsActions.recordRescueKeyIndex({ pkh, index: keyIndex })
+          );
+          return key;
         }
       }
-      return undefined;
-    };
-    const scanProvisional = () =>
-      findDerivedRescueKey({ mnemonic, accountPkh: pkh, publicKeys });
-
-    const hasTzipRecord = settings.pqKeyIndices[pkh]?.rescue !== undefined;
-    return hasTzipRecord
-      ? (scanTzip() ?? scanProvisional())
-      : (scanProvisional() ?? scanTzip());
+    }
+    return undefined;
   };
 
   return { deriveNextRescueKey, matchStoredRescueKey };

@@ -1,16 +1,27 @@
 import { mockMnemonicAccount } from "@amami/core";
-import {
-  type AmamiStore,
-  accountsActions,
-  makeStore,
-  settingsActions,
-} from "@amami/state";
+import { type AmamiStore, accountsActions, makeStore } from "@amami/state";
 import { decrypt, encrypt } from "@amami/crypto";
 import { mnemonic1 } from "@amami/test-utils";
 
+import { type RescueKeyMaterial } from "./rescueKeyInput";
+
 import { KeyringRecoverRescueModal } from "./KeyringRecoverRescueModal";
-import { CURRENT_RESCUE_KEY_DERIVATION } from "./rescueKeyDerivation";
+import { deriveRescueKey } from "./pqKeyDerivation";
 import { act, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
+
+const deriveRescueKeyMock = vi.hoisted(() => vi.fn());
+vi.mock("./pqKeyDerivation", async () => {
+  const actual = await vi.importActual<{
+    deriveRescueKey: (params: {
+      mnemonic: string;
+      accountIndex: number;
+      keyIndex: number;
+      passphrase?: string;
+    }) => RescueKeyMaterial;
+  }>("./pqKeyDerivation");
+  deriveRescueKeyMock.mockImplementation(actual.deriveRescueKey);
+  return { ...actual, deriveRescueKey: deriveRescueKeyMock };
+});
 
 const PASSWORD = "password123";
 
@@ -18,6 +29,16 @@ let store: AmamiStore;
 let mnemonicAccount: ReturnType<typeof mockMnemonicAccount>;
 
 beforeEach(async () => {
+  const actual = await vi.importActual<{
+    deriveRescueKey: (params: {
+      mnemonic: string;
+      accountIndex: number;
+      keyIndex: number;
+      passphrase?: string;
+    }) => RescueKeyMaterial;
+  }>("./pqKeyDerivation");
+  deriveRescueKeyMock.mockReset();
+  deriveRescueKeyMock.mockImplementation(actual.deriveRescueKey);
   store = makeStore();
   mnemonicAccount = mockMnemonicAccount(2, { label: "Seed account" });
   store.dispatch(
@@ -29,11 +50,11 @@ beforeEach(async () => {
   );
 });
 
-const renderModal = (onClose = vi.fn(), accountPkh = mnemonicAccount.address.pkh) => {
-  const derived = CURRENT_RESCUE_KEY_DERIVATION.derive({
+const renderModal = (onClose = vi.fn()) => {
+  const derived = deriveRescueKey({
     mnemonic: mnemonic1,
-    accountPkh,
-    index: 0,
+    accountIndex: 0,
+    keyIndex: 0,
   });
   render(
     <KeyringRecoverRescueModal
@@ -84,17 +105,13 @@ describe("<KeyringRecoverRescueModal />", () => {
 
   it("rejects a seed which does not match the on-chain rescue key", async () => {
     const user = userEvent.setup();
-    store.dispatch(
-      settingsActions.assignSlip28AccountIndex({
-        seedFingerPrint: mnemonicAccount.seedFingerPrint,
-        pkh: mnemonicAccount.address.pkh,
-        index: 0,
-      })
-    );
-    store.dispatch(
-      settingsActions.recordRescueKeyIndex({ pkh: mnemonicAccount.address.pkh, index: 0 })
-    );
-    renderModal(vi.fn(), "tz1UZFB9kGauB6F5c2gfJo4hVcvrD8MeJ3Vf");
+    renderModal();
+    deriveRescueKeyMock.mockReturnValue({
+      name: "rescue_key",
+      scheme: "slh-dsa-sha2-128s",
+      publicKey: "SLpk1notMatchingAnyKeyOfThisAccount",
+      secretKey: "SLsk1notMatching",
+    });
 
     await submit(user);
 
