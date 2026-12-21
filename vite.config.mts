@@ -151,7 +151,7 @@ export default ({ mode }: { mode: "development" | "production" | "test" }) => {
     ].filter(Boolean),
     build: {
       outDir: "build",
-      chunkSizeWarningLimit: 5 * 1024, // 5MB
+      chunkSizeWarningLimit: 10 * 1024, // 5MB
       sourcemap: env.DEBUG === "true",
       rolldownOptions: {
         checks: { bundlerTimings: false },

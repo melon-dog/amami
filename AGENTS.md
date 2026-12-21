@@ -146,8 +146,9 @@ and TypeScript aliases.
 - Backups (`libs/state/src/hooks/backup.ts`): the exporter always writes the
   current `BACKUP_FORMAT_VERSION` (currently 3) as flat JSON
   `{ version, createdAt, appVersion, persist:accounts, persist:root }`. The V3
-  exporter prunes `assets`, `tokens`, `errors`, `protocolSettings` and `session`
-  from `persist:root` and stamps
+  exporter prunes `assets`, `tokens`, `errors`, `protocolSettings`, `session`
+  and `walletconnect` from `persist:root`, `password` and `current` from
+  `persist:accounts`, and stamps
   `_persist: {"version": VERSION, "rehydrated": true}` (as a JSON string, like
   every redux-persist value) on both slices so restoring does not replay old
   migrations. Import accepts only flat Amami backups: the current format

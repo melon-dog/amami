@@ -373,7 +373,12 @@ describe("useDownloadBackupFile", () => {
   it("prunes cached slices and stamps the current state version", () => {
     localStorage.setItem(
       "persist:accounts",
-      JSON.stringify({ items: "[]", seedPhrases: "{}", _persist: { version: 10 } })
+      JSON.stringify({
+        items: "[]",
+        seedPhrases: "{}",
+        current: "tz1Current",
+        _persist: { version: 10 },
+      })
     );
     localStorage.setItem(
       "persist:root",
@@ -383,6 +388,7 @@ describe("useDownloadBackupFile", () => {
         errors: "log",
         protocolSettings: "{}",
         session: "{}",
+        walletconnect: "{}",
         _persist: { version: 10 },
         multisigs: "keep",
         networks: "keep",
