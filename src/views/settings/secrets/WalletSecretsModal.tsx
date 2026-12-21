@@ -198,16 +198,17 @@ export const WalletSecretsModal = () => {
           </FormProvider>
         ) : (
           <Dialog.Body className="
-            mbs-6 flex min-block-0 flex-1 flex-col overflow-hidden ps-5 pe-6
+            mbs-6 flex flex-1 flex-col overflow-hidden ps-5 pe-6 min-block-0
           ">
             <div
               className={cn(
                 `
-                  min-block-0 flex-1 overflow-x-hidden overflow-y-auto pbe-4
-                  ease-out motion-safe:transition-[padding-inline-end]
+                  flex-1 overflow-x-hidden overflow-y-auto pbe-4 ease-out
+                  min-block-0
+                  motion-safe:transition-[padding-inline-end]
                   motion-safe:duration-150
                 `,
-                hasOverflow && "pe-6"
+                hasOverflow && "ps-2 pe-4"
               )}
               data-testid="wallet-secrets-scroll"
               ref={setNode}
@@ -215,9 +216,7 @@ export const WalletSecretsModal = () => {
               <WalletSecretsList entries={entries} password={password} />
             </div>
             <div
-              className="
-                flex shrink-0 flex-col gap-3 pbs-4
-              "
+              className="flex shrink-0 flex-col gap-3 pbs-4"
               data-testid="wallet-secrets-scan-section"
             >
               <p className="
