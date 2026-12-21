@@ -123,28 +123,16 @@ export const KeyringRecoverKeysModal = ({
                 )}
               </Dialog.Body>
               <Dialog.Footer>
-                <div className="flex gap-2">
-                  <Button
-                    className="flex-1"
-                    disabled={isLoading}
-                    onClick={onClose}
-                    size="sm"
-                    type="button"
-                    variant="secondary"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    className="flex-1"
-                    data-testid="keyring-recover-submit"
-                    disabled={!isValid || isLoading}
-                    loading={isLoading}
-                    size="sm"
-                    type="submit"
-                  >
-                    Recover key
-                  </Button>
-                </div>
+                <Button
+                  className="inline-full"
+                  data-testid="keyring-recover-submit"
+                  disabled={!isValid || isLoading}
+                  loading={isLoading}
+                  size="sm"
+                  type="submit"
+                >
+                  Recover key
+                </Button>
               </Dialog.Footer>
             </form>
           </Dialog.Content>
