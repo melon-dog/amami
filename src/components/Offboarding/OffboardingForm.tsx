@@ -6,7 +6,6 @@ import {
   Field,
   Input,
   Separator,
-  useDynamicModalContext,
 } from "@amami/components";
 
 import { FormProvider, useForm } from "react-hook-form";
@@ -29,7 +28,6 @@ export const OffboardingForm = () => {
     getValues,
   } = form;
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
-  const { onClose } = useDynamicModalContext();
 
   const onSubmit = () => {
     if (!getValues("check") || getValues("confirmationCode") !== CONFIRMATION_CODE) {
@@ -89,15 +87,6 @@ export const OffboardingForm = () => {
         </Dialog.Body>
 
         <Dialog.Footer className="flex gap-3">
-          <Button
-            className="flex-1"
-            disabled={isLoading}
-            onClick={onClose}
-            size="lg"
-            variant="secondary"
-          >
-            Cancel
-          </Button>
           <Button
             className="flex-1"
             disabled={!isValid || isLoading}
