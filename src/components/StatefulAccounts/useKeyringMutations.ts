@@ -25,7 +25,13 @@ import { CustomError } from "@amami/utils";
 import { persistor } from "../../utils/persistor";
 import { pickSigningKey } from "./pickSigningKey";
 import { usePqKeyDerivation } from "./usePqKeyDerivation";
+import { isPqScheme } from "./parseSigningKey";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
+
+export type AddKeyChoice =
+  | { source: "seed" }
+  | { source: "random" }
+  | { source: "specific"; key: KeyringSecretEntry };
 
 export type RescueKeyChoice =
   | { source: "seed" }
@@ -86,7 +92,8 @@ export const useKeyringMutations = ({
 
   const addKey = async (
     scheme: AccountKeyScheme,
-    password: string
+    password: string,
+    choice: AddKeyChoice
   ): Promise<Keyring> => {
     assertMutable();
     if (keyring.keys.length >= MAX_KEYRING_ENTRIES) {
@@ -95,18 +102,33 @@ export const useKeyringMutations = ({
     if (keyring.keys.some(key => key.name === scheme)) {
       throw new CustomError(`A key named "${scheme}" already exists.`);
     }
-    // Post-quantum keys derive from the seed (TZIP). Classic and BLS keys
-    // keep their existing derivation and are generated here.
-    const newKey =
-      account.type === "mnemonic" &&
-      (scheme === "ml-dsa-44" || scheme === "slh-dsa-sha2-128s")
-        ? pqKeyDerivation.deriveNextKeyringKey({
-            mnemonic: await getDecryptedMnemonic(account, password),
-            seedFingerPrint: account.seedFingerPrint,
-            pkh,
-            scheme,
-          })
-        : await generateViennaKeyMaterial(scheme, scheme);
+    let newKey: KeyringSecretEntry & { secretKey: string };
+    switch (choice.source) {
+      case "seed":
+        if (account.type !== "mnemonic" || !isPqScheme(scheme)) {
+          throw new CustomError("This key cannot be derived from your seed.");
+        }
+        newKey = pqKeyDerivation.deriveNextKeyringKey({
+          mnemonic: await getDecryptedMnemonic(account, password),
+          seedFingerPrint: account.seedFingerPrint,
+          pkh,
+          scheme,
+        });
+        break;
+      case "specific":
+        if (typeof choice.key.secretKey !== "string") {
+          throw new CustomError("Only text-encoded private keys are supported.");
+        }
+        newKey = {
+          ...choice.key,
+          name: scheme,
+          secretKey: choice.key.secretKey,
+        };
+        break;
+      case "random":
+        newKey = await generateViennaKeyMaterial(scheme, scheme);
+        break;
+    }
     const toolkit = new TezosToolkit(network.rpcUrl);
     await pendingSecret.run(
       {

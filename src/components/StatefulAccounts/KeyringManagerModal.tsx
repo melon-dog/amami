@@ -19,11 +19,17 @@ import { getKeyringActionCopy } from "./keyringActionCopy";
 import { type KeyringListAction } from "./keyringActions";
 import { withKeyringBackupNotice } from "./keyringBackupNotice";
 import { KeyringPasswordModal } from "./KeyringPasswordModal";
+import {
+  type SigningKeySource,
+  SigningKeySourceSelector,
+  type SpecificSigningKeyState,
+} from "./SigningKeySourceSelector";
 import { KeyringRecoverKeysModal } from "./KeyringRecoverKeysModal";
 import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
 import { KeyringRestoreKeyModal } from "./KeyringRestoreKeyModal";
 import { type CustomRescueKeyState } from "./CustomRescueKeyField";import { KeyringSchemeList } from "./KeyringSchemeList";
 import { KeyringSyncStatusBanners } from "./KeyringSyncStatus";
+import { isPqScheme } from "./parseSigningKey";
 import { type RescueKeyChoice, useKeyringMutations } from "./useKeyringMutations";
 import { useKeyringSync } from "./useKeyringSync";
 
@@ -45,6 +51,10 @@ export const KeyringManagerModal = ({
   const [rescueKeySource, setRescueKeySource] = useState<RescueKeySource>(
     account.type === "mnemonic" ? "seed" : "random"
   );
+  const [signingKeySource, setSigningKeySource] =
+    useState<SigningKeySource>("random");
+  const [specificSigningKey, setSpecificSigningKey] =
+    useState<SpecificSigningKeyState>({});
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [recoverOpen, setRecoverOpen] = useState(false);
   const { syncStatus, syncError, refreshKeyring } = useKeyringSync({
@@ -78,10 +88,17 @@ export const KeyringManagerModal = ({
       let updated: Keyring;
       let message: string;
       switch (pendingAction.type) {
-        case "add":
-          updated = await mutations.addKey(pendingAction.scheme, password);
+        case "add": {
+          if (signingKeySource === "specific" && !specificSigningKey.key) {
+            throw new CustomError("Paste the private key to add.");
+          }
+          updated = await mutations.addKey(pendingAction.scheme, password,
+            signingKeySource === "specific"
+              ? { source: "specific", key: specificSigningKey.key! }
+              : { source: signingKeySource });
           message = `${pendingAction.scheme} key added to keyring.`;
           break;
+        }
         case "remove":
           updated = await mutations.removeKey(pendingAction.keyName, password);
           message = "Key removed from keyring.";
@@ -107,6 +124,8 @@ export const KeyringManagerModal = ({
       setPendingAction(undefined);
       setCustomRescueKey({ enabled: false });
       setRescueKeySource(account.type === "mnemonic" ? "seed" : "random");
+      setSigningKeySource("random");
+      setSpecificSigningKey({});
       await refreshKeyring(false).catch(() => undefined);
       toast({
         description: actionCopy?.requiresBackup
@@ -148,6 +167,14 @@ export const KeyringManagerModal = ({
                     account.type === "mnemonic" ? "seed" : "random"
                   );
                   setCustomRescueKey({ enabled: false });
+                  setSigningKeySource(
+                    action.type === "add" &&
+                      isPqScheme(action.scheme) &&
+                      account.type === "mnemonic"
+                      ? "seed"
+                      : "random"
+                  );
+                  setSpecificSigningKey({});
                   setPendingAction(action);
                 }}
               />
@@ -183,15 +210,20 @@ export const KeyringManagerModal = ({
         <KeyringPasswordModal
           confirmLabel={actionCopy.confirmLabel}
           isConfirmDisabled={
-            pendingAction?.type === "rotateRescue" &&
-            rescueKeySource === "custom" &&
-            !customRescueKey.key
+            (pendingAction?.type === "rotateRescue" &&
+              rescueKeySource === "custom" &&
+              !customRescueKey.key) ||
+            (pendingAction?.type === "add" &&
+              signingKeySource === "specific" &&
+              !specificSigningKey.key)
           }
           isLoading={isLoading}
           key={actionCopy.testId}
           onCancel={() => {
             setPendingAction(undefined);
             setCustomRescueKey({ enabled: false });
+            setSigningKeySource("random");
+            setSpecificSigningKey({});
           }}
           onConfirm={onConfirmAction}
           requiresBackup={actionCopy.requiresBackup}
@@ -207,6 +239,18 @@ export const KeyringManagerModal = ({
                 onChange={setRescueKeySource}
                 onCustomRescueKeyChange={setCustomRescueKey}
                 value={rescueKeySource}
+              />
+            </div>
+          )}
+          {pendingAction?.type === "add" && (
+            <div className="mbe-4">
+              <SigningKeySourceSelector
+                hasSeed={account.type === "mnemonic"}
+                onChange={setSigningKeySource}
+                onSpecificKeyChange={setSpecificSigningKey}
+                scheme={pendingAction.scheme}
+                specificKey={specificSigningKey}
+                value={signingKeySource}
               />
             </div>
           )}
