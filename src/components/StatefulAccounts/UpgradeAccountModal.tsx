@@ -1,4 +1,10 @@
-import { Button, Dialog, Field, useDynamicModalContext } from "@amami/components";
+import {
+  Button,
+  Dialog,
+  Field,
+  cn,
+  useDynamicModalContext,
+} from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import {
   generateViennaKeyMaterial,
@@ -13,6 +19,7 @@ import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { QuantumIcon } from "../../assets/icons";
+import { useHasOverflowY } from "../../hooks/useHasOverflowY";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
@@ -83,6 +90,9 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   } = form;
 
   const isReview = password !== undefined;
+  const { hasOverflow, setNode } = useHasOverflowY<HTMLDivElement>(
+    `${rescueKeySource}:${isReview}`
+  );
 
   const onPrepare = ({ password: value }: { password: string }) =>
     handleAsyncAction(async () => {
@@ -160,7 +170,13 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
             subtitle="Future-proof your account without changing your address."
             title="Upgrade your account"
           />
-          <Dialog.Body className="mbs-2 overflow-y-auto min-block-0">
+          <Dialog.Body
+            className={cn(
+              "mbs-2 overflow-y-auto min-block-0",
+              hasOverflow && "pe-6"
+            )}
+            ref={setNode}
+          >
             <div className="mbe-4">
               <NetworkLabel network={network} />
             </div>
