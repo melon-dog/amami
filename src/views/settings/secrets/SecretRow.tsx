@@ -3,6 +3,7 @@ import { decrypt } from "@amami/crypto";
 import { useEffect, useRef, useState } from "react";
 
 import { HoverReveal } from "../../../components/HoverReveal";
+import { Tooltip } from "../../../components/ui/tooltip";
 import { CopiedNotice } from "../../../components/CopiedNotice";
 import { type WalletSecretEntry } from "./useWalletSecrets";
 
@@ -80,15 +81,23 @@ export const SecretRow = ({
           ">
             {entry.label}
             {entry.derivedFromSeed && (
-              <span
-                className="
-                  shrink-0 rounded-sm border border-green/40 px-1 text-xs
-                  tracking-wide text-green-light uppercase
-                "
-                data-testid={`secret-derived-${entry.id}`}
+              <Tooltip
+                content="This secret is derived from your seed phrase, so you can recover it from your seed. You don't need to write it down."
+                contentProps={{
+                  style: { whiteSpace: "normal", maxWidth: "16rem" },
+                }}
               >
-                Derived from seed
-              </span>
+                <span
+                  className="
+                    shrink-0 rounded-sm border border-green/40 px-1 text-xs
+                    tracking-wide text-green-light uppercase
+                  "
+                  data-testid={`secret-derived-${entry.id}`}
+                  tabIndex={0}
+                >
+                  Derived from seed
+                </span>
+              </Tooltip>
             )}
           </p>
           {entry.detail && (

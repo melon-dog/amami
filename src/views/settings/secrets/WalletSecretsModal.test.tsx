@@ -35,7 +35,14 @@ vi.mock("@amami/crypto", async () => {
 });
 
 import { WalletSecretsModal } from "./WalletSecretsModal";
-import { act, render, screen, userEvent, waitFor, within } from "../../../mocks/testUtils";
+import {
+  act,
+  render,
+  screen,
+  userEvent,
+  waitFor,
+  within,
+} from "../../../mocks/testUtils";
 
 const PASSWORD = "password123";
 const SECRETS = {
@@ -258,6 +265,14 @@ describe("<WalletSecretsModal />", () => {
         `secret-derived-keyring:mainnet:${secretKeyAccount.address.pkh}:default`
       )
     ).not.toBeInTheDocument();
+
+    const badge = screen.getByTestId(
+      `secret-derived-keyring:mainnet:${mnemonic.address.pkh}:rescue_key`
+    );
+    await act(() => user.hover(badge));
+    expect(await screen.findByRole("tooltip")).toHaveTextContent(
+      "You don't need to write it down."
+    );
   });
 
   it("shows the scan progress without a cancel button", async () => {
