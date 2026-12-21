@@ -35,6 +35,7 @@ export const DeriveMnemonicAccountModal = ({
 
         toast({
           description: `New account created! Successfully derived account from ${shortSeedFingerprint(fingerPrint)}`,
+          status: "success",
         });
       },
       { title: "Failed to derive new account" }
