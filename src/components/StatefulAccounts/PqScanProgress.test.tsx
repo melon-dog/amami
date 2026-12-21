@@ -1,0 +1,36 @@
+import { PqScanProgress } from "./PqScanProgress";
+import { render, screen } from "../../mocks/testUtils";
+
+const fill = () =>
+  screen.getByTestId("scan-progress-bar").firstElementChild as HTMLElement;
+
+describe("<PqScanProgress />", () => {
+  it("starts empty while preparing", () => {
+    render(<PqScanProgress />);
+
+    expect(screen.getByTestId("scan-progress-text")).toHaveTextContent(
+      "Preparing…"
+    );
+    expect(fill()).toHaveStyle({ width: "0%" });
+  });
+
+  it("fills with the current account progress", () => {
+    render(
+      <PqScanProgress
+        progress={{
+          accountIndex: 1,
+          keyIndex: 30,
+          keysPerAccount: 60,
+          derived: 90,
+          matched: 2,
+        }}
+      />
+    );
+
+    expect(screen.getByTestId("scan-progress-text")).toHaveTextContent(
+      "Account 1 · 30 of 60"
+    );
+    expect(fill()).toHaveStyle({ width: "50%" });
+    expect(screen.getByText("90 derived · 2 matched")).toBeInTheDocument();
+  });
+});

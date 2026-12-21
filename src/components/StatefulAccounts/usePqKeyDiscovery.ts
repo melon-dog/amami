@@ -31,6 +31,8 @@ export type PqScanResult = {
 };
 
 const KEYS_PER_ACCOUNT = 60;
+/** Minimum time a cached account stays on screen, so the progress bar is visible. */
+const CACHED_ACCOUNT_DELAY_MS = 1_000;
 const MAX_KEY_INDEX = 20;
 const MAX_ACCOUNT_INDEX = 20;
 
@@ -40,6 +42,11 @@ const pathId = (key: DerivedPqKey) =>
 const yieldToUi = () =>
   new Promise<void>(resolve => {
     setTimeout(resolve, 0);
+  });
+
+const sleep = (ms: number) =>
+  new Promise<void>(resolve => {
+    setTimeout(resolve, ms);
   });
 
 const knownPublicKeys = (
@@ -159,19 +166,26 @@ export const usePqKeyDiscovery = () => {
         let accountMatched = 0;
         if (isCached) {
           cachedAccounts += 1;
-          for (const entry of cached) {
+          // Fill the bar progressively instead of jumping to the end.
+          const stepDelayMs = CACHED_ACCOUNT_DELAY_MS / cached.length;
+          for (let index = 0; index < cached.length; index++) {
+            if (isCancelled()) {
+              break;
+            }
+            const entry = cached[index];
             if (known.has(entry.publicKey)) {
               matched += 1;
               accountMatched += 1;
             }
+            await sleep(stepDelayMs);
+            setProgress({
+              accountIndex,
+              keyIndex: index + 1,
+              keysPerAccount: KEYS_PER_ACCOUNT,
+              derived,
+              matched,
+            });
           }
-          setProgress({
-            accountIndex,
-            keyIndex: KEYS_PER_ACCOUNT,
-            keysPerAccount: KEYS_PER_ACCOUNT,
-            derived,
-            matched,
-          });
         } else {
           let keyIndex = 0;
           for (const entry of deriveCandidates({ mnemonic, accountIndex })) {

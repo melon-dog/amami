@@ -14,7 +14,7 @@ export const PqScanProgress = ({
       data-testid="scan-progress-bar"
     >
       <div
-        className="rounded-full bg-green transition-[width] block-full"
+        className="rounded-full bg-green block-full"
         style={{
           width: `${progress ? (progress.keyIndex / progress.keysPerAccount) * 100 : 0}%`,
         }}

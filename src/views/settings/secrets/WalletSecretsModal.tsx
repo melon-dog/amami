@@ -3,6 +3,8 @@ import { type MnemonicAccount } from "@amami/core";
 import {
   useAppSelector,
   useGetDecryptedMnemonic,
+  useSelectedNetwork,
+  useSyncAccountKeyring,
   useValidateMasterPassword,
 } from "@amami/state";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -29,6 +31,8 @@ export const WalletSecretsModal = () => {
   const entries = useWalletSecrets();
   const validateMasterPassword = useValidateMasterPassword();
   const accounts = useAppSelector(state => state.accounts.items);
+  const network = useSelectedNetwork();
+  const syncAccountKeyring = useSyncAccountKeyring();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const { scan, cancel, progress } = usePqKeyDiscovery();
   const [password, setPassword] = useState<string>();
@@ -36,7 +40,6 @@ export const WalletSecretsModal = () => {
   const [seedIndex, setSeedIndex] = useState<number>();
   const [scanSummary, setScanSummary] = useState<string>();
   const [isScanAll, setIsScanAll] = useState(false);
-  const [displayProgress, setDisplayProgress] = useState<typeof progress>();
   const cancelRef = useRef(cancel);
   cancelRef.current = cancel;
 
@@ -46,12 +49,6 @@ export const WalletSecretsModal = () => {
     },
     []
   );
-
-  useEffect(() => {
-    if (progress) {
-      setDisplayProgress(progress);
-    }
-  }, [progress]);
   const mnemonicAccounts = useMemo(
     () =>
       accounts.filter(
@@ -77,7 +74,6 @@ export const WalletSecretsModal = () => {
       return;
     }
     setScanSummary(undefined);
-    setDisplayProgress(undefined);
     setIsScanAll(true);
     let matched = 0;
     let elapsedMs = 0;
@@ -89,6 +85,15 @@ export const WalletSecretsModal = () => {
       }
       setSeedIndex(index);
       try {
+        // The matching is scoped to the selected network, so refresh the
+        // keyrings of the seed first (best effort, like Manage keyring).
+        for (const groupAccount of mnemonicAccounts.filter(
+          candidate => candidate.seedFingerPrint === seed
+        )) {
+          await syncAccountKeyring(groupAccount, network).catch(
+            () => undefined
+          );
+        }
         const mnemonic = await getDecryptedMnemonic(account, password);
         const result = await scan({ mnemonic, seedFingerPrint: seed });
         matched += result.matched;
@@ -99,7 +104,6 @@ export const WalletSecretsModal = () => {
     }
     setSeedIndex(undefined);
     setIsScanAll(false);
-    setDisplayProgress(undefined);
     setScanSummary(
       `${matched} key(s) matched across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
     );
@@ -172,11 +176,11 @@ export const WalletSecretsModal = () => {
                 m-0 text-xs font-semibold tracking-[0.08em] text-gray-450
                 uppercase
               ">
-                Seed key scan
+                Seed key scan on {network.name}
               </p>
               {isScanAll ? (
                 <>
-                  <PqScanProgress progress={progress ?? displayProgress} />
+                  <PqScanProgress progress={progress} />
                   <p
                     className="m-0 font-mono text-xs text-gray-450"
                     data-testid="wallet-secrets-scan-seed"
