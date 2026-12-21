@@ -75,7 +75,7 @@ export const UpgradeAccountsSelectStep = ({
       <UpgradeAccountsStepLayout>
         <p className="text-sm text-gray-400" data-testid="upgrade-accounts-checking">
           Checking your accounts…{" "}
-          <span className="font-mono">
+          <span className="font-mono ml-2">
             {checked} / {upgradable.length}
           </span>
         </p>
