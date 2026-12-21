@@ -349,7 +349,7 @@ export const Toaster = () => {
                 )}
               >
                 {renderStatusIcon(toast.type)}
-                <div className="flex-1 min-inline-0">
+                <div className="flex-1 min-inline-0 wrap-anywhere">
                   {toast.title && (
                     <div className="text-sm font-semibold text-gray-100">{toast.title}</div>
                   )}
