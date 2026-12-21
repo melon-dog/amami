@@ -44,6 +44,31 @@ describe("<PasswordInput/>", () => {
     expect(screen.getByLabelText("Password")).toHaveAttribute("type", "password");
   });
 
+  it("hides the password when the input becomes disabled", async () => {
+    const user = userEvent.setup();
+    const view = renderHook(() =>
+      useForm<FormFields>({ defaultValues: { destination: "" } })
+    );
+    const { rerender } = render(
+      <FormProvider {...view.result.current}>
+        <PasswordInput inputName="password" />
+      </FormProvider>
+    );
+    await act(() => user.click(screen.getByTestId("eye-icon")));
+    expect(screen.getByLabelText("Password")).toHaveAttribute("type", "text");
+
+    rerender(
+      <FormProvider {...view.result.current}>
+        <PasswordInput disabled inputName="password" />
+      </FormProvider>
+    );
+
+    expect(screen.getByLabelText("Password")).toHaveAttribute(
+      "type",
+      "password"
+    );
+  });
+
   it("hides the password when the input loses focus", async () => {
     const user = userEvent.setup();
     render(fixture());

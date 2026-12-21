@@ -39,10 +39,12 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
   });
 
   useEffect(() => {
-    if (isVisibilityLocked) {
+    // A disabled input does not always fire blur in Chromium, so hide the
+    // password explicitly when it stops being editable.
+    if (isVisibilityLocked || rest.disabled) {
       setShowPassword(false);
     }
-  }, [isVisibilityLocked]);
+  }, [isVisibilityLocked, rest.disabled]);
 
   const isPasswordVisible = showPassword && !isVisibilityLocked;
 
