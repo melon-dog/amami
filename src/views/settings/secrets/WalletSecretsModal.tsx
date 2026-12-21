@@ -116,11 +116,11 @@ export const WalletSecretsModal = () => {
           // A seed which cannot be decrypted is skipped.
         }
       }
-    setSeedIndex(undefined);
-    setIsScanAll(false);
-    setScanSummary(
-      `${matched} key(s) matched · ${recovered} recovered across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
-    );
+      setSeedIndex(undefined);
+      setIsScanAll(false);
+      setScanSummary(
+        `${matched} key(s) matched · ${recovered} recovered across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
+      );
     } finally {
       setFrozenEntries(undefined);
     }
@@ -185,7 +185,7 @@ export const WalletSecretsModal = () => {
             <WalletSecretsList entries={entries} password={password} />
             <div
               className="
-                mbs-6 flex flex-col gap-3 border-bs border-gray-800 pbs-4
+                mbs-6 flex flex-col gap-3 pbs-4
               "
               data-testid="wallet-secrets-scan-section"
             >

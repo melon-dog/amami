@@ -499,11 +499,14 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
             {...(restContentProps as HTMLAttributes<HTMLDivElement>)}
             className={cn(
               `
-                pointer-events-none z-50 rounded-sm bg-gray-700 px-2 py-1
-                text-xs whitespace-nowrap text-white shadow-sm select-none
+                pointer-events-none z-50 animate-popover-in rounded-md border
+                border-gray-700 bg-gray-900/95 px-2 py-1 text-xs wrap-break-word
+                text-gray-100 shadow-lg backdrop-blur-xs select-none
+                max-inline-[min(20rem,calc(100vw-2rem))]
               `,
               contentClassName
             )}
+            data-placement={positioning?.placement ?? "top"}
             ref={setFloatingRef}
             role="tooltip"
             style={{

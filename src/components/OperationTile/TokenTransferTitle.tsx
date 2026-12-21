@@ -16,10 +16,6 @@ import { Tooltip } from "../ui/tooltip";
 
 const NFT_TOOLTIP_CONTENT_PROPS = {
   padding: "8px",
-  background: "var(--color-gray-700)",
-  border: "1px solid",
-  borderColor: "var(--color-gray-500)",
-  borderRadius: "8px",
 };
 
 export const TokenTransferTitle = ({

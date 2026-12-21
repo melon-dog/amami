@@ -83,9 +83,6 @@ export const SecretRow = ({
             {entry.derivedFromSeed && (
               <Tooltip
                 content="This secret is derived from your seed phrase, so you can recover it from your seed. You don't need to write it down."
-                contentProps={{
-                  style: { whiteSpace: "normal", maxWidth: "16rem" },
-                }}
               >
                 <span
                   className="

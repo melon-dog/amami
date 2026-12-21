@@ -46,10 +46,6 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
                 }
                 contentProps={{
                   padding: "8px",
-                  background: "var(--color-gray-700)",
-                  border: "1px solid",
-                  borderColor: "var(--color-gray-500)",
-                  borderRadius: "8px",
                 }}
                 openDelay={300}
               >
