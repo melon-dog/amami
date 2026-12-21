@@ -9,6 +9,7 @@ import {
 import {
   accountsActions,
   useAppDispatch,
+  useGetDecryptedMnemonic,
   useSelectedNetwork,
   useValidateMasterPassword,
 } from "@amami/state";
@@ -21,6 +22,7 @@ import { KeyIcon } from "../../assets/icons";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
+import { findDerivedRescueKey } from "./rescueKeyDerivation";
 import { useToast } from "../../hooks/useToast";
 
 const messageOf = (error: unknown): string =>
@@ -63,6 +65,7 @@ export const KeyringRestoreKeyModal = ({
   const network = useSelectedNetwork();
   const dispatch = useAppDispatch();
   const validateMasterPassword = useValidateMasterPassword();
+  const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const toast = useToast();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string>();
@@ -105,6 +108,56 @@ export const KeyringRestoreKeyModal = ({
       );
       toast({
         description: `Secret for "${entry.name}" restored on this device.`,
+        status: "success",
+      });
+      onClose();
+    } catch (caught) {
+      setError(messageOf(caught));
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const onDeriveFromSeed = async () => {
+    if (account.type !== "mnemonic") {
+      return;
+    }
+    const password = form.getValues("password");
+    if (!password) {
+      setError("Enter your password to derive the rescue key.");
+      return;
+    }
+    setIsLoading(true);
+    setError(undefined);
+    try {
+      const mnemonic = await getDecryptedMnemonic(account, password);
+      const derived = findDerivedRescueKey({
+        mnemonic,
+        accountPkh: account.address.pkh,
+        publicKeys: keyring.keys.map(key => key.publicKey),
+      });
+      if (!derived) {
+        throw new Error(
+          "This seed does not match any key of this account's keyring."
+        );
+      }
+      const entry = keyring.keys.find(
+        key => key.publicKey === derived.publicKey
+      );
+      if (!entry) {
+        throw new Error("This key does not belong to this account's keyring.");
+      }
+      const encryptedSecretKey = await encrypt(derived.secretKey, password);
+      dispatch(
+        accountsActions.addKeyringSecretKey({
+          networkName: network.name,
+          pkh: account.address.pkh,
+          keyName: entry.name,
+          encryptedSecretKey,
+        })
+      );
+      toast({
+        description: `Secret for "${entry.name}" derived and stored on this device.`,
         status: "success",
       });
       onClose();
@@ -159,6 +212,19 @@ export const KeyringRestoreKeyModal = ({
                   >
                     {error}
                   </p>
+                )}
+                {account.type === "mnemonic" && (
+                  <Button
+                    className="mbs-3 inline-full"
+                    data-testid="derive-rescue-key"
+                    disabled={isLoading}
+                    onClick={onDeriveFromSeed}
+                    size="sm"
+                    type="button"
+                    variant="outline"
+                  >
+                    Derive rescue key from seed
+                  </Button>
                 )}
               </Dialog.Body>
               <Dialog.Footer>

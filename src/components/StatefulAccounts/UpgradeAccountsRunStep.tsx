@@ -2,6 +2,7 @@ import { Button, Field, useDialogCloseGuard } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import {
   generateViennaKeyMaterial,
+  useGetDecryptedMnemonic,
   useSelectedNetwork,
   useValidateMasterPassword,
 } from "@amami/state";
@@ -18,6 +19,7 @@ import { FormErrorMessage } from "../FormErrorMessage";
 import { PasswordInput } from "../PasswordInput";
 import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
 import { minimumUpgradeBalanceMutez } from "./upgradeFunding";
+import { deriveRescueKeyFromSeed } from "./rescueKeyDerivation";
 import type {
   UpgradeAccountsResults,
   UpgradeStepStatus,
@@ -70,6 +72,7 @@ export const UpgradeAccountsRunStep = ({
   const network = useSelectedNetwork();
   const upgradeAccount = useUpgradeAccount();
   const validateMasterPassword = useValidateMasterPassword();
+  const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const [prepared, setPrepared] = useState<PreparedUpgrade[]>();
   const [prepareError, setPrepareError] = useState<string>();
   const [statuses, setStatuses] = useState<
@@ -176,7 +179,18 @@ export const UpgradeAccountsRunStep = ({
         const pkh = account.address.pkh;
         setStatus(pkh, "upgrading");
         try {
-          await upgradeAccount({ account, password, rescueKey });
+          const effectiveRescueKey =
+            !reuseRescueKey && account.type === "mnemonic"
+              ? deriveRescueKeyFromSeed({
+                  mnemonic: await getDecryptedMnemonic(account, password),
+                  accountPkh: pkh,
+                })
+              : rescueKey;
+          await upgradeAccount({
+            account,
+            password,
+            rescueKey: effectiveRescueKey,
+          });
           results[pkh] = { status: "done" };
           setStatus(pkh, "done");
         } catch (error) {

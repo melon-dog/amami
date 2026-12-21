@@ -7,6 +7,7 @@ import {
 } from "@amami/pq-crypto";
 import {
   generateViennaKeyMaterial,
+  useGetDecryptedMnemonic,
   useGetKeyringSecretKey,
   usePendingKeyringSecret,
   useSaveAccountKeyring,
@@ -23,6 +24,7 @@ import { CustomError } from "@amami/utils";
 
 import { persistor } from "../../utils/persistor";
 import { pickSigningKey } from "./pickSigningKey";
+import { deriveRescueKeyFromSeed } from "./rescueKeyDerivation";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 
 export const useKeyringMutations = ({
@@ -34,6 +36,7 @@ export const useKeyringMutations = ({
 }) => {
   const network = useSelectedNetwork();
   const getKeyringSecretKey = useGetKeyringSecretKey();
+  const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const pendingSecret = usePendingKeyringSecret(() => persistor.flush());
   const saveAccountKeyring = useSaveAccountKeyring();
   const pkh = account.address.pkh;
@@ -275,7 +278,15 @@ export const useKeyringMutations = ({
     }
     const newRescueKey =
       customRescueKey ??
-      (await generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"));
+      (account.type === "mnemonic"
+        ? deriveRescueKeyFromSeed({
+            mnemonic: await getDecryptedMnemonic(account, password),
+            accountPkh: pkh,
+            currentPublicKey: keyring.keys.find(
+              key => key.name === "rescue_key"
+            )?.publicKey,
+          })
+        : await generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"));
     const toolkit = new TezosToolkit(network.rpcUrl);
     await pendingSecret.run(
       {

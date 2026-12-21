@@ -3,7 +3,9 @@ import { type ImplicitAccount } from "@amami/core";
 import {
   generateViennaKeyMaterial,
   useAsyncActionHandler,
+  useGetDecryptedMnemonic,
   useSelectedNetwork,
+  useValidateMasterPassword,
 } from "@amami/state";
 import { getRpcChainId, upgradeAcknowledgmentStatement } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
@@ -15,7 +17,10 @@ import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
 import { NetworkLabel } from "../SendFlow/FormPageHeader";
-import { CustomRescueKeyField, type CustomRescueKeyState } from "./CustomRescueKeyField";
+import { type CustomRescueKeyState } from "./CustomRescueKeyField";
+import { deriveRescueKeyFromSeed } from "./rescueKeyDerivation";
+import { type RescueKeyMaterial } from "./rescueKeyInput";
+import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeSummary } from "./UpgradeSummary";
 import { useUpgradeAccount } from "./useUpgradeAccount";
@@ -24,6 +29,8 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const { openWith } = useDynamicModalContext();
   const network = useSelectedNetwork();
   const upgradeAccount = useUpgradeAccount();
+  const validateMasterPassword = useValidateMasterPassword();
+  const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const [upgradeMaterial, setUpgradeMaterial] = useState<{
     rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
@@ -34,7 +41,11 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const [customRescueKey, setCustomRescueKey] = useState<CustomRescueKeyState>({
     enabled: false,
   });
-  const rescueKey = customRescueKey.key ?? upgradeMaterial?.rescueKey;
+  const [rescueKeySource, setRescueKeySource] = useState<RescueKeySource>(
+    account.type === "mnemonic" ? "seed" : "random"
+  );
+  const [password, setPassword] = useState<string>();
+  const [preparedRescueKey, setPreparedRescueKey] = useState<RescueKeyMaterial>();
 
   useEffect(() => {
     let cancelled = false;
@@ -70,9 +81,41 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
     formState: { errors, isValid },
   } = form;
 
-  const onSubmit = ({ password }: { password: string }) =>
+  const isReview = password !== undefined;
+
+  const onPrepare = ({ password: value }: { password: string }) =>
     handleAsyncAction(async () => {
-      if (!rescueKey) {
+      await validateMasterPassword?.(value);
+      let next: RescueKeyMaterial | undefined;
+      switch (rescueKeySource) {
+        case "seed":
+          next = deriveRescueKeyFromSeed({
+            mnemonic: await getDecryptedMnemonic(
+              account as Extract<ImplicitAccount, { type: "mnemonic" }>,
+              value
+            ),
+            accountPkh: account.address.pkh,
+          });
+          break;
+        case "random":
+          next = upgradeMaterial?.rescueKey;
+          break;
+        case "custom":
+          next = customRescueKey.key;
+          break;
+      }
+      if (!next) {
+        throw new CustomError(
+          "The upgrade material is not ready. Retry once the node responds."
+        );
+      }
+      setPreparedRescueKey(next);
+      setPassword(value);
+    });
+
+  const onSubmit = () =>
+    handleAsyncAction(async () => {
+      if (!password || !preparedRescueKey) {
         throw new CustomError(
           "The upgrade material is not ready. Retry once the node responds."
         );
@@ -80,7 +123,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
       const updatedAccount = await upgradeAccount({
         account,
         password,
-        rescueKey,
+        rescueKey: preparedRescueKey,
       });
       await openWith(<UpgradeSuccessModal account={updatedAccount} />, {
         size: "md",
@@ -88,12 +131,12 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
     });
 
   const statement =
-    upgradeMaterial && rescueKey
+    upgradeMaterial && preparedRescueKey
       ? upgradeAcknowledgmentStatement({
-        account: account.address.pkh,
-        chainId: upgradeMaterial.chainId,
-        rescuePublicKey: rescueKey.publicKey,
-      })
+          account: account.address.pkh,
+          chainId: upgradeMaterial.chainId,
+          rescuePublicKey: preparedRescueKey.publicKey,
+        })
       : undefined;
 
   return (
@@ -109,78 +152,121 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
             subtitle="Future-proof your account without changing your address."
             title="Upgrade your account"
           />
-          <form onSubmit={handleSubmit(onSubmit)}>
-            <Dialog.Body className="mbs-2 overflow-y-auto min-block-0">
-              <div className="mbe-4">
-                <NetworkLabel network={network} />
-              </div>
-              <UpgradeSummary
-                account={account}
-                rescuePublicKey={rescueKey?.publicKey}
-                statement={statement}
-              />
-              {!upgradeMaterial && !materialError && (
-                <p
-                  className="mbs-4 text-xs text-gray-400"
-                  data-testid="upgrade-material-loading"
-                >
-                  Preparing your rescue key…
+          <Dialog.Body className="mbs-2 overflow-y-auto min-block-0">
+            <div className="mbe-4">
+              <NetworkLabel network={network} />
+            </div>
+            <UpgradeSummary
+              account={account}
+              rescuePublicKey={isReview ? preparedRescueKey?.publicKey : undefined}
+              statement={isReview ? statement : undefined}
+            />
+            {!upgradeMaterial && !materialError && (
+              <p
+                className="mbs-4 text-xs text-gray-400"
+                data-testid="upgrade-material-loading"
+              >
+                Preparing your rescue key…
+              </p>
+            )}
+            {materialError && (
+              <div
+                className="
+                  mbs-4 flex items-center justify-between gap-2 rounded-md
+                  border border-orange/50 bg-gray-800 p-3
+                "
+                data-testid="upgrade-material-error"
+              >
+                <p className="m-0 text-xs text-orange-light">
+                  We couldn't prepare your rescue key. Check your connection
+                  and try again.
                 </p>
-              )}
-              {materialError && (
-                <div
-                  className="
-                    mbs-4 flex items-center justify-between gap-2 rounded-md
-                    border border-orange/50 bg-gray-800 p-3
-                  "
-                  data-testid="upgrade-material-error"
+                <Button
+                  data-testid="retry-upgrade-material"
+                  onClick={() => setMaterialAttempt(value => value + 1)}
+                  size="xs"
+                  variant="outline"
                 >
-                  <p className="m-0 text-xs text-orange-light">
-                    We couldn't prepare your rescue key. Check your connection
-                    and try again.
-                  </p>
-                  <Button
-                    data-testid="retry-upgrade-material"
-                    onClick={() => setMaterialAttempt(value => value + 1)}
-                    size="xs"
-                    variant="outline"
-                  >
-                    Retry
-                  </Button>
-                </div>
-              )}
-              <div className="mbs-4">
-                <CustomRescueKeyField onChange={setCustomRescueKey} />
+                  Retry
+                </Button>
               </div>
-              <Field.Root className="mbs-4" invalid={!!errors.password}>
-                <PasswordInput
-                  data-testid="password"
-                  inputName="password"
-                  placeholder="Enter your password"
-                />
-                {errors.password && (
-                  <FormErrorMessage>{errors.password.message}</FormErrorMessage>
-                )}
-              </Field.Root>
-            </Dialog.Body>
-            <Dialog.Footer className="mbs-4">
+            )}
+            {!isReview ? (
+              <>
+                <div className="mbs-4">
+                  <RescueKeySourceSelector
+                    hasSeed={account.type === "mnemonic"}
+                    onChange={source => {
+                      setRescueKeySource(source);
+                      if (source !== "custom") {
+                        setCustomRescueKey({ enabled: false });
+                      }
+                    }}
+                    onCustomRescueKeyChange={setCustomRescueKey}
+                    value={rescueKeySource}
+                  />
+                </div>
+                <Field.Root className="mbs-4" invalid={!!errors.password}>
+                  <PasswordInput
+                    data-testid="password"
+                    inputName="password"
+                    placeholder="Enter your password"
+                  />
+                  {errors.password && (
+                    <FormErrorMessage>
+                      {errors.password.message}
+                    </FormErrorMessage>
+                  )}
+                </Field.Root>
+              </>
+            ) : (
+              <Button
+                className="mbs-4"
+                data-testid="upgrade-account-edit"
+                onClick={() => {
+                  setPassword(undefined);
+                  setPreparedRescueKey(undefined);
+                }}
+                size="sm"
+                type="button"
+                variant="ghost"
+              >
+                Edit
+              </Button>
+            )}
+          </Dialog.Body>
+          <Dialog.Footer className="mbs-4">
+            {isReview ? (
               <Button
                 className="inline-full"
                 data-testid="upgrade-account-submit"
+                disabled={!preparedRescueKey || isLoading}
+                loading={isLoading}
+                onClick={onSubmit}
+                size="lg"
+                type="button"
+              >
+                Upgrade account
+              </Button>
+            ) : (
+              <Button
+                className="inline-full"
+                data-testid="upgrade-account-continue"
                 disabled={
                   !isValid ||
                   isLoading ||
                   !upgradeMaterial ||
-                  (customRescueKey.enabled && !customRescueKey.key)
+                  (rescueKeySource === "custom" && !customRescueKey.key)
                 }
                 loading={isLoading}
+                onClick={handleSubmit(onPrepare)}
                 size="lg"
-                type="submit"
+                type="button"
               >
-                Upgrade account
+                Continue
               </Button>
-            </Dialog.Footer>
-          </form>
+            )}
+          </Dialog.Footer>
         </Dialog.Content>
       </Dialog.Positioner>
     </FormProvider>

@@ -20,11 +20,18 @@ export type CustomRescueKeyState = {
 export const CustomRescueKeyField = ({
   onChange,
   disabled,
+  alwaysOn = false,
+  showHint = true,
 }: {
   onChange: (state: CustomRescueKeyState) => void;
   disabled?: boolean;
+  /** Renders the input directly, without its own toggle. */
+  alwaysOn?: boolean;
+  /** Hides the format hint when the surrounding copy already explains it. */
+  showHint?: boolean;
 }) => {
-  const [enabled, setEnabled] = useState(false);
+  const [enabledState, setEnabledState] = useState(false);
+  const enabled = alwaysOn || enabledState;
   const [value, setValue] = useState("");
   const [error, setError] = useState<string>();
 
@@ -51,7 +58,7 @@ export const CustomRescueKeyField = ({
   };
 
   const toggle = (checked: boolean) => {
-    setEnabled(checked);
+    setEnabledState(checked);
     if (!checked) {
       setValue("");
       setError(undefined);
@@ -72,18 +79,20 @@ export const CustomRescueKeyField = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <Checkbox.Root
-        checked={enabled}
-        data-testid="custom-rescue-key-toggle"
-        disabled={disabled}
-        onCheckedChange={({ checked }) => toggle(checked)}
-      >
-        <Checkbox.HiddenInput />
-        <Checkbox.Control>
-          <Checkbox.Indicator />
-        </Checkbox.Control>
-        <Checkbox.Label>Use my own rescue key</Checkbox.Label>
-      </Checkbox.Root>
+      {!alwaysOn && (
+        <Checkbox.Root
+          checked={enabled}
+          data-testid="custom-rescue-key-toggle"
+          disabled={disabled}
+          onCheckedChange={({ checked }) => toggle(checked)}
+        >
+          <Checkbox.HiddenInput />
+          <Checkbox.Control>
+            <Checkbox.Indicator />
+          </Checkbox.Control>
+          <Checkbox.Label>Use my own rescue key</Checkbox.Label>
+        </Checkbox.Root>
+      )}
       {enabled && (
         <Field.Root invalid={!!error}>
           <Input
@@ -98,10 +107,12 @@ export const CustomRescueKeyField = ({
           {error ? (
             <FormErrorMessage>{error}</FormErrorMessage>
           ) : (
-            <p className="mbs-1 text-xs text-gray-450">
-              Paste an SLH-DSA-SHA2-128s secret key. Reusing one key across
-              accounts links them publicly.
-            </p>
+            showHint && (
+              <p className="mbs-1 text-xs text-gray-450">
+                Paste an SLH-DSA-SHA2-128s secret key. Reusing one key across
+                accounts links them publicly.
+              </p>
+            )
           )}
         </Field.Root>
       )}

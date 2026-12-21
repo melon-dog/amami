@@ -1,6 +1,7 @@
 import {
   type SecretKeyAccount,
   mockBlsSecretKeyAccount,
+  mockMnemonicAccount,
   mockSecretKeyAccount,
 } from "@amami/core";
 import {
@@ -11,6 +12,7 @@ import {
   mockToast,
 } from "@amami/state";
 import { decrypt, encrypt } from "@amami/crypto";
+import { mnemonic1 } from "@amami/test-utils";
 import {
   deriveRescueKey,
   encodePublicKey,
@@ -18,6 +20,7 @@ import {
 } from "@amami/pq-crypto";
 
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
+import { CURRENT_RESCUE_KEY_DERIVATION } from "./rescueKeyDerivation";
 import { UpgradeAccountModal } from "./UpgradeAccountModal";
 import {
   act,
@@ -37,6 +40,7 @@ vi.mock("@amami/tezos", async () => ({
 }));
 
 import {
+  derivePublicKeyPair,
   getRpcChainId,
   mockBlsPublicKey,
   mockBlsPublicKeyHash,
@@ -128,6 +132,13 @@ describe("<UpgradeAccountModal />", () => {
       )
     ).toBeVisible();
 
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("upgrade-account-continue")));
+
     const acknowledgment = await screen.findByTestId("upgrade-acknowledgment");
     expect(
       screen.getByText("You will sign this exact message:")
@@ -138,12 +149,6 @@ describe("<UpgradeAccountModal />", () => {
     );
     expect(acknowledgment).toHaveTextContent(
       "The rescue key cannot recover a lost key."
-    );
-
-    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
-    await act(() => user.tab());
-    await waitFor(() =>
-      expect(screen.getByTestId("upgrade-account-submit")).toBeEnabled()
     );
     await act(() => user.click(screen.getByTestId("upgrade-account-submit")));
 
@@ -234,17 +239,22 @@ describe("<UpgradeAccountModal />", () => {
     });
     const publicKey = encodePublicKey("slh-dsa-sha2-128s", pair.publicKey);
 
-    await screen.findByTestId("upgrade-acknowledgment");
-    await act(() => user.click(screen.getByTestId("custom-rescue-key-toggle")));
+    expect(screen.getByTestId("rescue-key-source-random")).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    await act(() => user.click(screen.getByTestId("rescue-key-source-custom")));
     await act(() =>
       user.type(screen.getByTestId("custom-rescue-key-input"), secretKey)
     );
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
     await act(() => user.tab());
     await waitFor(() =>
-      expect(screen.getByTestId("upgrade-account-submit")).toBeEnabled()
+      expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
     );
-    await act(() => user.click(screen.getByTestId("upgrade-account-submit")));
+    await act(() => user.click(screen.getByTestId("upgrade-account-continue")));
+    const submit = await screen.findByTestId("upgrade-account-submit");
+    await act(() => user.click(submit));
 
     await waitFor(() =>
       expect(submitUpgradeAccountOperation).toHaveBeenCalledTimes(1)
@@ -256,6 +266,59 @@ describe("<UpgradeAccountModal />", () => {
     );
     expect(screen.getByTestId("upgrade-statement-rescue-key")).toHaveTextContent(
       publicKey
+    );
+  });
+
+  it("derives the rescue key from the seed by default for mnemonic accounts", async () => {
+    const user = userEvent.setup();
+    const derivationPath = "44'/1729'/0'/0'";
+    const { pk, pkh } = await derivePublicKeyPair(
+      mnemonic1,
+      derivationPath,
+      "ed25519"
+    );
+    const mnemonicAccount = mockMnemonicAccount(2, {
+      label: "Seed account",
+      pk,
+      address: { type: "implicit", pkh },
+      derivationPath,
+    });
+    store.dispatch(
+      accountsActions.addMnemonicAccounts({
+        seedFingerprint: mnemonicAccount.seedFingerPrint,
+        accounts: [mnemonicAccount],
+        encryptedMnemonic: await encrypt(mnemonic1, PASSWORD),
+      })
+    );
+    const derived = CURRENT_RESCUE_KEY_DERIVATION.derive({
+      mnemonic: mnemonic1,
+      accountPkh: mnemonicAccount.address.pkh,
+      index: 0,
+    });
+    render(<UpgradeAccountModal account={mnemonicAccount} />, { store });
+
+    expect(screen.getByTestId("rescue-key-source-seed")).toHaveAttribute(
+      "aria-pressed",
+      "true"
+    );
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("upgrade-account-continue")));
+
+    expect(await screen.findByTestId("upgrade-statement-rescue-key")).toHaveTextContent(
+      derived.publicKey
+    );
+    await act(() => user.click(screen.getByTestId("upgrade-account-submit")));
+
+    await waitFor(() =>
+      expect(submitUpgradeAccountOperation).toHaveBeenCalledWith(
+        expect.objectContaining({
+          rescueKey: expect.objectContaining({ publicKey: derived.publicKey }),
+        })
+      )
     );
   });
 
@@ -271,13 +334,14 @@ describe("<UpgradeAccountModal />", () => {
     const user = userEvent.setup();
     render(<UpgradeAccountModal account={blsAccount} />, { store });
 
-    await screen.findByTestId("upgrade-acknowledgment");
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
     await act(() => user.tab());
     await waitFor(() =>
-      expect(screen.getByTestId("upgrade-account-submit")).toBeEnabled()
+      expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
     );
-    await act(() => user.click(screen.getByTestId("upgrade-account-submit")));
+    await act(() => user.click(screen.getByTestId("upgrade-account-continue")));
+    const submit = await screen.findByTestId("upgrade-account-submit");
+    await act(() => user.click(submit));
 
     await waitFor(() =>
       expect(submitUpgradeAccountOperation).toHaveBeenCalledTimes(1)
@@ -316,9 +380,13 @@ describe("<UpgradeAccountModal />", () => {
     );
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
     await act(() => user.tab());
-    expect(screen.getByTestId("upgrade-account-submit")).toBeDisabled();
+    expect(screen.getByTestId("upgrade-account-continue")).toBeDisabled();
 
     await act(() => user.click(screen.getByTestId("retry-upgrade-material")));
+    await waitFor(() =>
+      expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("upgrade-account-continue")));
     await screen.findByTestId("upgrade-acknowledgment");
     await waitFor(() =>
       expect(screen.getByTestId("upgrade-account-submit")).toBeEnabled()
