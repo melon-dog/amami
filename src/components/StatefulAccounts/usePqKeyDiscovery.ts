@@ -22,6 +22,8 @@ export type PqScanProgress = {
   keysPerAccount: number;
   derived: number;
   matched: number;
+  address?: string;
+  label?: string;
 };
 
 export type PqScanResult = {
@@ -160,18 +162,25 @@ export const usePqKeyDiscovery = () => {
           item.type === "mnemonic" &&
           item.seedFingerPrint === seedFingerPrint
       );
-    const accountIndices = [
-      ...new Set(
-        seedAccounts.map(account =>
-          accountIndexFor(
-            store.getState().settings,
-            dispatch,
-            seedFingerPrint,
-            account.address.pkh
-          )
-        )
-      ),
-    ];
+    const accountByIndex = new Map<
+      number,
+      { pkh: string; label: string }
+    >();
+    for (const account of seedAccounts) {
+      const index = accountIndexFor(
+        store.getState().settings,
+        dispatch,
+        seedFingerPrint,
+        account.address.pkh
+      );
+      if (!accountByIndex.has(index)) {
+        accountByIndex.set(index, {
+          pkh: account.address.pkh,
+          label: account.label,
+        });
+      }
+    }
+    const accountIndices = [...accountByIndex.keys()];
 
     try {
       for (const accountIndex of accountIndices) {
@@ -195,6 +204,7 @@ export const usePqKeyDiscovery = () => {
             await sleep(stepDelayMs);
             setProgress({
               accountIndex,
+              ...accountByIndex.get(accountIndex),
               keyIndex: index + 1,
               keysPerAccount: KEYS_PER_ACCOUNT,
               derived,
@@ -216,6 +226,7 @@ export const usePqKeyDiscovery = () => {
             }
             setProgress({
               accountIndex,
+              ...accountByIndex.get(accountIndex),
               keyIndex,
               keysPerAccount: KEYS_PER_ACCOUNT,
               derived,

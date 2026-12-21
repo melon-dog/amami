@@ -23,12 +23,14 @@ describe("<PqScanProgress />", () => {
           keysPerAccount: 60,
           derived: 90,
           matched: 2,
+          address: "tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb",
+          label: "Address 3",
         }}
       />
     );
 
     expect(screen.getByTestId("scan-progress-text")).toHaveTextContent(
-      "Account 1 · 30 of 60"
+      /Address 3 · tz1VSU…8Cjcjb · key 30 of 60/
     );
     expect(fill()).toHaveStyle({ width: "50%" });
     expect(screen.getByText("90 derived · 2 matched")).toBeInTheDocument();

@@ -284,7 +284,7 @@ describe("<WalletSecretsModal />", () => {
 
     await waitFor(() =>
       expect(screen.getByTestId("scan-progress-text")).toHaveTextContent(
-        "Account 0 · 10 of 60"
+        "Account 0 · key 10 of 60"
       )
     );
     expect(
