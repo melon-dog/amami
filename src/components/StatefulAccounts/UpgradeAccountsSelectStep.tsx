@@ -13,10 +13,8 @@ import { getUpgradableAccounts } from "./upgradeEligibility";
 
 export const UpgradeAccountsSelectStep = ({
   onContinue,
-  error,
 }: {
   onContinue: (accounts: ImplicitAccount[]) => void;
-  error?: string;
 }) => {
   const network = useSelectedNetwork();
   const accounts = useVisibleImplicitAccounts();
@@ -118,14 +116,6 @@ export const UpgradeAccountsSelectStep = ({
         </>
       }
     >
-      {error && (
-        <p
-          className="mbe-3 text-xs text-orange-light"
-          data-testid="upgrade-accounts-selection-error"
-        >
-          {error}
-        </p>
-      )}
       <div className="flex flex-col gap-2" data-testid="upgrade-accounts-list">
         {available.map(account => (
           <Checkbox.Root

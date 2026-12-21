@@ -35,19 +35,8 @@ export const UpgradeAccountsModal = () => {
   const [queue, setQueue] = useState<ImplicitAccount[]>([]);
   const [results, setResults] = useState<UpgradeAccountsResults>({});
   const [runId, setRunId] = useState(0);
-  const [selectionError, setSelectionError] = useState<string>();
 
   const onSelect = (accounts: ImplicitAccount[]) => {
-    setSelectionError(undefined);
-    if (
-      rescueKeySource === "seed" &&
-      accounts.some(account => account.type !== "mnemonic")
-    ) {
-      setSelectionError(
-        "Some selected addresses have no seed phrase. Deselect them or choose Random or Specific as the rescue key source."
-      );
-      return;
-    }
     setSelectedAccounts(accounts);
     setQueue(accounts);
     setResults({});
@@ -96,12 +85,7 @@ export const UpgradeAccountsModal = () => {
             rescueKeySource={rescueKeySource}
           />
         )}
-        {step === "select" && (
-          <UpgradeAccountsSelectStep
-            error={selectionError}
-            onContinue={onSelect}
-          />
-        )}
+        {step === "select" && <UpgradeAccountsSelectStep onContinue={onSelect} />}
         {step === "run" && (
           <UpgradeAccountsRunStep
             accounts={queue}

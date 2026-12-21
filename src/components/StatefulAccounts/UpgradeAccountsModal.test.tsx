@@ -244,7 +244,7 @@ describe("<UpgradeAccountsModal />", () => {
     expect(await screen.findByTestId("upgrade-accounts-list")).toBeInTheDocument();
   });
 
-  it("blocks the run when Seed is chosen for an address without a seed", async () => {
+  it("marks addresses without a seed as failed in Seed mode", async () => {
     const user = userEvent.setup();
     renderModal();
 
@@ -252,12 +252,19 @@ describe("<UpgradeAccountsModal />", () => {
     await act(() =>
       user.click(screen.getByTestId("upgrade-accounts-continue"))
     );
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.tab());
+    const submit = screen.getByTestId("upgrade-accounts-submit");
+    await waitFor(() => expect(submit).toBeEnabled());
+    await act(() => user.click(submit));
 
-    expect(screen.getByTestId("upgrade-accounts-selection-error")).toHaveTextContent(
-      "Some selected addresses have no seed phrase."
+    expect(
+      await screen.findByTestId("upgrade-accounts-failed")
+    ).toHaveTextContent("This address has no seed phrase");
+    expect(submitUpgradeAccountOperation).not.toHaveBeenCalled();
+    expect(await screen.findByTestId("upgrade-accounts-summary")).toHaveTextContent(
+      "0 of 2 accounts upgraded."
     );
-    expect(screen.getByTestId("upgrade-accounts-list")).toBeInTheDocument();
-    expect(screen.queryByTestId("password")).not.toBeInTheDocument();
   });
 
   it("reuses one rescue key for every account when enabled", async () => {

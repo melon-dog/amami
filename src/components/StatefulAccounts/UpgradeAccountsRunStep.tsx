@@ -283,6 +283,14 @@ export const UpgradeAccountsRunStep = ({
                       Needs {formatTezAmount(shortfall)} tez more.
                     </span>
                   )}
+                  {entry.error && (
+                    <span
+                      className="text-xs text-orange-light"
+                      data-testid={`upgrade-account-error-${account.address.pkh}`}
+                    >
+                      {entry.error}
+                    </span>
+                  )}
                 </div>
                 <span className={`
                   text-xs
