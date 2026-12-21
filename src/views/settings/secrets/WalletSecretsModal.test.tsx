@@ -5,6 +5,7 @@ import {
   accountsActions,
   addTestAccount,
   makeStore,
+  settingsActions,
 } from "@amami/state";
 import { type EncryptedData, encrypt } from "@amami/crypto";
 
@@ -191,6 +192,61 @@ describe("<WalletSecretsModal />", () => {
 
     await act(async () => resolveDecrypt(SECRETS.seed));
     expect(await within(row).findByText(SECRETS.seed)).toBeInTheDocument();
+  });
+
+  it("marks secrets derived from the account seed", async () => {
+    const user = userEvent.setup();
+    const derivedPublicKey = "SLpk1derivedFromSeed";
+    store.dispatch(
+      settingsActions.recordDerivedPqKeys({
+        seedFingerPrint: mnemonic.seedFingerPrint,
+        keys: [
+          {
+            role: "rescue",
+            scheme: "slh-dsa-sha2-128s",
+            accountIndex: 0,
+            keyIndex: 0,
+            publicKey: derivedPublicKey,
+          },
+        ],
+      })
+    );
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: "mainnet",
+        pkh: mnemonic.address.pkh,
+        keyring: {
+          keys: [
+            {
+              name: "rescue_key",
+              scheme: "slh-dsa-sha2-128s",
+              publicKey: derivedPublicKey,
+            },
+          ],
+        },
+      })
+    );
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        networkName: "mainnet",
+        pkh: mnemonic.address.pkh,
+        keyName: "rescue_key",
+        encryptedSecretKey: await encrypt("derived-secret", PASSWORD),
+      })
+    );
+    renderModal();
+    await unlock(user);
+
+    expect(
+      screen.getByTestId(
+        `secret-derived-keyring:mainnet:${mnemonic.address.pkh}:rescue_key`
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId(
+        `secret-derived-keyring:mainnet:${secretKeyAccount.address.pkh}:default`
+      )
+    ).not.toBeInTheDocument();
   });
 
   it("copies a revealed secret by clicking it", async () => {

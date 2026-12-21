@@ -21,6 +21,7 @@ describe("settingsSlice", () => {
       hiddenSections: [],
       showDollarAmounts: true,
       pqKeyIndices: {},
+      pqDerivedKeys: {},
       slip28AccountIndices: {},
       theme: "classic",
     });
@@ -29,6 +30,7 @@ describe("settingsSlice", () => {
       hiddenSections: [],
       showDollarAmounts: true,
       pqKeyIndices: {},
+      pqDerivedKeys: {},
       slip28AccountIndices: {},
       theme: "classic",
     });

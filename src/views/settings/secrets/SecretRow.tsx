@@ -75,7 +75,22 @@ export const SecretRow = ({
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-inline-0">
-          <p className="m-0 truncate text-sm text-gray-100">{entry.label}</p>
+          <p className="
+            m-0 flex items-center gap-2 truncate text-sm text-gray-100
+          ">
+            {entry.label}
+            {entry.derivedFromSeed && (
+              <span
+                className="
+                  shrink-0 rounded-sm border border-green/40 px-1 text-xs
+                  tracking-wide text-green-light uppercase
+                "
+                data-testid={`secret-derived-${entry.id}`}
+              >
+                Derived from seed
+              </span>
+            )}
+          </p>
           {entry.detail && (
             <p className="m-0 truncate font-mono text-xs text-gray-450">
               {entry.detail}

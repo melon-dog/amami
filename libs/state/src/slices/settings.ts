@@ -7,12 +7,23 @@ export type PqKeyIndexRecord = {
   keyring?: Record<string, number | undefined>;
 };
 
+/** Public key derived from a seed, with the SLIP-28 path which produced it. */
+export type DerivedPqKey = {
+  role: "rescue" | "keyring";
+  scheme: "ml-dsa-44" | "slh-dsa-sha2-128s";
+  accountIndex: number;
+  keyIndex: number;
+  publicKey: string;
+};
+
 type State = {
   animationsEnabled: boolean;
   hiddenSections: string[];
   showDollarAmounts: boolean;
   /** Highest derived key index given per account, scheme and role. */
   pqKeyIndices: Record<string, PqKeyIndexRecord | undefined>;
+  /** Public keys derived from each seed, with their SLIP-28 path. */
+  pqDerivedKeys: Record<string, DerivedPqKey[] | undefined>;
   /** SLIP-28 account index of each mnemonic, keyed by seed and address. */
   slip28AccountIndices: Record<
     string,
@@ -42,6 +53,7 @@ export const makeSettingsInitialState = (
   hiddenSections: [],
   showDollarAmounts,
   pqKeyIndices: {},
+  pqDerivedKeys: {},
   slip28AccountIndices: {},
   theme: "classic",
 });
@@ -105,6 +117,14 @@ export const settingsSlice = createSlice({
         payload.index
       );
     },
+    recordDerivedPqKeys: (
+      state,
+      {
+        payload,
+      }: { payload: { seedFingerPrint: string; keys: DerivedPqKey[] } }
+    ) => {
+      state.pqDerivedKeys[payload.seedFingerPrint] = payload.keys;
+    },
     assignSlip28AccountIndex: (
       state,
       {
@@ -159,3 +179,17 @@ export const nextSlip28AccountIndex = (
       (index): index is number => index !== undefined
     )
   ) + 1;
+
+/** Public keys derived from the seed, or an empty list when it was never scanned. */
+export const derivedPqKeysOf = (
+  state: SettingsState,
+  seedFingerPrint: string
+): DerivedPqKey[] => state.pqDerivedKeys[seedFingerPrint] ?? [];
+
+/** Whether a public key is one of the keys derived from the seed. */
+export const isDerivedPqKey = (
+  state: SettingsState,
+  seedFingerPrint: string,
+  publicKey: string
+): boolean =>
+  derivedPqKeysOf(state, seedFingerPrint).some(key => key.publicKey === publicKey);

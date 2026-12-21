@@ -1,5 +1,5 @@
 import { type EncryptedData } from "@amami/crypto";
-import { useAppSelector } from "@amami/state";
+import { isDerivedPqKey, useAppSelector } from "@amami/state";
 import { useMemo } from "react";
 
 export type WalletSecretGroup =
@@ -14,6 +14,8 @@ export type WalletSecretEntry = {
   label: string;
   detail?: string;
   encrypted: EncryptedData;
+  /** The public key is one of the keys derived from its account seed. */
+  derivedFromSeed?: boolean;
 };
 
 /**
@@ -22,12 +24,38 @@ export type WalletSecretEntry = {
  */
 export const useWalletSecrets = (): WalletSecretEntry[] => {
   const accounts = useAppSelector(state => state.accounts);
+  const settings = useAppSelector(state => state.settings);
 
   return useMemo(() => {
     const entries: WalletSecretEntry[] = [];
     const labelByPkh = new Map(
       accounts.items.map(account => [account.address.pkh, account.label])
     );
+    const seedByPkh = new Map(
+      accounts.items.flatMap(account =>
+        account.type === "mnemonic"
+          ? [[account.address.pkh, account.seedFingerPrint] as const]
+          : []
+      )
+    );
+    const publicKeyOf = (
+      networkName: string,
+      pkh: string,
+      keyName: string
+    ): string | undefined =>
+      accounts.keyrings[networkName]?.[pkh]?.keyring.keys.find(
+        key => key.name === keyName
+      )?.publicKey;
+    const isDerived = (
+      networkName: string,
+      pkh: string,
+      publicKey: string | undefined
+    ): boolean => {
+      const seed = seedByPkh.get(pkh);
+      return (
+        !!seed && !!publicKey && isDerivedPqKey(settings, seed, publicKey)
+      );
+    };
 
     for (const [fingerprint, encrypted] of Object.entries(
       accounts.seedPhrases
@@ -78,6 +106,11 @@ export const useWalletSecrets = (): WalletSecretEntry[] => {
             label: `${labelByPkh.get(pkh) ?? pkh} · ${keyName}`,
             detail: networkName,
             encrypted,
+            derivedFromSeed: isDerived(
+              networkName,
+              pkh,
+              publicKeyOf(networkName, pkh, keyName)
+            ),
           });
         }
       }
@@ -97,6 +130,7 @@ export const useWalletSecrets = (): WalletSecretEntry[] => {
             label: `${labelByPkh.get(pkh) ?? pkh} · ${keyName}`,
             detail: `${networkName} · waiting for inclusion`,
             encrypted: pending.encryptedSecretKey,
+            derivedFromSeed: isDerived(networkName, pkh, pending.publicKey),
           });
         }
       }
@@ -129,5 +163,5 @@ export const useWalletSecrets = (): WalletSecretEntry[] => {
     }
 
     return entries;
-  }, [accounts]);
+  }, [accounts, settings]);
 };

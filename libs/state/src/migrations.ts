@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 28;
+export const VERSION = 29;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -243,6 +243,12 @@ export const mainStoreMigrations = {
       draft.settings.pqKeyIndices ??= {};
       draft.settings.slip28AccountIndices ??= {};
     }),
+  // Cache of the public keys derived from each seed.
+  29: (state: any) =>
+    produce(state, (draft: any) => {
+      draft.settings ??= {};
+      draft.settings.pqDerivedKeys ??= {};
+    }),
 } as any;
 
 export const accountsMigrations = {
@@ -352,4 +358,5 @@ export const accountsMigrations = {
   // Version 27 only adds a display preference to the main store.
   27: identity,
   28: identity,
+  29: identity,
 } as any;

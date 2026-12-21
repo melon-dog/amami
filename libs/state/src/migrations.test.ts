@@ -383,6 +383,15 @@ describe("migrations", () => {
       });
     });
 
+    test("29 defaults the derived keys cache", () => {
+      expect(mainStoreMigrations[29]({ settings: {} })).toEqual({
+        settings: { pqDerivedKeys: {} },
+      });
+      expect(
+        mainStoreMigrations[29]({ settings: { pqDerivedKeys: { seed: [] } } })
+      ).toEqual({ settings: { pqDerivedKeys: { seed: [] } } });
+    });
+
     test("all migrations can run on a sparse root", async () => {
       let state: any = {};
       for (let version = 0; version <= VERSION; version++) {
