@@ -8,6 +8,7 @@ import {
   settingsActions,
 } from "@amami/state";
 import { type EncryptedData, encrypt } from "@amami/crypto";
+import type * as DiscoveryModule from "../../../components/StatefulAccounts/usePqKeyDiscovery";
 
 type CryptoModule = {
   decrypt: (
@@ -20,13 +21,18 @@ type CryptoModule = {
 const discoveryMock = vi.hoisted(() => ({
   scan: vi.fn(),
   cancel: vi.fn(),
+  clearProgress: vi.fn(),
   progress: undefined as
     | { accountIndex: number; keyIndex: number; keysPerAccount: number; derived: number; matched: number }
     | undefined,
 }));
-vi.mock("../../../components/StatefulAccounts/usePqKeyDiscovery", () => ({
-  usePqKeyDiscovery: () => discoveryMock,
-}));
+vi.mock(
+  "../../../components/StatefulAccounts/usePqKeyDiscovery",
+  async importOriginal => ({
+    ...(await importOriginal<typeof DiscoveryModule>()),
+    usePqKeyDiscovery: () => discoveryMock,
+  })
+);
 
 const decryptMock = vi.hoisted(() => vi.fn());
 vi.mock("@amami/crypto", async () => {
@@ -298,10 +304,21 @@ describe("<WalletSecretsModal />", () => {
     await act(() => user.click(screen.getByTestId("wallet-secrets-scan")));
 
     await waitFor(() =>
+      expect(discoveryMock.scan).toHaveBeenCalledWith(
+        expect.objectContaining({
+          progressBase: { keyIndex: 0, derived: 0, matched: 0 },
+          progressTotalKeys: 60,
+        })
+      )
+    );
+    await waitFor(() =>
       expect(screen.getByTestId("scan-progress-text")).toHaveTextContent(
         "Account 0 · key 10 of 60"
       )
     );
+    expect(
+      screen.getByTestId("wallet-secrets-scroll")
+    ).not.toContainElement(screen.getByTestId("wallet-secrets-scan-section"));
     expect(
       screen.queryByRole("button", { name: "Cancel" })
     ).not.toBeInTheDocument();
@@ -330,6 +347,50 @@ describe("<WalletSecretsModal />", () => {
       })
     );
     expect(await screen.findByTestId(`secret-${newSecretId}`)).toBeInTheDocument();
+  });
+
+  it("keeps one progress bar across every seed", async () => {
+    const user = userEvent.setup();
+    const other = mockMnemonicAccount(2, {
+      label: "Other seed account",
+      seedFingerPrint: "otherPrint",
+    });
+    store.dispatch(
+      accountsActions.addMnemonicAccounts({
+        seedFingerprint: "otherPrint",
+        accounts: [other],
+        encryptedMnemonic: await encrypt("other seed phrase", PASSWORD),
+      })
+    );
+    discoveryMock.scan.mockReset();
+    discoveryMock.scan.mockResolvedValue({
+      accounts: 1,
+      cachedAccounts: 0,
+      derived: 60,
+      matched: 0,
+      elapsedMs: 1,
+    });
+    discoveryMock.progress = undefined;
+    renderModal();
+    await unlock(user);
+
+    await act(() => user.click(screen.getByTestId("wallet-secrets-scan")));
+
+    await waitFor(() => expect(discoveryMock.scan).toHaveBeenCalledTimes(2));
+    expect(discoveryMock.scan).toHaveBeenNthCalledWith(
+      1,
+      expect.objectContaining({
+        progressBase: { keyIndex: 0, derived: 0, matched: 0 },
+        progressTotalKeys: 120,
+      })
+    );
+    expect(discoveryMock.scan).toHaveBeenNthCalledWith(
+      2,
+      expect.objectContaining({
+        progressBase: { keyIndex: 60, derived: 60, matched: 0 },
+        progressTotalKeys: 120,
+      })
+    );
   });
 
   it("copies a revealed secret by clicking it", async () => {

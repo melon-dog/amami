@@ -20,6 +20,10 @@ export type PqScanProgress = {
   accountIndex: number;
   keyIndex: number;
   keysPerAccount: number;
+  /** Keys completed in the whole scan, across accounts and seeds. */
+  overallKeyIndex?: number;
+  /** Keys planned for the whole scan, across accounts and seeds. */
+  overallKeys?: number;
   derived: number;
   matched: number;
   address?: string;
@@ -34,7 +38,7 @@ export type PqScanResult = {
   elapsedMs: number;
 };
 
-const KEYS_PER_ACCOUNT = 60;
+export const KEYS_PER_ACCOUNT = 60;
 /** Minimum time a cached account stays on screen, so the progress bar is visible. */
 const CACHED_ACCOUNT_DELAY_MS = 100;
 const MAX_KEY_INDEX = 20;
@@ -132,10 +136,16 @@ export const usePqKeyDiscovery = () => {
     mnemonic,
     seedFingerPrint,
     force = false,
+    progressBase = { keyIndex: 0, derived: 0, matched: 0 },
+    progressTotalKeys,
   }: {
     mnemonic: string;
     seedFingerPrint: string;
     force?: boolean;
+    /** Keys, derived and matched already completed by previous scans of the same run. */
+    progressBase?: { keyIndex: number; derived: number; matched: number };
+    /** Keys of the whole run; defaults to the keys of this scan. */
+    progressTotalKeys?: number;
   }): Promise<PqScanResult> => {
     cancelledRef.current = false;
     setIsScanning(true);
@@ -181,6 +191,10 @@ export const usePqKeyDiscovery = () => {
       }
     }
     const accountIndices = [...accountByIndex.keys()];
+    const overallKeys =
+      progressTotalKeys ??
+      progressBase.keyIndex + accountIndices.length * KEYS_PER_ACCOUNT;
+    let overallDone = 0;
 
     try {
       for (const accountIndex of accountIndices) {
@@ -198,17 +212,21 @@ export const usePqKeyDiscovery = () => {
               break;
             }
             const entry = cached[index];
+            derived += 1;
             if (known.has(entry.publicKey)) {
               matched += 1;
             }
             await sleep(stepDelayMs);
+            overallDone += 1;
             setProgress({
               accountIndex,
               ...accountByIndex.get(accountIndex),
               keyIndex: index + 1,
               keysPerAccount: KEYS_PER_ACCOUNT,
-              derived,
-              matched,
+              overallKeyIndex: progressBase.keyIndex + overallDone,
+              overallKeys,
+              derived: progressBase.derived + derived,
+              matched: progressBase.matched + matched,
             });
           }
         } else {
@@ -221,6 +239,7 @@ export const usePqKeyDiscovery = () => {
             byPath.set(pathId(entry), entry);
             derived += 1;
             keyIndex += 1;
+            overallDone += 1;
             if (known.has(entry.publicKey)) {
               matched += 1;
             }
@@ -229,8 +248,10 @@ export const usePqKeyDiscovery = () => {
               ...accountByIndex.get(accountIndex),
               keyIndex,
               keysPerAccount: KEYS_PER_ACCOUNT,
-              derived,
-              matched,
+              overallKeyIndex: progressBase.keyIndex + overallDone,
+              overallKeys,
+              derived: progressBase.derived + derived,
+              matched: progressBase.matched + matched,
             });
           }
         }
@@ -247,7 +268,6 @@ export const usePqKeyDiscovery = () => {
       }
     } finally {
       setIsScanning(false);
-      setProgress(undefined);
     }
 
     return {
@@ -259,5 +279,7 @@ export const usePqKeyDiscovery = () => {
     };
   };
 
-  return { cancel, isScanning, progress, scan };
+  const clearProgress = () => setProgress(undefined);
+
+  return { cancel, clearProgress, isScanning, progress, scan };
 };

@@ -2,7 +2,7 @@ import { mockMnemonicAccount } from "@amami/core";
 import { type AmamiStore, accountsActions, makeStore } from "@amami/state";
 
 import { deriveRescueKey } from "./pqKeyDerivation";
-import { usePqKeyDiscovery } from "./usePqKeyDiscovery";
+import { type PqScanProgress, usePqKeyDiscovery } from "./usePqKeyDiscovery";
 import { act, renderHook } from "../../mocks/testUtils";
 
 vi.mock("./pqKeyDerivation", () => ({
@@ -110,8 +110,78 @@ describe("usePqKeyDiscovery", () => {
     });
 
     expect(second).toEqual(
-      expect.objectContaining({ accounts: 1, cachedAccounts: 1, derived: 0 })
+      expect.objectContaining({ accounts: 1, cachedAccounts: 1, derived: 60 })
     );
     expect(vi.mocked(deriveRescueKey).mock.calls.length).toBe(callsBefore);
+  });
+
+  it("keeps one overall progress across accounts, offset included", async () => {
+    const second = mockMnemonicAccount(1, { label: "Second account" });
+    store.dispatch(accountsActions.addAccount(second));
+    const { result } = renderHook(() => usePqKeyDiscovery(), { store });
+    const params = {
+      mnemonic: "test mnemonic",
+      seedFingerPrint: account.seedFingerPrint,
+      progressBase: { keyIndex: 60, derived: 0, matched: 0 },
+      progressTotalKeys: 180,
+    };
+
+    // The first pass derives and caches every key of both accounts.
+    await act(async () => {
+      await result.current.scan(params);
+    });
+
+    vi.useFakeTimers();
+    try {
+      let scanned: Promise<unknown> | undefined;
+      act(() => result.current.clearProgress());
+      act(() => {
+        scanned = result.current.scan(params);
+      });
+      const samples: PqScanProgress[] = [];
+      for (
+        let tick = 0;
+        tick < 500 && (result.current.progress?.accountIndex ?? 0) === 0;
+        tick++
+      ) {
+        await act(() => vi.advanceTimersByTimeAsync(1));
+        if (result.current.progress) {
+          samples.push(result.current.progress);
+        }
+      }
+
+      expect(samples.at(-2)).toEqual(
+        expect.objectContaining({
+          accountIndex: 0,
+          keyIndex: 60,
+          overallKeyIndex: 120,
+          overallKeys: 180,
+          derived: 60,
+        })
+      );
+      expect(result.current.progress).toEqual(
+        expect.objectContaining({
+          accountIndex: 1,
+          keyIndex: 1,
+          overallKeyIndex: 121,
+          overallKeys: 180,
+          derived: 61,
+        })
+      );
+      const overall = samples.map(sample => sample.overallKeyIndex ?? 0);
+      expect(overall).toEqual([...overall].sort((a, b) => a - b));
+
+      await act(() => vi.runAllTimersAsync());
+      await act(async () => {
+        await scanned;
+      });
+      expect(result.current.progress).toEqual(
+        expect.objectContaining({ overallKeyIndex: 180, derived: 120 })
+      );
+      act(() => result.current.clearProgress());
+      expect(result.current.progress).toBeUndefined();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

@@ -12,6 +12,20 @@ const progressLabel = (progress: PqScanProgressState): string => {
   return `${name}${address} · key ${progress.keyIndex} of ${progress.keysPerAccount}`;
 };
 
+/** Percentage of the whole scan; the text keeps showing the current account. */
+const progressWidth = (progress?: PqScanProgressState): number => {
+  if (!progress) {
+    return 0;
+  }
+  if (progress.overallKeys) {
+    return Math.min(
+      100,
+      ((progress.overallKeyIndex ?? 0) / progress.overallKeys) * 100
+    );
+  }
+  return (progress.keyIndex / progress.keysPerAccount) * 100;
+};
+
 /** Progress of a TZIP key scan: a bar plus monospaced counters. */
 export const PqScanProgress = ({
   progress,
@@ -28,7 +42,7 @@ export const PqScanProgress = ({
       <div
         className="rounded-full bg-green block-full"
         style={{
-          width: `${progress ? (progress.keyIndex / progress.keysPerAccount) * 100 : 0}%`,
+          width: `${progressWidth(progress)}%`,
         }}
       />
     </div>

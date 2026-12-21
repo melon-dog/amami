@@ -36,7 +36,7 @@ export const KeyringRecoverKeysModal = ({
 }) => {
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const validateMasterPassword = useValidateMasterPassword();
-  const { scan, progress } = usePqKeyDiscovery();
+  const { scan, clearProgress, progress } = usePqKeyDiscovery();
   const recoverMatchedKeys = useSeedKeyRecovery();
   const toast = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -56,6 +56,7 @@ export const KeyringRecoverKeysModal = ({
     }
     setIsLoading(true);
     setError(undefined);
+    clearProgress();
     try {
       await validateMasterPassword?.(password);
       const mnemonic = await getDecryptedMnemonic(account, password);

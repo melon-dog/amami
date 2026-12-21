@@ -12,7 +12,7 @@ import { FormProvider, useForm } from "react-hook-form";
 
 import { LockIcon } from "../../../assets/icons";
 import { PqScanProgress } from "../../../components/StatefulAccounts/PqScanProgress";
-import { usePqKeyDiscovery } from "../../../components/StatefulAccounts/usePqKeyDiscovery";
+import { KEYS_PER_ACCOUNT, usePqKeyDiscovery } from "../../../components/StatefulAccounts/usePqKeyDiscovery";
 import { useSeedKeyRecovery } from "../../../components/StatefulAccounts/useSeedKeyRecovery";
 import { FormErrorMessage } from "../../../components/FormErrorMessage";
 import { ModalHeader } from "../../../components/ModalHeader";
@@ -35,7 +35,7 @@ export const WalletSecretsModal = () => {
   const network = useSelectedNetwork();
   const syncAccountKeyring = useSyncAccountKeyring();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
-  const { scan, cancel, progress } = usePqKeyDiscovery();
+  const { scan, cancel, clearProgress, progress } = usePqKeyDiscovery();
   const recoverMatchedKeys = useSeedKeyRecovery();
   const [password, setPassword] = useState<string>();
   const [passwordError, setPasswordError] = useState<string>();
@@ -84,6 +84,9 @@ export const WalletSecretsModal = () => {
     let matched = 0;
     let recovered = 0;
     let elapsedMs = 0;
+    // One bar for every account of every seed, not one per seed.
+    const progressTotalKeys = mnemonicAccounts.length * KEYS_PER_ACCOUNT;
+    let progressBase = { keyIndex: 0, derived: 0, matched: 0 };
     try {
       for (let index = 0; index < seeds.length; index++) {
         const seed = seeds[index];
@@ -91,19 +94,31 @@ export const WalletSecretsModal = () => {
         if (!account) {
           continue;
         }
+        const seedAccounts = mnemonicAccounts.filter(
+          candidate => candidate.seedFingerPrint === seed
+        );
         setSeedIndex(index);
         try {
           // The matching is scoped to the selected network, so refresh the
           // keyrings of the seed first (best effort, like Manage keyring).
-          for (const groupAccount of mnemonicAccounts.filter(
-            candidate => candidate.seedFingerPrint === seed
-          )) {
+          for (const groupAccount of seedAccounts) {
             await syncAccountKeyring(groupAccount, network).catch(
               () => undefined
             );
           }
           const mnemonic = await getDecryptedMnemonic(account, password);
-          const result = await scan({ mnemonic, seedFingerPrint: seed });
+          const result = await scan({
+            mnemonic,
+            seedFingerPrint: seed,
+            progressBase,
+            progressTotalKeys,
+          });
+          progressBase = {
+            keyIndex:
+              progressBase.keyIndex + seedAccounts.length * KEYS_PER_ACCOUNT,
+            derived: progressBase.derived + result.derived,
+            matched: progressBase.matched + result.matched,
+          };
           matched += result.matched;
           elapsedMs += result.elapsedMs;
           const recovery = await recoverMatchedKeys({
@@ -123,6 +138,7 @@ export const WalletSecretsModal = () => {
       );
     } finally {
       setFrozenEntries(undefined);
+      clearProgress();
     }
   };
 
@@ -180,12 +196,19 @@ export const WalletSecretsModal = () => {
           </FormProvider>
         ) : (
           <Dialog.Body className="
-            mbs-6 overflow-x-hidden overflow-y-auto ps-5 pe-6 min-block-0
+            mbs-6 flex min-block-0 flex-1 flex-col overflow-hidden ps-5 pe-6
           ">
-            <WalletSecretsList entries={entries} password={password} />
             <div
               className="
-                mbs-6 flex flex-col gap-3 pbs-4
+                min-block-0 flex-1 overflow-x-hidden overflow-y-auto pbe-4
+              "
+              data-testid="wallet-secrets-scroll"
+            >
+              <WalletSecretsList entries={entries} password={password} />
+            </div>
+            <div
+              className="
+                flex shrink-0 flex-col gap-3 border-bs border-gray-800 pbs-4
               "
               data-testid="wallet-secrets-scan-section"
             >
