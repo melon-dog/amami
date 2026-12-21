@@ -87,7 +87,7 @@ export const SecretRow = ({
                 <span
                   className="
                     shrink-0 rounded-sm border border-green/40 px-1 text-xs
-                    tracking-wide text-green-light uppercase
+                    tracking-wide text-green-light uppercase select-none
                   "
                   data-testid={`secret-derived-${entry.id}`}
                   tabIndex={0}
