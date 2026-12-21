@@ -12,6 +12,7 @@ import {
   getRpcAccountStates,
   truncateMiddle,
 } from "@amami/tezos";
+import { CustomError } from "@amami/utils";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
@@ -182,6 +183,11 @@ export const UpgradeAccountsRunStep = ({
         const pkh = account.address.pkh;
         setStatus(pkh, "upgrading");
         try {
+          if (!reuseRescueKey && account.type !== "mnemonic") {
+            throw new CustomError(
+              "This address has no seed phrase: choose Random or Specific as the rescue key source."
+            );
+          }
           const effectiveRescueKey =
             !reuseRescueKey && account.type === "mnemonic"
               ? rescueKeyDerivation.deriveNextRescueKey({

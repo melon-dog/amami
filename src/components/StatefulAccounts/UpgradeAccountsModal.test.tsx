@@ -117,13 +117,9 @@ const renderModal = () => render(<UpgradeAccountsModal />, { store });
 const goToSelect = async (user: ReturnType<typeof userEvent.setup>) =>
   act(() => user.click(screen.getByTestId("upgrade-accounts-intro-continue")));
 
-const startRun = async (
-  user: ReturnType<typeof userEvent.setup>,
-  { sharedRescueKey = false } = {}
-) => {
-  if (sharedRescueKey) {
-    await act(() => user.click(screen.getByTestId("rescue-key-source-random")));
-  }
+const startRun = async (user: ReturnType<typeof userEvent.setup>) => {
+  // The fixture accounts have no seed phrase, so they need the shared source.
+  await act(() => user.click(screen.getByTestId("rescue-key-source-random")));
   await goToSelect(user);
   await act(() => user.click(screen.getByTestId("upgrade-accounts-continue")));
   await act(() => user.type(screen.getByTestId("password"), PASSWORD));
@@ -165,6 +161,7 @@ describe("<UpgradeAccountsModal />", () => {
     const user = userEvent.setup();
     renderModal();
 
+    await act(() => user.click(screen.getByTestId("rescue-key-source-random")));
     await goToSelect(user);
     await act(() =>
       user.click(screen.getByTestId("upgrade-accounts-continue"))
@@ -224,11 +221,27 @@ describe("<UpgradeAccountsModal />", () => {
     expect(screen.getByTestId("upgrade-accounts-intro-continue")).toBeDisabled();
   });
 
+  it("blocks the run when Seed is chosen for an address without a seed", async () => {
+    const user = userEvent.setup();
+    renderModal();
+
+    await goToSelect(user);
+    await act(() =>
+      user.click(screen.getByTestId("upgrade-accounts-continue"))
+    );
+
+    expect(screen.getByTestId("upgrade-accounts-selection-error")).toHaveTextContent(
+      "Some selected addresses have no seed phrase."
+    );
+    expect(screen.getByTestId("upgrade-accounts-list")).toBeInTheDocument();
+    expect(screen.queryByTestId("password")).not.toBeInTheDocument();
+  });
+
   it("reuses one rescue key for every account when enabled", async () => {
     const user = userEvent.setup();
     renderModal();
 
-    await startRun(user, { sharedRescueKey: true });
+    await startRun(user);
 
     await screen.findByTestId("upgrade-accounts-summary");
     expect(generateViennaKeyMaterialMock).toHaveBeenCalledTimes(1);
@@ -304,6 +317,7 @@ describe("<UpgradeAccountsModal />", () => {
     const user = userEvent.setup();
     renderModal();
 
+    await act(() => user.click(screen.getByTestId("rescue-key-source-random")));
     await goToSelect(user);
     await act(() =>
       user.click(screen.getByTestId("upgrade-accounts-continue"))
