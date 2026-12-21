@@ -191,7 +191,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 </Button>
               </div>
             )}
-            {!isReview ? (
+            {!isReview && (
               <>
                 <div className="mbs-4">
                   <RescueKeySourceSelector
@@ -219,20 +219,6 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                   )}
                 </Field.Root>
               </>
-            ) : (
-              <Button
-                className="mbs-4"
-                data-testid="upgrade-account-edit"
-                onClick={() => {
-                  setPassword(undefined);
-                  setPreparedRescueKey(undefined);
-                }}
-                size="sm"
-                type="button"
-                variant="ghost"
-              >
-                Edit
-              </Button>
             )}
           </Dialog.Body>
           <Dialog.Footer className="mbs-4">
