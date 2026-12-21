@@ -1,6 +1,12 @@
 export { addTestAccount, addTestAccounts, mockToast } from "./testUtils";
 
-export { type AppDispatch, makePersistedStore, makeStore, type AmamiStore } from "./store";
+export {
+  type AmamiStore,
+  type AppDispatch,
+  type RootState,
+  makePersistedStore,
+  makeStore,
+} from "./store";
 
 export * from "./beacon";
 export * from "./hooks";

@@ -24,7 +24,7 @@ import { CustomError } from "@amami/utils";
 
 import { persistor } from "../../utils/persistor";
 import { pickSigningKey } from "./pickSigningKey";
-import { useRescueKeyDerivation } from "./useRescueKeyDerivation";
+import { usePqKeyDerivation } from "./usePqKeyDerivation";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 
 export type RescueKeyChoice =
@@ -42,7 +42,7 @@ export const useKeyringMutations = ({
   const network = useSelectedNetwork();
   const getKeyringSecretKey = useGetKeyringSecretKey();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
-  const rescueKeyDerivation = useRescueKeyDerivation();
+  const pqKeyDerivation = usePqKeyDerivation();
   const pendingSecret = usePendingKeyringSecret(() => persistor.flush());
   const saveAccountKeyring = useSaveAccountKeyring();
   const pkh = account.address.pkh;
@@ -95,7 +95,18 @@ export const useKeyringMutations = ({
     if (keyring.keys.some(key => key.name === scheme)) {
       throw new CustomError(`A key named "${scheme}" already exists.`);
     }
-    const newKey = await generateViennaKeyMaterial(scheme, scheme);
+    // Post-quantum keys derive from the seed (TZIP). Classic and BLS keys
+    // keep their existing derivation and are generated here.
+    const newKey =
+      account.type === "mnemonic" &&
+      (scheme === "ml-dsa-44" || scheme === "slh-dsa-sha2-128s")
+        ? pqKeyDerivation.deriveNextKeyringKey({
+            mnemonic: await getDecryptedMnemonic(account, password),
+            seedFingerPrint: account.seedFingerPrint,
+            pkh,
+            scheme,
+          })
+        : await generateViennaKeyMaterial(scheme, scheme);
     const toolkit = new TezosToolkit(network.rpcUrl);
     await pendingSecret.run(
       {
@@ -293,7 +304,7 @@ export const useKeyringMutations = ({
             "A seed phrase is required to derive the rescue key."
           );
         }
-        newRescueKey = rescueKeyDerivation.deriveNextRescueKey({
+        newRescueKey = pqKeyDerivation.deriveNextRescueKey({
           mnemonic: await getDecryptedMnemonic(account, password),
           seedFingerPrint: account.seedFingerPrint,
           pkh,

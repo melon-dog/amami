@@ -10,17 +10,31 @@ import { deriveRescueKey } from "./pqKeyDerivation";
 import { act, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
 
 const deriveRescueKeyMock = vi.hoisted(() => vi.fn());
+const deriveKeyringKeyMock = vi.hoisted(() => vi.fn());
+type PqDerivationModule = {
+  deriveRescueKey: (params: {
+    mnemonic: string;
+    accountIndex: number;
+    keyIndex: number;
+    passphrase?: string;
+  }) => RescueKeyMaterial;
+  deriveKeyringKey: (params: {
+    mnemonic: string;
+    accountIndex: number;
+    scheme: "ml-dsa-44" | "slh-dsa-sha2-128s";
+    keyIndex: number;
+    passphrase?: string;
+  }) => RescueKeyMaterial;
+};
 vi.mock("./pqKeyDerivation", async () => {
-  const actual = await vi.importActual<{
-    deriveRescueKey: (params: {
-      mnemonic: string;
-      accountIndex: number;
-      keyIndex: number;
-      passphrase?: string;
-    }) => RescueKeyMaterial;
-  }>("./pqKeyDerivation");
+  const actual = await vi.importActual<PqDerivationModule>("./pqKeyDerivation");
   deriveRescueKeyMock.mockImplementation(actual.deriveRescueKey);
-  return { ...actual, deriveRescueKey: deriveRescueKeyMock };
+  deriveKeyringKeyMock.mockImplementation(actual.deriveKeyringKey);
+  return {
+    ...actual,
+    deriveRescueKey: deriveRescueKeyMock,
+    deriveKeyringKey: deriveKeyringKeyMock,
+  };
 });
 
 const PASSWORD = "password123";
@@ -29,16 +43,11 @@ let store: AmamiStore;
 let mnemonicAccount: ReturnType<typeof mockMnemonicAccount>;
 
 beforeEach(async () => {
-  const actual = await vi.importActual<{
-    deriveRescueKey: (params: {
-      mnemonic: string;
-      accountIndex: number;
-      keyIndex: number;
-      passphrase?: string;
-    }) => RescueKeyMaterial;
-  }>("./pqKeyDerivation");
+  const actual = await vi.importActual<PqDerivationModule>("./pqKeyDerivation");
   deriveRescueKeyMock.mockReset();
   deriveRescueKeyMock.mockImplementation(actual.deriveRescueKey);
+  deriveKeyringKeyMock.mockReset();
+  deriveKeyringKeyMock.mockImplementation(actual.deriveKeyringKey);
   store = makeStore();
   mnemonicAccount = mockMnemonicAccount(2, { label: "Seed account" });
   store.dispatch(
@@ -106,12 +115,14 @@ describe("<KeyringRecoverRescueModal />", () => {
   it("rejects a seed which does not match the on-chain rescue key", async () => {
     const user = userEvent.setup();
     renderModal();
-    deriveRescueKeyMock.mockReturnValue({
+    const notMatching = {
       name: "rescue_key",
-      scheme: "slh-dsa-sha2-128s",
+      scheme: "slh-dsa-sha2-128s" as const,
       publicKey: "SLpk1notMatchingAnyKeyOfThisAccount",
       secretKey: "SLsk1notMatching",
-    });
+    };
+    deriveRescueKeyMock.mockReturnValue(notMatching);
+    deriveKeyringKeyMock.mockReturnValue(notMatching);
 
     await submit(user);
 

@@ -20,7 +20,7 @@ import { NetworkLabel } from "../SendFlow/FormPageHeader";
 import { type CustomRescueKeyState } from "./CustomRescueKeyField";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
-import { useRescueKeyDerivation } from "./useRescueKeyDerivation";
+import { usePqKeyDerivation } from "./usePqKeyDerivation";
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeSummary } from "./UpgradeSummary";
 import { useUpgradeAccount } from "./useUpgradeAccount";
@@ -31,7 +31,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const upgradeAccount = useUpgradeAccount();
   const validateMasterPassword = useValidateMasterPassword();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
-  const rescueKeyDerivation = useRescueKeyDerivation();
+  const rescueKeyDerivation = usePqKeyDerivation();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const [upgradeMaterial, setUpgradeMaterial] = useState<{
     rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;

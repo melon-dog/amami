@@ -16,13 +16,13 @@ import { KeyIcon } from "../../assets/icons";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
-import { useRescueKeyDerivation } from "./useRescueKeyDerivation";
+import { usePqKeyDerivation } from "./usePqKeyDerivation";
 import { useToast } from "../../hooks/useToast";
 
 const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
-/** Re-derives a missing rescue key secret from the account seed phrase. */
+/** Re-derives the missing keyring secrets (rescue included) from the account seed phrase. */
 export const KeyringRecoverRescueModal = ({
   account,
   keyring,
@@ -35,7 +35,7 @@ export const KeyringRecoverRescueModal = ({
   const network = useSelectedNetwork();
   const dispatch = useAppDispatch();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
-  const rescueKeyDerivation = useRescueKeyDerivation();
+  const rescueKeyDerivation = usePqKeyDerivation();
   const validateMasterPassword = useValidateMasterPassword();
   const toast = useToast();
   const [isLoading, setIsLoading] = useState(false);
@@ -58,34 +58,38 @@ export const KeyringRecoverRescueModal = ({
     try {
       await validateMasterPassword?.(password);
       const mnemonic = await getDecryptedMnemonic(account, password);
-      const derived = rescueKeyDerivation.matchStoredRescueKey({
+      const derivedKeys = rescueKeyDerivation.matchDerivedKeys({
         mnemonic,
         seedFingerPrint: account.seedFingerPrint,
         pkh: account.address.pkh,
         publicKeys: keyring.keys.map(key => key.publicKey),
       });
-      if (!derived) {
+      if (derivedKeys.length === 0) {
         throw new Error(
           "This seed does not match any key of this account's keyring."
         );
       }
-      const entry = keyring.keys.find(
-        key => key.publicKey === derived.publicKey
-      );
-      if (!entry) {
-        throw new Error("This key does not belong to this account's keyring.");
+      let recovered = 0;
+      for (const derived of derivedKeys) {
+        const entry = keyring.keys.find(
+          key => key.publicKey === derived.publicKey
+        );
+        if (!entry) {
+          continue;
+        }
+        const encryptedSecretKey = await encrypt(derived.secretKey, password);
+        dispatch(
+          accountsActions.addKeyringSecretKey({
+            networkName: network.name,
+            pkh: account.address.pkh,
+            keyName: entry.name,
+            encryptedSecretKey,
+          })
+        );
+        recovered += 1;
       }
-      const encryptedSecretKey = await encrypt(derived.secretKey, password);
-      dispatch(
-        accountsActions.addKeyringSecretKey({
-          networkName: network.name,
-          pkh: account.address.pkh,
-          keyName: entry.name,
-          encryptedSecretKey,
-        })
-      );
       toast({
-        description: `Secret for "${entry.name}" recovered from your seed.`,
+        description: `${recovered} key secret(s) recovered from your seed.`,
         status: "success",
       });
       onClose();
@@ -106,8 +110,8 @@ export const KeyringRecoverRescueModal = ({
               <ModalHeader
                 className="mbe-6"
                 icon={<KeyIcon className="block-6 inline-6" />}
-                subtitle="Derive the missing rescue key from your seed phrase. It is stored on this device only; your keyring does not change."
-                title="Recover rescue key"
+                subtitle="Derive the missing keyring secrets from your seed phrase. They are stored on this device only; your keyring does not change."
+                title="Recover keys"
               />
               <Dialog.Body>
                 <Field.Root invalid={!!errors.password}>

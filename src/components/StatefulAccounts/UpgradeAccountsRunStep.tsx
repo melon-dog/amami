@@ -24,7 +24,7 @@ import type {
   UpgradeAccountsResults,
   UpgradeStepStatus,
 } from "./upgradeAccountsTypes";
-import { useRescueKeyDerivation } from "./useRescueKeyDerivation";
+import { usePqKeyDerivation } from "./usePqKeyDerivation";
 import { type RescueKeyMaterial, useUpgradeAccount } from "./useUpgradeAccount";
 
 const errorMessage = (error: unknown): string =>
@@ -75,7 +75,7 @@ export const UpgradeAccountsRunStep = ({
   const upgradeAccount = useUpgradeAccount();
   const validateMasterPassword = useValidateMasterPassword();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
-  const rescueKeyDerivation = useRescueKeyDerivation();
+  const rescueKeyDerivation = usePqKeyDerivation();
   const [prepared, setPrepared] = useState<PreparedUpgrade[]>();
   const [prepareError, setPrepareError] = useState<string>();
   const [statuses, setStatuses] = useState<
