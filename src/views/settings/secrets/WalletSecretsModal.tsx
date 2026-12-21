@@ -216,7 +216,7 @@ export const WalletSecretsModal = () => {
             </div>
             <div
               className="
-                flex shrink-0 flex-col gap-3 border-bs border-gray-800 pbs-4
+                flex shrink-0 flex-col gap-3 pbs-4
               "
               data-testid="wallet-secrets-scan-section"
             >
