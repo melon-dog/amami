@@ -57,7 +57,10 @@ export const UpgradeAccountsModal = () => {
   return (
     <Dialog.Positioner>
       <Dialog.Content
-        className="flex flex-col max-block-[calc(100vh-4rem)] min-block-0"
+        className="
+          flex flex-col overflow-hidden! max-block-[calc(100vh-4rem)]
+          min-block-0
+        "
         size="lg"
       >
         <Dialog.CloseTrigger aria-label="Close" />
