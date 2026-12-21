@@ -201,6 +201,7 @@ describe("<UpgradeAccountsModal />", () => {
     expect(screen.getByTestId("rescue-key-source-details")).toHaveTextContent(
       "Each address derives its own rescue key from its seed"
     );
+    expect(screen.queryByTestId("key-source-warning")).not.toBeInTheDocument();
     expect(screen.getByText(/each one gets its own rescue key/)).toBeInTheDocument();
 
     await act(() => user.click(screen.getByTestId("rescue-key-source-random")));
@@ -208,6 +209,7 @@ describe("<UpgradeAccountsModal />", () => {
     expect(screen.getByTestId("rescue-key-source-details")).toHaveTextContent(
       "One random rescue key shared by every selected account"
     );
+    expect(screen.getByTestId("key-source-warning")).toBeInTheDocument();
     expect(
       screen.queryByText(/each one gets its own rescue key/)
     ).not.toBeInTheDocument();

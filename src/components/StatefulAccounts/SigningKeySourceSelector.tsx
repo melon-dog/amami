@@ -4,6 +4,7 @@ import { type KeyringSecretEntry } from "@amami/tezos";
 import { useRef, useState } from "react";
 
 import { FormErrorMessage } from "../FormErrorMessage";
+import { KeySourceWarning } from "./KeySourceWarning";
 import { isPqScheme, parseSigningKey } from "./parseSigningKey";
 
 export type SigningKeySource = "seed" | "random" | "specific";
@@ -108,15 +109,7 @@ export const SigningKeySourceSelector = ({
         ))}
       </div>
       <p className="m-0 text-xs text-gray-400">{description}</p>
-      {selected !== "seed" && (
-        <p
-          className="m-0 text-xs text-orange-light"
-          data-testid="signing-key-warning"
-        >
-          Stop if you don't know what you are doing: this key cannot be
-          recovered from your seed. Back it up somewhere safe.
-        </p>
-      )}
+      {selected !== "seed" && <KeySourceWarning />}
       {selected === "specific" && (
         <Field.Root invalid={!!specificKey.error}>
           <Input

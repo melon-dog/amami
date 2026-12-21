@@ -46,14 +46,14 @@ describe("<SigningKeySourceSelector />", () => {
 
   it("warns when the key cannot be derived from the seed", () => {
     renderSelector({ scheme: "slh-dsa-sha2-128s", hasSeed: true });
-    expect(screen.queryByTestId("signing-key-warning")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("key-source-warning")).not.toBeInTheDocument();
 
     renderSelector({ scheme: "slh-dsa-sha2-128s", hasSeed: true, value: "random" });
-    expect(screen.getAllByTestId("signing-key-warning")[0]).toHaveTextContent(
+    expect(screen.getAllByTestId("key-source-warning")[0]).toHaveTextContent(
       "Stop if you don't know what you are doing"
     );
 
     renderSelector({ scheme: "slh-dsa-sha2-128s", hasSeed: true, value: "specific" });
-    expect(screen.getAllByTestId("signing-key-warning")).toHaveLength(2);
+    expect(screen.getAllByTestId("key-source-warning")).toHaveLength(2);
   });
 });

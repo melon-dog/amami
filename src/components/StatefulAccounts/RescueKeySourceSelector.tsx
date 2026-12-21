@@ -4,6 +4,7 @@ import {
   CustomRescueKeyField,
   type CustomRescueKeyState,
 } from "./CustomRescueKeyField";
+import { KeySourceWarning } from "./KeySourceWarning";
 
 export type RescueKeySource = "seed" | "random" | "custom";
 
@@ -82,6 +83,7 @@ export const RescueKeySourceSelector = ({
       >
         {DESCRIPTIONS[context][selected.value]}
       </p>
+      {selected.value !== "seed" && <KeySourceWarning />}
       {selected.value === "custom" && (
         <CustomRescueKeyField
           alwaysOn
