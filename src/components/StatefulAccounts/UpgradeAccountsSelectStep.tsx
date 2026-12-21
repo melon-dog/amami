@@ -26,16 +26,23 @@ export const UpgradeAccountsSelectStep = ({
     [accounts, network]
   );
   const [available, setAvailable] = useState<ImplicitAccount[]>();
+  const [checked, setChecked] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
 
   useEffect(() => {
     let cancelled = false;
     setAvailable(undefined);
+    setChecked(0);
     void Promise.all(
       upgradable.map(account =>
         syncAccountKeyring(account, network)
           .then(result => (result.status === "synced" ? undefined : account))
           .catch(() => account)
+          .finally(() => {
+            if (!cancelled) {
+              setChecked(count => count + 1);
+            }
+          })
       )
     ).then(results => {
       if (cancelled) {
@@ -67,7 +74,10 @@ export const UpgradeAccountsSelectStep = ({
     return (
       <UpgradeAccountsStepLayout>
         <p className="text-sm text-gray-400" data-testid="upgrade-accounts-checking">
-          Checking your accounts…
+          Checking your accounts…{" "}
+          <span className="font-mono">
+            {checked} / {upgradable.length}
+          </span>
         </p>
       </UpgradeAccountsStepLayout>
     );

@@ -221,6 +221,29 @@ describe("<UpgradeAccountsModal />", () => {
     expect(screen.getByTestId("upgrade-accounts-intro-continue")).toBeDisabled();
   });
 
+  it("counts the accounts while checking them", async () => {
+    const resolvers: Array<() => void> = [];
+    syncAccountKeyringMock.mockImplementation(
+      (account: any) =>
+        new Promise(resolve => {
+          resolvers.push(() => resolve({ status: "legacy", account }));
+        })
+    );
+    const user = userEvent.setup();
+    renderModal();
+    await goToSelect(user);
+
+    expect(await screen.findByTestId("upgrade-accounts-checking")).toHaveTextContent(
+      "0 / 2"
+    );
+    await act(async () => resolvers[0]());
+    expect(screen.getByTestId("upgrade-accounts-checking")).toHaveTextContent(
+      "1 / 2"
+    );
+    await act(async () => resolvers[1]());
+    expect(await screen.findByTestId("upgrade-accounts-list")).toBeInTheDocument();
+  });
+
   it("blocks the run when Seed is chosen for an address without a seed", async () => {
     const user = userEvent.setup();
     renderModal();
