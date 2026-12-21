@@ -59,6 +59,14 @@ describe("<UpgradeSuccessModal />", () => {
     expect(dynamicModalContextMock.onClose).toHaveBeenCalledTimes(1);
   });
 
+  it("hides the backup reminder when the rescue key comes from the seed", () => {
+    render(<UpgradeSuccessModal account={account} requiresBackup={false} />);
+
+    expect(
+      screen.queryByTestId("upgrade-success-backup-reminder")
+    ).not.toBeInTheDocument();
+  });
+
   it("opens Manage keyring for the upgraded account", async () => {
     const user = userEvent.setup();
     render(<UpgradeSuccessModal account={account} />);

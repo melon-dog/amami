@@ -67,6 +67,11 @@ export const KeyringManagerModal = ({
   const isReadOnly = account.type === "ledger";
   const isDisabled = !isSynced || isReadOnly;
   const actionCopy = getKeyringActionCopy(pendingAction);
+  // A key derived from the seed needs no extra backup: the seed regenerates it.
+  const isSeedSource =
+    (pendingAction?.type === "add" && signingKeySource === "seed") ||
+    (pendingAction?.type === "rotateRescue" && rescueKeySource === "seed");
+  const requiresBackup = !!actionCopy?.requiresBackup && !isSeedSource;
 
   const onConfirmAction = (password: string) =>
     handleAsyncAction(async () => {
@@ -128,9 +133,7 @@ export const KeyringManagerModal = ({
       setSpecificSigningKey({});
       await refreshKeyring(false).catch(() => undefined);
       toast({
-        description: actionCopy?.requiresBackup
-          ? withKeyringBackupNotice(message)
-          : message,
+        description: requiresBackup ? withKeyringBackupNotice(message) : message,
         status: "success",
       });
     });
@@ -228,7 +231,7 @@ export const KeyringManagerModal = ({
             setSpecificSigningKey({});
           }}
           onConfirm={onConfirmAction}
-          requiresBackup={actionCopy.requiresBackup}
+          requiresBackup={requiresBackup}
           subtitle={actionCopy.subtitle}
           testId={actionCopy.testId}
           title={actionCopy.title}

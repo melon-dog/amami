@@ -15,11 +15,13 @@ export const UpgradeAccountsResultStep = ({
   results,
   onRetry,
   onDone,
+  requiresBackup = true,
 }: {
   accounts: ImplicitAccount[];
   results: UpgradeAccountsResults;
   onRetry: (failed: ImplicitAccount[]) => void;
   onDone: () => void;
+  requiresBackup?: boolean;
 }) => {
   const onInspectSecrets = useInspectSecrets(onDone);
   const done = accounts.filter(
@@ -102,15 +104,17 @@ export const UpgradeAccountsResultStep = ({
                 </li>
               ))}
             </ul>
-            <p
-              className="
-                m-0 rounded-md border border-gray-700 bg-gray-800 p-3 text-xs
-                text-gray-400
-              "
-              data-testid="upgrade-accounts-backup"
-            >
-              {KEYRING_BACKUP_NOTICE}
-            </p>
+            {requiresBackup && (
+              <p
+                className="
+                  m-0 rounded-md border border-gray-700 bg-gray-800 p-3 text-xs
+                  text-gray-400
+                "
+                data-testid="upgrade-accounts-backup"
+              >
+                {KEYRING_BACKUP_NOTICE}
+              </p>
+            )}
             <UpgradeSuccessSecretsNotice onInspect={onInspectSecrets} />
           </>
         )}

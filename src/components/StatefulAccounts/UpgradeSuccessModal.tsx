@@ -9,7 +9,13 @@ import { UpgradeSuccessSecretsNotice } from "./UpgradeSuccessSecretsNotice";
 import { UPGRADE_SUCCESS_CHECKLIST } from "./upgradeSuccessCopy";
 import { useInspectSecrets } from "./useInspectSecrets";
 
-export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) => {
+export const UpgradeSuccessModal = ({
+  account,
+  requiresBackup = true,
+}: {
+  account: ImplicitAccount;
+  requiresBackup?: boolean;
+}) => {
   const { onClose, openWith } = useDynamicModalContext();
   const onInspectSecrets = useInspectSecrets(onClose);
 
@@ -40,15 +46,17 @@ export const UpgradeSuccessModal = ({ account }: { account: ImplicitAccount }) =
               </li>
             ))}
           </ul>
-          <p
-            className="
-              mbs-4 mbe-0 rounded-md border border-gray-700 bg-gray-800/60 p-3
-              text-sm text-gray-300
-            "
-            data-testid="upgrade-success-backup-reminder"
-          >
-            {KEYRING_BACKUP_NOTICE}
-          </p>
+          {requiresBackup && (
+            <p
+              className="
+                mbs-4 mbe-0 rounded-md border border-gray-700 bg-gray-800/60 p-3
+                text-sm text-gray-300
+              "
+              data-testid="upgrade-success-backup-reminder"
+            >
+              {KEYRING_BACKUP_NOTICE}
+            </p>
+          )}
           <UpgradeSuccessSecretsNotice onInspect={onInspectSecrets} />
         </Dialog.Body>
         <Dialog.Footer className="mbs-4 flex flex-col gap-2">

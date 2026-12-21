@@ -129,9 +129,13 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
         password,
         rescueKey: preparedRescueKey,
       });
-      await openWith(<UpgradeSuccessModal account={updatedAccount} />, {
-        size: "md",
-      });
+      await openWith(
+        <UpgradeSuccessModal
+          account={updatedAccount}
+          requiresBackup={rescueKeySource !== "seed"}
+        />,
+        { size: "md" }
+      );
     });
 
   const statement =

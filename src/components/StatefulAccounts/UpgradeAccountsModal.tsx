@@ -103,6 +103,10 @@ export const UpgradeAccountsModal = () => {
             accounts={selectedAccounts}
             onDone={onClose}
             onRetry={onRetry}
+            requiresBackup={
+              rescueKeySource !== "seed" ||
+              selectedAccounts.some(account => account.type !== "mnemonic")
+            }
             results={results}
           />
         )}
