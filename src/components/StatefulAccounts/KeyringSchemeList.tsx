@@ -10,12 +10,10 @@ export const KeyringSchemeList = ({
   keyring,
   disabled,
   onAction,
-  onRecoverRescue,
 }: {
   keyring: Keyring;
   disabled: boolean;
   onAction: (action: KeyringListAction) => void;
-  onRecoverRescue?: () => void;
 }) => {
   const defaultEntry = keyring.keys.find(key => key.name === "default");
   const rescueEntry = keyring.keys.find(key => key.name === "rescue_key");
@@ -90,7 +88,6 @@ export const KeyringSchemeList = ({
             entry={rescueEntry}
             isRescue
             onAction={onAction}
-            onRecoverRescue={onRecoverRescue}
           />
         </div>
       </section>

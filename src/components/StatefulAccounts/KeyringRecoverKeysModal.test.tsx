@@ -5,7 +5,7 @@ import { mnemonic1 } from "@amami/test-utils";
 
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 
-import { KeyringRecoverRescueModal } from "./KeyringRecoverRescueModal";
+import { KeyringRecoverKeysModal } from "./KeyringRecoverKeysModal";
 import { deriveRescueKey } from "./pqKeyDerivation";
 import { act, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
 
@@ -66,7 +66,7 @@ const renderModal = (onClose = vi.fn()) => {
     keyIndex: 0,
   });
   render(
-    <KeyringRecoverRescueModal
+    <KeyringRecoverKeysModal
       account={mnemonicAccount}
       keyring={{
         keys: [
@@ -96,7 +96,7 @@ const submit = async (user: ReturnType<typeof userEvent.setup>) => {
   await act(() => user.click(screen.getByTestId("keyring-recover-submit")));
 };
 
-describe("<KeyringRecoverRescueModal />", () => {
+describe("<KeyringRecoverKeysModal />", () => {
   it("stores the rescue secret derived from the seed", async () => {
     const user = userEvent.setup();
     const { derived, onClose } = renderModal();

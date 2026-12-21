@@ -23,7 +23,7 @@ const messageOf = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 /** Re-derives the missing keyring secrets (rescue included) from the account seed phrase. */
-export const KeyringRecoverRescueModal = ({
+export const KeyringRecoverKeysModal = ({
   account,
   keyring,
   onClose,

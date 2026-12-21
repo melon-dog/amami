@@ -19,7 +19,7 @@ import { getKeyringActionCopy } from "./keyringActionCopy";
 import { type KeyringListAction } from "./keyringActions";
 import { withKeyringBackupNotice } from "./keyringBackupNotice";
 import { KeyringPasswordModal } from "./KeyringPasswordModal";
-import { KeyringRecoverRescueModal } from "./KeyringRecoverRescueModal";
+import { KeyringRecoverKeysModal } from "./KeyringRecoverKeysModal";
 import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
 import { KeyringRestoreKeyModal } from "./KeyringRestoreKeyModal";
 import { type CustomRescueKeyState } from "./CustomRescueKeyField";import { KeyringSchemeList } from "./KeyringSchemeList";
@@ -150,22 +150,31 @@ export const KeyringManagerModal = ({
                   setCustomRescueKey({ enabled: false });
                   setPendingAction(action);
                 }}
-                onRecoverRescue={
-                  account.type === "mnemonic"
-                    ? () => setRecoverOpen(true)
-                    : undefined
-                }
               />
-              <Button
-                className="inline-full"
-                data-testid="restore-keyring-key"
-                disabled={isDisabled || isLoading}
-                onClick={() => setRestoreOpen(true)}
-                size="sm"
-                variant="outline"
-              >
-                Restore missing key
-              </Button>
+              <div className="flex flex-col gap-2">
+                <Button
+                  className="inline-full"
+                  data-testid="restore-keyring-key"
+                  disabled={isDisabled || isLoading}
+                  onClick={() => setRestoreOpen(true)}
+                  size="sm"
+                  variant="outline"
+                >
+                  Restore missing key
+                </Button>
+                {account.type === "mnemonic" && (
+                  <Button
+                    className="inline-full"
+                    data-testid="recover-keys-from-seed"
+                    disabled={isDisabled || isLoading}
+                    onClick={() => setRecoverOpen(true)}
+                    size="sm"
+                    variant="outline"
+                  >
+                    Recover keys from seed
+                  </Button>
+                )}
+              </div>
             </div>
           </Dialog.Body>
         </Dialog.Content>
@@ -211,7 +220,7 @@ export const KeyringManagerModal = ({
         />
       )}
       {recoverOpen && (
-        <KeyringRecoverRescueModal
+        <KeyringRecoverKeysModal
           account={account}
           keyring={keyring}
           onClose={() => setRecoverOpen(false)}
