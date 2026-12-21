@@ -19,10 +19,12 @@ import { getKeyringActionCopy } from "./keyringActionCopy";
 import { type KeyringListAction } from "./keyringActions";
 import { withKeyringBackupNotice } from "./keyringBackupNotice";
 import { KeyringPasswordModal } from "./KeyringPasswordModal";
+import { KeyringRecoverRescueModal } from "./KeyringRecoverRescueModal";
+import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
 import { KeyringRestoreKeyModal } from "./KeyringRestoreKeyModal";
-import { CustomRescueKeyField, type CustomRescueKeyState } from "./CustomRescueKeyField";import { KeyringSchemeList } from "./KeyringSchemeList";
+import { type CustomRescueKeyState } from "./CustomRescueKeyField";import { KeyringSchemeList } from "./KeyringSchemeList";
 import { KeyringSyncStatusBanners } from "./KeyringSyncStatus";
-import { useKeyringMutations } from "./useKeyringMutations";
+import { type RescueKeyChoice, useKeyringMutations } from "./useKeyringMutations";
 import { useKeyringSync } from "./useKeyringSync";
 
 export const KeyringManagerModal = ({
@@ -40,7 +42,11 @@ export const KeyringManagerModal = ({
   const [customRescueKey, setCustomRescueKey] = useState<CustomRescueKeyState>({
     enabled: false,
   });
+  const [rescueKeySource, setRescueKeySource] = useState<RescueKeySource>(
+    account.type === "mnemonic" ? "seed" : "random"
+  );
   const [restoreOpen, setRestoreOpen] = useState(false);
+  const [recoverOpen, setRecoverOpen] = useState(false);
   const { syncStatus, syncError, refreshKeyring } = useKeyringSync({
     account,
     setKeyring,
@@ -87,17 +93,20 @@ export const KeyringManagerModal = ({
           );
           message = "Key set as default.";
           break;
-        case "rotateRescue":
-          updated = await mutations.rotateRescueKey(
-            password,
-            customRescueKey.key
-          );
+        case "rotateRescue": {
+          const choice: RescueKeyChoice =
+            rescueKeySource === "custom"
+              ? { source: "custom", customKey: customRescueKey.key! }
+              : { source: rescueKeySource };
+          updated = await mutations.rotateRescueKey(password, choice);
           message = "Rescue key rotated.";
           break;
+        }
       }
       setKeyring(updated);
       setPendingAction(undefined);
       setCustomRescueKey({ enabled: false });
+      setRescueKeySource(account.type === "mnemonic" ? "seed" : "random");
       await refreshKeyring(false).catch(() => undefined);
       toast({
         description: actionCopy?.requiresBackup
@@ -135,8 +144,17 @@ export const KeyringManagerModal = ({
                   if (isDisabled) {
                     return;
                   }
+                  setRescueKeySource(
+                    account.type === "mnemonic" ? "seed" : "random"
+                  );
+                  setCustomRescueKey({ enabled: false });
                   setPendingAction(action);
                 }}
+                onRecoverRescue={
+                  account.type === "mnemonic"
+                    ? () => setRecoverOpen(true)
+                    : undefined
+                }
               />
               <Button
                 className="inline-full"
@@ -157,7 +175,7 @@ export const KeyringManagerModal = ({
           confirmLabel={actionCopy.confirmLabel}
           isConfirmDisabled={
             pendingAction?.type === "rotateRescue" &&
-            customRescueKey.enabled &&
+            rescueKeySource === "custom" &&
             !customRescueKey.key
           }
           isLoading={isLoading}
@@ -175,7 +193,12 @@ export const KeyringManagerModal = ({
         >
           {pendingAction?.type === "rotateRescue" && (
             <div className="mbe-4">
-              <CustomRescueKeyField onChange={setCustomRescueKey} />
+              <RescueKeySourceSelector
+                hasSeed={account.type === "mnemonic"}
+                onChange={setRescueKeySource}
+                onCustomRescueKeyChange={setCustomRescueKey}
+                value={rescueKeySource}
+              />
             </div>
           )}
         </KeyringPasswordModal>
@@ -185,6 +208,13 @@ export const KeyringManagerModal = ({
           account={account}
           keyring={keyring}
           onClose={() => setRestoreOpen(false)}
+        />
+      )}
+      {recoverOpen && (
+        <KeyringRecoverRescueModal
+          account={account}
+          keyring={keyring}
+          onClose={() => setRecoverOpen(false)}
         />
       )}
     </>

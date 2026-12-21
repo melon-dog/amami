@@ -11,11 +11,13 @@ export const KeyringNamedKeyRow = ({
   isRescue = false,
   disabled,
   onAction,
+  onRecoverRescue,
 }: {
   entry?: KeyringEntry;
   isRescue?: boolean;
   disabled: boolean;
   onAction: (action: KeyringListAction) => void;
+  onRecoverRescue?: () => void;
 }) => {
   if (!entry) {
     return null;
@@ -45,16 +47,30 @@ export const KeyringNamedKeyRow = ({
         </p>
         <div className="flex items-center gap-1">
           {isRescue ? (
-            <Button
-              data-testid="rotate-rescue-key"
-              disabled={disabled}
-              onClick={() => onAction({ type: "rotateRescue" })}
-              size="xs"
-              type="button"
-              variant="ghost"
-            >
-              Rotate rescue key
-            </Button>
+            <>
+              {onRecoverRescue && (
+                <Button
+                  data-testid="recover-rescue-key"
+                  disabled={disabled}
+                  onClick={onRecoverRescue}
+                  size="xs"
+                  type="button"
+                  variant="ghost"
+                >
+                  Recover from seed
+                </Button>
+              )}
+              <Button
+                data-testid="rotate-rescue-key"
+                disabled={disabled}
+                onClick={() => onAction({ type: "rotateRescue" })}
+                size="xs"
+                type="button"
+                variant="ghost"
+              >
+                Rotate rescue key
+              </Button>
+            </>
           ) : (
             <>
               <KeyringTextButton

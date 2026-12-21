@@ -43,9 +43,7 @@ export const DownloadsList = ({ links }: { links: LatestReleaseDownloads }) => (
               <div className="min-inline-0">
                 <p className="text-sm font-medium text-white">{download.label}</p>
                 <p className="mbs-1 text-xs text-gray-400">{download.description}</p>
-                <p className="
-                  mbs-1 font-mono text-xs break-all text-gray-450
-                ">
+                <p className="mbs-1 font-mono text-xs break-all text-gray-450">
                   {download.fileName}
                 </p>
               </div>

@@ -652,7 +652,7 @@ describe("<KeyringManagerModal />", () => {
         screen.getByTestId("rotate-rescue-key-confirmation")
       ).toBeInTheDocument()
     );
-    await act(() => user.click(screen.getByTestId("custom-rescue-key-toggle")));
+    await act(() => user.click(screen.getByTestId("rescue-key-source-custom")));
     await act(() =>
       user.type(screen.getByTestId("custom-rescue-key-input"), secretKey)
     );

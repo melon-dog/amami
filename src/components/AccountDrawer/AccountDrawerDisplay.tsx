@@ -73,8 +73,8 @@ const ActionButton = ({
 }) => (
   <button
     className={`
-      group flex items-center justify-center gap-2 rounded-lg
-      text-gray-300 transition-colors min-inline-0
+      group flex items-center justify-center gap-2 rounded-lg text-gray-300
+      transition-colors min-inline-0
       hover:text-green
       focus-visible:outline-2 focus-visible:outline-offset-2
       focus-visible:outline-green

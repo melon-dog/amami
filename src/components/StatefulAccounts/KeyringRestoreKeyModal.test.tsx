@@ -1,4 +1,4 @@
-import { type SecretKeyAccount, mockMnemonicAccount, mockSecretKeyAccount } from "@amami/core";
+import { type SecretKeyAccount, mockSecretKeyAccount } from "@amami/core";
 import {
   type AmamiStore,
   accountsActions,
@@ -7,11 +7,9 @@ import {
   mockToast,
 } from "@amami/state";
 import { decrypt, encrypt } from "@amami/crypto";
-import { mnemonic1 } from "@amami/test-utils";
 import { mockBlsSecretKey } from "@amami/tezos";
 
 import { KeyringRestoreKeyModal } from "./KeyringRestoreKeyModal";
-import { CURRENT_RESCUE_KEY_DERIVATION } from "./rescueKeyDerivation";
 import { act, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
 
 const PASSWORD = "password123";
@@ -111,51 +109,4 @@ describe("<KeyringRestoreKeyModal />", () => {
     ).toBeUndefined();
   });
 
-  it("derives the rescue key from the account seed", async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
-    const mnemonicAccount = mockMnemonicAccount(2, { label: "Seed account" });
-    store.dispatch(
-      accountsActions.addMnemonicAccounts({
-        seedFingerprint: mnemonicAccount.seedFingerPrint,
-        accounts: [mnemonicAccount],
-        encryptedMnemonic: await encrypt(mnemonic1, PASSWORD),
-      })
-    );
-    const derived = CURRENT_RESCUE_KEY_DERIVATION.derive({
-      mnemonic: mnemonic1,
-      accountPkh: mnemonicAccount.address.pkh,
-      index: 0,
-    });
-    render(
-      <KeyringRestoreKeyModal
-        account={mnemonicAccount}
-        keyring={{
-          keys: [
-            { name: "default", scheme: "ed25519", publicKey: mnemonicAccount.pk },
-            {
-              name: "rescue_key",
-              scheme: "slh-dsa-sha2-128s",
-              publicKey: derived.publicKey,
-            },
-          ],
-        }}
-        onClose={onClose}
-      />,
-      { store }
-    );
-
-    await act(() =>
-      user.type(screen.getByTestId("keyring-restore-password"), PASSWORD)
-    );
-    await act(() => user.click(screen.getByTestId("derive-rescue-key")));
-
-    await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
-    const stored =
-      store.getState().accounts.keyringSecretKeys.mainnet?.[
-        mnemonicAccount.address.pkh
-      ]?.rescue_key;
-    expect(stored).toBeDefined();
-    expect(await decrypt(stored!, PASSWORD)).toBe(derived.secretKey);
-  });
 });

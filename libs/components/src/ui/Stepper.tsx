@@ -54,7 +54,7 @@ export const Stepper = ({
             </span>
             <span
               className={cn(
-                "text-center text-xs leading-tight font-mono",
+                "text-center font-mono text-xs/tight",
                 isCurrent ? "text-gray-200" : "text-gray-450"
               )}
             >

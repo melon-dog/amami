@@ -27,6 +27,11 @@ import { pickSigningKey } from "./pickSigningKey";
 import { deriveRescueKeyFromSeed } from "./rescueKeyDerivation";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 
+export type RescueKeyChoice =
+  | { source: "seed" }
+  | { source: "random" }
+  | { source: "custom"; customKey: RescueKeyMaterial };
+
 export const useKeyringMutations = ({
   account,
   keyring,
@@ -270,23 +275,38 @@ export const useKeyringMutations = ({
 
   const rotateRescueKey = async (
     password: string,
-    customRescueKey?: RescueKeyMaterial
+    choice: RescueKeyChoice
   ): Promise<Keyring> => {
     assertMutable();
     if (!defaultEntry) {
       throw new CustomError('The keyring has no "default" key.');
     }
-    const newRescueKey =
-      customRescueKey ??
-      (account.type === "mnemonic"
-        ? deriveRescueKeyFromSeed({
-            mnemonic: await getDecryptedMnemonic(account, password),
-            accountPkh: pkh,
-            currentPublicKey: keyring.keys.find(
-              key => key.name === "rescue_key"
-            )?.publicKey,
-          })
-        : await generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"));
+    let newRescueKey: RescueKeyMaterial;
+    switch (choice.source) {
+      case "custom":
+        newRescueKey = choice.customKey;
+        break;
+      case "seed":
+        if (account.type !== "mnemonic") {
+          throw new CustomError(
+            "A seed phrase is required to derive the rescue key."
+          );
+        }
+        newRescueKey = deriveRescueKeyFromSeed({
+          mnemonic: await getDecryptedMnemonic(account, password),
+          accountPkh: pkh,
+          currentPublicKey: keyring.keys.find(
+            key => key.name === "rescue_key"
+          )?.publicKey,
+        });
+        break;
+      case "random":
+        newRescueKey = await generateViennaKeyMaterial(
+          "rescue_key",
+          "slh-dsa-sha2-128s"
+        );
+        break;
+    }
     const toolkit = new TezosToolkit(network.rpcUrl);
     await pendingSecret.run(
       {
