@@ -16,7 +16,7 @@ import { type RescueKeyMaterial } from "./rescueKeyInput";
  * rescue public key.
  */
 const PROVISIONAL_DOMAIN = "amami:rescue-key:provisional:v1";
-const MAX_RESCUE_KEY_INDEX = 20;
+const MAX_RESCUE_KEY_INDEX = 100;
 
 const utf8 = (value: string) => new TextEncoder().encode(value);
 
