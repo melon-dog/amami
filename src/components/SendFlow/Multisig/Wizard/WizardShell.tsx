@@ -32,7 +32,7 @@ export const WizardShell = ({
 }) => (
   <Dialog.Positioner>
     <Dialog.Content
-      className="flex flex-col max-block-[calc(100vh-2rem)]"
+      className="flex flex-col overflow-hidden! max-block-[calc(100vh-2rem)]"
       data-testid={testId}
     >
       <form
