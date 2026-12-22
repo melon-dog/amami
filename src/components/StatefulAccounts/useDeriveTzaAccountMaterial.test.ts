@@ -1,4 +1,9 @@
-import { type AmamiStore, makeStore, nextSlip28AccountIndex } from "@amami/state";
+import {
+  type AmamiStore,
+  isDerivedPqKey,
+  makeStore,
+  nextSlip28AccountIndex,
+} from "@amami/state";
 import { mnemonic1 } from "@amami/test-utils";
 
 import { useDeriveTzaAccountMaterial } from "./useDeriveTzaAccountMaterial";
@@ -11,7 +16,8 @@ const deriveWith = async (store: AmamiStore) => {
 
 describe("useDeriveTzaAccountMaterial", () => {
   it("derives the keyring, salt and address from the seed", async () => {
-    const material = await deriveWith(makeStore());
+    const store = makeStore();
+    const material = await deriveWith(store);
 
     expect(material.address.startsWith("tza")).toBe(true);
     expect(material.keys.map(key => key.name)).toEqual([
@@ -24,6 +30,16 @@ describe("useDeriveTzaAccountMaterial", () => {
     ]);
     expect(material.accountIndex).toBe(0);
     expect(material.derivationPath).toBe("44'/1729'/0'/0'");
+    const cached = store.getState().settings.pqDerivedKeys.print1 ?? [];
+    expect(cached.map(key => key.scheme).sort()).toEqual([
+      "ml-dsa-44",
+      "slh-dsa-sha2-128s",
+    ]);
+    expect(
+      material.keys.every(key =>
+        isDerivedPqKey(store.getState().settings, "print1", key.publicKey)
+      )
+    ).toBe(true);
   });
 
   it("derives a reproducible address from the same seed", async () => {

@@ -1,4 +1,5 @@
 import {
+  type DerivedPqKey,
   type RootState,
   nextKeyringKeyIndex,
   nextRescueKeyIndex,
@@ -48,6 +49,18 @@ export const usePqKeyDerivation = () => {
     const keyIndex = nextRescueKeyIndex(settings(), pkh);
     const key = deriveRescueKey({ mnemonic, accountIndex: index, keyIndex });
     dispatch(settingsActions.recordRescueKeyIndex({ pkh, index: keyIndex }));
+    dispatch(
+      settingsActions.recordDerivedPqKey({
+        seedFingerPrint,
+        key: {
+          role: "rescue",
+          scheme: "slh-dsa-sha2-128s",
+          accountIndex: index,
+          keyIndex,
+          publicKey: key.publicKey,
+        },
+      })
+    );
     return key;
   };
 
@@ -78,9 +91,19 @@ export const usePqKeyDerivation = () => {
         : [storedAccount];
     const slhComplete = () => wantedSlh.every(key => found.has(key));
     const mlComplete = () => wantedMl.every(key => found.has(key));
-    const collect = (key: RescueKeyMaterial, onFound: () => void) => {
+    const collect = (
+      key: RescueKeyMaterial,
+      path: Omit<DerivedPqKey, "publicKey">,
+      onFound: () => void
+    ) => {
       if (wanted.has(key.publicKey) && !found.has(key.publicKey)) {
         found.set(key.publicKey, key);
+        dispatch(
+          settingsActions.recordDerivedPqKey({
+            seedFingerPrint,
+            key: { ...path, publicKey: key.publicKey },
+          })
+        );
         onFound();
       }
     };
@@ -92,10 +115,18 @@ export const usePqKeyDerivation = () => {
           keyIndex < MAX_KEY_SCAN && !slhComplete();
           keyIndex++
         ) {
-          collect(deriveRescueKey({ mnemonic, accountIndex, keyIndex }), () =>
-            dispatch(
-              settingsActions.recordRescueKeyIndex({ pkh, index: keyIndex })
-            )
+          collect(
+            deriveRescueKey({ mnemonic, accountIndex, keyIndex }),
+            {
+              role: "rescue",
+              scheme: "slh-dsa-sha2-128s",
+              accountIndex,
+              keyIndex,
+            },
+            () =>
+              dispatch(
+                settingsActions.recordRescueKeyIndex({ pkh, index: keyIndex })
+              )
           );
         }
         for (
@@ -110,6 +141,12 @@ export const usePqKeyDerivation = () => {
               scheme: "slh-dsa-sha2-128s",
               keyIndex,
             }),
+            {
+              role: "keyring",
+              scheme: "slh-dsa-sha2-128s",
+              accountIndex,
+              keyIndex,
+            },
             () =>
               dispatch(
                 settingsActions.recordKeyringKeyIndex({
@@ -134,6 +171,12 @@ export const usePqKeyDerivation = () => {
               scheme: "ml-dsa-44",
               keyIndex,
             }),
+            {
+              role: "keyring",
+              scheme: "ml-dsa-44",
+              accountIndex,
+              keyIndex,
+            },
             () =>
               dispatch(
                 settingsActions.recordKeyringKeyIndex({
@@ -186,6 +229,18 @@ export const usePqKeyDerivation = () => {
     });
     dispatch(
       settingsActions.recordKeyringKeyIndex({ pkh, scheme, index: keyIndex })
+    );
+    dispatch(
+      settingsActions.recordDerivedPqKey({
+        seedFingerPrint,
+        key: {
+          role: "keyring",
+          scheme,
+          accountIndex: index,
+          keyIndex,
+          publicKey: key.publicKey,
+        },
+      })
     );
     return key;
   };

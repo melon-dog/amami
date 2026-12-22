@@ -2,6 +2,7 @@ import { mockMnemonicAccount } from "@amami/core";
 import {
   type AmamiStore,
   accountsActions,
+  isDerivedPqKey,
   makeStore,
   nextKeyringKeyIndex,
   nextRescueKeyIndex,
@@ -50,6 +51,23 @@ describe("usePqKeyDerivation", () => {
       ]?.[account.address.pkh]
     ).toBe(0);
     expect(nextRescueKeyIndex(store.getState().settings, account.address.pkh)).toBe(2);
+    const cached =
+      store.getState().settings.pqDerivedKeys[account.seedFingerPrint] ?? [];
+    expect(cached).toHaveLength(2);
+    expect(cached[0]).toMatchObject({
+      role: "rescue",
+      scheme: "slh-dsa-sha2-128s",
+      accountIndex: 0,
+      keyIndex: 0,
+      publicKey: first.publicKey,
+    });
+    expect(
+      isDerivedPqKey(
+        store.getState().settings,
+        account.seedFingerPrint,
+        second.publicKey
+      )
+    ).toBe(true);
   });
 
   it("tracks keyring indices per scheme", () => {

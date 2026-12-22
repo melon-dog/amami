@@ -11,7 +11,11 @@ import {
 import { CustomError } from "@amami/utils";
 import { useStore } from "react-redux";
 
-import { deriveTzaMaterial, recordTzaDerivation } from "./deriveTzaMaterial";
+import {
+  deriveTzaMaterial,
+  recordTzaDerivation,
+  recordTzaDerivedKeys,
+} from "./deriveTzaMaterial";
 
 /**
  * Derives new pending `tza` accounts from an existing seedphrase group, using
@@ -76,6 +80,11 @@ export const useDeriveTzaAccounts = () => {
       password,
     });
     for (const entry of entries) {
+      recordTzaDerivedKeys({
+        dispatch,
+        seedFingerPrint: account.seedFingerPrint,
+        material: entry,
+      });
       recordTzaDerivation({
         dispatch,
         seedFingerPrint: account.seedFingerPrint,

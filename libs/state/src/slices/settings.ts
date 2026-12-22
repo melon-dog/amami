@@ -125,6 +125,25 @@ export const settingsSlice = createSlice({
     ) => {
       state.pqDerivedKeys[payload.seedFingerPrint] = payload.keys;
     },
+    /** Merges one derived key into the seed cache, deduplicated by its path. */
+    recordDerivedPqKey: (
+      state,
+      {
+        payload,
+      }: { payload: { seedFingerPrint: string; key: DerivedPqKey } }
+    ) => {
+      const { seedFingerPrint, key } = payload;
+      const keys = (state.pqDerivedKeys[seedFingerPrint] ?? []).filter(
+        cached =>
+          !(
+            cached.role === key.role &&
+            cached.scheme === key.scheme &&
+            cached.accountIndex === key.accountIndex &&
+            cached.keyIndex === key.keyIndex
+          )
+      );
+      state.pqDerivedKeys[seedFingerPrint] = [...keys, key];
+    },
     assignSlip28AccountIndex: (
       state,
       {

@@ -21,6 +21,7 @@ import {
   MAX_ACCOUNT_INDEX_SCAN,
   deriveTzaMaterial,
   recordTzaDerivation,
+  recordTzaDerivedKeys,
 } from "./deriveTzaMaterial";
 
 /**
@@ -104,6 +105,11 @@ export const PendingTzaKeyRecovery = ({
         seedFingerPrint: account.seedFingerPrint,
         pkh,
         accountIndex: material.accountIndex,
+      });
+      recordTzaDerivedKeys({
+        dispatch,
+        seedFingerPrint: account.seedFingerPrint,
+        material,
       });
       toast({ description: "Keyring keys restored from the seed.", status: "success" });
     } catch (recoveryError) {

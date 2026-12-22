@@ -72,6 +72,32 @@ export const deriveTzaMaterial = ({
   };
 };
 
+/** Records the derived keys of a tza account in the seed key cache. */
+export const recordTzaDerivedKeys = ({
+  dispatch,
+  seedFingerPrint,
+  material,
+}: {
+  dispatch: AppDispatch;
+  seedFingerPrint: string;
+  material: DerivedTzaAccountMaterial;
+}) => {
+  for (const key of material.keys) {
+    dispatch(
+      settingsActions.recordDerivedPqKey({
+        seedFingerPrint,
+        key: {
+          role: key.name === "rescue_key" ? "rescue" : "keyring",
+          scheme: key.scheme as "ml-dsa-44" | "slh-dsa-sha2-128s",
+          accountIndex: material.accountIndex,
+          keyIndex: 0,
+          publicKey: key.publicKey,
+        },
+      })
+    );
+  }
+};
+
 /** Records the derivation indices so the seed rebuilds the same keys. */
 export const recordTzaDerivation = ({
   dispatch,

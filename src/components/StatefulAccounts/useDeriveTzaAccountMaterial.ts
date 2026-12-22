@@ -12,6 +12,7 @@ import {
   MAX_ACCOUNT_INDEX_SCAN,
   deriveTzaMaterial,
   recordTzaDerivation,
+  recordTzaDerivedKeys,
 } from "./deriveTzaMaterial";
 
 /**
@@ -56,6 +57,7 @@ export const useDeriveTzaAccountMaterial = () => {
         pkh: material.address,
         accountIndex,
       });
+      recordTzaDerivedKeys({ dispatch, seedFingerPrint, material });
       return material;
     }
 
