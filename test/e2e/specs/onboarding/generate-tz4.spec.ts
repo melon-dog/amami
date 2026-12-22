@@ -30,7 +30,7 @@ test("generates a tz4 address and shows its secret key during backup", async ({ 
   expect(maskedSecretKey).toHaveLength(secretKey.length);
   const expected = await deriveTz4KeyPair(secretKey);
 
-  const confirm = page.getByRole("button", { name: "OK, I've saved it" });
+  const confirm = page.getByRole("button", { name: "Continue" });
   await expect(confirm).toBeDisabled();
   await page.getByText("I have saved this secret key").click();
   await expect(confirm).toBeEnabled();

@@ -46,7 +46,7 @@ describe("useOnboardingModal tz4 generation flow", () => {
     );
     expect(store.getState().accounts.items).toHaveLength(1);
 
-    const confirmButton = screen.getByRole("button", { name: "OK, I've saved it" });
+    const confirmButton = screen.getByRole("button", { name: "Continue" });
     expect(confirmButton).toBeDisabled();
     await act(() => user.click(screen.getByRole("checkbox")));
     await act(() => user.click(confirmButton));

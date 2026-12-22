@@ -86,6 +86,9 @@ export const ShowTz4Backup = ({
               )
             )}
           </p>
+          <span className="sr-only" role="status">
+            {isHidden ? "Secret key hidden" : "Secret key shown"}
+          </span>
         </div>
         <SecretCopyButton value={secretKey} />
         <div className="
@@ -115,7 +118,7 @@ export const ShowTz4Backup = ({
           onClick={onConfirm}
           size="lg"
         >
-          OK, I've saved it
+          Continue
         </Button>
       </div>
     </ModalContentWrapper>

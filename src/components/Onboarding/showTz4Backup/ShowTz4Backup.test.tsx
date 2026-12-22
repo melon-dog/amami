@@ -96,6 +96,18 @@ describe("<ShowTz4Backup />", () => {
     expect(toggle).toHaveAttribute("aria-pressed", "true");
   });
 
+  it("announces whether the secret key is hidden", async () => {
+    const user = userEvent.setup();
+    render(fixture());
+
+    const status = screen.getByRole("status");
+    expect(status).toHaveTextContent("Secret key hidden");
+
+    await act(() => user.click(screen.getByTestId("show-tz4-secret-key-button")));
+
+    expect(status).toHaveTextContent("Secret key shown");
+  });
+
   it("hides the secret key until the user reveals it", async () => {
     const user = userEvent.setup();
     render(fixture());
@@ -124,7 +136,7 @@ describe("<ShowTz4Backup />", () => {
     const store = makeStore();
     render(fixture(), { store });
 
-    const confirmButton = screen.getByRole("button", { name: "OK, I've saved it" });
+    const confirmButton = screen.getByRole("button", { name: "Continue" });
     expect(confirmButton).toBeDisabled();
 
     await act(() => user.click(screen.getByRole("checkbox")));
