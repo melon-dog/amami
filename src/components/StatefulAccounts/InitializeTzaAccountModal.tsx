@@ -1,4 +1,4 @@
-import { Stepper, useDynamicModalActions } from "@amami/components";
+import { Dialog, Stepper, useDynamicModalActions } from "@amami/components";
 import { type MnemonicAccount, type PendingTzaInit } from "@amami/core";
 import {
   usePendingTzaAccount,
@@ -73,42 +73,47 @@ export const InitializeTzaAccountModal = ({
   };
 
   return (
-    <ModalContentWrapper
-      icon={<KeyIcon className="block-6 inline-6" />}
-      subtitle="Fund the counterfactual address, then initialize it on-chain."
-      title="Initialize tza Account"
-    >
-      <div className="flex flex-col inline-full">
-        <Stepper
-          className="mbe-5"
-          currentStep={STEP_INDEX[step]}
-          steps={["Fund", "Initialize"]}
-        />
-        {step === "checking" && (
-          <p className="text-sm text-gray-400">Checking the address…</p>
-        )}
-        {step === "fund" && pending && minimumMutez !== undefined && (
-          <FundTzaStep
-            balance={balance}
-            balanceError={error}
-            isBalanceLoading={isLoading}
-            minimumMutez={minimumMutez}
-            onContinue={() => setStep("initialize")}
-            onDiscard={onDiscard}
-            onRefreshBalance={refresh}
-            tzaPkh={account.address.pkh}
-          />
-        )}
-        {step === "initialize" && pending?.prepared && minimumMutez !== undefined && (
-          <InitializeTzaStep
-            balance={balance}
-            draft={pending.prepared}
-            minimumMutez={minimumMutez}
-            onAddFunds={() => setStep("fund")}
-            onClose={close}
-          />
-        )}
-      </div>
-    </ModalContentWrapper>
+    <Dialog.Positioner>
+      <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
+        <Dialog.CloseTrigger aria-label="Close" />
+        <ModalContentWrapper
+          icon={<KeyIcon className="block-6 inline-6" />}
+          subtitle="Fund the counterfactual address, then initialize it on-chain."
+          title="Initialize tza Account"
+        >
+          <div className="flex flex-col inline-full">
+            <Stepper
+              className="mbe-5"
+              currentStep={STEP_INDEX[step]}
+              steps={["Fund", "Initialize"]}
+            />
+            {step === "checking" && (
+              <p className="text-sm text-gray-400">Checking the address…</p>
+            )}
+            {step === "fund" && pending && minimumMutez !== undefined && (
+              <FundTzaStep
+                balance={balance}
+                balanceError={error}
+                isBalanceLoading={isLoading}
+                minimumMutez={minimumMutez}
+                onContinue={() => setStep("initialize")}
+                onDiscard={onDiscard}
+                onRefreshBalance={refresh}
+                tzaPkh={account.address.pkh}
+              />
+            )}
+            {step === "initialize" && pending?.prepared && minimumMutez !== undefined && (
+              <InitializeTzaStep
+                balance={balance}
+                draft={pending.prepared}
+                minimumMutez={minimumMutez}
+                onAddFunds={() => setStep("fund")}
+                onClose={close}
+              />
+            )}
+          </div>
+        </ModalContentWrapper>
+      </Dialog.Content>
+    </Dialog.Positioner>
   );
 };

@@ -94,6 +94,13 @@ const renderModal = () => {
 };
 
 describe("<InitializeTzaAccountModal />", () => {
+  it("renders inside a dialog container", () => {
+    renderModal();
+
+    expect(screen.getByRole("dialog")).toBeInTheDocument();
+    expect(screen.getByLabelText("Close")).toBeInTheDocument();
+  });
+
   it("initializes a funded pending account", async () => {
     const user = userEvent.setup();
     vi.mocked(getRpcAccountStates).mockResolvedValue([
