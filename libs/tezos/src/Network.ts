@@ -4,15 +4,16 @@ import { type Network, type NetworkName } from "./types";
 
 export const MAINNET: Network = {
   name: "mainnet",
+  // public Octez RPC published by the Trilitech infra team (free under rate limit);
   // the previous default (mainnet.tezos.ecadinfra.com) was shut down along with ghostnet
-  rpcUrl: "https://rpc.tzbeta.net",
+  rpcUrl: "https://tezos-mainnet.octez.io",
   tzktApiUrl: "https://api.mainnet.tzkt.io",
   tzktExplorerUrl: "https://tzkt.io",
 };
 
 export const SHADOWNET: Network = {
   name: "shadownet",
-  rpcUrl: "https://rpc.shadownet.teztnets.com",
+  rpcUrl: "https://tezos-shadownet.octez.io",
   tzktApiUrl: "https://api.shadownet.tzkt.io",
   tzktExplorerUrl: "https://shadownet.tzkt.io",
   buyTezUrl: "https://faucet.shadownet.teztnets.com/",

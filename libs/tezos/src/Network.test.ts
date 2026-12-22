@@ -28,6 +28,13 @@ describe("Network", () => {
     });
   });
 
+  describe("default RPCs", () => {
+    it("uses the public Octez RPC endpoints", () => {
+      expect(MAINNET.rpcUrl).toBe("https://tezos-mainnet.octez.io");
+      expect(SHADOWNET.rpcUrl).toBe("https://tezos-shadownet.octez.io");
+    });
+  });
+
   describe("indexer helpers", () => {
     it("reports and returns the TzKT API URL when configured", () => {
       expect(hasIndexer(MAINNET)).toBe(true);
