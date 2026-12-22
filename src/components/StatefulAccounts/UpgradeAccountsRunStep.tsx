@@ -4,6 +4,7 @@ import {
   generateViennaKeyMaterial,
   useGetDecryptedMnemonic,
   useSelectedNetwork,
+  useSyncAccountKeyring,
   useValidateMasterPassword,
 } from "@amami/state";
 import {
@@ -49,9 +50,11 @@ const STATUS_CLASS: Record<UpgradeStepStatus, string> = {
 
 type PreparedUpgrade = {
   account: ImplicitAccount;
-  rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
+  /** Absent for already stateful accounts, which only rotate their default. */
+  rescueKey?: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
   balance: number;
   minimumMutez: number;
+  rotateOnly: boolean;
 };
 
 /** Lets React paint the loading state before the next CPU-heavy key generation. */
@@ -76,6 +79,7 @@ export const UpgradeAccountsRunStep = ({
   const reuseRescueKey = rescueKeySource !== "seed";
   const network = useSelectedNetwork();
   const upgradeAccount = useUpgradeAccount();
+  const syncAccountKeyring = useSyncAccountKeyring();
   const validateMasterPassword = useValidateMasterPassword();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const rescueKeyDerivation = usePqKeyDerivation();
@@ -118,10 +122,16 @@ export const UpgradeAccountsRunStep = ({
           return;
         }
         await yieldToUi();
-        let rescueKey = reuseRescueKey
-          ? (sharedRescueKeyRef.current ?? sharedRescueKey)
-          : undefined;
-        if (!rescueKey) {
+        const synced = await syncAccountKeyring(account, network).catch(
+          () => undefined
+        );
+        const rotateOnly = synced?.status === "synced";
+        let rescueKey = rotateOnly
+          ? undefined
+          : reuseRescueKey
+            ? (sharedRescueKeyRef.current ?? sharedRescueKey)
+            : undefined;
+        if (!rotateOnly && !rescueKey) {
           rescueKey = await generateViennaKeyMaterial(
             "rescue_key",
             "slh-dsa-sha2-128s"
@@ -129,6 +139,15 @@ export const UpgradeAccountsRunStep = ({
           if (reuseRescueKey) {
             sharedRescueKeyRef.current = rescueKey;
           }
+        }
+        if (rotateOnly) {
+          items.push({
+            account,
+            balance: 0,
+            minimumMutez: 0,
+            rotateOnly: true,
+          });
+          continue;
         }
         const [states, managerKey] = await Promise.all([
           getRpcAccountStates([account.address.pkh], network),
@@ -140,9 +159,10 @@ export const UpgradeAccountsRunStep = ({
           balance: states[0].balance,
           minimumMutez: minimumUpgradeBalanceMutez({
             account,
-            rescuePublicKey: rescueKey.publicKey,
+            rescuePublicKey: rescueKey!.publicKey,
             needsReveal: managerKey === undefined,
           }),
+          rotateOnly: false,
         });
       }
       if (!state.cancelled) {
@@ -156,7 +176,14 @@ export const UpgradeAccountsRunStep = ({
     return () => {
       state.cancelled = true;
     };
-  }, [accounts, network, reuseRescueKey, sharedRescueKey, sharedRescueKeyRef]);
+  }, [
+    accounts,
+    network,
+    reuseRescueKey,
+    sharedRescueKey,
+    sharedRescueKeyRef,
+    syncAccountKeyring,
+  ]);
 
   const setStatus = (
     pkh: string,
@@ -185,17 +212,18 @@ export const UpgradeAccountsRunStep = ({
         return;
       }
       const results: UpgradeAccountsResults = {};
-      for (const { account, rescueKey } of prepared) {
+      for (const { account, rescueKey, rotateOnly } of prepared) {
         const pkh = account.address.pkh;
         setStatus(pkh, "upgrading");
         try {
-          if (!reuseRescueKey && account.type !== "mnemonic") {
+          if (!rotateOnly && !reuseRescueKey && account.type !== "mnemonic") {
             throw new CustomError(
               "This address has no seed phrase: choose Random or Specific as the rescue key source."
             );
           }
-          const effectiveRescueKey =
-            !reuseRescueKey && account.type === "mnemonic"
+          const effectiveRescueKey = rotateOnly
+            ? undefined
+            : !reuseRescueKey && account.type === "mnemonic"
               ? rescueKeyDerivation.deriveNextRescueKey({
                 mnemonic: await getDecryptedMnemonic(account, password),
                 seedFingerPrint: account.seedFingerPrint,

@@ -28,13 +28,14 @@ import { type CustomRescueKeyState } from "./CustomRescueKeyField";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
 import { usePqKeyDerivation } from "./usePqKeyDerivation";
+import { hasInsecureSigningKey } from "./upgradeEligibility";
 import { useRotateDefaultKey } from "./useRotateDefaultKey";
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeSummary } from "./UpgradeSummary";
 import { useUpgradeAccount } from "./useUpgradeAccount";
 
 export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) => {
-  const { openWith } = useDynamicModalContext();
+  const { onClose, openWith } = useDynamicModalContext();
   const network = useSelectedNetwork();
   const upgradeAccount = useUpgradeAccount();
   const validateMasterPassword = useValidateMasterPassword();
@@ -57,9 +58,21 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const [password, setPassword] = useState<string>();
   const [preparedRescueKey, setPreparedRescueKey] = useState<RescueKeyMaterial>();
   const [randomTz5Accepted, setRandomTz5Accepted] = useState(false);
+  // The synced keyring cache decides whether only the final rotation is
+  // left. The submit path re-checks on-chain, so a stale cache is safe.
+  const mode: "full" | "rotate" | "secure" = !account.keyring
+    ? "full"
+    : hasInsecureSigningKey(account)
+      ? "rotate"
+      : "secure";
+
   const hasSeed = account.type === "mnemonic";
 
+
   useEffect(() => {
+    if (mode !== "full") {
+      return;
+    }
     let cancelled = false;
     setUpgradeMaterial(undefined);
     setMaterialError(undefined);
@@ -82,7 +95,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
     return () => {
       cancelled = true;
     };
-  }, [network.rpcUrl, materialAttempt]);
+  }, [mode, network.rpcUrl, materialAttempt]);
 
   const form = useForm<{ password: string }>({
     mode: "onTouched",
@@ -101,6 +114,10 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const onPrepare = ({ password: value }: { password: string }) =>
     handleAsyncAction(async () => {
       await validateMasterPassword?.(value);
+      if (mode === "rotate") {
+        setPassword(value);
+        return;
+      }
       let next: RescueKeyMaterial | undefined;
       switch (rescueKeySource) {
         case "seed": {
@@ -133,7 +150,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
 
   const onSubmit = () =>
     handleAsyncAction(async () => {
-      if (!password || !preparedRescueKey) {
+      if (!password || (mode === "full" && !preparedRescueKey)) {
         throw new CustomError(
           "The upgrade material is not ready. Retry once the node responds."
         );
@@ -213,12 +230,33 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
             <div className="mbe-4">
               <NetworkLabel network={network} />
             </div>
+            {mode === "secure" && (
+              <div
+                className="
+                  mbs-4 rounded-md border border-gray-700 bg-gray-800 p-3
+                "
+                data-testid="upgrade-already-secure"
+              >
+                <p className="m-0 text-sm text-gray-300">
+                  This account already signs with a post-quantum key.
+                </p>
+              </div>
+            )}
+            {(mode === "full" || mode === "rotate") && (
+              <>
             <UpgradeSummary
               account={account}
               rescuePublicKey={isReview ? preparedRescueKey?.publicKey : undefined}
               statement={isReview ? statement : undefined}
             />
-            {!upgradeMaterial && !materialError && (
+            {mode === "rotate" && (
+              <p className="mbs-4 text-sm text-gray-400" data-testid="upgrade-rotate-only">
+                This account is already stateful. Only its insecure signing
+                key will be replaced by a post-quantum one; the rescue key is
+                kept.
+              </p>
+            )}
+            {mode === "full" && !upgradeMaterial && !materialError && (
               <p
                 className="mbs-4 text-xs text-gray-400"
                 data-testid="upgrade-material-loading"
@@ -226,7 +264,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 Preparing your rescue key…
               </p>
             )}
-            {materialError && (
+            {mode === "full" && materialError && (
               <div
                 className="
                   mbs-4 flex items-center justify-between gap-2 rounded-md
@@ -250,6 +288,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
             )}
             {!isReview && (
               <>
+                {mode === "full" && (
                 <div className="mbs-4">
                   <RescueKeySourceSelector
                     hasSeed={account.type === "mnemonic"}
@@ -263,6 +302,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                     value={rescueKeySource}
                   />
                 </div>
+                )}
                 <Field.Root className="mbs-4" invalid={!!errors.password}>
                   <PasswordInput
                     data-testid="password"
@@ -301,14 +341,26 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 )}
               </>
             )}
+              </>
+            )}
           </Dialog.Body>
           <Dialog.Footer className="mbs-4">
-            {isReview ? (
+            {mode === "secure" ? (
+              <Button
+                className="inline-full"
+                data-testid="upgrade-account-close"
+                onClick={onClose}
+                size="lg"
+                type="button"
+              >
+                Close
+              </Button>
+            ) : isReview ? (
               <Button
                 className="inline-full"
                 data-testid="upgrade-account-submit"
                 disabled={
-                  !preparedRescueKey ||
+                  (mode === "full" && !preparedRescueKey) ||
                   isLoading ||
                   (!hasSeed && !randomTz5Accepted)
                 }
@@ -326,8 +378,10 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 disabled={
                   !isValid ||
                   isLoading ||
-                  !upgradeMaterial ||
-                  (rescueKeySource === "custom" && !customRescueKey.key)
+                  (mode === "full" && !upgradeMaterial) ||
+                  (mode === "full" &&
+                    rescueKeySource === "custom" &&
+                    !customRescueKey.key)
                 }
                 loading={isLoading}
                 onClick={handleSubmit(onPrepare)}

@@ -20,6 +20,7 @@ import {
 import { AccountTileIcon } from "./AccountTileIcon";
 import { AccountTileNFT } from "./AccountTileNFT";
 import { HashText } from "../HashText";
+import { hasInsecureSigningKey } from "../StatefulAccounts/upgradeEligibility";
 import { hasNFTPreviewMedia } from "./nftThumbnail";
 import { color as identiconColor } from "../Identicon";
 import {
@@ -138,6 +139,17 @@ export const AccountTile = memo(function AccountTile({
                   data-testid="pending-tza-badge"
                 >
                   Needs initialization
+                </span>
+              )}
+              {account.type !== "multisig" && hasInsecureSigningKey(account) && (
+                <span
+                  className="
+                    shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
+                    text-xs text-orange-light
+                  "
+                  data-testid="insecure-signing-key-badge"
+                >
+                  Insecure signing key
                 </span>
               )}
               {pendingMultisigOperations > 0 && (

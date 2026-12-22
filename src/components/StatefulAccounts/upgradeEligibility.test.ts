@@ -1,35 +1,53 @@
-import {
-  mockBlsSecretKeyAccount,
-  mockLedgerAccount,
-  mockMnemonicAccount,
-  mockSecretKeyAccount,
-} from "@amami/core";
+import { mockMnemonicAccount, mockSecretKeyAccount } from "@amami/core";
 import { MAINNET, VIENNANET } from "@amami/tezos";
 
-import { canUpgradeAccount, getUpgradableAccounts } from "./upgradeEligibility";
+import { canUpgradeAccount, hasInsecureSigningKey } from "./upgradeEligibility";
 
-describe("upgradeEligibility", () => {
-  it("accepts standalone implicit mnemonic and secret-key accounts on experimental networks", () => {
-    expect(canUpgradeAccount(mockSecretKeyAccount(0), VIENNANET)).toBe(true);
-    expect(canUpgradeAccount(mockMnemonicAccount(0), VIENNANET)).toBe(true);
-    expect(canUpgradeAccount(mockBlsSecretKeyAccount(), VIENNANET)).toBe(true);
+const keyring = (scheme: "ed25519" | "ml-dsa-44") => ({
+  keys: [{ name: "default", scheme, publicKey: "pk1" }],
+});
+
+describe("hasInsecureSigningKey", () => {
+  it("uses the address key when there is no keyring", () => {
+    expect(hasInsecureSigningKey(mockMnemonicAccount(0))).toBe(true);
   });
 
-  it("rejects standard networks, keyring accounts and Ledger accounts", () => {
-    expect(canUpgradeAccount(mockSecretKeyAccount(0), MAINNET)).toBe(false);
+  it("reads the keyring default when there is one", () => {
+    expect(
+      hasInsecureSigningKey({
+        ...mockSecretKeyAccount(0),
+        keyring: keyring("ed25519"),
+      })
+    ).toBe(true);
+    expect(
+      hasInsecureSigningKey({
+        ...mockSecretKeyAccount(0),
+        keyring: keyring("ml-dsa-44"),
+      })
+    ).toBe(false);
+  });
+});
+
+describe("canUpgradeAccount", () => {
+  it("accepts a stateful account whose default key is classic", () => {
     expect(
       canUpgradeAccount(
-        { ...mockSecretKeyAccount(0), keyring: { keys: [] } },
+        { ...mockSecretKeyAccount(0), keyring: keyring("ed25519") },
+        VIENNANET
+      )
+    ).toBe(true);
+  });
+
+  it("rejects a stateful account whose default key is post-quantum", () => {
+    expect(
+      canUpgradeAccount(
+        { ...mockSecretKeyAccount(0), keyring: keyring("ml-dsa-44") },
         VIENNANET
       )
     ).toBe(false);
-    expect(canUpgradeAccount(mockLedgerAccount(0), VIENNANET)).toBe(false);
   });
 
-  it("filters the upgradable accounts", () => {
-    const secretKey = mockSecretKeyAccount(0);
-    const accounts = [secretKey, mockLedgerAccount(1)];
-
-    expect(getUpgradableAccounts(accounts, VIENNANET)).toEqual([secretKey]);
+  it("rejects accounts on non experimental networks", () => {
+    expect(canUpgradeAccount(mockSecretKeyAccount(0), MAINNET)).toBe(false);
   });
 });

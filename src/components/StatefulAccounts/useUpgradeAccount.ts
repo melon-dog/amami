@@ -22,6 +22,7 @@ import { CustomError } from "@amami/utils";
 
 import { persistor } from "../../utils/persistor";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
+import { hasInsecureSigningKey } from "./upgradeEligibility";
 import { useRotateDefaultKey } from "./useRotateDefaultKey";
 
 export type { RescueKeyMaterial };
@@ -29,7 +30,8 @@ export type { RescueKeyMaterial };
 export type UpgradeAccountParams = {
   account: ImplicitAccount;
   password: string;
-  rescueKey: RescueKeyMaterial;
+  /** Rescue key of the upgrade; not needed when the account is already stateful. */
+  rescueKey?: RescueKeyMaterial;
   /** Post-quantum key which becomes the keyring default. */
   tz5Key: { publicKey: string; secretKey: string };
 };
@@ -72,9 +74,16 @@ export const useUpgradeAccount = () => {
     await validateMasterPassword?.(password);
     const synced = await syncAccountKeyring(account, network);
     if (synced.status === "synced") {
+      if (hasInsecureSigningKey({ ...account, keyring: synced.keyring })) {
+        await rotateDefaultKey({ account: synced.account, password, tz5Key });
+        return { account: synced.account, rotation: "done" };
+      }
       throw new CustomError(
-        "This account is already a stateful account on the selected network."
+        "This account already has a post-quantum signing key."
       );
+    }
+    if (!rescueKey) {
+      throw new CustomError("The upgrade needs a rescue key.");
     }
     const secretKey = await getSecretKey(
       account as MnemonicAccount | SecretKeyAccount,

@@ -336,6 +336,8 @@ describe("<UpgradeAccountsModal />", () => {
         acknowledgmentKey: expect.objectContaining({ scheme: "bls" }),
       })
     );
+    // The address key survives the rotation: native multisig still signs with it.
+    expect(store.getState().accounts.secretKeys[ED_PKH]).toBeDefined();
     expect(screen.getByTestId("upgrade-accounts-backup")).toHaveTextContent(
       "Download a new Amami backup after this operation"
     );
@@ -363,6 +365,31 @@ describe("<UpgradeAccountsModal />", () => {
     const list = await screen.findByTestId("upgrade-accounts-list");
     expect(list).toHaveTextContent("BLS account");
     expect(list).not.toHaveTextContent("Ed account");
+  });
+
+  it("keeps stateful accounts with an insecure default key", async () => {
+    syncAccountKeyringMock.mockImplementation(async (account: any) => ({
+      status: "synced",
+      account,
+      keyring: {
+        keys: [
+          { name: "default", scheme: "ed25519", publicKey: account.pk },
+          {
+            name: "rescue_key",
+            scheme: "slh-dsa-sha2-128s",
+            publicKey: "SLpk1yg5nCRm73NpN4FZY2QzB2m2o3Z6TZwCgbquKLxsvrAGYkkAMA",
+          },
+        ],
+      },
+    }));
+    const user = userEvent.setup();
+    renderModal();
+
+    await goToSelect(user);
+
+    const list = await screen.findByTestId("upgrade-accounts-list");
+    expect(list).toHaveTextContent("Ed account");
+    expect(list).toHaveTextContent("BLS account");
   });
 
   it("flags accounts without enough balance", async () => {

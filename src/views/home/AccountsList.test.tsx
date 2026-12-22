@@ -275,13 +275,34 @@ describe("<AccountsList />", () => {
       );
     });
 
-    it("hides the upgrade wizard when every account is already upgraded", () => {
+    it("offers the upgrade wizard for a stateful account with an insecure key", () => {
       store.dispatch(networksActions.setCurrent(VIENNANET));
       addTestAccount(store, {
         ...mockSecretKeyAccount(0),
         keyring: {
           keys: [
             { name: "default", scheme: "ed25519", publicKey: mockPk(0) },
+          ],
+        },
+      });
+
+      render(<AccountsList />, { store });
+
+      expect(screen.getByTestId("upgrade-accounts-button")).toHaveTextContent(
+        "Upgrade accounts (1)"
+      );
+      expect(screen.getByTestId("insecure-signing-key-badge")).toHaveTextContent(
+        "Insecure signing key"
+      );
+    });
+
+    it("hides the upgrade wizard when every account has a post-quantum key", () => {
+      store.dispatch(networksActions.setCurrent(VIENNANET));
+      addTestAccount(store, {
+        ...mockSecretKeyAccount(0),
+        keyring: {
+          keys: [
+            { name: "default", scheme: "ml-dsa-44", publicKey: mockPk(0) },
           ],
         },
       });

@@ -9,7 +9,10 @@ import { truncateMiddle } from "@amami/tezos";
 import { useEffect, useMemo, useState } from "react";
 
 import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
-import { getUpgradableAccounts } from "./upgradeEligibility";
+import {
+  getUpgradableAccounts,
+  hasInsecureSigningKey,
+} from "./upgradeEligibility";
 
 export const UpgradeAccountsSelectStep = ({
   onContinue,
@@ -34,7 +37,12 @@ export const UpgradeAccountsSelectStep = ({
     void Promise.all(
       upgradable.map(account =>
         syncAccountKeyring(account, network)
-          .then(result => (result.status === "synced" ? undefined : account))
+          .then(result =>
+            result.status === "synced" &&
+            !hasInsecureSigningKey({ ...account, keyring: result.keyring })
+              ? undefined
+              : account
+          )
           .catch(() => account)
           .finally(() => {
             if (!cancelled) {

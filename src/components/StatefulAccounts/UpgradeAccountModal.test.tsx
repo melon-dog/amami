@@ -31,6 +31,12 @@ import {
   waitFor,
 } from "../../mocks/testUtils";
 
+const syncAccountKeyringMock = vi.hoisted(() => vi.fn());
+vi.mock("@amami/state", async () => ({
+  ...(await vi.importActual("@amami/state")),
+  useSyncAccountKeyring: () => syncAccountKeyringMock,
+}));
+
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
   getRpcChainId: vi.fn().mockResolvedValue("NetX"),
@@ -71,6 +77,11 @@ let account: SecretKeyAccount;
 
 beforeEach(async () => {
   mockToast.mockClear();
+  syncAccountKeyringMock.mockReset();
+  syncAccountKeyringMock.mockImplementation(async (account: any) => ({
+    status: "legacy",
+    account,
+  }));
   dynamicModalContextMock.openWith.mockClear();
   dynamicModalContextMock.onClose.mockClear();
   store = makeStore();
@@ -406,5 +417,61 @@ describe("<UpgradeAccountModal />", () => {
     await waitFor(() =>
       expect(screen.getByTestId("upgrade-account-submit")).toBeEnabled()
     );
+  });
+
+  it("only rotates the insecure default of an already stateful account", async () => {
+    const user = userEvent.setup();
+    const keyring = {
+      keys: [
+        { name: "default", scheme: "ed25519" as const, publicKey: ED_PUBLIC },
+        {
+          name: "rescue_key",
+          scheme: "slh-dsa-sha2-128s" as const,
+          publicKey: "SLpk1dummy",
+        },
+      ],
+    };
+    syncAccountKeyringMock.mockImplementation(async (item: any) => ({
+      status: "synced",
+      keyring,
+      account: { ...item, keyring },
+    }));
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: "mainnet",
+        pkh: ED_PKH,
+        keyring,
+      })
+    );
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        networkName: "mainnet",
+        pkh: ED_PKH,
+        keyName: "rescue_key",
+        encryptedSecretKey: await encrypt("SLsk1dummy", PASSWORD),
+      })
+    );
+    render(<UpgradeAccountModal account={{ ...account, keyring }} />, { store });
+
+    expect(screen.getByTestId("upgrade-rotate-only")).toBeInTheDocument();
+    expect(
+      screen.queryByTestId("rescue-key-source-seed")
+    ).not.toBeInTheDocument();
+
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await act(() => user.click(screen.getByTestId("random-tz5-checkbox")));
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("upgrade-account-continue")));
+    await act(async () => {
+      user.click(await screen.findByTestId("upgrade-account-submit"));
+    });
+
+    await waitFor(() =>
+      expect(submitKeyringChangeOperation).toHaveBeenCalledTimes(1)
+    );
+    expect(submitUpgradeAccountOperation).not.toHaveBeenCalled();
   });
 });

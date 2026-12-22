@@ -96,6 +96,9 @@ export const useKeyringMutations = ({
     choice: AddKeyChoice
   ): Promise<Keyring> => {
     assertMutable();
+    if (!isPqScheme(scheme)) {
+      throw new CustomError("Only post-quantum signing keys can be added.");
+    }
     if (keyring.keys.length >= MAX_KEYRING_ENTRIES) {
       throw new CustomError(KEYRING_FULL_ERROR);
     }
@@ -203,6 +206,9 @@ export const useKeyringMutations = ({
     const selected = keyring.keys.find(key => key.name === keyName);
     if (!selected || keyName === "default" || keyName === "rescue_key") {
       throw new CustomError("Only an added signing key can become default.");
+    }
+    if (!isPqScheme(selected.scheme)) {
+      throw new CustomError("Only a post-quantum key can become default.");
     }
     const oldSchemeName = defaultEntry.scheme;
     if (

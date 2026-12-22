@@ -211,28 +211,28 @@ describe("<KeyringManagerModal />", () => {
     expect(
       screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")
     ).not.toHaveTextContent("recommended");
-    expect(screen.getByTestId("keyring-scheme-ed25519")).not.toHaveTextContent(
+    expect(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).not.toHaveTextContent(
       "recommended"
     );
-    expect(screen.getByTestId("keyring-scheme-ed25519")).toHaveClass(
+    expect(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).toHaveClass(
       "border-be",
       "border-gray-800"
     );
-    expect(screen.getByTestId("keyring-scheme-ed25519")).not.toHaveClass(
+    expect(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).not.toHaveClass(
       "hover:bg-gray-800/40"
     );
     expect(
-      within(screen.getByTestId("keyring-scheme-ed25519")).getByText(
-        "Ed25519 (tz1)"
+      within(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).getByText(
+        "SLH-DSA-SHA2-128s (tz6)"
       )
     ).toHaveClass("text-xs");
-    expect(screen.getByTestId("keyring-scheme-ed25519")).not.toHaveTextContent(
-      "ed25519 (tz1) ed25519"
+    expect(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).not.toHaveTextContent(
+      "slh-dsa-sha2-128s (tz6) slh-dsa-sha2-128s"
     );
     expect(
-      screen.getByTestId("keyring-scheme-ed25519").querySelector(".opacity-25")
+      screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s").querySelector(".opacity-25")
     ).toBeInTheDocument();
-    expect(screen.getByTestId("add-keyring-scheme-ed25519")).not.toHaveClass(
+    expect(screen.getByTestId("add-keyring-scheme-slh-dsa-sha2-128s")).not.toHaveClass(
       "opacity-25"
     );
     const rescueRow = screen.getByTestId("keyring-key-rescue_key");
@@ -244,7 +244,7 @@ describe("<KeyringManagerModal />", () => {
     expect(screen.queryByTestId("set-default-keyring-key-rescue_key")).not.toBeInTheDocument();
     expect(screen.queryByTestId("remove-keyring-key-rescue_key")).not.toBeInTheDocument();
 
-    await addSchemeKey(user, "ed25519");
+    await addSchemeKey(user, "slh-dsa-sha2-128s");
 
     expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
       expect.objectContaining({
@@ -252,41 +252,41 @@ describe("<KeyringManagerModal />", () => {
         change: expect.objectContaining({
           kind: "add_key",
           key: expect.objectContaining({
-            name: "ed25519",
-            scheme: "ed25519",
-            publicKey: expect.stringMatching(/^edpk/),
+            name: "slh-dsa-sha2-128s",
+            scheme: "slh-dsa-sha2-128s",
+            publicKey: expect.stringMatching(/^SLpk/),
           }),
         }),
       })
     );
-    expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeDefined();
+    expect(keyringOf(store)?.keys.find(key => key.name === "slh-dsa-sha2-128s")).toBeDefined();
     expect(
-      screen.getByTestId("keyring-scheme-ed25519").querySelector(".opacity-25")
+      screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s").querySelector(".opacity-25")
     ).not.toBeInTheDocument();
-    expect(screen.getByTestId("remove-keyring-key-ed25519")).toHaveClass(
+    expect(screen.getByTestId("remove-keyring-key-slh-dsa-sha2-128s")).toHaveClass(
       "text-orange-light"
     );
-    expect(screen.getByTestId("remove-keyring-key-ed25519")).not.toHaveClass(
+    expect(screen.getByTestId("remove-keyring-key-slh-dsa-sha2-128s")).not.toHaveClass(
       "bg-orange"
     );
-    expect(screen.getByTestId("set-default-keyring-key-ed25519")).toHaveClass(
+    expect(screen.getByTestId("set-default-keyring-key-slh-dsa-sha2-128s")).toHaveClass(
       "text-green-light"
     );
-    expect(screen.getByTestId("set-default-keyring-key-ed25519")).not.toHaveClass(
+    expect(screen.getByTestId("set-default-keyring-key-slh-dsa-sha2-128s")).not.toHaveClass(
       "bg-green/10"
     );
-    expect(secretsOf(store).ed25519).toBeDefined();
-    expect(await decrypt(secretsOf(store).ed25519!, PASSWORD)).toMatch(/^edsk/);
+    expect(secretsOf(store)["slh-dsa-sha2-128s"]).toBeDefined();
+    expect(await decrypt(secretsOf(store)["slh-dsa-sha2-128s"]!, PASSWORD)).toMatch(/^SLsk/);
     expect(mockToast).toHaveBeenCalledWith(
       expect.objectContaining({
         description: expect.stringContaining(
-          `ed25519 key added to keyring. ${KEYRING_BACKUP_NOTICE}`
+          `slh-dsa-sha2-128s key added to keyring. ${KEYRING_BACKUP_NOTICE}`
         ),
         status: "success",
       })
     );
 
-    await act(() => user.click(screen.getByTestId("remove-keyring-key-ed25519")));
+    await act(() => user.click(screen.getByTestId("remove-keyring-key-slh-dsa-sha2-128s")));
     await waitFor(() =>
       expect(screen.getByTestId("remove-keyring-key-confirmation")).toBeInTheDocument()
     );
@@ -295,12 +295,12 @@ describe("<KeyringManagerModal />", () => {
     await waitFor(() =>
       expect(submitKeyringChangeOperation).toHaveBeenLastCalledWith(
         expect.objectContaining({
-          change: { kind: "remove_key", keyName: "ed25519" },
+          change: { kind: "remove_key", keyName: "slh-dsa-sha2-128s" },
         })
       )
     );
-    expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeUndefined();
-    expect(secretsOf(store).ed25519).toBeUndefined();
+    expect(keyringOf(store)?.keys.find(key => key.name === "slh-dsa-sha2-128s")).toBeUndefined();
+    expect(secretsOf(store)["slh-dsa-sha2-128s"]).toBeUndefined();
     await waitFor(() =>
       expect(mockToast).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -317,7 +317,7 @@ describe("<KeyringManagerModal />", () => {
     await renderModal(store);
 
     await act(() =>
-      user.click(screen.getByTestId("add-keyring-scheme-ed25519"))
+      user.click(screen.getByTestId("add-keyring-scheme-slh-dsa-sha2-128s"))
     );
     const firstModal = await screen.findByTestId("add-keyring-key-confirmation");
     expect(firstModal.closest("dialog")).toHaveAttribute("open");
@@ -335,7 +335,7 @@ describe("<KeyringManagerModal />", () => {
     expect(submitKeyringChangeOperation).not.toHaveBeenCalled();
 
     await act(() =>
-      user.click(screen.getByTestId("add-keyring-scheme-ed25519"))
+      user.click(screen.getByTestId("add-keyring-scheme-slh-dsa-sha2-128s"))
     );
     const secondModal = await screen.findByTestId("add-keyring-key-confirmation");
     fireEvent(
@@ -350,7 +350,7 @@ describe("<KeyringManagerModal />", () => {
     expect(submitKeyringChangeOperation).not.toHaveBeenCalled();
 
     await act(() =>
-      user.click(screen.getByTestId("add-keyring-scheme-ed25519"))
+      user.click(screen.getByTestId("add-keyring-scheme-slh-dsa-sha2-128s"))
     );
     await screen.findByTestId("add-keyring-key-confirmation");
     fireEvent.click(
@@ -362,7 +362,7 @@ describe("<KeyringManagerModal />", () => {
       ).not.toBeInTheDocument()
     );
     expect(submitKeyringChangeOperation).not.toHaveBeenCalled();
-    expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeUndefined();
+    expect(keyringOf(store)?.keys.find(key => key.name === "slh-dsa-sha2-128s")).toBeUndefined();
   });
 
   it("closes the password modal with the browser back button without mutating", async () => {
@@ -371,7 +371,7 @@ describe("<KeyringManagerModal />", () => {
     await renderModal(store);
 
     await act(() =>
-      user.click(screen.getByTestId("add-keyring-scheme-ed25519"))
+      user.click(screen.getByTestId("add-keyring-scheme-slh-dsa-sha2-128s"))
     );
     await screen.findByTestId("add-keyring-key-confirmation");
     await waitFor(() =>
@@ -387,7 +387,7 @@ describe("<KeyringManagerModal />", () => {
       ).not.toBeInTheDocument()
     );
     expect(submitKeyringChangeOperation).not.toHaveBeenCalled();
-    expect(keyringOf(store)?.keys.find(key => key.name === "ed25519")).toBeUndefined();
+    expect(keyringOf(store)?.keys.find(key => key.name === "slh-dsa-sha2-128s")).toBeUndefined();
   });
 
   it("truncates displayed public keys in scheme rows and Other keys while copying the full key", async () => {
@@ -449,12 +449,12 @@ describe("<KeyringManagerModal />", () => {
 
     const oldDefault = keyringOf(store)!.keys.find(key => key.name === "default")!;
     const oldDefaultSecret = material.keys.find(key => key.name === "default")!.secretKey;
-    await addSchemeKey(user, "ed25519");
-    const addedEntry = keyringOf(store)!.keys.find(key => key.name === "ed25519")!;
-    const addedSecret = await decrypt(secretsOf(store).ed25519!, PASSWORD);
+    await addSchemeKey(user, "slh-dsa-sha2-128s");
+    const addedEntry = keyringOf(store)!.keys.find(key => key.name === "slh-dsa-sha2-128s")!;
+    const addedSecret = await decrypt(secretsOf(store)["slh-dsa-sha2-128s"]!, PASSWORD);
 
     await act(() =>
-      user.click(screen.getByTestId("set-default-keyring-key-ed25519"))
+      user.click(screen.getByTestId("set-default-keyring-key-slh-dsa-sha2-128s"))
     );
     await waitFor(() =>
       expect(
@@ -463,7 +463,7 @@ describe("<KeyringManagerModal />", () => {
     );
     expect(
       within(screen.getByTestId("set-default-keyring-key-confirmation")).getByText(
-        "Make ed25519 the default signing key?"
+        "Make slh-dsa-sha2-128s the default signing key?"
       )
     ).toBeInTheDocument();
     await confirmPassword(user, "set-default-keyring-key-confirmation", false);
@@ -473,7 +473,7 @@ describe("<KeyringManagerModal />", () => {
         expect.objectContaining({
           keyring: expect.objectContaining({
             keys: expect.arrayContaining([
-              expect.objectContaining({ name: "ed25519" }),
+              expect.objectContaining({ name: "slh-dsa-sha2-128s" }),
             ]),
           }),
           signer: expect.objectContaining({
@@ -485,7 +485,7 @@ describe("<KeyringManagerModal />", () => {
             keys: expect.arrayContaining([
               expect.objectContaining({
                 name: "default",
-                scheme: "ed25519",
+                scheme: "slh-dsa-sha2-128s",
                 publicKey: addedEntry.publicKey,
               }),
               expect.objectContaining({
@@ -506,7 +506,7 @@ describe("<KeyringManagerModal />", () => {
     const updated = keyringOf(store)!;
     expect(updated.keys.find(key => key.name === "default")).toEqual({
       name: "default",
-      scheme: "ed25519",
+      scheme: "slh-dsa-sha2-128s",
       publicKey: addedEntry.publicKey,
     });
     expect(updated.keys.find(key => key.name === "ml-dsa-44")).toEqual({
@@ -514,13 +514,13 @@ describe("<KeyringManagerModal />", () => {
       scheme: "ml-dsa-44",
       publicKey: oldDefault.publicKey,
     });
-    expect(updated.keys.find(key => key.name === "ed25519")).toBeUndefined();
+    expect(updated.keys.find(key => key.name === "slh-dsa-sha2-128s")).toBeUndefined();
     expect(updated.keys.find(key => key.name === "rescue_key")).toBeDefined();
     expect(await decrypt(secretsOf(store).default!, PASSWORD)).toBe(addedSecret);
     expect(await decrypt(secretsOf(store)["ml-dsa-44"]!, PASSWORD)).toBe(
       oldDefaultSecret
     );
-    expect(secretsOf(store).ed25519).toBeUndefined();
+    expect(secretsOf(store)["slh-dsa-sha2-128s"]).toBeUndefined();
     await waitFor(() =>
       expect(mockToast).toHaveBeenCalledWith(
         expect.objectContaining({
@@ -529,7 +529,7 @@ describe("<KeyringManagerModal />", () => {
         })
       )
     );
-    expect(screen.getByTestId("keyring-scheme-ed25519")).toHaveTextContent(
+    expect(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).toHaveTextContent(
       "default"
     );
     expect(screen.getByTestId("set-default-keyring-key-ml-dsa-44")).toBeInTheDocument();
@@ -539,14 +539,14 @@ describe("<KeyringManagerModal />", () => {
     const user = userEvent.setup();
     const store = await setupStore();
     await renderModal(store);
-    await addSchemeKey(user, "ed25519");
+    await addSchemeKey(user, "slh-dsa-sha2-128s");
     const before = keyringOf(store);
     vi.mocked(submitKeyringChangeOperation).mockRejectedValueOnce(
       new Error("RPC unavailable")
     );
 
     await act(() =>
-      user.click(screen.getByTestId("set-default-keyring-key-ed25519"))
+      user.click(screen.getByTestId("set-default-keyring-key-slh-dsa-sha2-128s"))
     );
     await waitFor(() =>
       expect(
@@ -589,10 +589,10 @@ describe("<KeyringManagerModal />", () => {
     const user = userEvent.setup();
     const store = await setupStore();
     await renderModal(store);
-    await addSchemeKey(user, "ed25519");
+    await addSchemeKey(user, "slh-dsa-sha2-128s");
     const oldDefault = material.keys.find(key => key.name === "default")!;
     const addedEntry = keyringOf(store)!.keys.find(
-      key => key.name === "ed25519"
+      key => key.name === "slh-dsa-sha2-128s"
     )!;
     const before = keyringOf(store);
     vi.mocked(waitForViennaOperation).mockRejectedValueOnce(
@@ -600,7 +600,7 @@ describe("<KeyringManagerModal />", () => {
     );
 
     await act(() =>
-      user.click(screen.getByTestId("set-default-keyring-key-ed25519"))
+      user.click(screen.getByTestId("set-default-keyring-key-slh-dsa-sha2-128s"))
     );
     await waitFor(() =>
       expect(
@@ -647,7 +647,7 @@ describe("<KeyringManagerModal />", () => {
       ).not.toBeInTheDocument()
     );
     expect(screen.getByTestId("ledger-keyring-readonly")).toBeInTheDocument();
-    expect(screen.getByTestId("add-keyring-scheme-ed25519")).toBeDisabled();
+    expect(screen.getByTestId("add-keyring-scheme-slh-dsa-sha2-128s")).toBeDisabled();
     expect(screen.getByTestId("rotate-rescue-key")).toBeDisabled();
   });
 
@@ -758,13 +758,13 @@ describe("<KeyringManagerModal />", () => {
       "RPC unavailable"
     );
     expect(screen.getByTestId("rotate-rescue-key")).toBeDisabled();
-    expect(screen.getByTestId("add-keyring-scheme-ed25519")).toBeDisabled();
+    expect(screen.getByTestId("add-keyring-scheme-slh-dsa-sha2-128s")).toBeDisabled();
 
     await act(() => user.click(screen.getByTestId("retry-keyring-sync")));
     await waitFor(() =>
       expect(screen.queryByTestId("keyring-sync-error")).not.toBeInTheDocument()
     );
     expect(screen.getByTestId("rotate-rescue-key")).toBeEnabled();
-    expect(screen.getByTestId("add-keyring-scheme-ed25519")).toBeEnabled();
+    expect(screen.getByTestId("add-keyring-scheme-slh-dsa-sha2-128s")).toBeEnabled();
   });
 });
