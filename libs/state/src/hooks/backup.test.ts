@@ -216,7 +216,7 @@ describe("prepareBackup", () => {
     expect(JSON.parse(preparedAccounts.keyrings)).toEqual({});
     expect(JSON.parse(preparedAccounts.keyringSecretKeys)).toEqual({});
     expect(JSON.parse(preparedAccounts.pendingKeyringSecrets)).toEqual({});
-    expect(JSON.parse(preparedAccounts.tzaDrafts)).toEqual({});
+    expect(preparedAccounts.tzaDrafts).toBeUndefined();
   });
 
   it("preserves tz2 and tz3 accounts with their curve", () => {

@@ -1,5 +1,4 @@
-import { type AmamiStore, makeStore, networksActions } from "@amami/state";
-import { VIENNANET } from "@amami/tezos";
+import { type AmamiStore, makeStore } from "@amami/state";
 
 import { ConnectOrCreate } from "./ConnectOrCreate";
 import { act, render, screen, userEvent } from "../../../mocks/testUtils";
@@ -66,22 +65,4 @@ describe("<ConnectOrCreate />", () => {
       account: { type: "generated_tz4" },
     });
   });
-  test("offers tza address creation on experimental networks", async () => {
-    const user = userEvent.setup();
-    store.dispatch(networksActions.setCurrent(VIENNANET));
-    render(fixture(), { store });
-
-    const createButton = screen.getByTestId("create-tza-address-button");
-    await act(() => user.click(createButton));
-
-    expect(goToStepMock).toHaveBeenCalledWith({ type: "createTzaAccount" });
-  });
-
-  test("does not offer the tza address flow on standard networks", () => {
-    render(fixture(), { store });
-    expect(
-      screen.queryByTestId("create-tza-address-button")
-    ).not.toBeInTheDocument();
-  });
-
 });

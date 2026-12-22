@@ -28,7 +28,6 @@ describe("accountsSlice", () => {
       keyrings: {},
       keyringSecretKeys: {},
       pendingKeyringSecrets: {},
-      tzaDrafts: {},
       password: "",
     });
   });
@@ -152,7 +151,6 @@ describe("accountsSlice", () => {
         keyrings: {},
         keyringSecretKeys: {},
         pendingKeyringSecrets: {},
-        tzaDrafts: {},
         password: "",
       });
 
@@ -166,7 +164,6 @@ describe("accountsSlice", () => {
         keyrings: {},
         keyringSecretKeys: {},
         pendingKeyringSecrets: {},
-        tzaDrafts: {},
         password: "",
       });
     });
@@ -452,16 +449,17 @@ describe("keyring metadata", () => {
       )
     ).toThrow("Cannot set the keyring of unknown account tz1MissingAccount.");
   });
-  it("stores and removes tza drafts per network", () => {
-    const draft = { account: { ...mockSecretKeyAccount(1) } } as any;
-    expect(store.getState().accounts.tzaDrafts.mainnet).toBeUndefined();
-    store.dispatch(accountsActions.saveTzaDraft({ networkName: "mainnet", draft }));
-    expect(store.getState().accounts.tzaDrafts.mainnet).toBe(draft);
-    store.dispatch(accountsActions.saveTzaDraft({ networkName: "vnet", draft }));
-    expect(store.getState().accounts.tzaDrafts.vnet).toBe(draft);
-    store.dispatch(accountsActions.removeTzaDraft({ networkName: "mainnet" }));
-    expect(store.getState().accounts.tzaDrafts.mainnet).toBeUndefined();
-    expect(store.getState().accounts.tzaDrafts.vnet).toBe(draft);
+  it("adds an account and replaces it by address", () => {
+    const account = mockSecretKeyAccount(9);
+    store.dispatch(accountsActions.upsertAccount(account));
+    expect(store.getState().accounts.items).toContainEqual(account);
+
+    const updated = { ...account, label: "Renamed" };
+    store.dispatch(accountsActions.upsertAccount(updated));
+    const items = store.getState().accounts.items;
+    expect(
+      items.filter(item => item.address.pkh === account.address.pkh)
+    ).toEqual([updated]);
   });
 });
 

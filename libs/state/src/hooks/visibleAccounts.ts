@@ -1,4 +1,4 @@
-import { type Account, type ImplicitAccount } from "@amami/core";
+import { type Account, type ImplicitAccount, isPendingTzaAccount } from "@amami/core";
 import { type RawPkh } from "@amami/tezos";
 import { useMemo } from "react";
 
@@ -11,7 +11,14 @@ export const useVisibleImplicitAccounts = (): ImplicitAccount[] => {
   const accounts = useImplicitAccounts();
   const hiddenAccounts = useHiddenAccounts();
 
-  return useMemo(() => filterHiddenAccounts(accounts, hiddenAccounts), [accounts, hiddenAccounts]);
+  return useMemo(
+    () =>
+      filterHiddenAccounts(
+        accounts.filter(account => !isPendingTzaAccount(account)),
+        hiddenAccounts
+      ),
+    [accounts, hiddenAccounts]
+  );
 };
 
 export const useVisibleMultisigAccounts = () => {

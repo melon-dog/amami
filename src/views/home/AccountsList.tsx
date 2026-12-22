@@ -1,6 +1,7 @@
 import { Button, useDynamicModalActions } from "@amami/components";
 import { type Account, getAccountGroupLabel } from "@amami/core";
 import {
+  usePendingTzaAccounts,
   useSelectedNetwork,
   useVisibleAccounts,
   useVisibleImplicitAccounts,
@@ -25,9 +26,15 @@ export const AccountsList = ({
 }) => {
   const accounts = useVisibleAccounts();
   const implicitAccounts = useVisibleImplicitAccounts();
+  const pendingAccounts = usePendingTzaAccounts().map(entry => entry.account);
   const network = useSelectedNetwork();
   const upgradableCount = getUpgradableAccounts(implicitAccounts, network).length;
-  const accountsByKind = groupBy(accounts, getAccountGroupLabel);
+  // Pending tza accounts stay out of the visible account hooks (they cannot
+  // sign yet) but are listed inside their seedphrase group like any account.
+  const accountsByKind = groupBy(
+    [...accounts, ...pendingAccounts],
+    getAccountGroupLabel
+  );
   const { openWith } = useDynamicModalActions();
   const { onOpen, modalElement } = useOnboardingModal();
 

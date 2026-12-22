@@ -541,6 +541,34 @@ describe("migrations", () => {
     });
   });
 
+  test("30 discards legacy tza drafts and pending tza accounts", () => {
+    const pkh = "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik";
+    const kept = mockMnemonicAccount(1);
+    const pending = {
+      ...mockSecretKeyAccount(0),
+      address: { type: "implicit" as const, pkh },
+      pendingInit: { networkName: "mainnet", salt: "aabb" },
+    };
+
+    const migrated = accountsMigrations[30]({
+      items: [kept, pending],
+      hiddenAccounts: [pkh, kept.address.pkh],
+      secretKeys: { [pkh]: { iv: "00", salt: "00", data: "00" } },
+      keyrings: { mainnet: { [pkh]: { keyring: { keys: [] } } } },
+      keyringSecretKeys: { mainnet: { [pkh]: { rescue_key: {} } } },
+      pendingKeyringSecrets: { mainnet: { [pkh]: { pq: {} } } },
+      tzaDrafts: { mainnet: { account: { address: { pkh } } } },
+    });
+
+    expect(migrated.items).toEqual([kept]);
+    expect(migrated.hiddenAccounts).toEqual([kept.address.pkh]);
+    expect(migrated.secretKeys).toEqual({});
+    expect(migrated.keyrings).toEqual({ mainnet: {} });
+    expect(migrated.keyringSecretKeys).toEqual({ mainnet: {} });
+    expect(migrated.pendingKeyringSecrets).toEqual({ mainnet: {} });
+    expect(migrated.tzaDrafts).toBeUndefined();
+  });
+
   test("all migrations can run on a minimal accounts state", async () => {
     let state: any = { items: [] };
     for (let version = 0; version <= VERSION; version++) {
@@ -551,7 +579,7 @@ describe("migrations", () => {
     expect(state.hiddenAccounts).toEqual([]);
     expect(state.keyrings).toEqual({});
     expect(state.keyringSecretKeys).toEqual({});
-    expect(state.tzaDrafts).toEqual({});
+    expect(state.tzaDrafts).toBeUndefined();
   });
 
   test("8", () => {

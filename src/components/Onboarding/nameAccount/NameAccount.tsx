@@ -48,6 +48,12 @@ export const NameAccount = ({
           account: { ...account, label: uniqueLabel },
         });
       case "mnemonic":
+        if (account.isNewSeed) {
+          return goToStep({
+            type: "newAccountType",
+            account: { mnemonic: account.mnemonic, label: uniqueLabel },
+          });
+        }
         // More than one mnemonic account can be derived during onboarding.
         // We pass base label to name individual accounts in {@link restoreRevealedMnemonicAccounts}.
         return goToStep({

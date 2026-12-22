@@ -62,6 +62,29 @@ const deriveInput = (
     labels
   ).slice(0, length);
 
+/**
+ * Salt of a seed-derived `tza` account:
+ * `m / "SLIP-0028" / "1729" / <account> / "tza" / "salt"`, 16 bytes.
+ *
+ * No TZIP defines it yet (Amami scheme), but deriving it from the seed is what
+ * makes the counterfactual address reproducible from the seed backup.
+ */
+export const deriveTzaSalt = ({
+  mnemonic,
+  accountIndex,
+  passphrase,
+}: {
+  mnemonic: string;
+  accountIndex: number;
+  passphrase?: string;
+}): Uint8Array =>
+  deriveInput(
+    mnemonic,
+    [SLIP28_ROOT, TEZOS_COIN_TYPE, String(accountIndex), "tza", "salt"],
+    16,
+    passphrase
+  );
+
 export const deriveRescueKey = ({
   mnemonic,
   accountIndex,

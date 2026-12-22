@@ -23,7 +23,7 @@ describe("<Eula />", () => {
 
       expect(goToStepMock).toHaveBeenCalledWith({
         type: "showSeedphrase",
-        account: { type: "mnemonic", mnemonic: mnemonic1 },
+        account: { type: "mnemonic", mnemonic: mnemonic1, isNewSeed: true },
       });
     });
 

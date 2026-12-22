@@ -59,7 +59,16 @@ export const useGetKeyringSecretKey = () => {
       }
       return decrypt(encryptedSecretKey, password);
     }
-    if (keyName === "default" && isAddressKey && rawAccount.type === "mnemonic") {
+    // Mnemonic derivation only knows classic schemes: a post-quantum address
+    // key must never be replaced by a key derived from the seed path.
+    const isClassicEntry =
+      entry.scheme !== "ml-dsa-44" && entry.scheme !== "slh-dsa-sha2-128s";
+    if (
+      keyName === "default" &&
+      isAddressKey &&
+      isClassicEntry &&
+      rawAccount.type === "mnemonic"
+    ) {
       return getAccountSecretKey(rawAccount as MnemonicAccount, password);
     }
     throw new MissingKeyringSecretError(keyName);
@@ -71,25 +80,6 @@ export const useSavePreparedTzaAccount = () => {
   const network = useSelectedNetwork();
   return (prepared: PreparedTzaAccount) =>
     dispatch(savePreparedTzaAccount(prepared, network.name));
-};
-
-export const useTzaDraft = () => {
-  const network = useSelectedNetwork();
-  return useAppSelector(state => state.accounts.tzaDrafts[network.name]);
-};
-
-export const useSaveTzaDraft = () => {
-  const dispatch = useAppDispatch();
-  const network = useSelectedNetwork();
-  return (draft: PreparedTzaAccount) =>
-    dispatch(accountsActions.saveTzaDraft({ networkName: network.name, draft }));
-};
-
-export const useRemoveTzaDraft = () => {
-  const dispatch = useAppDispatch();
-  const network = useSelectedNetwork();
-  return () =>
-    dispatch(accountsActions.removeTzaDraft({ networkName: network.name }));
 };
 
 export type SaveKeyringMutation = {

@@ -4,6 +4,7 @@ import {
   useIsPasswordSet,
   useRestoreFromMnemonic,
   useRestoreFromSecretKey,
+  useSaveMnemonicTzaAccount,
   useValidateMasterPassword,
 } from "@amami/state";
 import { CustomError } from "@amami/utils";
@@ -29,6 +30,7 @@ export const MasterPassword = ({
 }) => {
   const restoreFromMnemonic = useRestoreFromMnemonic();
   const restoreFromSecretKey = useRestoreFromSecretKey();
+  const saveMnemonicTzaAccount = useSaveMnemonicTzaAccount();
   const discoverPqKeys = useDiscoverPqKeys();
   const checkPassword = useValidateMasterPassword();
   const passwordHasBeenSet = useIsPasswordSet();
@@ -73,6 +75,13 @@ export const MasterPassword = ({
           account: prepared.account,
           encryptedSecretKey: prepared.encryptedSecretKey,
         });
+        return;
+      }
+
+      if (account.type === "generated_tza") {
+        await saveMnemonicTzaAccount({ ...account, password });
+        toast({ description: "Account successfully created!", status: "success" });
+        onClose?.();
         return;
       }
 

@@ -303,6 +303,37 @@ describe("<AccountsList />", () => {
       ).not.toBeInTheDocument();
     });
   });
+
+  describe("pending tza accounts", () => {
+    const pendingAccount = () => ({
+      ...mockMnemonicAccount(6),
+      address: {
+        type: "implicit" as const,
+        pkh: "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik",
+      },
+      pendingInit: { networkName: "mainnet" as const, salt: "aabb" },
+    });
+
+    it("lists a pending tza account inside its seedphrase group", () => {
+      const pending = pendingAccount();
+      addTestAccount(store, pending);
+      render(<AccountsList />, { store });
+
+      const group = screen.getByTestId(
+        `account-group-Seedphrase ${pending.seedFingerPrint}`
+      );
+      expect(within(group).getByTestId("pending-tza-badge")).toBeInTheDocument();
+    });
+
+    it("only lists pending accounts of the selected network", () => {
+      store.dispatch(networksActions.setCurrent(VIENNANET));
+      addTestAccount(store, pendingAccount());
+      render(<AccountsList />, { store });
+
+      expect(screen.queryByTestId("pending-tza-badge")).not.toBeInTheDocument();
+    });
+  });
+
 });
 
 const restore = () => {

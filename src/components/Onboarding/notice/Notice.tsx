@@ -40,7 +40,11 @@ export const Notice = ({ goToStep }: { goToStep: (step: OnboardingStep) => void 
           onClick={() =>
             goToStep({
               type: "showSeedphrase",
-              account: { type: "mnemonic", mnemonic: generate24WordMnemonic() },
+              account: {
+                type: "mnemonic",
+                mnemonic: generate24WordMnemonic(),
+                isNewSeed: true,
+              },
             })
           }
           size="lg"

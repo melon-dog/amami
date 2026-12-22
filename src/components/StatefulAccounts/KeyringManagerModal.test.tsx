@@ -3,7 +3,7 @@ import {
   type PreparedTzaAccount,
   type TzaAccountMaterial,
   accountsActions,
-  generateTzaAccountMaterial,
+  generateViennaKeyMaterial,
   makeStore,
   mockToast,
   prepareTzaAccount,
@@ -43,6 +43,7 @@ vi.mock("@amami/tezos", async () => ({
 }));
 
 import {
+  deriveTzaAddress,
   submitKeyringChangeOperation,
   waitForViennaOperation,
 } from "@amami/tezos";
@@ -52,7 +53,22 @@ let material: TzaAccountMaterial;
 let prepared: PreparedTzaAccount;
 
 beforeAll(async () => {
-  material = await generateTzaAccountMaterial();
+  // The manager must work with any keyring composition. Use a two-key keyring
+  // (ML-DSA-44 default + rescue) so the scheme rows stay distinguishable; the
+  // generated default keyring is covered by the viennaAccount tests.
+  const keys = [
+    await generateViennaKeyMaterial("default", "ml-dsa-44"),
+    await generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"),
+  ];
+  const salt = new Uint8Array(16).fill(1);
+  material = {
+    salt,
+    keys,
+    address: deriveTzaAddress(
+      keys.map(({ name, publicKey }) => ({ name, publicKey })),
+      salt
+    ),
+  };
   prepared = await prepareTzaAccount({
     material,
     label: "Stateful Account",

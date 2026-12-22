@@ -9,6 +9,7 @@ import { type RawPkh, prettyTezAmount } from "@amami/tezos";
 
 import { memo, useEffect, useMemo } from "react";
 
+import { useTzaBalance } from "../StatefulAccounts/useTzaBalance";
 import {
   readCachedAccountAmounts,
   writeCachedAccountAmounts,
@@ -21,12 +22,20 @@ import {
  * Kept as a separate, memoized component so account-state updates only
  * re-render this column instead of the whole tile and its NFTs.
  */
-export const AccountTileBalances = memo(function AccountTileBalances({ pkh }: { pkh: RawPkh }) {
+export const AccountTileBalances = memo(function AccountTileBalances({
+  pkh,
+  pending = false,
+}: {
+  pkh: RawPkh;
+  pending?: boolean;
+}) {
   const balance = useAccountBalance(pkh);
   const stakedBalance = useGetAccountStakedBalance(pkh);
   const currentDelegate = useAccountDelegate(pkh);
   const isInitialized = useIsAssetsInitialized();
   const network = useSelectedNetwork();
+  // Pending tza accounts are not polled with the regular assets.
+  const pendingBalance = useTzaBalance(pending ? pkh : undefined, network);
 
   const cached = useMemo(
     () => readCachedAccountAmounts(network.name, pkh),
@@ -35,8 +44,9 @@ export const AccountTileBalances = memo(function AccountTileBalances({ pkh }: { 
 
   // While the assets load, show the last known amounts; once loaded, an
   // unrevealed or empty account shows 0 instead of nothing.
-  const displayBalance =
-    balance ?? (isInitialized ? 0 : cached.balance !== undefined ? Number(cached.balance) : undefined);
+  const displayBalance = pending
+    ? pendingBalance.balance
+    : balance ?? (isInitialized ? 0 : cached.balance !== undefined ? Number(cached.balance) : undefined);
   const stakedAmount =
     stakedBalance > 0
       ? stakedBalance
@@ -46,7 +56,7 @@ export const AccountTileBalances = memo(function AccountTileBalances({ pkh }: { 
   const stakedTez = stakedAmount > 0 ? prettyTezAmount(stakedAmount) : null;
 
   useEffect(() => {
-    if (!isInitialized) {
+    if (!isInitialized || pending) {
       return;
     }
 
@@ -54,7 +64,7 @@ export const AccountTileBalances = memo(function AccountTileBalances({ pkh }: { 
       ...(balance !== undefined ? { balance: balance.toString() } : {}),
       staked: stakedBalance.toString(),
     });
-  }, [balance, isInitialized, network.name, pkh, stakedBalance]);
+  }, [balance, isInitialized, network.name, pending, pkh, stakedBalance]);
 
   return (
     <div className="flex flex-col">

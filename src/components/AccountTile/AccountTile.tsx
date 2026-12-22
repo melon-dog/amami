@@ -4,6 +4,7 @@ import {
   type NFTBalance,
   fullId,
   isNativeMultisigAccount,
+  isPendingTzaAccount,
   sortedByLastUpdate,
 } from "@amami/core";
 import { useAccountNfts, useIsAssetsInitialized, usePendingMultisigOperationCount, useSelectedNetwork } from "@amami/state";
@@ -58,8 +59,10 @@ export const AccountTile = memo(function AccountTile({
   onSelect?: (account: Account) => void;
 }) {
   const pkh = account.address.pkh;
+  const isPending = isPendingTzaAccount(account);
   const addressKind = useAddressKind(account.address);
-  const nfts = sortedByLastUpdate(useAccountNfts(pkh));
+  // Counterfactual addresses are not polled for NFTs.
+  const nfts = sortedByLastUpdate(useAccountNfts(isPending ? "" : pkh));
   const network = useSelectedNetwork();
   const isInitialized = useIsAssetsInitialized();
   const pendingMultisigOperations = usePendingMultisigOperationCount(account);
@@ -127,6 +130,17 @@ export const AccountTile = memo(function AccountTile({
               {addressKind.label && (
                 <h2 className="truncate text-sm font-semibold">{addressKind.label}</h2>
               )}
+              {isPending && (
+                <span
+                  className="
+                    shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
+                    text-xs text-orange-light
+                  "
+                  data-testid="pending-tza-badge"
+                >
+                  Needs initialization
+                </span>
+              )}
               {pendingMultisigOperations > 0 && (
                 <span
                   className="
@@ -154,7 +168,7 @@ export const AccountTile = memo(function AccountTile({
               <HashText hash={pkh} />
             </p>
           </div>
-          <AccountTileBalances pkh={pkh} />
+          <AccountTileBalances pending={isPending} pkh={pkh} />
         </div>
       </div>
       {previewCount > 0 && (

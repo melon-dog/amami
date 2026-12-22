@@ -11,7 +11,6 @@ export const SECRET_SAVING_ACTIONS = new Set([
   "accounts/addSecretKey",
   "accounts/addKeyringSecretKey",
   "accounts/promotePendingKeyringSecret",
-  "accounts/saveTzaDraft",
   "accounts/changeMnemonicPassword/fulfilled",
 ]);
 

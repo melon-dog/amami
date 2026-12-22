@@ -3,9 +3,11 @@ import { useImplicitAccounts } from "@amami/state";
 import { useRef, useState } from "react";
 
 import { ModalBackButton } from "../ModalBackButton";
+import { AccountType } from "./accountType/AccountType";
 import { ConnectOptions } from "./connectOptions/ConnectOptions";
 import { ConnectOrCreate } from "./connectOrCreate/ConnectOrCreate";
 import { DerivationPath } from "./derivationPath/DerivationPath";
+import { DeriveTzaAccount } from "./deriveTzaAccount/DeriveTzaAccount";
 import { Eula } from "./eula/Eula";
 import { MasterPassword } from "./masterPassword/MasterPassword";
 import { NameAccount } from "./nameAccount/NameAccount";
@@ -15,7 +17,6 @@ import { RestoreBackupFile } from "./restoreBackupFile/RestoreBackupFile";
 import { RestoreLedger } from "./restoreLedger/RestoreLedger";
 import { RestoreMnemonic } from "./restoreMnemonic/RestoreMnemonic";
 import { RestoreSecretKey } from "./restoreSecretKey/RestoreSecretKey";
-import { CreateTzaAccount } from "../StatefulAccounts/CreateTzaAccount";
 import { ShowSeedphrase } from "./showSeedphrase/ShowSeedphrase";
 import { ShowTz4Backup } from "./showTz4Backup/ShowTz4Backup";
 import { VerifySeedphrase } from "./verifySeedphrase/VerifySeedphrase";
@@ -60,6 +61,12 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
         return <Eula goToStep={safeGoToStep} />;
       case "connectOrCreate":
         return <ConnectOrCreate goToStep={safeGoToStep} />;
+      case "newAccountType":
+        return <AccountType account={currentStep.account} goToStep={safeGoToStep} />;
+      case "deriveTzaAccount":
+        return (
+          <DeriveTzaAccount account={currentStep.account} goToStep={safeGoToStep} />
+        );
       case "connectOptions":
         return <ConnectOptions goToStep={safeGoToStep} />;
       case "notice":
@@ -102,8 +109,6 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
         );
       case "restoreSecretKey":
         return <RestoreSecretKey goToStep={safeGoToStep} />;
-      case "createTzaAccount":
-        return <CreateTzaAccount onClose={closeModal} />;
     }
   };
 

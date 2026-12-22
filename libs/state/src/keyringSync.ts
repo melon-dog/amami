@@ -2,6 +2,7 @@ import {
   type Account,
   type ImplicitAccount,
   type MultisigAccount,
+  isPendingTzaAccount,
 } from "@amami/core";
 import { type Keyring, assertValidKeyring } from "@amami/pq-crypto";
 import {
@@ -22,6 +23,11 @@ export type KeyringSyncResult =
       status: "synced";
       account: ImplicitAccount;
       keyring: Keyring;
+    }
+  | {
+      /** Pending `tza` account: not initialized on-chain yet, nothing to sync. */
+      status: "pending";
+      account: ImplicitAccount;
     }
   | {
       status: "legacy" | "unavailable";
@@ -62,6 +68,11 @@ const syncAccountKeyringUncached = async (
 ): Promise<KeyringSyncResult> => {
   const pkh = account.address.pkh;
   const networkName = network.name;
+  const isPending =
+    isPendingTzaAccount(account) ||
+    getState().accounts.items.some(
+      item => item.address.pkh === pkh && isPendingTzaAccount(item)
+    );
   const knownKeyring =
     getState().accounts.keyrings[networkName]?.[pkh]?.keyring ??
     account.keyring;
@@ -89,6 +100,14 @@ const syncAccountKeyringUncached = async (
   }
 
   if (rpcState.keys === null && rpcState.authenticatorHash === null) {
+    if (isPending) {
+      // A counterfactual tza address has no on-chain keyring until it is
+      // initialized: this must never prune its local key material.
+      return {
+        status: "pending",
+        account: stripEmbeddedKeyring(account),
+      };
+    }
     if (getState().accounts.keyrings[networkName]?.[pkh]) {
       dispatch(accountsActions.removeAccountKeyring({ networkName, pkh }));
     }

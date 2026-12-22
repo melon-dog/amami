@@ -255,12 +255,12 @@ export const FundTzaStep = ({
       {balance === 0 && (
         <Button
           className="inline-full"
-          data-testid="discard-tza-draft"
+          data-testid="discard-pending-tza"
           onClick={onDiscard}
           size="sm"
           variant="tertiary"
         >
-          Discard saved draft
+          Discard pending account
         </Button>
       )}
     </div>

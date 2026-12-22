@@ -7,6 +7,7 @@ import {
   encodeSecretKey,
   getScheme,
 } from "@amami/pq-crypto";
+import { type MnemonicAccount } from "@amami/core";
 import { type EncryptedData, decrypt, encrypt } from "@amami/crypto";
 import {
   type Bytes,
@@ -16,6 +17,7 @@ import {
   deriveTzaAddress,
   generateBlsSecretKey,
   getPublicKeyPairFromSk,
+  hexToBytes,
 } from "@amami/tezos";
 import { CustomError } from "@amami/utils";
 import { generateSecretKey } from "@taquito/signer";
@@ -99,23 +101,6 @@ export type TzaAccountMaterial = {
   keys: ViennaGeneratedKey[];
 };
 
-/**
- * Generates a fresh `tza` keyring with a post-quantum default key
- * (ML-DSA-44) and the mandatory SLH-DSA rescue key.
- */
-export const generateTzaAccountMaterial = async (): Promise<TzaAccountMaterial> => {
-  const keys: ViennaGeneratedKey[] = [
-    await generateViennaKeyMaterial("default", "ml-dsa-44"),
-    await generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"),
-  ];
-  const salt = randomBytes(16);
-  const address = deriveTzaAddress(
-    keys.map(({ name, publicKey }) => ({ name, publicKey })),
-    salt
-  );
-  return { address, salt, keys };
-};
-
 export const prepareTzaAccount = async ({
   material,
   label,
@@ -154,24 +139,108 @@ export const prepareTzaAccount = async ({
 };
 
 /**
+ * Saves a seed-derived pending `tza` account: the mnemonic group entry with its
+ * public keyring, the counterfactual salt and the encrypted keyring secrets.
+ * The seed phrase is its backup, the secrets are only cached locally.
+ */
+export const saveMnemonicTzaAccount =
+  ({
+    mnemonic,
+    label,
+    keys,
+    salt,
+    derivationPath,
+    derivationPathTemplate,
+    seedFingerPrint,
+    password,
+    networkName,
+  }: {
+    mnemonic: string;
+    label: string;
+    keys: ViennaGeneratedKey[];
+    /** Hex salt of the counterfactual address. */
+    salt: string;
+    derivationPath: string;
+    derivationPathTemplate: string;
+    seedFingerPrint: string;
+    password: string;
+    networkName: NetworkName;
+  }) =>
+  async (dispatch: AppDispatch) => {
+    const defaultKey = keys.find(key => key.name === "default");
+    if (!defaultKey) {
+      throw new CustomError('A keyring must contain a key named "default".');
+    }
+    const keyring = { keys: keyringEntriesFromGenerated(keys) };
+    const pkh = deriveTzaAddress(
+      keys.map(({ name, publicKey }) => ({ name, publicKey })),
+      hexToBytes(salt)
+    );
+    const account: MnemonicAccount = {
+      type: "mnemonic",
+      curve: "ed25519",
+      label,
+      pk: defaultKey.publicKey,
+      address: { type: "implicit", pkh },
+      keyring,
+      pendingInit: { networkName, salt },
+      derivationPath,
+      derivationPathTemplate,
+      seedFingerPrint,
+      isVerified: true,
+    };
+
+    dispatch(
+      accountsActions.addMnemonicAccounts({
+        seedFingerprint: seedFingerPrint,
+        accounts: [account],
+        encryptedMnemonic: await encrypt(mnemonic, password),
+      })
+    );
+    dispatch(
+      accountsActions.setAccountKeyring({ networkName, pkh, keyring })
+    );
+    for (const key of keys) {
+      dispatch(
+        accountsActions.addKeyringSecretKey({
+          networkName,
+          pkh,
+          keyName: key.name,
+          encryptedSecretKey: await encrypt(key.secretKey, password),
+        })
+      );
+    }
+
+    return pkh;
+  };
+
+/**
  * Saves an initialized `tza` account, its encrypted key material and its
- * network-scoped keyring metadata, then removes the pending draft.
+ * network-scoped keyring metadata. Replaces the pending entry for the address.
  */
 export const savePreparedTzaAccount =
   (prepared: PreparedTzaAccount, networkName: NetworkName) =>
   (dispatch: AppDispatch) => {
     const pkh = prepared.account.address.pkh;
-    const { keyring, keyringSalt: _draftSalt, ...storedAccount } = prepared.account;
+    const { keyring, keyringSalt: _draftSalt, ...withPending } = prepared.account;
     if (!keyring) {
       throw new CustomError("Missing keyring metadata for the tza account.");
     }
-    dispatch(accountsActions.addAccount(storedAccount));
-    dispatch(
-      accountsActions.addSecretKey({
-        pkh,
-        encryptedSecretKey: prepared.encryptedSecretKey,
-      })
-    );
+    let storedAccount = withPending;
+    if (storedAccount.type === "mnemonic" && storedAccount.pendingInit) {
+      const { pendingInit: _pendingInit, ...rest } = storedAccount;
+      storedAccount = rest;
+    }
+    dispatch(accountsActions.upsertAccount(storedAccount));
+    // Seed-derived accounts keep every keyring secret under the keyring map.
+    if (storedAccount.type !== "mnemonic") {
+      dispatch(
+        accountsActions.addSecretKey({
+          pkh,
+          encryptedSecretKey: prepared.encryptedSecretKey,
+        })
+      );
+    }
     for (const [keyName, encryptedSecretKey] of Object.entries(
       prepared.encryptedKeyringSecretKeys
     )) {
@@ -191,7 +260,6 @@ export const savePreparedTzaAccount =
         keyring,
       })
     );
-    dispatch(accountsActions.removeTzaDraft({ networkName }));
     return Promise.resolve();
   };
 

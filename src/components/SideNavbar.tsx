@@ -5,9 +5,10 @@ import {
   useShowDollarAmounts,
   useSpendableBalanceOfAllAccounts,
   useStakedBalanceOfAllAccounts,
+  useTezToDollar,
 } from "@amami/state";
 import { Separator, Skeleton, cn } from "@amami/components";
-import { formatUsdAmount, prettyTezAmount } from "@amami/tezos";
+import { formatUsdAmount, mutezToTez, prettyTezAmount } from "@amami/tezos";
 
 import { BigNumber } from "bignumber.js";
 import { type ReactElement, memo, useEffect, useMemo } from "react";
@@ -21,6 +22,7 @@ import { NetworkSelector } from "./NetworkSelector";
 import { TezRecapDisplay } from "./TezRecapDisplay";
 import { UpdateAppButton } from "./UpdateAppButton";
 import { useIsActiveNavItem } from "./useIsActiveNavItem";
+import { usePendingTzaBalances } from "./StatefulAccounts/usePendingTzaBalances";
 import { readCachedSection, writeCachedAmount } from "../utils/cached-sidebar-balances";
 
 export const SideNavbar = () => {
@@ -147,6 +149,8 @@ const MenuItem = memo(function MenuItem({
 
 const TotalBalance = ({ network }: { network: string }) => {
   const balance = useSpendableBalanceOfAllAccounts();
+  const pendingMutez = usePendingTzaBalances();
+  const tezToDollar = useTezToDollar();
   const showDollarAmounts = useShowDollarAmounts();
   const isInitialized = useIsAssetsInitialized();
   const cached = useMemo(() => readCachedSection(network).balance, [network]);
@@ -154,8 +158,22 @@ const TotalBalance = ({ network }: { network: string }) => {
   // With no fetched balances the selector returns null: show the last known
   // value (or 0 once the assets are loaded) instead of keeping the skeleton.
   const mutez = balance?.mutez ?? cached?.mutez ?? (isInitialized ? "0" : undefined);
+  // Pending tza balances are read separately from RPC and are not cached.
+  const totalMutez = useMemo(
+    () =>
+      pendingMutez === 0
+        ? mutez
+        : mutez === undefined
+          ? String(pendingMutez)
+          : BigNumber(mutez).plus(pendingMutez).toFixed(),
+    [mutez, pendingMutez]
+  );
   const usd = showDollarAmounts
-    ? balance?.usd ?? (cached?.usd ? BigNumber(cached.usd) : undefined)
+    ? pendingMutez === 0
+      ? balance?.usd ?? (cached?.usd ? BigNumber(cached.usd) : undefined)
+      : totalMutez !== undefined
+        ? tezToDollar(mutezToTez(totalMutez).toFixed())
+        : undefined
     : undefined;
 
   useEffect(() => {
@@ -173,8 +191,8 @@ const TotalBalance = ({ network }: { network: string }) => {
         mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none
       ">Balance</p>
       <div className={showDollarAmounts ? "min-block-12.5" : "min-block-6"}>
-        {mutez !== undefined ? (
-          <TezRecapDisplay balance={mutez} dollarBalance={usd} />
+        {totalMutez !== undefined ? (
+          <TezRecapDisplay balance={totalMutez} dollarBalance={usd} />
         ) : (
           <div
             aria-label="Loading total balance"

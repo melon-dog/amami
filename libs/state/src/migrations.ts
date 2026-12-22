@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 29;
+export const VERSION = 30;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -249,6 +249,8 @@ export const mainStoreMigrations = {
       draft.settings ??= {};
       draft.settings.pqDerivedKeys ??= {};
     }),
+  // Pending `tza` accounts live in the accounts store.
+  30: identity,
 } as any;
 
 export const accountsMigrations = {
@@ -359,4 +361,35 @@ export const accountsMigrations = {
   27: identity,
   28: identity,
   29: identity,
+  // Pending `tza` accounts are now seed-derived. Discard the previous
+  // randomly-keyed drafts and pending entries; that flow was never released.
+  30: (state: any) =>
+    produce(state, (draft: any) => {
+      const items = Array.isArray(draft.items) ? draft.items : [];
+      const discardedPkhs: string[] = items
+        .filter((item: any) => item?.pendingInit)
+        .map((item: any) => item?.address?.pkh)
+        .filter((pkh: any) => typeof pkh === "string");
+      draft.items = items.filter((item: any) => !item?.pendingInit);
+      for (const pkh of discardedPkhs) {
+        delete draft.secretKeys?.[pkh];
+        for (const map of [
+          draft.keyrings,
+          draft.keyringSecretKeys,
+          draft.pendingKeyringSecrets,
+        ]) {
+          for (const networkMap of Object.values(map ?? {}) as any[]) {
+            if (networkMap && typeof networkMap === "object") {
+              delete networkMap[pkh];
+            }
+          }
+        }
+        if (Array.isArray(draft.hiddenAccounts)) {
+          draft.hiddenAccounts = draft.hiddenAccounts.filter(
+            (hidden: string) => hidden !== pkh
+          );
+        }
+      }
+      delete draft.tzaDrafts;
+    }),
 } as any;

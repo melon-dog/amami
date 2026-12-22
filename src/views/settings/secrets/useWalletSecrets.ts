@@ -136,32 +136,6 @@ export const useWalletSecrets = (): WalletSecretEntry[] => {
       }
     }
 
-    for (const [networkName, draft] of Object.entries(accounts.tzaDrafts)) {
-      if (!draft) {
-        continue;
-      }
-      const label = draft.account.label;
-      const pkh = draft.account.address.pkh;
-      entries.push({
-        id: `draft:${networkName}:${pkh}:default`,
-        group: "Pending",
-        label: `${label} · default`,
-        detail: `${networkName} · tza draft`,
-        encrypted: draft.encryptedSecretKey,
-      });
-      for (const [keyName, encrypted] of Object.entries(
-        draft.encryptedKeyringSecretKeys
-      )) {
-        entries.push({
-          id: `draft:${networkName}:${pkh}:${keyName}`,
-          group: "Pending",
-          label: `${label} · ${keyName}`,
-          detail: `${networkName} · tza draft`,
-          encrypted,
-        });
-      }
-    }
-
     return entries;
   }, [accounts, settings]);
 };

@@ -5,6 +5,7 @@ import {
   type MultisigAccount,
   type NativeMultisigAccount,
   type SecretKeyAccount,
+  isPendingTzaAccount,
 } from "@amami/core";
 import { decrypt } from "@amami/crypto";
 import {
@@ -130,8 +131,10 @@ export const useIsOwnedAddress = () => {
 const useGetMultisigSigners = () => {
   const implicitAccounts = useImplicitAccounts();
   return (multisigAccount: MultisigAccount | NativeMultisigAccount) => {
-    const signers = implicitAccounts.filter(implicitAccount =>
-      multisigAccount.signers.some(signer => signer.pkh === implicitAccount.address.pkh)
+    const signers = implicitAccounts.filter(
+      implicitAccount =>
+        !isPendingTzaAccount(implicitAccount) &&
+        multisigAccount.signers.some(signer => signer.pkh === implicitAccount.address.pkh)
     );
 
     if (signers.length === 0) {

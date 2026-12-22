@@ -223,15 +223,17 @@ export const InitializeTzaStep = ({
         >
           Initialize address
         </Button>
-        <Button
-          className="inline-full"
-          data-testid="add-tza-funds"
-          onClick={onAddFunds}
-          size="sm"
-          variant="tertiary"
-        >
-          Add funds
-        </Button>
+        {!isFunded && (
+          <Button
+            className="inline-full"
+            data-testid="add-tza-funds"
+            onClick={onAddFunds}
+            size="sm"
+            variant="tertiary"
+          >
+            Add funds
+          </Button>
+        )}
       </form>
     </FormProvider>
   );

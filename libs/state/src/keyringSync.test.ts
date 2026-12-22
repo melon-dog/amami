@@ -1,4 +1,4 @@
-import { mockImplicitAccount } from "@amami/core";
+import { mockImplicitAccount, mockMnemonicAccount } from "@amami/core";
 import { deriveRescueKey, encodePublicKey } from "@amami/pq-crypto";
 import { VIENNANET, bytesToHex, keyringAuthenticatorHash } from "@amami/tezos";
 
@@ -85,6 +85,57 @@ describe("syncAccountKeyring", () => {
       syncedAt: expect.any(Number),
       chainId: "NetX",
     });
+  });
+
+  it("never prunes the key material of a pending tza account", async () => {
+    const store = makeStore();
+    const account = {
+      ...mockMnemonicAccount(3),
+      pendingInit: { networkName: VIENNANET.name, salt: "aabb" },
+    };
+    const pkh = account.address.pkh;
+    store.dispatch(accountsActions.addAccount(account));
+    const keyring = {
+      keys: [
+        { name: "default", scheme: "ml-dsa-44" as const, publicKey: "mdpk1" },
+      ],
+    };
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: VIENNANET.name,
+        pkh,
+        keyring,
+      })
+    );
+    const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
+    store.dispatch(
+      accountsActions.addKeyringSecretKey({
+        networkName: VIENNANET.name,
+        pkh,
+        keyName: "default",
+        encryptedSecretKey,
+      })
+    );
+    rpcMocks.getRpcKeyringState.mockResolvedValue({
+      keys: null,
+      authenticatorHash: null,
+      rescueKey: null,
+      managerKey: null,
+    });
+
+    const result = await syncAccountKeyring(
+      { dispatch: store.dispatch as any, getState: store.getState },
+      account,
+      VIENNANET
+    );
+
+    expect(result.status).toBe("pending");
+    expect(
+      store.getState().accounts.keyrings[VIENNANET.name]?.[pkh]?.keyring
+    ).toEqual(keyring);
+    expect(
+      store.getState().accounts.keyringSecretKeys[VIENNANET.name]?.[pkh]
+    ).toEqual({ default: encryptedSecretKey });
   });
 
   it("promotes a staged secret once its public key appears on-chain", async () => {

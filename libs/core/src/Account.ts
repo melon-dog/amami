@@ -1,5 +1,10 @@
 import { type Keyring } from "@amami/pq-crypto";
-import { type BigmapId, type ContractAddress, type ImplicitAddress } from "@amami/tezos";
+import {
+  type BigmapId,
+  type ContractAddress,
+  type ImplicitAddress,
+  type NetworkName,
+} from "@amami/tezos";
 import { type Curves } from "@taquito/signer";
 
 import { type NativeMultisigAccount } from "./NativeMultisigTypes";
@@ -11,6 +16,8 @@ export type MnemonicAccount = {
   keyring?: Keyring;
   /** Local salt used to derive a counterfactual tza address (hex). */
   keyringSalt?: string;
+  /** Present while a seed-derived `tza` account awaits `Init_account`. */
+  pendingInit?: PendingTzaInit;
   derivationPath: string;
   derivationPathTemplate: string;
   type: "mnemonic";
@@ -36,6 +43,16 @@ export type LedgerAccount = {
 
 export type SecretKeyCurve = Curves | "bls";
 
+/**
+ * Counterfactual `tza` account saved before `Init_account`. The account is
+ * owned locally but cannot sign until it is initialized on-chain.
+ */
+export type PendingTzaInit = {
+  networkName: NetworkName;
+  /** Local salt used to derive the counterfactual tza address (hex). */
+  salt: string;
+};
+
 export type SecretKeyAccount = {
   label: string;
   curve: SecretKeyCurve;
@@ -52,6 +69,12 @@ export type SecretKeyAccount = {
    */
   proof?: string;
 };
+
+/** A locally owned `tza` account that still needs `Init_account`. */
+export const isPendingTzaAccount = (
+  account: Account
+): account is MnemonicAccount & { pendingInit: PendingTzaInit } =>
+  account.type === "mnemonic" && account.pendingInit !== undefined;
 
 export type MultisigAccount = {
   type: "multisig";

@@ -1,4 +1,8 @@
-import { type ImplicitAccount, type SecretKeyAccount } from "@amami/core";
+import {
+  type ImplicitAccount,
+  type MnemonicAccount,
+  type PendingTzaInit,
+} from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
 import { type Keyring } from "@amami/pq-crypto";
 import { type NetworkName, type RawPkh } from "@amami/tezos";
@@ -20,9 +24,16 @@ export type PendingKeyringSecret = {
 
 /** Encrypted counterfactual `tza` material persisted before funding/initialization. */
 export type PreparedTzaAccount = {
-  account: SecretKeyAccount;
+  account: ImplicitAccount;
   encryptedSecretKey: EncryptedData;
   encryptedKeyringSecretKeys: Record<string, EncryptedData>;
+};
+
+/** A seed-derived pending `tza` account resolved for the current network. */
+export type PendingTzaAccount = {
+  account: MnemonicAccount & { pendingInit: PendingTzaInit };
+  /** Key material needed to initialize it. Absent if the stored secrets are missing. */
+  prepared?: PreparedTzaAccount;
 };
 
 export type AccountsState = {
@@ -49,8 +60,6 @@ export type AccountsState = {
     NetworkName,
     Record<RawPkh, Record<string, PendingKeyringSecret | undefined> | undefined> | undefined
   >;
-  /** Encrypted `tza` drafts waiting for funding and `Init_account`. */
-  tzaDrafts: Record<NetworkName, PreparedTzaAccount | undefined>;
   current?: RawPkh;
   password?: string;
 };

@@ -1,9 +1,8 @@
 import {
   type AccountType,
   type ImplicitAccount,
-  type LedgerAccount,
   type MnemonicAccount,
-  type SecretKeyAccount,
+  isPendingTzaAccount,
 } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
 import { type Keyring } from "@amami/pq-crypto";
@@ -14,7 +13,6 @@ import { createSlice } from "@reduxjs/toolkit";
 import {
   type AccountsState,
   type PendingKeyringSecret,
-  type PreparedTzaAccount,
   type ScopedKeyring,
 } from "./State";
 import { changeMnemonicPassword } from "../../thunks/changeMnemonicPassword";
@@ -27,7 +25,6 @@ export const accountsInitialState: AccountsState = {
   keyrings: {},
   keyringSecretKeys: {},
   pendingKeyringSecrets: {},
-  tzaDrafts: {},
   password: "",
 };
 
@@ -47,14 +44,12 @@ export const accountsSlice = createSlice({
         newEncryptedSecretKeys,
         newEncryptedKeyringSecretKeys,
         newEncryptedPendingKeyringSecrets,
-        newEncryptedTzaDrafts,
       } = action.payload;
       // Only update the encrypted data in the store if the password change was successful. The accounts remain unchanged.
       state.seedPhrases = newEncryptedMnemonics;
       state.secretKeys = newEncryptedSecretKeys;
       state.keyringSecretKeys = newEncryptedKeyringSecretKeys;
       state.pendingKeyringSecrets = newEncryptedPendingKeyringSecrets;
-      state.tzaDrafts = newEncryptedTzaDrafts;
     });
   },
   reducers: {
@@ -83,23 +78,32 @@ export const accountsSlice = createSlice({
       state,
       { payload }: { type: string; payload: { accountType: AccountType } }
     ) => {
+      // Pending tza accounts are not part of the visible group: keep them
+      // (they are removed from their own pending card, which checks funds).
       const removedPkhs = state.items
-        .filter(account => account.type !== "mnemonic" && account.type === payload.accountType)
+        .filter(
+          account =>
+            account.type !== "mnemonic" &&
+            account.type === payload.accountType &&
+            !isPendingTzaAccount(account)
+        )
         .map(account => account.address.pkh);
-      state.items = remove(
-        state.items,
-        account => account.type === "mnemonic" || account.type !== payload.accountType
+      state.items = state.items.filter(
+        account =>
+          account.type === "mnemonic" ||
+          account.type !== payload.accountType ||
+          isPendingTzaAccount(account)
       );
       state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, removedPkhs);
-      if (payload.accountType === "secret_key") {
-        state.secretKeys = {};
-      }
-      removedPkhs.forEach(pkh => removeScopedKeyringData(state, pkh));
+      removedPkhs.forEach(pkh => {
+        delete state.secretKeys[pkh];
+        removeScopedKeyringData(state, pkh);
+      });
     },
     // Do not call this directly, use useRemoveAccount from setAccountDataHooks
     removeAccount: (
       state,
-      { payload }: { type: string; payload: LedgerAccount | SecretKeyAccount }
+      { payload }: { type: string; payload: ImplicitAccount }
     ) => {
       remove(state.items, account => account.address.pkh === payload.address.pkh);
       state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, [payload.address.pkh]);
@@ -296,14 +300,16 @@ export const accountsSlice = createSlice({
         delete networkKeyrings[payload.pkh];
       }
     },
-    saveTzaDraft: (
-      state,
-      { payload }: { payload: { networkName: NetworkName; draft: PreparedTzaAccount } }
-    ) => {
-      state.tzaDrafts[payload.networkName] = payload.draft;
-    },
-    removeTzaDraft: (state, { payload }: { payload: { networkName: NetworkName } }) => {
-      delete state.tzaDrafts[payload.networkName];
+    /** Adds an account or replaces the stored entry with the same address. */
+    upsertAccount: (state, { payload }: { payload: ImplicitAccount }) => {
+      const index = state.items.findIndex(
+        account => account.address.pkh === payload.address.pkh
+      );
+      if (index === -1) {
+        state.items.push(payload);
+      } else {
+        state.items[index] = payload;
+      }
     },
     setCurrent: (state, { payload: address }: { payload: RawPkh | undefined }) => {
       state.current = address;
@@ -354,11 +360,6 @@ const removeScopedKeyringData = (state: AccountsState, pkh: RawPkh) => {
   }
   for (const networkPending of Object.values(state.pendingKeyringSecrets)) {
     delete networkPending?.[pkh];
-  }
-  for (const [networkName, draft] of Object.entries(state.tzaDrafts)) {
-    if (draft?.account.address.pkh === pkh) {
-      delete state.tzaDrafts[networkName];
-    }
   }
 };
 

@@ -20,7 +20,6 @@ export const changeMnemonicPassword = createAsyncThunk<
     newEncryptedSecretKeys: Record<RawPkh, EncryptedData | undefined>;
     newEncryptedKeyringSecretKeys: AccountsState["keyringSecretKeys"];
     newEncryptedPendingKeyringSecrets: AccountsState["pendingKeyringSecrets"];
-    newEncryptedTzaDrafts: AccountsState["tzaDrafts"];
   },
   {
     currentPassword: string;
@@ -39,15 +38,13 @@ export const changeMnemonicPassword = createAsyncThunk<
     secretKeys,
     keyringSecretKeys,
     pendingKeyringSecrets,
-    tzaDrafts,
   } = getState().accounts;
 
   if (
     Object.keys(seedPhrases).length === 0 &&
     Object.keys(secretKeys).length === 0 &&
     Object.keys(keyringSecretKeys).length === 0 &&
-    Object.keys(pendingKeyringSecrets).length === 0 &&
-    Object.keys(tzaDrafts).length === 0
+    Object.keys(pendingKeyringSecrets).length === 0
   ) {
     throw new CustomError("No local keys to update.");
   }
@@ -56,7 +53,6 @@ export const changeMnemonicPassword = createAsyncThunk<
   const initialSecretKeys = { ...secretKeys };
   const initialKeyringSecretKeys = { ...keyringSecretKeys };
   const initialPendingKeyringSecrets = { ...pendingKeyringSecrets };
-  const initialTzaDrafts = { ...tzaDrafts };
 
   const newEncryptedMnemonics = await Promise.all(
     Object.entries(seedPhrases).map(async ([fingerprint, currentEncryptedMnemonic]) => {
@@ -174,39 +170,6 @@ export const changeMnemonicPassword = createAsyncThunk<
     )
   ) as AccountsState["pendingKeyringSecrets"];
 
-  const newEncryptedTzaDrafts = fromPairs(
-    await Promise.all(
-      Object.entries(tzaDrafts).map(async ([networkName, draft]) => {
-        if (!draft) {
-          return [networkName, undefined];
-        }
-        try {
-          const encryptedSecretKey = await reencrypt(
-            draft.encryptedSecretKey,
-            currentPassword,
-            newPassword
-          );
-          const encryptedKeyringSecretKeys = fromPairs(
-            await Promise.all(
-              Object.entries(draft.encryptedKeyringSecretKeys).map(
-                async ([keyName, encryptedSecret]) => [
-                  keyName,
-                  await reencrypt(encryptedSecret, currentPassword, newPassword),
-                ]
-              )
-            )
-          ) as Record<string, EncryptedData>;
-          return [
-            networkName,
-            { ...draft, encryptedSecretKey, encryptedKeyringSecretKeys },
-          ];
-        } catch (err: any) {
-          throw new CustomError(err.message);
-        }
-      })
-    )
-  ) as AccountsState["tzaDrafts"];
-
   const currentAccounts = getState().accounts;
   const areMapsUnchanged = (
     before: Record<string, unknown>,
@@ -228,8 +191,7 @@ export const changeMnemonicPassword = createAsyncThunk<
     !areMapsUnchanged(
       initialPendingKeyringSecrets,
       currentAccounts.pendingKeyringSecrets
-    ) ||
-    !areMapsUnchanged(initialTzaDrafts, currentAccounts.tzaDrafts)
+    )
   ) {
     throw new CustomError(
       "Accounts changed while the password was being updated. Please try again."
@@ -241,6 +203,5 @@ export const changeMnemonicPassword = createAsyncThunk<
     newEncryptedSecretKeys: fromPairs(newEncryptedSecretKeys),
     newEncryptedKeyringSecretKeys,
     newEncryptedPendingKeyringSecrets,
-    newEncryptedTzaDrafts,
   };
 });

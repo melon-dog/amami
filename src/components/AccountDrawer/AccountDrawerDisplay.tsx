@@ -5,6 +5,7 @@ import {
   type FA2TokenBalance,
   type NFTBalance,
   isNativeMultisigAccount,
+  isPendingTzaAccount,
 } from "@amami/core";
 import {
   useAccountBalance,
@@ -29,6 +30,7 @@ import { AccountTileIcon } from "../AccountTile/AccountTileIcon";
 import { CloseDrawerButton } from "../CloseDrawerButton";
 import { CopyableAddress } from "../CopyableText";
 import { NativeMultisigRequestWizardModal } from "../SendFlow/Multisig/Wizard/NativeMultisigRequestWizardModal";
+import { useTzaBalance } from "../StatefulAccounts/useTzaBalance";
 import {
   NATIVE_MULTISIG_SIGN_REQUEST_HINT,
   getLocalNativeMultisigSigners,
@@ -107,6 +109,7 @@ export const AccountDrawerDisplay = ({
   initialAssetsTab,
 }: Props) => {
   const isNativeMultisig = isNativeMultisigAccount(account);
+  const isPending = isPendingTzaAccount(account);
   const implicitAccounts = useImplicitAccounts();
   const localNativeMultisigSigner = getLocalNativeMultisigSigners(
     account,
@@ -119,6 +122,8 @@ export const AccountDrawerDisplay = ({
   const balance = useAccountBalance(pkh);
   const isInitialized = useIsAssetsInitialized();
   const network = useSelectedNetwork();
+  // Pending tza accounts are not polled with the regular assets.
+  const pendingBalance = useTzaBalance(isPending ? pkh : undefined, network);
   const tezToDollar = useTezToDollar();
   const showDollarAmounts = useShowDollarAmounts();
 
@@ -129,16 +134,17 @@ export const AccountDrawerDisplay = ({
 
   // While the assets load, show the last known balance; once loaded, an
   // unrevealed or empty account shows 0 instead of hiding the balance.
-  const displayBalance =
-    balance ?? (isInitialized ? 0 : cached.balance !== undefined ? Number(cached.balance) : undefined);
+  const displayBalance = isPending
+    ? pendingBalance.balance
+    : balance ?? (isInitialized ? 0 : cached.balance !== undefined ? Number(cached.balance) : undefined);
   const dollarBalance =
     displayBalance === undefined ? undefined : tezToDollar(mutezToTez(displayBalance).toFixed());
 
   useEffect(() => {
-    if (isInitialized && balance !== undefined) {
+    if (!isPending && isInitialized && balance !== undefined) {
       writeCachedAccountAmounts(network.name, pkh, { balance: balance.toString() });
     }
-  }, [balance, isInitialized, network.name, pkh]);
+  }, [balance, isInitialized, isPending, network.name, pkh]);
 
   return (
     <div
@@ -163,7 +169,9 @@ export const AccountDrawerDisplay = ({
             <h2 className="flex-1 truncate text-base font-semibold min-inline-0">
               {account.label}
             </h2>
-            <RenameRemoveMenuSwitch account={account} onCloseDrawer={onCloseDrawer} />
+            {!isPending && (
+              <RenameRemoveMenuSwitch account={account} onCloseDrawer={onCloseDrawer} />
+            )}
             {onCloseDrawer && <CloseDrawerButton onClose={onCloseDrawer} />}
           </div>
           <div className="min-inline-0">
@@ -186,8 +194,12 @@ export const AccountDrawerDisplay = ({
             <div className="ms-auto flex shrink-0 items-center gap-1">
               <ActionButton
                 compact
-                disabled={nativeNeedsProof}
-                hint={NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
+                disabled={isPending || nativeNeedsProof}
+                hint={
+                  isPending
+                    ? "Initialize this account before sending."
+                    : NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT
+                }
                 icon={<OutgoingArrow className="block-5 inline-5" stroke="currentColor" />}
                 label="Send"
                 onClick={() => void runNativeMultisigAction(account, onSend)}
@@ -241,7 +253,13 @@ export const AccountDrawerDisplay = ({
           {NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
         </p>
       )}
-      <AssetsPanel account={account} initialTab={initialAssetsTab} nfts={nfts} tokens={tokens} />
+      <AssetsPanel
+        account={account}
+        initialTab={initialAssetsTab}
+        nfts={nfts}
+        onCloseDrawer={onCloseDrawer}
+        tokens={tokens}
+      />
     </div>
   );
 };

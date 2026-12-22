@@ -1,14 +1,35 @@
 import {
-  generateTzaAccountMaterial,
+  type TzaAccountMaterial,
   generateViennaKeyMaterial,
+  keyringEntriesFromGenerated,
   prepareTzaAccount,
+  saveMnemonicTzaAccount,
   savePreparedTzaAccount,
 } from "./viennaAccount";
-import { decrypt } from "@amami/crypto";
-import { deriveTzaAddress } from "@amami/tezos";
+import { type MnemonicAccount } from "@amami/core";
+import { type EncryptedData, decrypt } from "@amami/crypto";
+import { bytesToHex, deriveTzaAddress } from "@amami/tezos";
 import { makeStore } from "../store";
 
 const PASSWORD = "password123";
+
+const makeMaterial = async (): Promise<TzaAccountMaterial> => {
+  const keys = [
+    await generateViennaKeyMaterial("default", "ed25519"),
+    await generateViennaKeyMaterial("pq", "ml-dsa-44"),
+    await generateViennaKeyMaterial("rescue_key", "slh-dsa-sha2-128s"),
+  ];
+  const salt = new Uint8Array(16).fill(3);
+
+  return {
+    keys,
+    salt,
+    address: deriveTzaAddress(
+      keys.map(({ name, publicKey }) => ({ name, publicKey })),
+      salt
+    ),
+  };
+};
 
 describe("Vienna account material", () => {
   it.each([
@@ -25,33 +46,16 @@ describe("Vienna account material", () => {
     expect(key.scheme).toBe(scheme);
   });
 
-  it("generates a tza account material with derived address and required keys", async () => {
-    const material = await generateTzaAccountMaterial();
-    expect(material.address.startsWith("tza")).toBe(true);
-    expect(
-      deriveTzaAddress(
-        material.keys.map(({ name, publicKey }) => ({ name, publicKey })),
-        material.salt
-      )
-    ).toBe(material.address);
-    expect(material.keys.map(key => key.name)).toEqual([
-      "default",
-      "rescue_key",
-    ]);
-    expect(material.keys[0].scheme).toBe("ml-dsa-44");
-    expect(material.keys[1].scheme).toBe("slh-dsa-sha2-128s");
-  });
-
   it("prepares and saves an encrypted tza account with keyring secrets", async () => {
     const store = makeStore();
-    const material = await generateTzaAccountMaterial();
+    const material = await makeMaterial();
     const prepared = await prepareTzaAccount({
       material,
       label: "tza Test",
       password: PASSWORD,
     });
 
-    expect(prepared.account.keyring?.keys).toHaveLength(2);
+    expect(prepared.account.keyring?.keys).toHaveLength(3);
     expect(prepared.account.keyringSalt).toBeTruthy();
     expect(await decrypt(prepared.encryptedSecretKey, PASSWORD)).toBe(
       material.keys.find(key => key.name === "default")?.secretKey
@@ -80,5 +84,58 @@ describe("Vienna account material", () => {
     expect(state.keyringSecretKeys.mainnet?.[material.address]).toEqual(
       prepared.encryptedKeyringSecretKeys
     );
+  });
+
+  it("saves a seed-derived pending tza account and replaces it on initialization", async () => {
+    const store = makeStore();
+    const material = await makeMaterial();
+    const salt = bytesToHex(material.salt);
+    const pkh: string = await store.dispatch(
+      saveMnemonicTzaAccount({
+        mnemonic: "test mnemonic",
+        label: "Pending",
+        keys: material.keys,
+        salt,
+        derivationPath: "44'/1729'/0'/0'",
+        derivationPathTemplate: "44'/1729'/?'/0'",
+        seedFingerPrint: "mockPrint",
+        password: PASSWORD,
+        networkName: "mainnet",
+      }) as any
+    );
+
+    const state = store.getState().accounts;
+    const pending = state.items[0] as MnemonicAccount;
+    expect(pending.type).toBe("mnemonic");
+    expect(pending.pendingInit).toEqual({ networkName: "mainnet", salt });
+    expect(pending.seedFingerPrint).toBe("mockPrint");
+    expect(state.seedPhrases.mockPrint).toBeDefined();
+    expect(state.keyrings.mainnet?.[pkh]?.keyring).toEqual({
+      keys: keyringEntriesFromGenerated(material.keys),
+    });
+    expect(state.keyringSecretKeys.mainnet?.[pkh]?.pq).toBeDefined();
+    expect(state.secretKeys[pkh]).toBeUndefined();
+
+    await store.dispatch(
+      savePreparedTzaAccount(
+        {
+          account: { ...pending, keyringSalt: salt },
+          encryptedSecretKey: { iv: "00", salt: "00", data: "00" },
+          encryptedKeyringSecretKeys: Object.fromEntries(
+            Object.entries(
+              state.keyringSecretKeys.mainnet?.[pkh] ?? {}
+            ).filter(
+              (entry): entry is [string, EncryptedData] =>
+                entry[1] !== undefined
+            )
+          ),
+        },
+        "mainnet"
+      ) as any
+    );
+
+    const initialized = store.getState().accounts.items[0];
+    expect(initialized).not.toHaveProperty("pendingInit");
+    expect(store.getState().accounts.items).toHaveLength(1);
   });
 });

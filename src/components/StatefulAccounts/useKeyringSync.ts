@@ -43,7 +43,10 @@ export const useKeyringSync = ({
           setKeyring(synced.keyring);
           setSyncStatus("synced");
           setSyncError(undefined);
-        } else if (synced.status === "legacy") {
+        } else if (
+          synced.status === "legacy" ||
+          synced.status === "pending"
+        ) {
           setKeyring({ keys: [] });
           setSyncStatus("legacy");
           setSyncError(undefined);

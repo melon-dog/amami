@@ -121,20 +121,6 @@ beforeEach(async () => {
       stagedAt: 1,
     })
   );
-  store.dispatch(
-    accountsActions.saveTzaDraft({
-      networkName: "mainnet",
-      draft: {
-        account: {
-          ...secretKeyAccount,
-          address: { type: "implicit", pkh: "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik" },
-          label: "Draft account",
-        },
-        encryptedSecretKey: await encrypt(SECRETS.draft, PASSWORD),
-        encryptedKeyringSecretKeys: {},
-      },
-    })
-  );
 });
 
 describe("<WalletSecretsModal />", () => {
