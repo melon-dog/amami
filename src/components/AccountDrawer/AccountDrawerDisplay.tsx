@@ -5,12 +5,12 @@ import {
   type FA2TokenBalance,
   type NFTBalance,
   isNativeMultisigAccount,
-  isPendingTzaAccount,
 } from "@amami/core";
 import {
   useAccountBalance,
   useImplicitAccounts,
   useIsAssetsInitialized,
+  usePendingTzaPkhSet,
   useSelectedNetwork,
   useShowDollarAmounts,
   useTezToDollar,
@@ -109,7 +109,8 @@ export const AccountDrawerDisplay = ({
   initialAssetsTab,
 }: Props) => {
   const isNativeMultisig = isNativeMultisigAccount(account);
-  const isPending = isPendingTzaAccount(account);
+  const pendingTzaPkhs = usePendingTzaPkhSet();
+  const isPending = pendingTzaPkhs.has(account.address.pkh);
   const implicitAccounts = useImplicitAccounts();
   const localNativeMultisigSigner = getLocalNativeMultisigSigners(
     account,

@@ -34,6 +34,22 @@ beforeEach(() => {
   store = makeStore();
 });
 
+// A restored seed chooses its account kind first.
+const expectedStep = (
+  account: (typeof accounts)[number],
+  label: string
+) =>
+  account.type === "mnemonic"
+    ? {
+      type: "newAccountType",
+      account: {
+        mnemonic: mnemonic1,
+        label,
+        mode: "restore",
+      },
+    }
+    : { type: account.nextStep, account: { ...account, label } };
+
 const getNameInput = () => screen.getByTestId("name");
 const getConfirmBtn = () => screen.getByRole("button", { name: "Continue" });
 
@@ -42,7 +58,7 @@ const accounts = [
   {
     type: "mnemonic" as const,
     mnemonic: mnemonic1,
-    nextStep: "derivationPath",
+    nextStep: "newAccountType",
   },
   {
     type: "secret_key" as const,
@@ -71,13 +87,12 @@ describe("<NameAccount />", () => {
         }
         await act(() => user.click(getConfirmBtn()));
 
-        expect(goToStepMock).toHaveBeenCalledWith({
-          type: account.nextStep,
-          account: {
-            ...account,
-            label: account.type === "mnemonic" ? labelBase : firstExistingLabel,
-          },
-        });
+        expect(goToStepMock).toHaveBeenCalledWith(
+          expectedStep(
+            account,
+            account.type === "mnemonic" ? labelBase : firstExistingLabel
+          )
+        );
       });
     });
 
@@ -119,10 +134,9 @@ describe("<NameAccount />", () => {
           }
           await act(() => user.click(getConfirmBtn()));
 
-          expect(goToStepMock).toHaveBeenCalledWith({
-            type: account.nextStep,
-            account: { ...account, label: labelBase },
-          });
+          expect(goToStepMock).toHaveBeenCalledWith(
+            expectedStep(account, labelBase)
+          );
         });
       });
 
@@ -143,10 +157,9 @@ describe("<NameAccount />", () => {
         }
         await act(() => user.click(getConfirmBtn()));
 
-        expect(goToStepMock).toHaveBeenCalledWith({
-          type: account.nextStep,
-          account: { ...account, label: labelBase },
-        });
+        expect(goToStepMock).toHaveBeenCalledWith(
+          expectedStep(account, labelBase)
+        );
       });
 
       it("among all contacts sets group label", async () => {
@@ -162,10 +175,9 @@ describe("<NameAccount />", () => {
         }
         await act(() => user.click(getConfirmBtn()));
 
-        expect(goToStepMock).toHaveBeenCalledWith({
-          type: account.nextStep,
-          account: { ...account, label: labelBase },
-        });
+        expect(goToStepMock).toHaveBeenCalledWith(
+          expectedStep(account, labelBase)
+        );
       });
     });
 

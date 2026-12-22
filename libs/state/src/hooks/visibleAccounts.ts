@@ -1,7 +1,8 @@
-import { type Account, type ImplicitAccount, isPendingTzaAccount } from "@amami/core";
+import { type Account, type ImplicitAccount } from "@amami/core";
 import { type RawPkh } from "@amami/tezos";
 import { useMemo } from "react";
 
+import { usePendingTzaPkhSet } from "./pendingTza";
 import { useAppSelector } from "./useAppSelector";
 import { useImplicitAccounts } from "./useImplicitAccounts";
 
@@ -10,14 +11,16 @@ export const useHiddenAccounts = () => useAppSelector(s => s.accounts.hiddenAcco
 export const useVisibleImplicitAccounts = (): ImplicitAccount[] => {
   const accounts = useImplicitAccounts();
   const hiddenAccounts = useHiddenAccounts();
+  const pendingTzaPkhs = usePendingTzaPkhSet();
 
   return useMemo(
     () =>
       filterHiddenAccounts(
-        accounts.filter(account => !isPendingTzaAccount(account)),
+        // A tza can only be used as a sender once it is initialized here.
+        accounts.filter(account => !pendingTzaPkhs.has(account.address.pkh)),
         hiddenAccounts
       ),
-    [accounts, hiddenAccounts]
+    [accounts, hiddenAccounts, pendingTzaPkhs]
   );
 };
 

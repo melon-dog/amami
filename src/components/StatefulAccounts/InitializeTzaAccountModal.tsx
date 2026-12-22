@@ -1,6 +1,7 @@
 import { Dialog, Stepper, useDynamicModalActions } from "@amami/components";
-import { type MnemonicAccount, type PendingTzaInit } from "@amami/core";
+import { type MnemonicAccount } from "@amami/core";
 import {
+  useIsTzaInitializedAnywhere,
   usePendingTzaAccount,
   useRemovePendingTzaAccount,
   useSelectedNetwork,
@@ -9,6 +10,7 @@ import { minimumTzaInitBalanceMutez } from "@amami/tezos";
 import { useEffect, useMemo, useState } from "react";
 
 import { KeyIcon } from "../../assets/icons";
+import { useToast } from "../../hooks/useToast";
 import { ModalContentWrapper } from "../Onboarding/ModalContentWrapper";
 import { FundTzaStep } from "./FundTzaStep";
 import { InitializeTzaStep } from "./InitializeTzaStep";
@@ -29,11 +31,13 @@ const STEP_INDEX: Record<TzaInitStep, number> = {
 export const InitializeTzaAccountModal = ({
   account,
 }: {
-  account: MnemonicAccount & { pendingInit: PendingTzaInit };
+  account: MnemonicAccount;
 }) => {
   const network = useSelectedNetwork();
   const pending = usePendingTzaAccount(account.address.pkh);
   const removePendingAccount = useRemovePendingTzaAccount();
+  const initializedAnywhere = useIsTzaInitializedAnywhere(account.address.pkh);
+  const toast = useToast();
   const { close } = useDynamicModalActions();
   const { balance, error, isLoading, refresh } = useTzaBalance(
     account.address.pkh,
@@ -66,6 +70,14 @@ export const InitializeTzaAccountModal = ({
 
   const onDiscard = () => {
     if (!pending) {
+      return;
+    }
+    if (initializedAnywhere) {
+      toast({
+        description:
+          "This account is already initialized on another network, so it cannot be discarded here.",
+        status: "error",
+      });
       return;
     }
     void removePendingAccount(pending.account);

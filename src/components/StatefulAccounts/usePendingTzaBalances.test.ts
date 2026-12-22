@@ -15,7 +15,11 @@ it("sums the pending tza balances read from RPC", async () => {
   const store = makeStore();
   const pending = {
     ...mockMnemonicAccount(0),
-    pendingInit: { networkName: "mainnet" as const, salt: "aabb" },
+    address: {
+      type: "implicit" as const,
+      pkh: "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik",
+    },
+    pendingInit: { salt: "aabb" },
   };
   store.dispatch(accountsActions.upsertAccount(pending));
   vi.mocked(getRpcAccountStates).mockResolvedValue([

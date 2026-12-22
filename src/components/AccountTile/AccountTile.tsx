@@ -4,10 +4,9 @@ import {
   type NFTBalance,
   fullId,
   isNativeMultisigAccount,
-  isPendingTzaAccount,
   sortedByLastUpdate,
 } from "@amami/core";
-import { useAccountNfts, useIsAssetsInitialized, usePendingMultisigOperationCount, useSelectedNetwork } from "@amami/state";
+import { useAccountNfts, useIsAssetsInitialized, usePendingMultisigOperationCount, usePendingTzaPkhSet, useSelectedNetwork } from "@amami/state";
 
 import { memo, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -59,7 +58,7 @@ export const AccountTile = memo(function AccountTile({
   onSelect?: (account: Account) => void;
 }) {
   const pkh = account.address.pkh;
-  const isPending = isPendingTzaAccount(account);
+  const isPending = usePendingTzaPkhSet().has(pkh);
   const addressKind = useAddressKind(account.address);
   // Counterfactual addresses are not polled for NFTs.
   const nfts = sortedByLastUpdate(useAccountNfts(isPending ? "" : pkh));

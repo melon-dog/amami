@@ -1,5 +1,5 @@
 import { Button, Field } from "@amami/components";
-import { type MnemonicAccount, type PendingTzaInit } from "@amami/core";
+import { type MnemonicAccount } from "@amami/core";
 import { encrypt } from "@amami/crypto";
 import {
   accountsActions,
@@ -31,7 +31,7 @@ import {
 export const PendingTzaKeyRecovery = ({
   account,
 }: {
-  account: MnemonicAccount & { pendingInit: PendingTzaInit };
+  account: MnemonicAccount;
 }) => {
   const dispatch = useAppDispatch();
   const network = useSelectedNetwork();
@@ -91,6 +91,14 @@ export const PendingTzaKeyRecovery = ({
           })
         );
       }
+      // The salt may have been dropped after initializing on another network:
+      // store it again so the initialization wizard can rebuild the address.
+      dispatch(
+        accountsActions.upsertAccount({
+          ...account,
+          pendingInit: { salt: material.salt },
+        })
+      );
       recordTzaDerivation({
         dispatch,
         seedFingerPrint: account.seedFingerPrint,

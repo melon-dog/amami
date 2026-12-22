@@ -1,6 +1,7 @@
 import { Button, useDynamicModalActions } from "@amami/components";
 import { type Account } from "@amami/core";
 import {
+  useIsTzaInitializedAnywhere,
   usePendingTzaAccount,
   useRemovePendingTzaAccount,
   useSelectedNetwork,
@@ -20,6 +21,7 @@ export const PendingTzaInitialization = ({ account }: { account: Account }) => {
   const network = useSelectedNetwork();
   const pending = usePendingTzaAccount(account.address.pkh);
   const removePendingAccount = useRemovePendingTzaAccount();
+  const initializedAnywhere = useIsTzaInitializedAnywhere(account.address.pkh);
   const { openWith } = useDynamicModalActions();
   const { balance } = useTzaBalance(account.address.pkh, network);
   const minimumMutez = useMemo(
@@ -86,7 +88,7 @@ export const PendingTzaInitialization = ({ account }: { account: Account }) => {
       ) : (
         <div className="mbs-3 flex flex-col gap-3">
           <PendingTzaKeyRecovery account={pending.account} />
-          {balance === 0 && (
+          {balance === 0 && !initializedAnywhere && (
             <Button
               onClick={() => void removePendingAccount(pending.account)}
               size="sm"

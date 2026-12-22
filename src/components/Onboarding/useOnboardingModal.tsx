@@ -8,6 +8,7 @@ import { ConnectOptions } from "./connectOptions/ConnectOptions";
 import { ConnectOrCreate } from "./connectOrCreate/ConnectOrCreate";
 import { DerivationPath } from "./derivationPath/DerivationPath";
 import { DeriveTzaAccount } from "./deriveTzaAccount/DeriveTzaAccount";
+import { ImportTzaAccount } from "./importTzaAccount/ImportTzaAccount";
 import { Eula } from "./eula/Eula";
 import { MasterPassword } from "./masterPassword/MasterPassword";
 import { NameAccount } from "./nameAccount/NameAccount";
@@ -66,6 +67,10 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
       case "deriveTzaAccount":
         return (
           <DeriveTzaAccount account={currentStep.account} goToStep={safeGoToStep} />
+        );
+      case "importTzaAccount":
+        return (
+          <ImportTzaAccount account={currentStep.account} goToStep={safeGoToStep} />
         );
       case "connectOptions":
         return <ConnectOptions goToStep={safeGoToStep} />;

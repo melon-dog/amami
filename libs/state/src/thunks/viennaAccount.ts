@@ -1,5 +1,6 @@
 import {
   type AccountKeyScheme,
+  type Keyring,
   type KeyringEntry,
   deriveKeySeed,
   deriveRescueKey,
@@ -183,7 +184,7 @@ export const saveMnemonicTzaAccount =
       pk: defaultKey.publicKey,
       address: { type: "implicit", pkh },
       keyring,
-      pendingInit: { networkName, salt },
+      pendingInit: { salt },
       derivationPath,
       derivationPathTemplate,
       seedFingerPrint,
@@ -212,6 +213,114 @@ export const saveMnemonicTzaAccount =
     }
 
     return pkh;
+  };
+
+/** A seed-derived tza account found while importing a seed phrase. */
+export type ImportedTzaAccountData = {
+  address: string;
+  salt: string;
+  keys: ViennaGeneratedKey[];
+  derivationPath: string;
+  derivationPathTemplate: string;
+  label: string;
+  /** On-chain keyring when the address is already initialized. */
+  keyring?: Keyring;
+  /** Verification metadata of the on-chain keyring, when it exists. */
+  authenticatorHash?: string;
+  chainId?: string;
+  /** Still counterfactual: it needs funding and `Init_account`. */
+  pending: boolean;
+};
+
+/**
+ * Saves the tza accounts found for one seed phrase as a single mnemonic group,
+ * with their keyring metadata and the derived secrets that belong to each
+ * keyring.
+ */
+export const saveImportedTzaAccounts =
+  ({
+    mnemonic,
+    seedFingerPrint,
+    accounts,
+    password,
+    networkName,
+  }: {
+    mnemonic: string;
+    seedFingerPrint: string;
+    accounts: ImportedTzaAccountData[];
+    password: string;
+    networkName: NetworkName;
+  }) =>
+  async (dispatch: AppDispatch): Promise<MnemonicAccount[]> => {
+    if (accounts.length === 0) {
+      return [];
+    }
+    const encryptedMnemonic = await encrypt(mnemonic, password);
+    const stored = accounts.map((imported): MnemonicAccount => {
+      const keyring = imported.keyring ?? {
+        keys: keyringEntriesFromGenerated(imported.keys),
+      };
+      const defaultKey = keyring.keys.find(key => key.name === "default");
+
+      return {
+        type: "mnemonic",
+        curve: "ed25519",
+        label: imported.label,
+        pk: defaultKey ? defaultKey.publicKey : keyring.keys[0].publicKey,
+        address: { type: "implicit", pkh: imported.address },
+        keyring,
+        ...(imported.pending
+          ? { pendingInit: { salt: imported.salt } }
+          : {}),
+        derivationPath: imported.derivationPath,
+        derivationPathTemplate: imported.derivationPathTemplate,
+        seedFingerPrint,
+        isVerified: true,
+      };
+    });
+
+    dispatch(
+      accountsActions.addMnemonicAccounts({
+        seedFingerprint: seedFingerPrint,
+        accounts: stored,
+        encryptedMnemonic,
+      })
+    );
+    for (const [index, imported] of accounts.entries()) {
+      const keyring = stored[index].keyring;
+      if (!keyring) {
+        continue;
+      }
+      dispatch(
+        accountsActions.setAccountKeyring({
+          networkName,
+          pkh: imported.address,
+          keyring,
+          authenticatorHash: imported.authenticatorHash,
+          syncedAt: imported.authenticatorHash ? Date.now() : undefined,
+          chainId: imported.chainId,
+        })
+      );
+      for (const key of imported.keys) {
+        if (
+          !keyring.keys.some(
+            entry => entry.name === key.name && entry.publicKey === key.publicKey
+          )
+        ) {
+          continue;
+        }
+        dispatch(
+          accountsActions.addKeyringSecretKey({
+            networkName,
+            pkh: imported.address,
+            keyName: key.name,
+            encryptedSecretKey: await encrypt(key.secretKey, password),
+          })
+        );
+      }
+    }
+
+    return stored;
   };
 
 /**

@@ -51,14 +51,22 @@ export const NameAccount = ({
         if (account.isNewSeed) {
           return goToStep({
             type: "newAccountType",
-            account: { mnemonic: account.mnemonic, label: uniqueLabel },
+            account: {
+              mnemonic: account.mnemonic,
+              label: uniqueLabel,
+              mode: "create",
+            },
           });
         }
-        // More than one mnemonic account can be derived during onboarding.
-        // We pass base label to name individual accounts in {@link restoreRevealedMnemonicAccounts}.
+        // A restored seed can hold classic accounts and seed-derived tza
+        // accounts, so the kind is chosen before deriving anything.
         return goToStep({
-          type: "derivationPath",
-          account: { ...account, label: baseLabel },
+          type: "newAccountType",
+          account: {
+            mnemonic: account.mnemonic,
+            label: baseLabel,
+            mode: "restore",
+          },
         });
     }
   };

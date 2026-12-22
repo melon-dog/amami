@@ -3,7 +3,7 @@ import {
   type BigmapId,
   type ContractAddress,
   type ImplicitAddress,
-  type NetworkName,
+  isValidTzaPkh,
 } from "@amami/tezos";
 import { type Curves } from "@taquito/signer";
 
@@ -44,11 +44,11 @@ export type LedgerAccount = {
 export type SecretKeyCurve = Curves | "bls";
 
 /**
- * Counterfactual `tza` account saved before `Init_account`. The account is
- * owned locally but cannot sign until it is initialized on-chain.
+ * Local metadata of a seed-derived `tza` account. The salt is the same on
+ * every network (it is derived from the seed); it is kept until the account is
+ * initialized somewhere and can be rebuilt from the seed afterwards.
  */
 export type PendingTzaInit = {
-  networkName: NetworkName;
   /** Local salt used to derive the counterfactual tza address (hex). */
   salt: string;
 };
@@ -70,11 +70,12 @@ export type SecretKeyAccount = {
   proof?: string;
 };
 
-/** A locally owned `tza` account that still needs `Init_account`. */
-export const isPendingTzaAccount = (
-  account: Account
-): account is MnemonicAccount & { pendingInit: PendingTzaInit } =>
-  account.type === "mnemonic" && account.pendingInit !== undefined;
+/**
+ * A seed-derived `tza` account. It exists on every network; whether it still
+ * needs `Init_account` is decided per network from the synced keyring.
+ */
+export const isTzaAccount = (account: Account): account is MnemonicAccount =>
+  account.type === "mnemonic" && isValidTzaPkh(account.address.pkh);
 
 export type MultisigAccount = {
   type: "multisig";

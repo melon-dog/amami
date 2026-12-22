@@ -4,6 +4,7 @@ import {
   useIsPasswordSet,
   useRestoreFromMnemonic,
   useRestoreFromSecretKey,
+  useSaveImportedTzaAccounts,
   useSaveMnemonicTzaAccount,
   useValidateMasterPassword,
 } from "@amami/state";
@@ -31,6 +32,7 @@ export const MasterPassword = ({
   const restoreFromMnemonic = useRestoreFromMnemonic();
   const restoreFromSecretKey = useRestoreFromSecretKey();
   const saveMnemonicTzaAccount = useSaveMnemonicTzaAccount();
+  const saveImportedTzaAccounts = useSaveImportedTzaAccounts();
   const discoverPqKeys = useDiscoverPqKeys();
   const checkPassword = useValidateMasterPassword();
   const passwordHasBeenSet = useIsPasswordSet();
@@ -81,6 +83,18 @@ export const MasterPassword = ({
       if (account.type === "generated_tza") {
         await saveMnemonicTzaAccount({ ...account, password });
         toast({ description: "Account successfully created!", status: "success" });
+        onClose?.();
+        return;
+      }
+
+      if (account.type === "import_tza") {
+        await saveImportedTzaAccounts({
+          mnemonic: account.mnemonic,
+          seedFingerPrint: account.seedFingerPrint,
+          accounts: account.accounts,
+          password,
+        });
+        toast({ description: "Accounts successfully imported!", status: "success" });
         onClose?.();
         return;
       }

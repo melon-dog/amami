@@ -3,6 +3,7 @@ import {
   generateViennaKeyMaterial,
   keyringEntriesFromGenerated,
   prepareTzaAccount,
+  saveImportedTzaAccounts,
   saveMnemonicTzaAccount,
   savePreparedTzaAccount,
 } from "./viennaAccount";
@@ -86,6 +87,91 @@ describe("Vienna account material", () => {
     );
   });
 
+  it("imports seed-derived tza accounts as a mnemonic group", async () => {
+    const store = makeStore();
+    const material = await makeMaterial();
+    const salt = bytesToHex(material.salt);
+
+    const stored = await store.dispatch(
+      saveImportedTzaAccounts({
+        mnemonic: "test mnemonic",
+        seedFingerPrint: "print",
+        password: PASSWORD,
+        networkName: "mainnet",
+        accounts: [
+          {
+            address: material.address,
+            salt,
+            keys: material.keys,
+            derivationPath: "44'/1729'/0'/0'",
+            derivationPathTemplate: "44'/1729'/?'/0'",
+            label: "Address 1",
+            pending: true,
+          },
+        ],
+      }) as any
+    );
+
+    const state = store.getState().accounts;
+    expect(stored).toHaveLength(1);
+    expect(state.items[0]).toMatchObject({
+      type: "mnemonic",
+      label: "Address 1",
+      pendingInit: { salt },
+    });
+    expect(state.seedPhrases.print).toBeDefined();
+    expect(
+      state.keyringSecretKeys.mainnet?.[material.address]?.default
+    ).toBeDefined();
+    expect(
+      state.keyringSecretKeys.mainnet?.[material.address]?.rescue_key
+    ).toBeDefined();
+    expect(state.keyrings.mainnet?.[material.address]?.keyring).toEqual({
+      keys: keyringEntriesFromGenerated(material.keys),
+    });
+  });
+
+  it("keeps only the derived secrets present in an on-chain keyring", async () => {
+    const store = makeStore();
+    const material = await makeMaterial();
+    const rescue = material.keys.find(key => key.name === "rescue_key")!;
+
+    await store.dispatch(
+      saveImportedTzaAccounts({
+        mnemonic: "test mnemonic",
+        seedFingerPrint: "print",
+        password: PASSWORD,
+        networkName: "mainnet",
+        accounts: [
+          {
+            address: material.address,
+            salt: bytesToHex(material.salt),
+            keys: material.keys,
+            derivationPath: "44'/1729'/0'/0'",
+            derivationPathTemplate: "44'/1729'/?'/0'",
+            label: "Address 1",
+            pending: false,
+            keyring: {
+              keys: [
+                {
+                  name: "rescue_key",
+                  scheme: "slh-dsa-sha2-128s",
+                  publicKey: rescue.publicKey,
+                },
+              ],
+            },
+          },
+        ],
+      }) as any
+    );
+
+    const state = store.getState().accounts;
+    expect(state.items[0]).not.toHaveProperty("pendingInit");
+    expect(
+      Object.keys(state.keyringSecretKeys.mainnet?.[material.address] ?? {})
+    ).toEqual(["rescue_key"]);
+  });
+
   it("saves a seed-derived pending tza account and replaces it on initialization", async () => {
     const store = makeStore();
     const material = await makeMaterial();
@@ -107,7 +193,7 @@ describe("Vienna account material", () => {
     const state = store.getState().accounts;
     const pending = state.items[0] as MnemonicAccount;
     expect(pending.type).toBe("mnemonic");
-    expect(pending.pendingInit).toEqual({ networkName: "mainnet", salt });
+    expect(pending.pendingInit).toEqual({ salt });
     expect(pending.seedFingerPrint).toBe("mockPrint");
     expect(state.seedPhrases.mockPrint).toBeDefined();
     expect(state.keyrings.mainnet?.[pkh]?.keyring).toEqual({

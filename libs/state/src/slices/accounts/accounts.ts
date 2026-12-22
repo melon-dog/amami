@@ -2,7 +2,6 @@ import {
   type AccountType,
   type ImplicitAccount,
   type MnemonicAccount,
-  isPendingTzaAccount,
 } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
 import { type Keyring } from "@amami/pq-crypto";
@@ -78,21 +77,12 @@ export const accountsSlice = createSlice({
       state,
       { payload }: { type: string; payload: { accountType: AccountType } }
     ) => {
-      // Pending tza accounts are not part of the visible group: keep them
-      // (they are removed from their own pending card, which checks funds).
       const removedPkhs = state.items
-        .filter(
-          account =>
-            account.type !== "mnemonic" &&
-            account.type === payload.accountType &&
-            !isPendingTzaAccount(account)
-        )
+        .filter(account => account.type !== "mnemonic" && account.type === payload.accountType)
         .map(account => account.address.pkh);
-      state.items = state.items.filter(
-        account =>
-          account.type === "mnemonic" ||
-          account.type !== payload.accountType ||
-          isPendingTzaAccount(account)
+      state.items = remove(
+        state.items,
+        account => account.type === "mnemonic" || account.type !== payload.accountType
       );
       state.hiddenAccounts = withoutPkhs(state.hiddenAccounts, removedPkhs);
       removedPkhs.forEach(pkh => {

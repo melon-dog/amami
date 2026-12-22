@@ -2,7 +2,11 @@ import { AccountType } from "./AccountType";
 import { act, render, screen, userEvent } from "../../../mocks/testUtils";
 
 const goToStepMock = vi.fn();
-const account = { mnemonic: "test mnemonic", label: "Address 1" };
+const account = {
+  mnemonic: "test mnemonic",
+  label: "Address 1",
+  mode: "create" as const,
+};
 
 const fixture = () => <AccountType account={account} goToStep={goToStepMock} />;
 
@@ -41,6 +45,23 @@ describe("<AccountType />", () => {
         mnemonic: account.mnemonic,
         label: account.label,
       },
+    });
+  });
+
+  test("Post-quantum tza account imports an existing one in restore mode", async () => {
+    const user = userEvent.setup();
+    render(
+      <AccountType
+        account={{ ...account, mode: "restore" }}
+        goToStep={goToStepMock}
+      />
+    );
+
+    await act(() => user.click(screen.getByTestId("create-tza-address-button")));
+
+    expect(goToStepMock).toHaveBeenCalledWith({
+      type: "importTzaAccount",
+      account: { mnemonic: account.mnemonic, label: account.label },
     });
   });
 

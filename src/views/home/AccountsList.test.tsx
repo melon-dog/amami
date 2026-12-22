@@ -311,7 +311,7 @@ describe("<AccountsList />", () => {
         type: "implicit" as const,
         pkh: "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik",
       },
-      pendingInit: { networkName: "mainnet" as const, salt: "aabb" },
+      pendingInit: { salt: "aabb" },
     });
 
     it("lists a pending tza account inside its seedphrase group", () => {
@@ -325,12 +325,16 @@ describe("<AccountsList />", () => {
       expect(within(group).getByTestId("pending-tza-badge")).toBeInTheDocument();
     });
 
-    it("only lists pending accounts of the selected network", () => {
+    it("keeps listing the pending account on other networks", () => {
       store.dispatch(networksActions.setCurrent(VIENNANET));
-      addTestAccount(store, pendingAccount());
+      const pending = pendingAccount();
+      addTestAccount(store, pending);
       render(<AccountsList />, { store });
 
-      expect(screen.queryByTestId("pending-tza-badge")).not.toBeInTheDocument();
+      const group = screen.getByTestId(
+        `account-group-Seedphrase ${pending.seedFingerPrint}`
+      );
+      expect(within(group).getByTestId("pending-tza-badge")).toBeInTheDocument();
     });
   });
 

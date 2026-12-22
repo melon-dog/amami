@@ -91,7 +91,11 @@ describe("syncAccountKeyring", () => {
     const store = makeStore();
     const account = {
       ...mockMnemonicAccount(3),
-      pendingInit: { networkName: VIENNANET.name, salt: "aabb" },
+      address: {
+        type: "implicit" as const,
+        pkh: "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik",
+      },
+      pendingInit: { salt: "aabb" },
     };
     const pkh = account.address.pkh;
     store.dispatch(accountsActions.addAccount(account));

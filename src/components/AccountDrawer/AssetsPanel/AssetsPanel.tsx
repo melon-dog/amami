@@ -4,9 +4,12 @@ import {
   type FA2TokenBalance,
   type NFTBalance,
   isNativeMultisigAccount,
-  isPendingTzaAccount,
 } from "@amami/core";
-import { useHasPendingMultisigOperations, useHasUnstakeRequests } from "@amami/state";
+import {
+  useHasPendingMultisigOperations,
+  useHasUnstakeRequests,
+  usePendingTzaPkhSet,
+} from "@amami/state";
 import { Tabs } from "@amami/components";
 
 import { ApproversTab } from "./ApproversTab";
@@ -45,7 +48,8 @@ export const AssetsPanel = ({
   account: Account;
   initialTab?: AssetsPanelTab;
 }) => {
-  const isPending = isPendingTzaAccount(account);
+  const pendingTzaPkhs = usePendingTzaPkhSet();
+  const isPending = pendingTzaPkhs.has(account.address.pkh);
   const hasPendingMultisigOperations = useHasPendingMultisigOperations(account);
   const hasPendingUnstakeRequests = useHasUnstakeRequests(account.address.pkh);
   const nativeNeedsProof = useNativeMultisigNeedsProof(account);

@@ -8,26 +8,25 @@ import { accountsActions, networksActions } from "../slices";
 import { type AmamiStore, makeStore } from "../store";
 import { renderHook } from "../testUtils";
 
-const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
+const pkh = "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik";
+const account = {
+  ...mockMnemonicAccount(0),
+  address: { type: "implicit" as const, pkh },
+  pendingInit: { salt: "aabb" },
+};
 const keyring = {
   keys: [
-    { name: "default", scheme: "ed25519" as const, publicKey: "edpk1" },
-    { name: "pq", scheme: "ml-dsa-44" as const, publicKey: "mdpk1" },
+    { name: "default", scheme: "ml-dsa-44" as const, publicKey: "mdpk1" },
+    { name: "rescue_key", scheme: "slh-dsa-sha2-128s" as const, publicKey: "SLpk1" },
   ],
 };
+const encryptedSecretKey = { iv: "00", salt: "00", data: "00" };
 
 let store: AmamiStore;
-const account = mockMnemonicAccount(0);
-const pkh = account.address.pkh;
 
 beforeEach(() => {
   store = makeStore();
-  store.dispatch(
-    accountsActions.upsertAccount({
-      ...account,
-      pendingInit: { networkName: "mainnet", salt: "aabb" },
-    })
-  );
+  store.dispatch(accountsActions.upsertAccount(account));
   store.dispatch(
     accountsActions.setAccountKeyring({ networkName: "mainnet", pkh, keyring })
   );
@@ -36,7 +35,7 @@ beforeEach(() => {
     accountsActions.addKeyringSecretKey({
       networkName: "mainnet",
       pkh,
-      keyName: "pq",
+      keyName: "default",
       encryptedSecretKey,
     })
   );
@@ -47,13 +46,10 @@ describe("pending tza accounts", () => {
     const { result } = renderHook(() => usePendingTzaAccounts(), { store });
 
     expect(result.current).toHaveLength(1);
-    expect(result.current[0].account.pendingInit).toEqual({
-      networkName: "mainnet",
-      salt: "aabb",
-    });
+    expect(result.current[0].account.pendingInit).toEqual({ salt: "aabb" });
     expect(result.current[0].prepared?.account.keyringSalt).toBe("aabb");
     expect(result.current[0].prepared?.encryptedKeyringSecretKeys).toEqual({
-      pq: encryptedSecretKey,
+      default: encryptedSecretKey,
     });
   });
 
@@ -65,11 +61,23 @@ describe("pending tza accounts", () => {
     expect(all.result.current.map(item => item.address.pkh)).toEqual([pkh]);
   });
 
-  it("only resolves on the network of the pending account", () => {
+  it("evaluates initialization per network", () => {
+    store.dispatch(
+      accountsActions.setAccountKeyring({
+        networkName: VIENNANET.name,
+        pkh,
+        keyring,
+        authenticatorHash: "a".repeat(64),
+        syncedAt: 1,
+        chainId: "NetX",
+      })
+    );
     store.dispatch(networksActions.setCurrent(VIENNANET));
 
-    const { result } = renderHook(() => usePendingTzaAccounts(), { store });
+    const pending = renderHook(() => usePendingTzaAccounts(), { store });
+    expect(pending.result.current).toEqual([]);
 
-    expect(result.current).toEqual([]);
+    const visible = renderHook(() => useVisibleImplicitAccounts(), { store });
+    expect(visible.result.current.map(item => item.address.pkh)).toEqual([pkh]);
   });
 });

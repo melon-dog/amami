@@ -1,4 +1,4 @@
-import { type ImplicitAccount, isPendingTzaAccount } from "@amami/core";
+import { type ImplicitAccount, isTzaAccount } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
 import { useMemo } from "react";
 
@@ -7,7 +7,10 @@ import { useAppDispatch } from "./useAppDispatch";
 import { useAppSelector } from "./useAppSelector";
 import { accountsActions } from "../slices";
 import { type PendingTzaAccount } from "../slices/accounts/State";
-import { saveMnemonicTzaAccount } from "../thunks/viennaAccount";
+import {
+  saveImportedTzaAccounts,
+  saveMnemonicTzaAccount,
+} from "../thunks/viennaAccount";
 
 const definedEntries = (
   record: Record<string, EncryptedData | undefined> | undefined
@@ -18,9 +21,38 @@ const definedEntries = (
     )
   );
 
+/**
+ * Addresses of the seed-derived `tza` accounts that still need `Init_account`
+ * on the selected network. A tza counts as initialized once its scoped keyring
+ * was verified on-chain (`authenticatorHash` in the persisted cache), so the
+ * state is evaluated per network and survives restarts without new requests.
+ */
+export const usePendingTzaPkhSet = (): Set<string> => {
+  const network = useSelectedNetwork();
+  const items = useAppSelector(state => state.accounts.items);
+  const keyrings = useAppSelector(
+    state => state.accounts.keyrings[network.name]
+  );
+
+  return useMemo(
+    () =>
+      new Set(
+        items
+          .filter(
+            item =>
+              isTzaAccount(item) &&
+              !keyrings?.[item.address.pkh]?.authenticatorHash
+          )
+          .map(item => item.address.pkh)
+      ),
+    [items, keyrings]
+  );
+};
+
 /** Pending `tza` accounts of the selected network, with their key material. */
 export const usePendingTzaAccounts = (): PendingTzaAccount[] => {
   const network = useSelectedNetwork();
+  const pendingPkhs = usePendingTzaPkhSet();
   const items = useAppSelector(state => state.accounts.items);
   const keyrings = useAppSelector(
     state => state.accounts.keyrings[network.name]
@@ -33,10 +65,7 @@ export const usePendingTzaAccounts = (): PendingTzaAccount[] => {
   return useMemo(
     () =>
       items.flatMap(item => {
-        if (
-          !isPendingTzaAccount(item) ||
-          item.pendingInit.networkName !== network.name
-        ) {
+        if (!isTzaAccount(item) || !pendingPkhs.has(item.address.pkh)) {
           return [];
         }
         const keyring = keyrings?.[item.address.pkh]?.keyring;
@@ -44,10 +73,11 @@ export const usePendingTzaAccounts = (): PendingTzaAccount[] => {
           secretKeys[item.address.pkh] ??
           keyringSecretKeys?.[item.address.pkh]?.default;
         const account = keyring ? { ...item, keyring } : item;
+        const salt = item.pendingInit?.salt;
         const prepared =
-          keyring && encryptedSecretKey
+          keyring && encryptedSecretKey && salt
             ? {
-                account: { ...account, keyringSalt: item.pendingInit.salt },
+                account: { ...account, keyringSalt: salt },
                 encryptedSecretKey,
                 encryptedKeyringSecretKeys: definedEntries(
                   keyringSecretKeys?.[item.address.pkh]
@@ -57,7 +87,7 @@ export const usePendingTzaAccounts = (): PendingTzaAccount[] => {
 
         return [{ account, prepared }];
       }),
-    [items, keyrings, secretKeys, keyringSecretKeys, network.name]
+    [items, pendingPkhs, keyrings, secretKeys, keyringSecretKeys]
   );
 };
 
@@ -67,6 +97,18 @@ export const usePendingTzaAccount = (pkh: string | undefined) => {
   return useMemo(
     () => pendingAccounts.find(entry => entry.account.address.pkh === pkh),
     [pendingAccounts, pkh]
+  );
+};
+
+/** Whether the tza was already initialized (and synced) on any network. */
+export const useIsTzaInitializedAnywhere = (pkh: string | undefined): boolean => {
+  const keyrings = useAppSelector(state => state.accounts.keyrings);
+
+  return useMemo(
+    () =>
+      !!pkh &&
+      Object.values(keyrings).some(byPkh => !!byPkh?.[pkh]?.authenticatorHash),
+    [keyrings, pkh]
   );
 };
 
@@ -81,6 +123,19 @@ export const useSaveMnemonicTzaAccount = () => {
 
   return (params: SaveMnemonicTzaAccountParams) =>
     dispatch(saveMnemonicTzaAccount({ ...params, networkName: network.name }));
+};
+
+type SaveImportedTzaAccountsParams = Omit<
+  Parameters<typeof saveImportedTzaAccounts>[0],
+  "networkName"
+>;
+
+export const useSaveImportedTzaAccounts = () => {
+  const dispatch = useAppDispatch();
+  const network = useSelectedNetwork();
+
+  return (params: SaveImportedTzaAccountsParams) =>
+    dispatch(saveImportedTzaAccounts({ ...params, networkName: network.name }));
 };
 
 export const useRemovePendingTzaAccount = () => {

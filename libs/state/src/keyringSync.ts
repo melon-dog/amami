@@ -2,7 +2,7 @@ import {
   type Account,
   type ImplicitAccount,
   type MultisigAccount,
-  isPendingTzaAccount,
+  isTzaAccount,
 } from "@amami/core";
 import { type Keyring, assertValidKeyring } from "@amami/pq-crypto";
 import {
@@ -68,10 +68,10 @@ const syncAccountKeyringUncached = async (
 ): Promise<KeyringSyncResult> => {
   const pkh = account.address.pkh;
   const networkName = network.name;
-  const isPending =
-    isPendingTzaAccount(account) ||
+  const isTza =
+    isTzaAccount(account) ||
     getState().accounts.items.some(
-      item => item.address.pkh === pkh && isPendingTzaAccount(item)
+      item => item.address.pkh === pkh && isTzaAccount(item)
     );
   const knownKeyring =
     getState().accounts.keyrings[networkName]?.[pkh]?.keyring ??
@@ -100,7 +100,7 @@ const syncAccountKeyringUncached = async (
   }
 
   if (rpcState.keys === null && rpcState.authenticatorHash === null) {
-    if (isPending) {
+    if (isTza) {
       // A counterfactual tza address has no on-chain keyring until it is
       // initialized: this must never prune its local key material.
       return {

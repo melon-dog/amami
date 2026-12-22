@@ -1,5 +1,6 @@
 import { type SecretKeyAccount } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
+import { type Keyring } from "@amami/pq-crypto";
 import { type ViennaGeneratedKey } from "@amami/state";
 import { type SupportedCurve } from "@amami/tezos";
 
@@ -19,14 +20,19 @@ export type OnboardingStep =
   | RestoreLedgerStep
   | RestoreBackupStep
   | MasterPasswordStep
-  | ShowTz4BackupStep;
+  | ShowTz4BackupStep
+  | ImportTzaAccountStep;
 
 type EulaStep = { type: "eula" };
 type ConnectOrCreateStep = { type: "connectOrCreate" };
-/** Chooses the kind of account after its seed has been created. */
+/** Chooses the kind of account after its seed was created or entered. */
 type NewAccountTypeStep = {
   type: "newAccountType";
-  account: { mnemonic: string; label: string };
+  account: {
+    mnemonic: string;
+    label: string;
+    mode: "create" | "restore";
+  };
 };
 type NoticeStep = { type: "notice" };
 type ConnectOptionsStep = { type: "connectOptions" };
@@ -60,6 +66,27 @@ export type NameAccountStep = {
 export type DeriveTzaAccountStep = {
   type: "deriveTzaAccount";
   account: { mnemonic: string; label: string };
+};
+export type ImportTzaAccountStep = {
+  type: "importTzaAccount";
+  account: { mnemonic: string; label: string };
+};
+/** A seed-derived tza account found while importing a seed phrase. */
+export type ImportedTzaAccount = {
+  address: string;
+  salt: string;
+  keys: ViennaGeneratedKey[];
+  accountIndex: number;
+  derivationPath: string;
+  derivationPathTemplate: string;
+  label: string;
+  /** On-chain keyring when the address is already initialized. */
+  keyring?: Keyring;
+  /** Verification metadata of the on-chain keyring, when it exists. */
+  authenticatorHash?: string;
+  chainId?: string;
+  /** Still counterfactual: it needs funding and `Init_account`. */
+  pending: boolean;
 };
 export type DerivationPathStep = {
   type: "derivationPath";
@@ -101,6 +128,12 @@ export type MasterPasswordStep = {
     derivationPath: string;
     derivationPathTemplate: string;
     seedFingerPrint: string;
+  }
+  | {
+    type: "import_tza";
+    mnemonic: string;
+    seedFingerPrint: string;
+    accounts: ImportedTzaAccount[];
   }
   | { type: "secret_key"; secretKey: string; label: string }
   | { type: "generated_tz4"; label: string };

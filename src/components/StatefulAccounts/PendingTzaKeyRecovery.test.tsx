@@ -23,7 +23,7 @@ describe("<PendingTzaKeyRecovery />", () => {
           publicKey,
         })),
       },
-      pendingInit: { networkName: "mainnet" as const, salt: material.salt },
+      pendingInit: { salt: material.salt },
     };
     store.dispatch(
       accountsActions.addMnemonicAccounts({
@@ -64,7 +64,7 @@ describe("<PendingTzaKeyRecovery />", () => {
     const account = {
       ...mockMnemonicAccount(0),
       address: { type: "implicit" as const, pkh: material.address },
-      pendingInit: { networkName: "mainnet" as const, salt: material.salt },
+      pendingInit: { salt: material.salt },
     };
     store.dispatch(
       accountsActions.addMnemonicAccounts({

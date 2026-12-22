@@ -5,7 +5,6 @@ import {
   type MultisigAccount,
   type NativeMultisigAccount,
   type SecretKeyAccount,
-  isPendingTzaAccount,
 } from "@amami/core";
 import { decrypt } from "@amami/crypto";
 import {
@@ -20,6 +19,7 @@ import { useDispatch } from "react-redux";
 
 import { useGetAccountBalance } from "./assets";
 import { useMultisigAccounts } from "./multisig";
+import { usePendingTzaPkhSet } from "./pendingTza";
 import { useAppSelector } from "./useAppSelector";
 import { useImplicitAccounts } from "./useImplicitAccounts";
 import { useVisibleImplicitAccounts } from "./visibleAccounts";
@@ -130,10 +130,11 @@ export const useIsOwnedAddress = () => {
 
 const useGetMultisigSigners = () => {
   const implicitAccounts = useImplicitAccounts();
+  const pendingTzaPkhs = usePendingTzaPkhSet();
   return (multisigAccount: MultisigAccount | NativeMultisigAccount) => {
     const signers = implicitAccounts.filter(
       implicitAccount =>
-        !isPendingTzaAccount(implicitAccount) &&
+        !pendingTzaPkhs.has(implicitAccount.address.pkh) &&
         multisigAccount.signers.some(signer => signer.pkh === implicitAccount.address.pkh)
     );
 

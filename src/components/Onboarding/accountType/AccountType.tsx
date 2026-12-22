@@ -12,7 +12,7 @@ export const AccountType = ({
   account,
   goToStep,
 }: {
-  account: { mnemonic: string; label: string };
+  account: { mnemonic: string; label: string; mode: "create" | "restore" };
   goToStep: (step: OnboardingStep) => void;
 }) => (
   <ModalContentWrapper
@@ -31,10 +31,17 @@ export const AccountType = ({
           />
         }
         onClick={_ =>
-          goToStep({
-            type: "deriveTzaAccount",
-            account: { mnemonic: account.mnemonic, label: account.label },
-          })
+          goToStep(
+            account.mode === "restore"
+              ? {
+                type: "importTzaAccount",
+                account: { mnemonic: account.mnemonic, label: account.label },
+              }
+              : {
+                type: "deriveTzaAccount",
+                account: { mnemonic: account.mnemonic, label: account.label },
+              }
+          )
         }
         size="lg"
         variant="primary"
