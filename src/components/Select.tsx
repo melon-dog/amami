@@ -9,11 +9,14 @@ export const Select = ({
   options,
   onChange,
   testId = "select",
+  size = "md",
 }: {
   selected: Option;
   options: Option[];
   onChange: (newValue: string) => void;
   testId?: string;
+  /** `sm` matches the height of the compact Advanced inputs. */
+  size?: "md" | "sm";
 }) => {
   const [currentOption, setCurrentOption] = useState(selected);
   const [showOptions, setShowOptions] = useState(false);
@@ -27,12 +30,15 @@ export const Select = ({
     >
       <Popover.Trigger asChild>
         <button
-          className="
+          className={`
             flex cursor-pointer items-center justify-between gap-2 rounded-sm
-            border border-gray-500 bg-gray-800 p-[12px_15px_15px_15px]
-            font-normal text-gray-300 transition-colors block-12 inline-full
+            border border-gray-500 bg-gray-800 font-normal text-gray-300
+            transition-colors inline-full
             hover:border-gray-450
-          "
+            ${size === "sm" ? "px-3 block-10" : `
+              p-[12px_15px_15px_15px] block-12
+            `}
+          `}
           data-testid={`${testId}-input`}
           type="button"
         >

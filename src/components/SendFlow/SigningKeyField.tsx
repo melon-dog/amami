@@ -1,6 +1,7 @@
 import { type ImplicitAccount } from "@amami/core";
 import { Field } from "@amami/components";
 
+import { FormLabel } from "../FormLabel";
 import { Select } from "../Select";
 
 export type SignableKey = {
@@ -47,14 +48,10 @@ export const SigningKeyField = ({
 
   return (
     <Field.Root className="mbs-4" data-testid="vienna-key-field">
-      <label
-        className="mbe-3 block text-base font-semibold text-white"
-        htmlFor="vienna-signing-key"
-      >
-        Signing key
-      </label>
+      <FormLabel size="sm">Signing key</FormLabel>
       <Select
         onChange={keyName => onSigningKeyChange?.(keyName)}
+        size="sm"
         options={signableKeys.map(key => ({
           label: signingKeyLabel(key),
           value: key.name,
