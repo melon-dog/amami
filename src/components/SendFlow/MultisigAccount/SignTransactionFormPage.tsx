@@ -11,6 +11,7 @@ import { OwnedImplicitAccountsAutocomplete } from "../../AddressAutocomplete";
 import { MultisigApproversList } from "./MultisigApproversList";
 import { MultisigThreshold } from "./MultisigThreshold";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { SigningKeyField } from "../SigningKeyField";
 import { SignButton } from "../SignButton";
 import { SignPageFee } from "../SignPageFee";
 import { SignPageHeader } from "../SignPageHeader";
@@ -96,7 +97,13 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
                 {name}
               </p>
 
-              <AdvancedSettingsAccordion />
+              <AdvancedSettingsAccordion>
+                <SigningKeyField
+                  onSigningKeyChange={onSigningKeyChange}
+                  selectedKeyName={selectedKeyName}
+                  signer={signer!}
+                />
+              </AdvancedSettingsAccordion>
 
               <FormLabel className="mbs-6" size="sm">
                 Approvers
@@ -126,6 +133,7 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
 
             <Dialog.Footer className="shrink-0">
               <SignButton
+                hideSigningKeySelector
                 isReestimating={isReestimating}
                 onSigningKeyChange={onSigningKeyChange}
                 signingKeyName={selectedKeyName}

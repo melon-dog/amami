@@ -6,6 +6,7 @@ import { FormProvider } from "react-hook-form";
 
 import { AddressField } from "../AddressField";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { SigningKeyField } from "../SigningKeyField";
 import { TezTile } from "../../AssetTiles/TezTile";
 import { SignOperationButton } from "../SignOperationButton";
 import { SignPageFee } from "../SignPageFee";
@@ -40,10 +41,19 @@ export const SignPage = (props: SignPageProps) => {
               <FormLabel className="mbs-4">Stake amount</FormLabel>
               <TezTile mutezAmount={mutezAmount} />
 
-              <AdvancedSettingsAccordion />
+              <AdvancedSettingsAccordion>
+                {signer && (
+                  <SigningKeyField
+                    onSigningKeyChange={onSigningKeyChange}
+                    selectedKeyName={selectedKeyName}
+                    signer={signer}
+                  />
+                )}
+              </AdvancedSettingsAccordion>
             </Dialog.Body>
             <Dialog.Footer>
               <SignOperationButton
+                hideSigningKeySelector
                 isDisabled={estimationFailed}
                 isReestimating={isReestimating}
                 onSigningKeyChange={onSigningKeyChange}

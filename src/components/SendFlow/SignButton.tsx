@@ -34,7 +34,11 @@ import { FormProvider, useForm, useFormContext, useFormState } from "react-hook-
 import { FormErrorMessage } from "../FormErrorMessage";
 import { useToast } from "../../hooks/useToast";
 import { PasswordInput } from "../PasswordInput";
-import { Select } from "../Select";
+import {
+  SigningKeyField,
+  signableKeysOf,
+  signingKeyLabel,
+} from "./SigningKeyField";
 
 export const SignButton = ({
   signer,
@@ -46,6 +50,7 @@ export const SignButton = ({
   signingKeyName,
   onSigningKeyChange,
   isReestimating = false,
+  hideSigningKeySelector = false,
 }: {
   onSubmit: (tezosToolkit: TezosToolkit) => Promise<BatchWalletOperation | void>;
   signer: ImplicitAccount;
@@ -56,6 +61,8 @@ export const SignButton = ({
   signingKeyName?: string;
   onSigningKeyChange?: (keyName: string) => void;
   isReestimating?: boolean;
+  /** The page renders the selector inside its own Advanced section. */
+  hideSigningKeySelector?: boolean;
 }) => {
   const form = useForm<{ password: string }>({ mode: "onTouched", defaultValues: { password: "" } });
   const {
@@ -94,18 +101,9 @@ export const SignButton = ({
   const isStatefulSigning =
     !!liveSigner.keyring &&
     (liveSigner.type === "mnemonic" || liveSigner.type === "secret_key");
-  const signableKeys =
-    isStatefulSigning && liveSigner.keyring
-      ? liveSigner.keyring.keys.filter(key => key.name !== "rescue_key")
-      : [];
+  const signableKeys = signableKeysOf(liveSigner);
   const selectedKey = signableKeys.find(key => key.name === selectedKeyName) ??
     signableKeys.find(key => key.name === "default");
-  const keyLabel = (key: { name: string; scheme: string }) =>
-    key.name === key.scheme ? key.name : `${key.name} (${key.scheme})`;
-  const keySelectorOptions = signableKeys.map(key => ({
-    label: keyLabel(key),
-    value: key.name,
-  }));
 
   useEffect(() => {
     if (signingKeyName === undefined) {
@@ -272,52 +270,44 @@ export const SignButton = ({
       return (
         <div className="inline-full">
           <FormProvider {...form}>
-            {isStatefulSigning && selectedKey && signableKeys.length > 1 && (
-              <Accordion.Root className="mbs-4" collapsible>
-                <Accordion.Item className="border-bs border-gray-700" value="advanced">
-                  <Accordion.ItemTrigger
-                    className="px-0 py-2"
-                    data-testid="vienna-key-advanced-toggle"
+            {!hideSigningKeySelector &&
+              isStatefulSigning &&
+              selectedKey &&
+              signableKeys.length > 1 && (
+                <Accordion.Root className="mbs-4" collapsible>
+                  <Accordion.Item
+                    className="border-bs border-gray-700"
+                    value="advanced"
                   >
-                    <span className="
-                      flex-1 font-mono text-xs font-medium text-gray-400
-                    ">
-                      Advanced
-                    </span>
-                    <span
-                      className="me-2 font-mono text-xs text-gray-450"
-                      data-testid="vienna-key-selected-summary"
+                    <Accordion.ItemTrigger
+                      className="px-0 py-2"
+                      data-testid="vienna-key-advanced-toggle"
                     >
-                      {keyLabel(selectedKey)}
-                    </span>
-                    <Accordion.ItemIndicator />
-                  </Accordion.ItemTrigger>
-                  <Accordion.ItemContent unmountOnClose>
-                    <Accordion.ItemBody className="pbs-1 pbe-3">
-                      <Field.Root data-testid="vienna-key-field">
-                        <label
-                          className="
-                            mbe-3 block text-base font-semibold text-white
-                          "
-                          htmlFor="vienna-signing-key"
-                        >
-                          Signing key
-                        </label>
-                        <Select
-                          onChange={setSelectedKeyName}
-                          options={keySelectorOptions}
-                          selected={{
-                            label: keyLabel(selectedKey),
-                            value: selectedKey.name,
-                          }}
-                          testId="vienna-key-select"
+                      <span className="
+                        flex-1 font-mono text-xs font-medium text-gray-400
+                      ">
+                        Advanced
+                      </span>
+                      <span
+                        className="me-2 font-mono text-xs text-gray-450"
+                        data-testid="vienna-key-selected-summary"
+                      >
+                        {signingKeyLabel(selectedKey)}
+                      </span>
+                      <Accordion.ItemIndicator />
+                    </Accordion.ItemTrigger>
+                    <Accordion.ItemContent unmountOnClose>
+                      <Accordion.ItemBody className="pbs-1 pbe-3">
+                        <SigningKeyField
+                          onSigningKeyChange={setSelectedKeyName}
+                          selectedKeyName={selectedKey.name}
+                          signer={liveSigner}
                         />
-                      </Field.Root>
-                    </Accordion.ItemBody>
-                  </Accordion.ItemContent>
-                </Accordion.Item>
-              </Accordion.Root>
-            )}
+                      </Accordion.ItemBody>
+                    </Accordion.ItemContent>
+                  </Accordion.Item>
+                </Accordion.Root>
+              )}
             <Field.Root className="my-4" invalid={!!errors.password}>
               <PasswordInput data-testid="password" inputName="password" />
               {errors.password && <FormErrorMessage>{errors.password.message}</FormErrorMessage>}

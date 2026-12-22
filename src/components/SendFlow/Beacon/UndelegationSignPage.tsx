@@ -9,6 +9,7 @@ import { Header } from "./Header";
 import { useSignWithBeacon } from "./useSignWithBeacon";
 import { AddressTile } from "../../AddressTile/AddressTile";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { SigningKeyField } from "../SigningKeyField";
 import { SignButton } from "../SignButton";
 import { SignPageFee } from "../SignPageFee";
 import { headerText } from "../SignPageHeader";
@@ -30,10 +31,17 @@ export const UndelegationSignPage = ({ operation, message }: BeaconSignPageProps
                 <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
-              <AdvancedSettingsAccordion />
+              <AdvancedSettingsAccordion>
+                <SigningKeyField
+                  onSigningKeyChange={onSigningKeyChange}
+                  selectedKeyName={selectedKeyName}
+                  signer={getOperationSigner(operation)!}
+                />
+              </AdvancedSettingsAccordion>
             </Dialog.Body>
             <Dialog.Footer>
               <SignButton
+                hideSigningKeySelector
                 isDisabled={estimationFailed}
                 isReestimating={isReestimating}
                 onSigningKeyChange={onSigningKeyChange}

@@ -5,6 +5,7 @@ import { FormProvider } from "react-hook-form";
 
 import { AddressField } from "../AddressField";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { SigningKeyField } from "../SigningKeyField";
 import { OperationSignerSelector } from "../OperationSignerSelector";
 import { SignOperationButton } from "../SignOperationButton";
 import { SignPageFee } from "../SignPageFee";
@@ -49,10 +50,19 @@ export const SignPage = (props: SignPageProps) => {
                 sender={operations.sender}
               />
 
-              <AdvancedSettingsAccordion />
+              <AdvancedSettingsAccordion>
+                {signer && (
+                  <SigningKeyField
+                    onSigningKeyChange={onSigningKeyChange}
+                    selectedKeyName={selectedKeyName}
+                    signer={signer}
+                  />
+                )}
+              </AdvancedSettingsAccordion>
             </Dialog.Body>
             <Dialog.Footer>
               <SignOperationButton
+                hideSigningKeySelector
                 isReestimating={isReestimating}
                 onSigningKeyChange={onSigningKeyChange}
                 signingKeyName={selectedKeyName}

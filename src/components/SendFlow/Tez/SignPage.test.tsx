@@ -123,7 +123,7 @@ describe("<SignPage />", () => {
 
       expect(await screen.findByTestId("fee")).toHaveTextContent(`1 ${TEZ}`);
       await act(() =>
-        user.click(screen.getByTestId("vienna-key-advanced-toggle"))
+        user.click(screen.getByTestId("advanced-settings-toggle"))
       );
       await act(() =>
         user.click(screen.getByTestId("vienna-key-select-input"))
@@ -215,7 +215,7 @@ describe("<SignPage />", () => {
 
       expect(await screen.findByTestId("fee")).toHaveTextContent(`1 ${TEZ}`);
       await act(() =>
-        user.click(screen.getByTestId("vienna-key-advanced-toggle"))
+        user.click(screen.getByTestId("advanced-settings-toggle"))
       );
       await act(() =>
         user.click(screen.getByTestId("vienna-key-select-input"))

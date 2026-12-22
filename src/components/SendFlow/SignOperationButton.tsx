@@ -18,6 +18,7 @@ export const SignOperationButton = ({
   signingKeyName,
   onSigningKeyChange,
   isReestimating,
+  hideSigningKeySelector,
 }: {
   operations: EstimatedAccountOperations;
   signer?: ImplicitAccount;
@@ -30,6 +31,7 @@ export const SignOperationButton = ({
   signingKeyName?: string;
   onSigningKeyChange?: (keyName: string) => void;
   isReestimating?: boolean;
+  hideSigningKeySelector?: boolean;
 }) => {
   if (operations.type === "native_multisig") {
     const label =
@@ -56,6 +58,7 @@ export const SignOperationButton = ({
 
   return (
     <SignButton
+      hideSigningKeySelector={hideSigningKeySelector}
       isDisabled={isDisabled}
       isLoading={isLoading}
       isReestimating={isReestimating}

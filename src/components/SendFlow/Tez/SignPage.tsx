@@ -4,6 +4,7 @@ import { Dialog } from "@amami/components";
 import { FormProvider } from "react-hook-form";
 
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { SigningKeyField } from "../SigningKeyField";
 import { TezTile } from "../../AssetTiles/TezTile";
 import { OperationSignerSelector } from "../OperationSignerSelector";
 import { SignOperationButton } from "../SignOperationButton";
@@ -47,10 +48,19 @@ export const SignPage = (props: SignPageProps) => {
                 sender={operations.sender}
               />
 
-              <AdvancedSettingsAccordion />
+              <AdvancedSettingsAccordion>
+                {signer && (
+                  <SigningKeyField
+                    onSigningKeyChange={onSigningKeyChange}
+                    selectedKeyName={selectedKeyName}
+                    signer={signer}
+                  />
+                )}
+              </AdvancedSettingsAccordion>
             </Dialog.Body>
             <Dialog.Footer className="pbs-4!">
               <SignOperationButton
+                hideSigningKeySelector
                 isReestimating={isReestimating}
                 onSigningKeyChange={onSigningKeyChange}
                 signingKeyName={selectedKeyName}

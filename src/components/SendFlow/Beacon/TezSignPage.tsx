@@ -9,6 +9,7 @@ import { Header } from "./Header";
 import { useSignWithBeacon } from "./useSignWithBeacon";
 import { AddressTile } from "../../AddressTile/AddressTile";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { SigningKeyField } from "../SigningKeyField";
 import { TezTile } from "../../AssetTiles/TezTile";
 import { SignButton } from "../SignButton";
 import { SignPageFee } from "../SignPageFee";
@@ -38,10 +39,17 @@ export const TezSignPage = ({ operation, message }: BeaconSignPageProps) => {
               <FormLabel className="mbs-6">To </FormLabel>
               <AddressTile address={recipient} />
 
-              <AdvancedSettingsAccordion />
+              <AdvancedSettingsAccordion>
+                <SigningKeyField
+                  onSigningKeyChange={onSigningKeyChange}
+                  selectedKeyName={selectedKeyName}
+                  signer={getOperationSigner(operation)!}
+                />
+              </AdvancedSettingsAccordion>
             </Dialog.Body>
             <Dialog.Footer>
               <SignButton
+                hideSigningKeySelector
                 isDisabled={estimationFailed}
                 isReestimating={isReestimating}
                 onSigningKeyChange={onSigningKeyChange}

@@ -15,6 +15,7 @@ import { useRef, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
+import { SigningKeyField } from "../SigningKeyField";
 import { MultisigApproveOrExecuteModalBody } from "./MultisigApproveOrExecuteModalBody";
 import { SignButton } from "../SignButton";
 import { SuccessStep } from "../SuccessStep";
@@ -120,11 +121,18 @@ export const SignPage = ({
               title={title}
               transactionCount={transactionCount}
             >
-              <AdvancedSettingsAccordion />
+              <AdvancedSettingsAccordion>
+                <SigningKeyField
+                  onSigningKeyChange={onSigningKeyChange}
+                  selectedKeyName={selectedKeyName}
+                  signer={signer}
+                />
+              </AdvancedSettingsAccordion>
             </MultisigApproveOrExecuteModalBody>
 
             <Dialog.Footer className="shrink-0">
               <SignButton
+                hideSigningKeySelector
                 isDisabled={estimationFailed}
                 isReestimating={isReestimating}
                 network={operation.network}
