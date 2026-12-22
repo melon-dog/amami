@@ -1,11 +1,10 @@
-import { type ImplicitAccount, isTzaAccount } from "@amami/core";
+import { isTzaAccount } from "@amami/core";
 import { type EncryptedData } from "@amami/crypto";
 import { useMemo } from "react";
 
 import { useSelectedNetwork } from "./network";
 import { useAppDispatch } from "./useAppDispatch";
 import { useAppSelector } from "./useAppSelector";
-import { accountsActions } from "../slices";
 import { type PendingTzaAccount } from "../slices/accounts/State";
 import {
   saveImportedTzaAccounts,
@@ -136,11 +135,4 @@ export const useSaveImportedTzaAccounts = () => {
 
   return (params: SaveImportedTzaAccountsParams) =>
     dispatch(saveImportedTzaAccounts({ ...params, networkName: network.name }));
-};
-
-export const useRemovePendingTzaAccount = () => {
-  const dispatch = useAppDispatch();
-
-  return (account: ImplicitAccount) =>
-    dispatch(accountsActions.removeAccount(account));
 };

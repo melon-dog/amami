@@ -34,7 +34,6 @@ export const FundTzaStep = ({
   balanceError,
   onRefreshBalance,
   onContinue,
-  onDiscard,
 }: {
   tzaPkh: string;
   minimumMutez: number;
@@ -43,10 +42,11 @@ export const FundTzaStep = ({
   balanceError?: string;
   onRefreshBalance: () => Promise<void>;
   onContinue: () => void;
-  onDiscard: () => void;
 }) => {
   const network = useSelectedNetwork();
   const accounts = useVisibleImplicitAccounts();
+  // With no other owned account the address can only be funded externally.
+  const canFundFromWallet = accounts.length > 0;
   const currentAccount = useCurrentAccount();
   const getImplicitAccount = useGetImplicitAccountSafe();
   const getBalance = useGetAccountBalance();
@@ -182,49 +182,58 @@ export const FundTzaStep = ({
         </p>
       ) : (
         <>
-          <p className="text-sm text-gray-400">
-            Send tez to the address above from one of your accounts, or fund
-            it externally and check the balance again.
-          </p>
-          <p className="text-xs text-gray-450" data-testid="tza-funding-amount">
-            You will send {formatTezAmount(missingMutez)} tez.
-          </p>
-          <FormProvider {...form}>
-            <form
-              className="flex flex-col gap-4 inline-full"
-              onSubmit={event => event.preventDefault()}
-            >
-              <Field.Root>
-                <AddressAutocomplete
-                  allowUnknown={false}
-                  contacts={senderOptions}
-                  inputName="sender"
-                  label="From"
-                  labelSize="sm"
-                />
-              </Field.Root>
-              {estimateError && (
-                <p className="text-xs text-orange-light">
-                  Could not estimate the transfer: {estimateError}
-                </p>
-              )}
-              {!hasEnoughBalance && (
-                <p className="text-xs text-orange-light" data-testid="tza-insufficient-funds">
-                  The selected account does not have enough tez for the
-                  transfer and its fee.
-                </p>
-              )}
-              {sender && (
-                <SignButton
-                  isDisabled={!estimated || !!estimateError || !hasEnoughBalance}
-                  network={network}
-                  onSubmit={onSubmit}
-                  signer={sender}
-                  text="Send funding"
-                />
-              )}
-            </form>
-          </FormProvider>
+          {canFundFromWallet ? (
+            <>
+              <p className="text-sm text-gray-400">
+                Send tez to the address above from one of your accounts, or fund
+                it externally and check the balance again.
+              </p>
+              <p className="text-xs text-gray-450" data-testid="tza-funding-amount">
+                You will send {formatTezAmount(missingMutez)} tez.
+              </p>
+              <FormProvider {...form}>
+                <form
+                  className="flex flex-col gap-4 inline-full"
+                  onSubmit={event => event.preventDefault()}
+                >
+                  <Field.Root>
+                    <AddressAutocomplete
+                      allowUnknown={false}
+                      contacts={senderOptions}
+                      inputName="sender"
+                      label="From"
+                      labelSize="sm"
+                    />
+                  </Field.Root>
+                  {estimateError && (
+                    <p className="text-xs text-orange-light">
+                      Could not estimate the transfer: {estimateError}
+                    </p>
+                  )}
+                  {!hasEnoughBalance && (
+                    <p className="text-xs text-orange-light" data-testid="tza-insufficient-funds">
+                      The selected account does not have enough tez for the
+                      transfer and its fee.
+                    </p>
+                  )}
+                  {sender && (
+                    <SignButton
+                      isDisabled={!estimated || !!estimateError || !hasEnoughBalance}
+                      network={network}
+                      onSubmit={onSubmit}
+                      signer={sender}
+                      text="Send funding"
+                    />
+                  )}
+                </form>
+              </FormProvider>
+            </>
+          ) : (
+            <p className="text-sm text-gray-400" data-testid="tza-external-funding">
+              No other account in this wallet can fund it. Send tez to the
+              address above from another wallet, then check the balance.
+            </p>
+          )}
         </>
       )}
       <div className="flex items-center gap-2">
@@ -252,17 +261,6 @@ export const FundTzaStep = ({
           </Button>
         )}
       </div>
-      {balance === 0 && (
-        <Button
-          className="inline-full"
-          data-testid="discard-pending-tza"
-          onClick={onDiscard}
-          size="sm"
-          variant="tertiary"
-        >
-          Discard pending account
-        </Button>
-      )}
     </div>
   );
 };

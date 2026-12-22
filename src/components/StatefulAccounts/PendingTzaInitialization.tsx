@@ -1,11 +1,6 @@
 import { Button, useDynamicModalActions } from "@amami/components";
 import { type Account } from "@amami/core";
-import {
-  useIsTzaInitializedAnywhere,
-  usePendingTzaAccount,
-  useRemovePendingTzaAccount,
-  useSelectedNetwork,
-} from "@amami/state";
+import { usePendingTzaAccount, useSelectedNetwork } from "@amami/state";
 import { minimumTzaInitBalanceMutez } from "@amami/tezos";
 import { useMemo } from "react";
 
@@ -20,8 +15,6 @@ import { useTzaBalance } from "./useTzaBalance";
 export const PendingTzaInitialization = ({ account }: { account: Account }) => {
   const network = useSelectedNetwork();
   const pending = usePendingTzaAccount(account.address.pkh);
-  const removePendingAccount = useRemovePendingTzaAccount();
-  const initializedAnywhere = useIsTzaInitializedAnywhere(account.address.pkh);
   const { openWith } = useDynamicModalActions();
   const { balance } = useTzaBalance(account.address.pkh, network);
   const minimumMutez = useMemo(
@@ -45,7 +38,7 @@ export const PendingTzaInitialization = ({ account }: { account: Account }) => {
   const isReady =
     canInitialize && balance !== undefined && balance >= minimumMutez;
   const status = !canInitialize
-    ? "Keys missing"
+    ? "No local keys"
     : isReady
       ? "Ready to initialize"
       : "Needs funding";
@@ -67,8 +60,9 @@ export const PendingTzaInitialization = ({ account }: { account: Account }) => {
         </span>
       </div>
       <p className="mbs-1 text-sm text-gray-400">
-        This account is saved locally but cannot send until it is initialized
-        on-chain.
+        {canInitialize
+          ? "This account is saved locally but cannot send until it is initialized on-chain."
+          : "This network has no local keys for this account yet. Restore them from your seed phrase to use it here."}
       </p>
       {canInitialize ? (
         <Button
@@ -88,15 +82,6 @@ export const PendingTzaInitialization = ({ account }: { account: Account }) => {
       ) : (
         <div className="mbs-3 flex flex-col gap-3">
           <PendingTzaKeyRecovery account={pending.account} />
-          {balance === 0 && !initializedAnywhere && (
-            <Button
-              onClick={() => void removePendingAccount(pending.account)}
-              size="sm"
-              variant="tertiary"
-            >
-              Discard pending account
-            </Button>
-          )}
         </div>
       )}
     </div>

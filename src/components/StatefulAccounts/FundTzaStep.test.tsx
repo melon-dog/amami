@@ -102,7 +102,6 @@ describe("<FundTzaStep />", () => {
         isBalanceLoading={false}
         minimumMutez={500_000}
         onContinue={onContinue}
-        onDiscard={vi.fn()}
         onRefreshBalance={onRefreshBalance}
         tzaPkh={TZA}
       />,
@@ -134,5 +133,23 @@ describe("<FundTzaStep />", () => {
     );
     expect(onRefreshBalance).toHaveBeenCalledTimes(1);
     expect(onContinue).not.toHaveBeenCalled();
+  });
+
+  it("funds externally when the wallet has no other account", () => {
+    render(
+      <FundTzaStep
+        balance={0}
+        isBalanceLoading={false}
+        minimumMutez={500_000}
+        onContinue={vi.fn()}
+        onRefreshBalance={vi.fn().mockResolvedValue(undefined)}
+        tzaPkh={TZA}
+      />,
+      { store: makeStore() }
+    );
+
+    expect(screen.getByTestId("tza-external-funding")).toBeInTheDocument();
+    expect(screen.queryByText("From")).not.toBeInTheDocument();
+    expect(screen.queryByText("Send funding")).not.toBeInTheDocument();
   });
 });

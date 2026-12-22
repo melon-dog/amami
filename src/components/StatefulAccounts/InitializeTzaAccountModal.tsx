@@ -1,16 +1,10 @@
 import { Dialog, Stepper, useDynamicModalActions } from "@amami/components";
 import { type MnemonicAccount } from "@amami/core";
-import {
-  useIsTzaInitializedAnywhere,
-  usePendingTzaAccount,
-  useRemovePendingTzaAccount,
-  useSelectedNetwork,
-} from "@amami/state";
+import { usePendingTzaAccount, useSelectedNetwork } from "@amami/state";
 import { minimumTzaInitBalanceMutez } from "@amami/tezos";
 import { useEffect, useMemo, useState } from "react";
 
 import { KeyIcon } from "../../assets/icons";
-import { useToast } from "../../hooks/useToast";
 import { ModalContentWrapper } from "../Onboarding/ModalContentWrapper";
 import { FundTzaStep } from "./FundTzaStep";
 import { InitializeTzaStep } from "./InitializeTzaStep";
@@ -35,9 +29,6 @@ export const InitializeTzaAccountModal = ({
 }) => {
   const network = useSelectedNetwork();
   const pending = usePendingTzaAccount(account.address.pkh);
-  const removePendingAccount = useRemovePendingTzaAccount();
-  const initializedAnywhere = useIsTzaInitializedAnywhere(account.address.pkh);
-  const toast = useToast();
   const { close } = useDynamicModalActions();
   const { balance, error, isLoading, refresh } = useTzaBalance(
     account.address.pkh,
@@ -68,22 +59,6 @@ export const InitializeTzaAccountModal = ({
     setStep(balance >= minimumMutez ? "initialize" : "fund");
   }, [step, balance, minimumMutez]);
 
-  const onDiscard = () => {
-    if (!pending) {
-      return;
-    }
-    if (initializedAnywhere) {
-      toast({
-        description:
-          "This account is already initialized on another network, so it cannot be discarded here.",
-        status: "error",
-      });
-      return;
-    }
-    void removePendingAccount(pending.account);
-    close();
-  };
-
   return (
     <Dialog.Positioner>
       <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
@@ -109,7 +84,6 @@ export const InitializeTzaAccountModal = ({
                 isBalanceLoading={isLoading}
                 minimumMutez={minimumMutez}
                 onContinue={() => setStep("initialize")}
-                onDiscard={onDiscard}
                 onRefreshBalance={refresh}
                 tzaPkh={account.address.pkh}
               />

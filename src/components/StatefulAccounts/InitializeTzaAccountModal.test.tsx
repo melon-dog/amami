@@ -145,23 +145,4 @@ describe("<InitializeTzaAccountModal />", () => {
     expect(submitInitAccountOperation).not.toHaveBeenCalled();
   });
 
-  it("does not offer to discard an account that holds funds", async () => {
-    vi.mocked(getRpcAccountStates).mockResolvedValue([
-      rpcAccountState(FUNDED_BALANCE),
-    ] as any);
-    renderModal();
-
-    await screen.findByTestId("initialize-tza-account");
-    expect(screen.queryByTestId("discard-pending-tza")).not.toBeInTheDocument();
-  });
-
-  it("discards an unfunded pending account", async () => {
-    const user = userEvent.setup();
-    renderModal();
-
-    const discard = await screen.findByTestId("discard-pending-tza");
-    await act(() => user.click(discard));
-
-    await waitFor(() => expect(store.getState().accounts.items).toHaveLength(0));
-  });
 });

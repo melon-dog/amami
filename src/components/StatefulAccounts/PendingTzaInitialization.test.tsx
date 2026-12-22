@@ -3,6 +3,7 @@ import {
   type ViennaGeneratedKey,
   generateViennaKeyMaterial,
   makeStore,
+  networksActions,
   saveMnemonicTzaAccount,
 } from "@amami/state";
 
@@ -18,6 +19,7 @@ vi.mock("@amami/tezos", async () => ({
 }));
 
 import {
+  VIENNANET,
   deriveTzaAddress,
   getRpcAccountStates,
   hexToBytes,
@@ -97,6 +99,17 @@ describe("<PendingTzaInitialization />", () => {
     await act(() => user.click(screen.getByTestId("open-initialize-tza")));
 
     expect(await screen.findByTestId("initialize-tza-account")).toBeInTheDocument();
+  });
+
+  it("offers to restore the keys on another network", async () => {
+    store.dispatch(networksActions.setCurrent(VIENNANET));
+    renderCard();
+
+    expect(await screen.findByTestId("pending-tza-status")).toHaveTextContent(
+      "No local keys"
+    );
+    expect(screen.getByTestId("pending-recovery-password")).toBeInTheDocument();
+    expect(screen.queryByTestId("open-initialize-tza")).not.toBeInTheDocument();
   });
 
   it("opens the funding step while the address has no funds", async () => {
