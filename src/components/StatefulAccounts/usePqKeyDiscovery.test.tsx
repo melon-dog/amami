@@ -1,5 +1,10 @@
 import { mockMnemonicAccount } from "@amami/core";
-import { type AmamiStore, accountsActions, makeStore } from "@amami/state";
+import {
+  type AmamiStore,
+  accountsActions,
+  makeStore,
+  settingsActions,
+} from "@amami/state";
 
 import { type PqScanProgress, usePqKeyDiscovery } from "./usePqKeyDiscovery";
 import { act, renderHook } from "../../mocks/testUtils";
@@ -48,6 +53,28 @@ beforeEach(() => {
   );
 });
 
+const staleKey = {
+  role: "rescue" as const,
+  scheme: "slh-dsa-sha2-128s" as const,
+  accountIndex: 9,
+  keyIndex: 9,
+  publicKey: "SLpk-9-9",
+};
+
+const cacheStaleKey = () =>
+  store.dispatch(
+    settingsActions.recordDerivedPqKeys({
+      seedFingerPrint: account.seedFingerPrint,
+      keys: [staleKey],
+    })
+  );
+
+const cachedPublicKeys = () =>
+  store
+    .getState()
+    .settings.pqDerivedKeys[account.seedFingerPrint]
+    ?.map(key => key.publicKey) ?? [];
+
 describe("usePqKeyDiscovery", () => {
   it("derives every candidate without early stop and caches only the matches", async () => {
     const { result } = renderHook(() => usePqKeyDiscovery(), { store });
@@ -90,6 +117,39 @@ describe("usePqKeyDiscovery", () => {
     expect(
       store.getState().settings.pqDerivedKeys[account.seedFingerPrint]
     ).toHaveLength(1);
+  });
+
+  it("keeps cached keys when the scan is cancelled", async () => {
+    cacheStaleKey();
+    const { result } = renderHook(() => usePqKeyDiscovery(), { store });
+
+    let scanned: Promise<unknown> | undefined;
+    act(() => {
+      scanned = result.current.scan({
+        mnemonic: "test mnemonic",
+        seedFingerPrint: account.seedFingerPrint,
+      });
+    });
+    act(() => result.current.cancel());
+    await act(async () => {
+      await scanned;
+    });
+
+    expect(cachedPublicKeys()).toContain(staleKey.publicKey);
+  });
+
+  it("prunes cached keys which no longer belong to a keyring after a complete scan", async () => {
+    cacheStaleKey();
+    const { result } = renderHook(() => usePqKeyDiscovery(), { store });
+
+    await act(async () => {
+      await result.current.scan({
+        mnemonic: "test mnemonic",
+        seedFingerPrint: account.seedFingerPrint,
+      });
+    });
+
+    expect(cachedPublicKeys()).toEqual(["SLpk-0-0"]);
   });
 
   it("keeps one overall progress across accounts, offset included", async () => {

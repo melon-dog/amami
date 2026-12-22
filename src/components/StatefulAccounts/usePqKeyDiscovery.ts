@@ -149,12 +149,13 @@ export const usePqKeyDiscovery = () => {
       seedFingerPrint
     );
     extraPublicKeys?.forEach(publicKey => known.add(publicKey));
-    // Drop cached keys which no longer belong to a keyring: caches written
-    // before this pruning kept every candidate instead of only the matches.
+    // Keep every cached key while scanning: the cache is only reconciled with
+    // the keyrings once the whole scan completes, so a cancelled or failed
+    // scan never drops entries.
     const byPath = new Map<string, DerivedPqKey>(
-      (store.getState().settings.pqDerivedKeys[seedFingerPrint] ?? [])
-        .filter(key => known.has(key.publicKey))
-        .map(key => [pathId(key), key])
+      (store.getState().settings.pqDerivedKeys[seedFingerPrint] ?? []).map(
+        key => [pathId(key), key]
+      )
     );
     let derived = 0;
     let matched = 0;
@@ -230,6 +231,22 @@ export const usePqKeyDiscovery = () => {
       }
     } finally {
       setIsScanning(false);
+    }
+
+    if (!isCancelled()) {
+      // Reconcile the cache with the current keyrings only after a complete
+      // scan: entries which no longer belong to any keyring are dead weight.
+      const pruned = [...byPath.values()].filter(key =>
+        known.has(key.publicKey)
+      );
+      if (pruned.length !== byPath.size) {
+        dispatch(
+          settingsActions.recordDerivedPqKeys({
+            seedFingerPrint,
+            keys: pruned,
+          })
+        );
+      }
     }
 
     return {
