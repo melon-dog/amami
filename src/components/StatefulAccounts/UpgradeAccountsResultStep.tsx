@@ -30,12 +30,40 @@ export const UpgradeAccountsResultStep = ({
   const failed = accounts.filter(
     account => results[account.address.pkh]?.status === "failed"
   );
+  const partial = accounts.filter(
+    account => results[account.address.pkh]?.status === "partial"
+  );
 
   return (
     <UpgradeAccountsStepLayout
       footer={
         <div className="flex gap-2 inline-full">
-          {failed.length > 0 && (
+          {partial.length > 0 && (
+          <div
+            className="flex flex-col gap-2"
+            data-testid="upgrade-accounts-partial"
+          >
+            {partial.map(account => (
+              <div
+                className="rounded-md border border-orange/50 bg-gray-800 p-3"
+                key={account.address.pkh}
+              >
+                <p className="m-0 text-xs text-gray-200">
+                  {account.label} ·{" "}
+                  <span className="font-mono">
+                    {truncateMiddle(account.address.pkh, 13)}
+                  </span>
+                </p>
+                <p className="mbs-1 text-xs text-orange-light">
+                  Upgraded, but the tz5 key is not the default:{" "}
+                  {results[account.address.pkh]?.error} Open Manage keyring to
+                  finish the rotation.
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
+        {failed.length > 0 && (
             <Button
               className="flex-1"
               data-testid="upgrade-accounts-retry"
@@ -61,7 +89,35 @@ export const UpgradeAccountsResultStep = ({
           data-testid="upgrade-accounts-summary"
         >
           {done.length} of {accounts.length} accounts upgraded.
+          {partial.length > 0
+            ? ` ${partial.length} upgraded without setting the post-quantum key as default.`
+            : ""}
         </p>
+        {partial.length > 0 && (
+          <div
+            className="flex flex-col gap-2"
+            data-testid="upgrade-accounts-partial"
+          >
+            {partial.map(account => (
+              <div
+                className="rounded-md border border-orange/50 bg-gray-800 p-3"
+                key={account.address.pkh}
+              >
+                <p className="m-0 text-xs text-gray-200">
+                  {account.label} ·{" "}
+                  <span className="font-mono">
+                    {truncateMiddle(account.address.pkh, 13)}
+                  </span>
+                </p>
+                <p className="mbs-1 text-xs text-orange-light">
+                  Upgraded, but the tz5 key is not the default:{" "}
+                  {results[account.address.pkh]?.error} Open Manage keyring to
+                  finish the rotation.
+                </p>
+              </div>
+            ))}
+          </div>
+        )}
         {failed.length > 0 && (
           <div
             className="flex flex-col gap-2"

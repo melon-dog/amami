@@ -36,6 +36,7 @@ const STATUS_TEXT: Record<UpgradeStepStatus, string> = {
   upgrading: "Upgrading…",
   done: "Upgraded",
   failed: "Failed",
+  partial: "Key pending",
 };
 
 const STATUS_CLASS: Record<UpgradeStepStatus, string> = {
@@ -43,6 +44,7 @@ const STATUS_CLASS: Record<UpgradeStepStatus, string> = {
   upgrading: "text-gray-200",
   done: "text-green-light",
   failed: "text-orange-light",
+  partial: "text-orange-light",
 };
 
 type PreparedUpgrade = {
@@ -91,6 +93,10 @@ export const UpgradeAccountsRunStep = ({
   );
   const [isRunning, setIsRunning] = useState(false);
   const [passwordError, setPasswordError] = useState<string>();
+  const [randomTz5Accepted, setRandomTz5Accepted] = useState(false);
+  const hasSeedlessAccounts = accounts.some(
+    account => account.type !== "mnemonic"
+  );
   const setCloseBlocked = useDialogCloseGuard();
   const form = useForm<{ password: string }>({
     mode: "onTouched",
@@ -196,13 +202,28 @@ export const UpgradeAccountsRunStep = ({
                 pkh,
               })
               : rescueKey;
-          await upgradeAccount({
+          const tz5Key =
+            account.type === "mnemonic"
+              ? rescueKeyDerivation.deriveNextKeyringKey({
+                mnemonic: await getDecryptedMnemonic(account, password),
+                seedFingerPrint: account.seedFingerPrint,
+                pkh,
+                scheme: "ml-dsa-44",
+              })
+              : await generateViennaKeyMaterial("default", "ml-dsa-44");
+          const upgraded = await upgradeAccount({
             account,
             password,
             rescueKey: effectiveRescueKey,
+            tz5Key,
           });
-          results[pkh] = { status: "done" };
-          setStatus(pkh, "done");
+          if (upgraded.rotation === "failed") {
+            results[pkh] = { status: "partial", error: upgraded.error };
+            setStatus(pkh, "partial", upgraded.error);
+          } else {
+            results[pkh] = { status: "done" };
+            setStatus(pkh, "done");
+          }
         } catch (error) {
           results[pkh] = { status: "failed", error: errorMessage(error) };
           setStatus(pkh, "failed", errorMessage(error));
@@ -235,10 +256,38 @@ export const UpgradeAccountsRunStep = ({
                 <FormErrorMessage>{passwordError}</FormErrorMessage>
               )}
             </Field.Root>
+            {hasSeedlessAccounts && (
+              <label
+                className="
+                  mbs-4 flex items-start gap-2 text-sm text-gray-300 select-none
+                "
+                data-testid="batch-random-tz5-option"
+              >
+                <input
+                  checked={randomTz5Accepted}
+                  data-testid="random-tz5-checkbox"
+                  className="mbs-1"
+                  onChange={event =>
+                    setRandomTz5Accepted(event.target.checked)
+                  }
+                  type="checkbox"
+                />
+                <span>
+                  Some accounts have no seed phrase. Their tz5 default key will
+                  be random and cannot be recovered from a seed; download a
+                  backup afterwards.
+                </span>
+              </label>
+            )}
             <Button
               className="mbs-4 inline-full"
               data-testid="upgrade-accounts-submit"
-              disabled={!isValid || isRunning || !prepared}
+              disabled={
+                !isValid ||
+                isRunning ||
+                !prepared ||
+                (hasSeedlessAccounts && !randomTz5Accepted)
+              }
               loading={isRunning || isPreparing}
               loadingText={isPreparing ? "Preparing…" : undefined}
               size="lg"

@@ -52,6 +52,16 @@ import {
 } from "@amami/tezos";
 
 const PASSWORD = "password123";
+
+/** Accounts without a seed need an explicit opt-in for a random tz5 key. */
+const acceptRandomTz5 = async (user: ReturnType<typeof userEvent.setup>) => {
+  const checkbox = screen.queryByTestId("random-tz5-checkbox");
+  if (checkbox) {
+    await act(() => user.click(checkbox));
+  }
+};
+
+
 const ED_SECRET = "edsk3QoqBuvdamxouPhin7swCvkQNgq4jP5KZPbwWNnwdZpSpJiEbq";
 const ED_PUBLIC = "edpkvGfYw3LyB1UcCahKQk4rF2tvbMUk8GFiTuMjL75uGXrpvKXhjn";
 const ED_PKH = "tz1VSUr8wwNhLAzempoch5d6hLRiTh8Cjcjb";
@@ -133,6 +143,7 @@ describe("<UpgradeAccountModal />", () => {
     ).toBeVisible();
 
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
     await act(() => user.tab());
     await waitFor(() =>
       expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
@@ -248,6 +259,7 @@ describe("<UpgradeAccountModal />", () => {
       user.type(screen.getByTestId("custom-rescue-key-input"), secretKey)
     );
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
     await act(() => user.tab());
     await waitFor(() =>
       expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
@@ -302,6 +314,7 @@ describe("<UpgradeAccountModal />", () => {
       "true"
     );
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
     await act(() => user.tab());
     await waitFor(() =>
       expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
@@ -335,6 +348,7 @@ describe("<UpgradeAccountModal />", () => {
     render(<UpgradeAccountModal account={blsAccount} />, { store });
 
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
     await act(() => user.tab());
     await waitFor(() =>
       expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
@@ -379,6 +393,7 @@ describe("<UpgradeAccountModal />", () => {
       "We couldn't prepare your rescue key."
     );
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
     await act(() => user.tab());
     expect(screen.getByTestId("upgrade-account-continue")).toBeDisabled();
 

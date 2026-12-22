@@ -28,6 +28,7 @@ import { type CustomRescueKeyState } from "./CustomRescueKeyField";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
 import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
 import { usePqKeyDerivation } from "./usePqKeyDerivation";
+import { useRotateDefaultKey } from "./useRotateDefaultKey";
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeSummary } from "./UpgradeSummary";
 import { useUpgradeAccount } from "./useUpgradeAccount";
@@ -39,6 +40,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const validateMasterPassword = useValidateMasterPassword();
   const getDecryptedMnemonic = useGetDecryptedMnemonic();
   const rescueKeyDerivation = usePqKeyDerivation();
+  const rotateDefaultKey = useRotateDefaultKey();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
   const [upgradeMaterial, setUpgradeMaterial] = useState<{
     rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
@@ -54,6 +56,8 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   );
   const [password, setPassword] = useState<string>();
   const [preparedRescueKey, setPreparedRescueKey] = useState<RescueKeyMaterial>();
+  const [randomTz5Accepted, setRandomTz5Accepted] = useState(false);
+  const hasSeed = account.type === "mnemonic";
 
   useEffect(() => {
     let cancelled = false;
@@ -134,15 +138,40 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
           "The upgrade material is not ready. Retry once the node responds."
         );
       }
-      const updatedAccount = await upgradeAccount({
+      if (!hasSeed && !randomTz5Accepted) {
+        throw new CustomError(
+          "This account has no seed phrase: accept generating a random tz5 key to upgrade it."
+        );
+      }
+      const tz5Key = hasSeed
+        ? rescueKeyDerivation.deriveNextKeyringKey({
+          mnemonic: await getDecryptedMnemonic(account, password),
+          seedFingerPrint: account.seedFingerPrint,
+          pkh: account.address.pkh,
+          scheme: "ml-dsa-44",
+        })
+        : await generateViennaKeyMaterial("default", "ml-dsa-44");
+      const result = await upgradeAccount({
         account,
         password,
         rescueKey: preparedRescueKey,
+        tz5Key,
       });
       await openWith(
         <UpgradeSuccessModal
-          account={updatedAccount}
-          requiresBackup={rescueKeySource !== "seed"}
+          account={result.account}
+          onRetryRotation={
+            result.rotation === "failed"
+              ? () =>
+                rotateDefaultKey({
+                  account: result.account,
+                  password,
+                  tz5Key,
+                }).then(() => undefined)
+              : undefined
+          }
+          requiresBackup={rescueKeySource !== "seed" || !hasSeed}
+          rotationError={result.error}
         />,
         { size: "md" }
       );
@@ -246,6 +275,30 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                     </FormErrorMessage>
                   )}
                 </Field.Root>
+                {!hasSeed && (
+                  <label
+                    className="
+                      mbs-4 flex items-start gap-2 text-sm text-gray-300
+                      select-none
+                    "
+                    data-testid="random-tz5-option"
+                  >
+                    <input
+                      checked={randomTz5Accepted}
+                      data-testid="random-tz5-checkbox"
+                      className="mbs-1"
+                      onChange={event =>
+                        setRandomTz5Accepted(event.target.checked)
+                      }
+                      type="checkbox"
+                    />
+                    <span>
+                      This account has no seed phrase. Generate a random tz5
+                      key as the new default; it cannot be recovered from a
+                      seed, so download a backup afterwards.
+                    </span>
+                  </label>
+                )}
               </>
             )}
           </Dialog.Body>
@@ -254,7 +307,11 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               <Button
                 className="inline-full"
                 data-testid="upgrade-account-submit"
-                disabled={!preparedRescueKey || isLoading}
+                disabled={
+                  !preparedRescueKey ||
+                  isLoading ||
+                  (!hasSeed && !randomTz5Accepted)
+                }
                 loading={isLoading}
                 onClick={onSubmit}
                 size="lg"

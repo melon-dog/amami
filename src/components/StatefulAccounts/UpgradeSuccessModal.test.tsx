@@ -37,16 +37,16 @@ describe("<UpgradeSuccessModal />", () => {
       heading.parentElement?.previousElementSibling?.querySelector("svg")
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Your account is upgraded and your rescue key is ready.")
+      screen.getByText("Your account is upgraded with a post-quantum signing key.")
     ).toBeVisible();
     const checklist = screen.getByTestId("upgrade-success-checklist");
     expect(checklist.querySelectorAll("li")).toHaveLength(3);
     expect(checklist).toHaveTextContent("Your address stays the same.");
     expect(checklist).toHaveTextContent(
-      "Your post-quantum rescue key is ready."
+      "Your signing key is now post-quantum (tz5)."
     );
     expect(checklist).toHaveTextContent(
-      "You can change your signing keys anytime in Manage keyring."
+      "The insecure classic key was removed from your keyring."
     );
     expect(checklist.querySelectorAll("li svg")).toHaveLength(3);
     expect(

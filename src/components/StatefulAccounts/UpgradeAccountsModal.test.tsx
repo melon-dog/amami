@@ -20,6 +20,7 @@ vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
   getManagerKey: vi.fn(),
   getRpcAccountStates: vi.fn(),
+  submitKeyringChangeOperation: vi.fn(),
   submitUpgradeAccountOperation: vi.fn(),
   waitForViennaOperation: vi.fn(),
 }));
@@ -31,6 +32,7 @@ import {
   mockBlsPublicKey,
   mockBlsPublicKeyHash,
   mockBlsSecretKey,
+  submitKeyringChangeOperation,
   submitUpgradeAccountOperation,
   waitForViennaOperation,
 } from "@amami/tezos";
@@ -79,17 +81,24 @@ beforeEach(async () => {
     })
   );
   syncAccountKeyringMock.mockReset();
-  syncAccountKeyringMock.mockImplementation(async (account: any) => ({
-    status: "legacy",
-    account,
-  }));
+  // Accounts without an embedded keyring are not stateful yet; the rotation
+  // which follows the upgrade receives the freshly installed interim keyring.
+  syncAccountKeyringMock.mockImplementation(async (account: any) => {
+    if (!account.keyring) {
+      return { status: "legacy", account };
+    }
+    return { status: "synced", keyring: account.keyring, account };
+  });
   generateViennaKeyMaterialMock.mockReset();
   generateViennaKeyMaterialMock.mockImplementation(
     async (name: string, scheme: string) => ({
       name,
       scheme,
-      publicKey: "SLpk1yg5nCRm73NpN4FZY2QzB2m2o3Z6TZwCgbquKLxsvrAGYkkAMA",
-      secretKey: "SLsk1dummy",
+      publicKey:
+        scheme === "ml-dsa-44"
+          ? "mdpk1dummy"
+          : "SLpk1yg5nCRm73NpN4FZY2QzB2m2o3Z6TZwCgbquKLxsvrAGYkkAMA",
+      secretKey: scheme === "ml-dsa-44" ? "mdsk1dummy" : "SLsk1dummy",
     })
   );
   vi.mocked(submitUpgradeAccountOperation).mockReset();
@@ -98,6 +107,10 @@ beforeEach(async () => {
   } as any);
   vi.mocked(waitForViennaOperation).mockReset();
   vi.mocked(waitForViennaOperation).mockResolvedValue(undefined);
+  vi.mocked(submitKeyringChangeOperation).mockReset();
+  vi.mocked(submitKeyringChangeOperation).mockResolvedValue({
+    opHash: "ooRotate",
+  } as any);
   vi.mocked(getManagerKey).mockReset();
   vi.mocked(getManagerKey).mockResolvedValue(ED_PUBLIC);
   vi.mocked(getRpcAccountStates).mockReset();
@@ -114,6 +127,14 @@ beforeEach(async () => {
 
 const renderModal = () => render(<UpgradeAccountsModal />, { store });
 
+/** Accounts without a seed need an explicit opt-in for a random tz5 key. */
+const acceptRandomTz5 = async (user: ReturnType<typeof userEvent.setup>) => {
+  const checkbox = screen.queryByTestId("random-tz5-checkbox");
+  if (checkbox) {
+    await act(() => user.click(checkbox));
+  }
+};
+
 const goToSelect = async (user: ReturnType<typeof userEvent.setup>) =>
   act(() => user.click(screen.getByTestId("upgrade-accounts-intro-continue")));
 
@@ -123,6 +144,10 @@ const startRun = async (user: ReturnType<typeof userEvent.setup>) => {
   await goToSelect(user);
   await act(() => user.click(screen.getByTestId("upgrade-accounts-continue")));
   await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+  const randomTz5 = screen.queryByTestId("random-tz5-checkbox");
+  if (randomTz5) {
+    await act(() => user.click(randomTz5));
+  }
   await act(() => user.tab());
   const submit = screen.getByTestId("upgrade-accounts-submit");
   await waitFor(() => expect(submit).toBeEnabled());
@@ -183,6 +208,7 @@ describe("<UpgradeAccountsModal />", () => {
       });
     });
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
     await act(() => user.tab());
     await waitFor(() => expect(submit).toBeEnabled());
   });
@@ -253,6 +279,7 @@ describe("<UpgradeAccountsModal />", () => {
       user.click(screen.getByTestId("upgrade-accounts-continue"))
     );
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
     await act(() => user.tab());
     const submit = screen.getByTestId("upgrade-accounts-submit");
     await waitFor(() => expect(submit).toBeEnabled());
@@ -274,7 +301,11 @@ describe("<UpgradeAccountsModal />", () => {
     await startRun(user);
 
     await screen.findByTestId("upgrade-accounts-summary");
-    expect(generateViennaKeyMaterialMock).toHaveBeenCalledTimes(1);
+    expect(
+      generateViennaKeyMaterialMock.mock.calls.filter(
+        ([, scheme]) => scheme === "slh-dsa-sha2-128s"
+      )
+    ).toHaveLength(1);
     const rescueKeys = vi
       .mocked(submitUpgradeAccountOperation)
       .mock.calls.map(call => call[0].rescueKey.publicKey);
@@ -313,7 +344,7 @@ describe("<UpgradeAccountsModal />", () => {
     );
     expect(
       screen.getByTestId("upgrade-accounts-checklist")
-    ).toHaveTextContent("Your post-quantum rescue key is ready.");
+    ).toHaveTextContent("Your signing key is now post-quantum (tz5).");
     expect(
       screen.getByTestId("upgrade-success-secrets")
     ).toBeInTheDocument();
@@ -380,6 +411,7 @@ describe("<UpgradeAccountsModal />", () => {
     );
     await act(() => user.click(screen.getByTestId("upgrade-accounts-retry")));
     await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
     await act(() => user.tab());
     const submit = screen.getByTestId("upgrade-accounts-submit");
     await waitFor(() => expect(submit).toBeEnabled());

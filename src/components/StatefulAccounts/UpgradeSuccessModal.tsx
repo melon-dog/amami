@@ -1,5 +1,6 @@
 import { Button, Dialog, useDynamicModalContext } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
+import { useState } from "react";
 
 import { CheckmarkIcon, QuantumIcon } from "../../assets/icons";
 import { ModalHeader } from "../ModalHeader";
@@ -12,12 +13,44 @@ import { useInspectSecrets } from "./useInspectSecrets";
 export const UpgradeSuccessModal = ({
   account,
   requiresBackup = true,
+  rotationError,
+  onRetryRotation,
 }: {
   account: ImplicitAccount;
   requiresBackup?: boolean;
+  /** Error of the `set_keys` which installs the post-quantum default. */
+  rotationError?: string;
+  onRetryRotation?: () => Promise<void>;
 }) => {
   const { onClose, openWith } = useDynamicModalContext();
   const onInspectSecrets = useInspectSecrets(onClose);
+  const [retrying, setRetrying] = useState(false);
+  const [retryError, setRetryError] = useState<string>();
+  const [rotated, setRotated] = useState(false);
+  const showRotation = onRetryRotation !== undefined && !rotated;
+  const checklist = showRotation
+    ? [
+      "Your address stays the same.",
+      "Your rescue key is ready.",
+      "The post-quantum signing key still has to be set as the default.",
+    ]
+    : UPGRADE_SUCCESS_CHECKLIST;
+
+  const onRetry = async () => {
+    if (!onRetryRotation) {
+      return;
+    }
+    setRetrying(true);
+    setRetryError(undefined);
+    try {
+      await onRetryRotation();
+      setRotated(true);
+    } catch (error) {
+      setRetryError(error instanceof Error ? error.message : String(error));
+    } finally {
+      setRetrying(false);
+    }
+  };
 
   return (
     <Dialog.Positioner>
@@ -25,7 +58,7 @@ export const UpgradeSuccessModal = ({
         <Dialog.CloseTrigger aria-label="Close" />
         <ModalHeader
           icon={<QuantumIcon className="block-6 inline-6" />}
-          subtitle="Your account is upgraded and your rescue key is ready."
+          subtitle="Your account is upgraded with a post-quantum signing key."
           title="Account upgraded"
         />
         <Dialog.Body className="mbs-6">
@@ -33,7 +66,7 @@ export const UpgradeSuccessModal = ({
             className="m-0 flex list-none flex-col gap-2.5 p-0"
             data-testid="upgrade-success-checklist"
           >
-            {UPGRADE_SUCCESS_CHECKLIST.map(item => (
+            {checklist.map(item => (
               <li
                 className="flex items-start gap-2 text-sm text-gray-300"
                 key={item}
@@ -46,6 +79,34 @@ export const UpgradeSuccessModal = ({
               </li>
             ))}
           </ul>
+          {showRotation && (
+            <div
+              className="
+                mbs-4 rounded-md border border-orange/50 bg-gray-800 p-3
+              "
+              data-testid="upgrade-rotation-error"
+            >
+              <p className="m-0 text-sm text-orange-light">
+                Your account is upgraded, but the post-quantum signing key
+                could not be set as the default.
+                {rotationError ? ` ${rotationError}` : ""}
+              </p>
+              {retryError && (
+                <p className="mbs-2 text-xs text-orange-light">{retryError}</p>
+              )}
+              <Button
+                className="mbs-3 inline-full"
+                data-testid="upgrade-rotation-retry"
+                disabled={retrying}
+                loading={retrying}
+                onClick={() => void onRetry()}
+                size="sm"
+                variant="outline"
+              >
+                Retry setting the default key
+              </Button>
+            </div>
+          )}
           {requiresBackup && (
             <p
               className="

@@ -1,5 +1,5 @@
 export type UpgradeAccountResult = {
-  status: "done" | "failed";
+  status: "done" | "failed" | "partial";
   error?: string;
 };
 
@@ -8,4 +8,9 @@ export type UpgradeAccountsResults = Record<
   UpgradeAccountResult | undefined
 >;
 
-export type UpgradeStepStatus = "pending" | "upgrading" | "done" | "failed";
+export type UpgradeStepStatus =
+  | "pending"
+  | "upgrading"
+  | "done"
+  | "failed"
+  | "partial";
