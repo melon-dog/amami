@@ -328,6 +328,48 @@ describe("<SignButton />", () => {
     );
   });
 
+  it("keeps the signing key selector under Advanced", async () => {
+    const statefulAccount = {
+      ...account,
+      pk: validPublicKey,
+      keyring: {
+        keys: [
+          {
+            name: "default",
+            scheme: "ed25519" as const,
+            publicKey: validPublicKey,
+          },
+          {
+            name: "backup",
+            scheme: "ml-dsa-44" as const,
+            publicKey: validPublicKey,
+          },
+          {
+            name: "rescue_key",
+            scheme: "slh-dsa-sha2-128s" as const,
+            publicKey: validPublicKey,
+          },
+        ],
+      },
+    };
+    render(
+      <OuterForm>
+        <SignButton onSubmit={vi.fn()} signer={statefulAccount} />
+      </OuterForm>,
+      { store }
+    );
+
+    expect(screen.queryByTestId("vienna-key-select-input")).not.toBeInTheDocument();
+    expect(screen.getByTestId("vienna-key-selected-summary")).toHaveTextContent(
+      "default"
+    );
+
+    const user = userEvent.setup();
+    await act(() => user.click(screen.getByTestId("vienna-key-advanced-toggle")));
+
+    expect(await screen.findByTestId("vienna-key-select-input")).toBeInTheDocument();
+  });
+
   it("notifies the parent when the signing key changes for re-estimation", async () => {
     const onSigningKeyChange = vi.fn();
     const statefulAccount = {
@@ -366,6 +408,7 @@ describe("<SignButton />", () => {
     );
 
     const user = userEvent.setup();
+    await act(() => user.click(screen.getByTestId("vienna-key-advanced-toggle")));
     await act(() => user.click(screen.getByTestId("vienna-key-select-input")));
     await act(() => user.click(screen.getByText("backup (slh-dsa-sha2-128s)")));
 
@@ -411,6 +454,7 @@ describe("<SignButton />", () => {
     );
 
     const user = userEvent.setup();
+    await act(() => user.click(screen.getByTestId("vienna-key-advanced-toggle")));
     await act(() => user.click(screen.getByTestId("vienna-key-select-input")));
     await act(() => user.click(screen.getByText("pq (ml-dsa-44)")));
     await sign();

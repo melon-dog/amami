@@ -123,6 +123,9 @@ describe("<SignPage />", () => {
 
       expect(await screen.findByTestId("fee")).toHaveTextContent(`1 ${TEZ}`);
       await act(() =>
+        user.click(screen.getByTestId("vienna-key-advanced-toggle"))
+      );
+      await act(() =>
         user.click(screen.getByTestId("vienna-key-select-input"))
       );
       await act(() => user.click(screen.getByText("backup (slh-dsa-sha2-128s)")));
@@ -211,6 +214,9 @@ describe("<SignPage />", () => {
       );
 
       expect(await screen.findByTestId("fee")).toHaveTextContent(`1 ${TEZ}`);
+      await act(() =>
+        user.click(screen.getByTestId("vienna-key-advanced-toggle"))
+      );
       await act(() =>
         user.click(screen.getByTestId("vienna-key-select-input"))
       );

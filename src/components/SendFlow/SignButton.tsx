@@ -23,7 +23,7 @@ import {
   keyringAuthenticatorHash,
   makeToolkit,
 } from "@amami/tezos";
-import { Button, Field, useDialogCloseGuard } from "@amami/components";
+import { Accordion, Button, Field, useDialogCloseGuard } from "@amami/components";
 import { CustomError } from "@amami/utils";
 
 import { type TezosToolkit } from "@taquito/taquito";
@@ -273,23 +273,50 @@ export const SignButton = ({
         <div className="inline-full">
           <FormProvider {...form}>
             {isStatefulSigning && selectedKey && signableKeys.length > 1 && (
-              <Field.Root className="my-4" data-testid="vienna-key-field">
-                <label
-                  className="mbe-3 block text-base font-semibold text-white"
-                  htmlFor="vienna-signing-key"
-                >
-                  Signing key
-                </label>
-                <Select
-                  onChange={setSelectedKeyName}
-                  options={keySelectorOptions}
-                  selected={{
-                    label: keyLabel(selectedKey),
-                    value: selectedKey.name,
-                  }}
-                  testId="vienna-key-select"
-                />
-              </Field.Root>
+              <Accordion.Root className="mbs-4" collapsible>
+                <Accordion.Item className="border-bs border-gray-700" value="advanced">
+                  <Accordion.ItemTrigger
+                    className="px-0 py-2"
+                    data-testid="vienna-key-advanced-toggle"
+                  >
+                    <span className="
+                      flex-1 font-mono text-xs font-medium text-gray-400
+                    ">
+                      Advanced
+                    </span>
+                    <span
+                      className="me-2 font-mono text-xs text-gray-450"
+                      data-testid="vienna-key-selected-summary"
+                    >
+                      {keyLabel(selectedKey)}
+                    </span>
+                    <Accordion.ItemIndicator />
+                  </Accordion.ItemTrigger>
+                  <Accordion.ItemContent unmountOnClose>
+                    <Accordion.ItemBody className="pbs-1 pbe-3">
+                      <Field.Root data-testid="vienna-key-field">
+                        <label
+                          className="
+                            mbe-3 block text-base font-semibold text-white
+                          "
+                          htmlFor="vienna-signing-key"
+                        >
+                          Signing key
+                        </label>
+                        <Select
+                          onChange={setSelectedKeyName}
+                          options={keySelectorOptions}
+                          selected={{
+                            label: keyLabel(selectedKey),
+                            value: selectedKey.name,
+                          }}
+                          testId="vienna-key-select"
+                        />
+                      </Field.Root>
+                    </Accordion.ItemBody>
+                  </Accordion.ItemContent>
+                </Accordion.Item>
+              </Accordion.Root>
             )}
             <Field.Root className="my-4" invalid={!!errors.password}>
               <PasswordInput data-testid="password" inputName="password" />
