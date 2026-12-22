@@ -1,4 +1,4 @@
-import { Button } from "@amami/components";
+import { Button, Spinner } from "@amami/components";
 import { generateHash } from "@amami/tezos";
 import { useEffect, useState } from "react";
 
@@ -25,13 +25,33 @@ export const DeriveTzaAccount = ({
   const [error, setError] = useState<string>();
 
   useEffect(() => {
-    try {
-      setMaterial(deriveMaterial({ mnemonic: account.mnemonic, seedFingerPrint }));
-    } catch (deriveError) {
-      setError(
-        deriveError instanceof Error ? deriveError.message : String(deriveError)
-      );
-    }
+    let cancelled = false;
+    // The keygen is CPU-bound: let the step paint before it blocks the main
+    // thread, so the loading state is visible instead of a frozen click.
+    const timeout = setTimeout(() => {
+      try {
+        const result = deriveMaterial({
+          mnemonic: account.mnemonic,
+          seedFingerPrint,
+        });
+        if (!cancelled) {
+          setMaterial(result);
+        }
+      } catch (deriveError) {
+        if (!cancelled) {
+          setError(
+            deriveError instanceof Error
+              ? deriveError.message
+              : String(deriveError)
+          );
+        }
+      }
+    }, 0);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timeout);
+    };
   }, [account.mnemonic, deriveMaterial, seedFingerPrint]);
 
   return (
@@ -47,69 +67,75 @@ export const DeriveTzaAccount = ({
           </p>
         )}
         {material === undefined && error === undefined && (
-          <p className="text-sm text-gray-400" data-testid="derive-tza-loading">
-            Deriving your keyring…
-          </p>
+          <div
+            className="flex items-center gap-3"
+            data-testid="derive-tza-loading"
+          >
+            <Spinner className="text-green block-5 inline-5" />
+            <p className="text-sm text-gray-400">Deriving your keyring…</p>
+          </div>
         )}
         {material !== undefined && (
-        <div className="flex flex-col gap-4 inline-full">
-          <div>
-            <p className="mbe-1 text-xs text-gray-450">Counterfactual tza address</p>
-            <p
-              className="
-                rounded-md border border-gray-600 bg-gray-800 p-3 font-mono
-                text-xs break-all
-              "
-              data-testid="derive-tza-address"
-            >
-              {material.address}
-            </p>
-          </div>
-          <div className="flex flex-col gap-2">
-            {material.keys.map(key => (
-              <div
+          <>
+            <div>
+              <p className="mbe-1 text-xs text-gray-450">
+                Counterfactual tza address
+              </p>
+              <p
                 className="
-                  flex items-center justify-between gap-3 rounded-md border
-                  border-gray-800 px-3 py-2
+                  rounded-md border border-gray-600 bg-gray-800 p-3 font-mono
+                  text-xs break-all
                 "
-                data-testid={`derive-tza-key-${key.name}`}
-                key={key.name}
+                data-testid="derive-tza-address"
               >
-                <span className="text-sm font-semibold">{key.name}</span>
-                <span className="font-mono text-xs text-gray-450">
-                  {key.scheme} · {key.publicKey.slice(0, 10)}…
-                </span>
-              </div>
-            ))}
-          </div>
-          <p className="text-sm text-gray-400">
-            These keys come from your seed phrase, so restoring it recovers the
-            account. It stays pending until it is funded and initialized.
-          </p>
-          <Button
-            className="inline-full"
-            data-testid="derive-tza-continue"
-            onClick={() =>
-              goToStep({
-                type: "masterPassword",
-                account: {
-                  type: "generated_tza",
-                  mnemonic: account.mnemonic,
-                  label: account.label,
-                  keys: material.keys,
-                  salt: material.salt,
-                  accountIndex: material.accountIndex,
-                  derivationPath: material.derivationPath,
-                  derivationPathTemplate: material.derivationPathTemplate,
-                  seedFingerPrint,
-                },
-              })
-            }
-            size="lg"
-          >
-            Continue
-          </Button>
-        </div>
+                {material.address}
+              </p>
+            </div>
+            <div className="flex flex-col gap-2">
+              {material.keys.map(key => (
+                <div
+                  className="
+                    flex items-center justify-between gap-3 rounded-md border
+                    border-gray-800 px-3 py-2
+                  "
+                  data-testid={`derive-tza-key-${key.name}`}
+                  key={key.name}
+                >
+                  <span className="text-sm font-semibold">{key.name}</span>
+                  <span className="font-mono text-xs text-gray-450">
+                    {key.scheme} · {key.publicKey.slice(0, 10)}…
+                  </span>
+                </div>
+              ))}
+            </div>
+            <p className="text-sm text-gray-400">
+              These keys come from your seed phrase, so restoring it recovers
+              the account. It stays pending until it is funded and initialized.
+            </p>
+            <Button
+              className="inline-full"
+              data-testid="derive-tza-continue"
+              onClick={() =>
+                goToStep({
+                  type: "masterPassword",
+                  account: {
+                    type: "generated_tza",
+                    mnemonic: account.mnemonic,
+                    label: account.label,
+                    keys: material.keys,
+                    salt: material.salt,
+                    accountIndex: material.accountIndex,
+                    derivationPath: material.derivationPath,
+                    derivationPathTemplate: material.derivationPathTemplate,
+                    seedFingerPrint,
+                  },
+                })
+              }
+              size="lg"
+            >
+              Continue
+            </Button>
+          </>
         )}
       </div>
     </ModalContentWrapper>

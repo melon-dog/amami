@@ -50,17 +50,24 @@ export const rescueKeyPath = (
   String(keyIndex),
 ];
 
+/** BIP39 seed reused across every SLIP-21 derivation of one account. */
+export const deriveSlip21Seed = (
+  mnemonic: string,
+  passphrase = ""
+): Uint8Array => new Uint8Array(mnemonicToSeedSync(mnemonic, passphrase));
+
 /** `Key(N)[0:length]`: SLIP-27 input values are slices of the node key. */
 const deriveInput = (
   mnemonic: string,
   labels: string[],
   length = 32,
-  passphrase = ""
+  passphrase = "",
+  seed?: Uint8Array
 ): Uint8Array =>
-  slip21DeriveKey(
-    new Uint8Array(mnemonicToSeedSync(mnemonic, passphrase)),
-    labels
-  ).slice(0, length);
+  slip21DeriveKey(seed ?? deriveSlip21Seed(mnemonic, passphrase), labels).slice(
+    0,
+    length
+  );
 
 /**
  * Salt of a seed-derived `tza` account:
@@ -77,16 +84,19 @@ export const deriveTzaSalt = ({
   mnemonic,
   accountIndex,
   passphrase,
+  seed,
 }: {
   mnemonic: string;
   accountIndex: number;
   passphrase?: string;
+  seed?: Uint8Array;
 }): Uint8Array =>
   deriveInput(
     mnemonic,
     [SLIP28_ROOT, TEZOS_COIN_TYPE, String(accountIndex), "tza", "salt"],
     16,
-    passphrase
+    passphrase,
+    seed
   );
 
 export const deriveRescueKey = ({
@@ -94,15 +104,18 @@ export const deriveRescueKey = ({
   accountIndex,
   keyIndex,
   passphrase,
+  seed,
 }: {
   mnemonic: string;
   accountIndex: number;
   keyIndex: number;
   passphrase?: string;
+  /** Already derived BIP39 seed; skips the PBKDF2 run for every input. */
+  seed?: Uint8Array;
 }): RescueKeyMaterial => {
   const path = rescueKeyPath(accountIndex, keyIndex);
   const input = (label: string) =>
-    deriveInput(mnemonic, [...path, label], 16, passphrase);
+    deriveInput(mnemonic, [...path, label], 16, passphrase, seed);
   const { publicKey, secretKey } = slhDsaKeygenFromInputs(
     input("SK.seed"),
     input("SK.prf"),
@@ -125,17 +138,20 @@ export const deriveKeyringKey = ({
   scheme,
   keyIndex,
   passphrase,
+  seed,
 }: {
   mnemonic: string;
   accountIndex: number;
   scheme: PqScheme;
   keyIndex: number;
   passphrase?: string;
+  /** Already derived BIP39 seed; skips the PBKDF2 run for every input. */
+  seed?: Uint8Array;
 }): RescueKeyMaterial => {
   const path = keyringKeyPath(accountIndex, scheme, keyIndex);
   if (scheme === "ml-dsa-44") {
     const { publicKey, secretKey } = mlDsa44KeygenFromSeed(
-      deriveInput(mnemonic, [...path, "seed"], 32, passphrase)
+      deriveInput(mnemonic, [...path, "seed"], 32, passphrase, seed)
     );
     return {
       name: "ml-dsa-44",
@@ -145,7 +161,7 @@ export const deriveKeyringKey = ({
     };
   }
   const input = (label: string) =>
-    deriveInput(mnemonic, [...path, label], 16, passphrase);
+    deriveInput(mnemonic, [...path, label], 16, passphrase, seed);
   const { publicKey, secretKey } = slhDsaKeygenFromInputs(
     input("SK.seed"),
     input("SK.prf"),

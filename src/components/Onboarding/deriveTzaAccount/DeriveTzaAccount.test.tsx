@@ -35,6 +35,12 @@ beforeEach(() => {
 });
 
 describe("<DeriveTzaAccount />", () => {
+  it("paints the loading state before the keygen runs", () => {
+    render(<DeriveTzaAccount account={account} goToStep={goToStepMock} />);
+
+    expect(screen.getByTestId("derive-tza-loading")).toBeInTheDocument();
+  });
+
   it("shows the derived keyring and continues to the master password", async () => {
     const user = userEvent.setup();
     render(<DeriveTzaAccount account={account} goToStep={goToStepMock} />);

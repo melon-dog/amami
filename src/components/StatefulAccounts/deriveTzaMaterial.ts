@@ -5,7 +5,12 @@ import {
 } from "@amami/state";
 import { bytesToHex, deriveTzaAddress } from "@amami/tezos";
 
-import { deriveKeyringKey, deriveRescueKey, deriveTzaSalt } from "./pqKeyDerivation";
+import {
+  deriveKeyringKey,
+  deriveRescueKey,
+  deriveSlip21Seed,
+  deriveTzaSalt,
+} from "./pqKeyDerivation";
 
 /** Bounded scan when the SLIP-28 index of the account is unknown. */
 export const MAX_ACCOUNT_INDEX_SCAN = 20;
@@ -35,13 +40,16 @@ export const deriveTzaMaterial = ({
   // the same seed, but the tza default key is post-quantum.
   const derivationPath = `44'/1729'/${accountIndex}'/0'`;
   const derivationPathTemplate = "44'/1729'/?'/0'";
+  // One PBKDF2 run for the whole keyring instead of one per SLIP-27 input.
+  const seed = deriveSlip21Seed(mnemonic);
   const pq = deriveKeyringKey({
     mnemonic,
     accountIndex,
     scheme: "ml-dsa-44",
     keyIndex: 0,
+    seed,
   });
-  const rescue = deriveRescueKey({ mnemonic, accountIndex, keyIndex: 0 });
+  const rescue = deriveRescueKey({ mnemonic, accountIndex, keyIndex: 0, seed });
   const keys: ViennaGeneratedKey[] = [
     {
       name: "default",
@@ -56,7 +64,7 @@ export const deriveTzaMaterial = ({
       secretKey: rescue.secretKey,
     },
   ];
-  const saltBytes = deriveTzaSalt({ mnemonic, accountIndex });
+  const saltBytes = deriveTzaSalt({ mnemonic, accountIndex, seed });
   const address = deriveTzaAddress(
     keys.map(({ name, publicKey }) => ({ name, publicKey })),
     saltBytes
