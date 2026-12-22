@@ -15,20 +15,16 @@ vi.mock("@amami/state", async () => ({
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
   getRpcAccountStates: vi.fn(),
-  submitInitAccountOperation: vi.fn().mockResolvedValue({ opHash: "ooTza" }),
-  waitForViennaOperation: vi.fn().mockResolvedValue(undefined),
 }));
 
 import {
   deriveTzaAddress,
   getRpcAccountStates,
   hexToBytes,
-  submitInitAccountOperation,
-  waitForViennaOperation,
 } from "@amami/tezos";
 
 import { PendingTzaInitialization } from "./PendingTzaInitialization";
-import { act, render, screen, userEvent, waitFor } from "../../mocks/testUtils";
+import { act, render, screen, userEvent } from "../../mocks/testUtils";
 
 const PASSWORD = "password123";
 const FUNDED_BALANCE = 100_000_000;
@@ -79,85 +75,39 @@ beforeEach(async () => {
   }));
   vi.mocked(getRpcAccountStates).mockReset();
   vi.mocked(getRpcAccountStates).mockResolvedValue([rpcAccountState(0)] as any);
-  vi.mocked(submitInitAccountOperation).mockClear();
-  vi.mocked(submitInitAccountOperation).mockResolvedValue({ opHash: "ooTza" } as any);
-  vi.mocked(waitForViennaOperation).mockClear();
-  vi.mocked(waitForViennaOperation).mockResolvedValue(undefined);
 });
 
-const renderPending = () => {
+const renderCard = () => {
   const account = store.getState().accounts.items[0];
-  const onClose = vi.fn();
-  render(<PendingTzaInitialization account={account} onClose={onClose} />, { store });
-  return onClose;
+  render(<PendingTzaInitialization account={account} />, { store });
 };
 
 describe("<PendingTzaInitialization />", () => {
-  it("initializes a funded pending account", async () => {
+  it("shows a ready state and opens the initialization wizard", async () => {
     const user = userEvent.setup();
     vi.mocked(getRpcAccountStates).mockResolvedValue([
       rpcAccountState(FUNDED_BALANCE),
     ] as any);
-    renderPending();
+    renderCard();
 
-    const submit = await screen.findByTestId("initialize-tza-account");
-    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
-    await act(() => user.tab());
-    await waitFor(() => expect(submit).toBeEnabled());
-    await act(() => user.click(submit));
-
-    await waitFor(() => expect(submitInitAccountOperation).toHaveBeenCalled());
-    expect(waitForViennaOperation).toHaveBeenCalledWith(
-      expect.anything(),
-      "ooTza"
+    expect(await screen.findByTestId("pending-tza-card")).toBeInTheDocument();
+    expect(screen.getByTestId("pending-tza-status")).toHaveTextContent(
+      "Ready to initialize"
     );
-    expect(store.getState().accounts.items[0]).not.toHaveProperty("pendingInit");
+    await act(() => user.click(screen.getByTestId("open-initialize-tza")));
+
+    expect(await screen.findByTestId("initialize-tza-account")).toBeInTheDocument();
   });
 
-  it("recovers an account that was already initialized on-chain", async () => {
+  it("opens the funding step while the address has no funds", async () => {
     const user = userEvent.setup();
-    vi.mocked(getRpcAccountStates).mockResolvedValue([
-      rpcAccountState(FUNDED_BALANCE),
-    ] as any);
-    syncAccountKeyringMock.mockResolvedValue({
-      status: "synced",
-      keyring: store.getState().accounts.keyrings.mainnet?.[pkh]?.keyring,
-    });
-    renderPending();
+    renderCard();
 
-    const recover = await screen.findByTestId("recover-tza-account");
-    await act(() => user.click(recover));
-
-    // The drawer stays open: the same address becomes a regular account.
-    await waitFor(() =>
-      expect(store.getState().accounts.items[0]).not.toHaveProperty(
-        "pendingInit"
-      )
+    expect(await screen.findByTestId("pending-tza-status")).toHaveTextContent(
+      "Needs funding"
     );
-    expect(submitInitAccountOperation).not.toHaveBeenCalled();
-  });
+    await act(() => user.click(screen.getByTestId("open-initialize-tza")));
 
-  it("does not offer to discard an account that holds funds", async () => {
-    vi.mocked(getRpcAccountStates).mockResolvedValue([
-      rpcAccountState(FUNDED_BALANCE),
-    ] as any);
-    renderPending();
-
-    await screen.findByTestId("initialize-tza-account");
-    expect(screen.queryByTestId("discard-pending-tza")).not.toBeInTheDocument();
-  });
-
-  it("discards an unfunded pending account after confirmation", async () => {
-    const user = userEvent.setup();
-    const onClose = renderPending();
-
-    const discard = await screen.findByTestId("discard-pending-tza");
-    await act(() => user.click(discard));
-    await act(() =>
-      user.click(screen.getByRole("button", { name: "Discard" }))
-    );
-
-    await waitFor(() => expect(store.getState().accounts.items).toHaveLength(0));
-    expect(onClose).toHaveBeenCalled();
+    expect(await screen.findByTestId("tza-address")).toHaveTextContent(pkh);
   });
 });

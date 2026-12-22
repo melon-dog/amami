@@ -39,13 +39,11 @@ export const AssetsPanel = ({
   nfts,
   account,
   initialTab,
-  onCloseDrawer,
 }: {
   tokens?: Array<FA12TokenBalance | FA2TokenBalance>;
   nfts?: NFTBalance[];
   account: Account;
   initialTab?: AssetsPanelTab;
-  onCloseDrawer?: () => void;
 }) => {
   const isPending = isPendingTzaAccount(account);
   const hasPendingMultisigOperations = useHasPendingMultisigOperations(account);
@@ -61,7 +59,7 @@ export const AssetsPanel = ({
     hasPendingMultisigOperations ||
     hasPendingUnstakeRequests ||
     showSetupPrompt;
-  const showApproversTab = !isPending && account.type === "multisig";
+  const showApproversTab = account.type === "multisig";
 
   return (
     <Tabs.Root
@@ -80,22 +78,18 @@ export const AssetsPanel = ({
               <p>Pending</p>
             </SmallTab>
           )}
-          {!isPending && (
-            <>
-              <SmallTab data-testid="account-card-operations-tab" value="operations">
-                Operations
-              </SmallTab>
-              <SmallTab data-testid="account-card-nfts-tab" value="nfts">
-                NFTs
-              </SmallTab>
-              <SmallTab data-testid="account-card-tokens-tab" value="tokens">
-                Tokens
-              </SmallTab>
-              <SmallTab data-testid="account-card-earn-tab" value="earn">
-                Earn
-              </SmallTab>
-            </>
-          )}
+          <SmallTab data-testid="account-card-operations-tab" value="operations">
+            Operations
+          </SmallTab>
+          <SmallTab data-testid="account-card-nfts-tab" value="nfts">
+            NFTs
+          </SmallTab>
+          <SmallTab data-testid="account-card-tokens-tab" value="tokens">
+            Tokens
+          </SmallTab>
+          <SmallTab data-testid="account-card-earn-tab" value="earn">
+            Earn
+          </SmallTab>
           {showApproversTab && (
             <SmallTab data-testid="account-card-approvers-tab" value="approvers">
               Approvers
@@ -112,10 +106,7 @@ export const AssetsPanel = ({
             value="pending"
           >
             {isPending ? (
-              <PendingTzaInitialization
-                account={account}
-                onClose={onCloseDrawer}
-              />
+              <PendingTzaInitialization account={account} />
             ) : (
               <PendingTab
                 account={account}
@@ -127,55 +118,51 @@ export const AssetsPanel = ({
           </Tabs.Content>
         )}
 
-        {!isPending && (
-          <>
-            <Tabs.Content
-              className="overflow-x-hidden px-0 pbs-6 pbe-15 block-full"
+        <Tabs.Content
+          className="overflow-x-hidden px-0 pbs-6 pbe-15 block-full"
 
-              data-testid="account-card-operations-tab-panel"
-              value="operations"
-            >
-              <OperationsTab account={account} />
-            </Tabs.Content>
+          data-testid="account-card-operations-tab-panel"
+          value="operations"
+        >
+          <OperationsTab account={account} />
+        </Tabs.Content>
 
-            <Tabs.Content
-              className="overflow-x-hidden px-0 pbs-6 pbe-0 block-full"
+        <Tabs.Content
+          className="overflow-x-hidden px-0 pbs-6 pbe-0 block-full"
 
-              data-testid="account-card-nfts-tab-panel"
-              value="nfts"
-            >
-              <NftsTab account={account} nfts={nfts} />
-            </Tabs.Content>
+          data-testid="account-card-nfts-tab-panel"
+          value="nfts"
+        >
+          <NftsTab account={account} nfts={nfts} />
+        </Tabs.Content>
 
-            <Tabs.Content
-              className="overflow-x-hidden px-0 pbs-6 block-full"
+        <Tabs.Content
+          className="overflow-x-hidden px-0 pbs-6 block-full"
 
-              data-testid="account-card-tokens-tab-panel"
-              value="tokens"
-            >
-              <TokensTab account={account} tokens={tokens} />
-            </Tabs.Content>
+          data-testid="account-card-tokens-tab-panel"
+          value="tokens"
+        >
+          <TokensTab account={account} tokens={tokens} />
+        </Tabs.Content>
 
-            <Tabs.Content
-              className="overflow-x-hidden px-0 pbs-6"
+        <Tabs.Content
+          className="overflow-x-hidden px-0 pbs-6"
 
-              data-testid="account-card-earn-tab-panel"
-              value="earn"
-            >
-              <EarnTab account={account} />
-            </Tabs.Content>
+          data-testid="account-card-earn-tab-panel"
+          value="earn"
+        >
+          <EarnTab account={account} />
+        </Tabs.Content>
 
-            {showApproversTab && (
-              <Tabs.Content
-                className="overflow-x-hidden px-0 pbs-6"
+        {showApproversTab && (
+          <Tabs.Content
+            className="overflow-x-hidden px-0 pbs-6"
 
-                data-testid="account-card-approvers-tab-panel"
-                value="approvers"
-              >
-                <ApproversTab signers={account.signers} threshold={account.threshold} />
-              </Tabs.Content>
-            )}
-          </>
+            data-testid="account-card-approvers-tab-panel"
+            value="approvers"
+          >
+            <ApproversTab signers={account.signers} threshold={account.threshold} />
+          </Tabs.Content>
         )}
       </Tabs.ContentGroup>
     </Tabs.Root>

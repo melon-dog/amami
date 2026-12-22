@@ -37,9 +37,12 @@ import { canUpgradeAccount } from "../StatefulAccounts/upgradeEligibility";
 
 export const RenameRemoveMenuSwitch = ({
   account,
+  isPending = false,
   onCloseDrawer,
 }: {
   account: Account;
+  /** Pending tza account: its keyring is managed by the initialization flow. */
+  isPending?: boolean;
   onCloseDrawer?: () => void;
 }) => {
   const { openWith } = useDynamicModalActions();
@@ -61,14 +64,14 @@ export const RenameRemoveMenuSwitch = ({
     account.type === "multisig" ? undefined : account;
   useSyncAccountKeyringOnMount(implicitAccount, network);
   const onManageKeyring =
-    implicitAccount?.keyring
+    !isPending && implicitAccount?.keyring
       ? () =>
           openWith(<KeyringManagerModal account={implicitAccount} />, {
             size: "md",
           })
       : undefined;
   const canUpgradeToStateful =
-    !!implicitAccount && canUpgradeAccount(implicitAccount, network);
+    !isPending && !!implicitAccount && canUpgradeAccount(implicitAccount, network);
   const onUpgradeToStateful = canUpgradeToStateful
     ? () =>
         openWith(<UpgradeAccountModal account={implicitAccount} />, {

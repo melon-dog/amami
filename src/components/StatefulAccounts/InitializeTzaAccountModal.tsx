@@ -1,0 +1,114 @@
+import { Stepper, useDynamicModalActions } from "@amami/components";
+import { type MnemonicAccount, type PendingTzaInit } from "@amami/core";
+import {
+  usePendingTzaAccount,
+  useRemovePendingTzaAccount,
+  useSelectedNetwork,
+} from "@amami/state";
+import { minimumTzaInitBalanceMutez } from "@amami/tezos";
+import { useEffect, useMemo, useState } from "react";
+
+import { KeyIcon } from "../../assets/icons";
+import { ModalContentWrapper } from "../Onboarding/ModalContentWrapper";
+import { FundTzaStep } from "./FundTzaStep";
+import { InitializeTzaStep } from "./InitializeTzaStep";
+import { useTzaBalance } from "./useTzaBalance";
+
+type TzaInitStep = "checking" | "fund" | "initialize";
+
+const STEP_INDEX: Record<TzaInitStep, number> = {
+  checking: 0,
+  fund: 0,
+  initialize: 1,
+};
+
+/**
+ * Funding and `Init_account` wizard for a pending `tza` account, opened from
+ * the Pending tab of its drawer.
+ */
+export const InitializeTzaAccountModal = ({
+  account,
+}: {
+  account: MnemonicAccount & { pendingInit: PendingTzaInit };
+}) => {
+  const network = useSelectedNetwork();
+  const pending = usePendingTzaAccount(account.address.pkh);
+  const removePendingAccount = useRemovePendingTzaAccount();
+  const { close } = useDynamicModalActions();
+  const { balance, error, isLoading, refresh } = useTzaBalance(
+    account.address.pkh,
+    network
+  );
+  const [step, setStep] = useState<TzaInitStep>("checking");
+  const minimumMutez = useMemo(
+    () =>
+      pending?.account.keyring
+        ? minimumTzaInitBalanceMutez({
+          keys: pending.account.keyring.keys.map(({ name, publicKey }) => ({
+            name,
+            publicKey,
+          })),
+        })
+        : undefined,
+    [pending]
+  );
+
+  useEffect(() => {
+    if (
+      step !== "checking" ||
+      balance === undefined ||
+      minimumMutez === undefined
+    ) {
+      return;
+    }
+    setStep(balance >= minimumMutez ? "initialize" : "fund");
+  }, [step, balance, minimumMutez]);
+
+  const onDiscard = () => {
+    if (!pending) {
+      return;
+    }
+    void removePendingAccount(pending.account);
+    close();
+  };
+
+  return (
+    <ModalContentWrapper
+      icon={<KeyIcon className="block-6 inline-6" />}
+      subtitle="Fund the counterfactual address, then initialize it on-chain."
+      title="Initialize tza Account"
+    >
+      <div className="flex flex-col inline-full">
+        <Stepper
+          className="mbe-5"
+          currentStep={STEP_INDEX[step]}
+          steps={["Fund", "Initialize"]}
+        />
+        {step === "checking" && (
+          <p className="text-sm text-gray-400">Checking the address…</p>
+        )}
+        {step === "fund" && pending && minimumMutez !== undefined && (
+          <FundTzaStep
+            balance={balance}
+            balanceError={error}
+            isBalanceLoading={isLoading}
+            minimumMutez={minimumMutez}
+            onContinue={() => setStep("initialize")}
+            onDiscard={onDiscard}
+            onRefreshBalance={refresh}
+            tzaPkh={account.address.pkh}
+          />
+        )}
+        {step === "initialize" && pending?.prepared && minimumMutez !== undefined && (
+          <InitializeTzaStep
+            balance={balance}
+            draft={pending.prepared}
+            minimumMutez={minimumMutez}
+            onAddFunds={() => setStep("fund")}
+            onClose={close}
+          />
+        )}
+      </div>
+    </ModalContentWrapper>
+  );
+};

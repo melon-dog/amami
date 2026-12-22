@@ -6,35 +6,22 @@ import {
   useSelectedNetwork,
 } from "@amami/state";
 import { minimumTzaInitBalanceMutez } from "@amami/tezos";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 
-import { ConfirmationModal } from "../ConfirmationModal";
-import { FundTzaStep } from "./FundTzaStep";
-import { InitializeTzaStep } from "./InitializeTzaStep";
+import { InitializeTzaAccountModal } from "./InitializeTzaAccountModal";
 import { PendingTzaKeyRecovery } from "./PendingTzaKeyRecovery";
 import { useTzaBalance } from "./useTzaBalance";
 
 /**
- * Pending `tza` account panel: fund the counterfactual address, run
- * `Init_account`, recover an already initialized address or discard it while
- * it holds no funds.
+ * Pending tab card of a `tza` account waiting for `Init_account`: it shows the
+ * state and opens the funding/initialization wizard.
  */
-export const PendingTzaInitialization = ({
-  account,
-  onClose,
-}: {
-  account: Account;
-  onClose?: () => void;
-}) => {
+export const PendingTzaInitialization = ({ account }: { account: Account }) => {
   const network = useSelectedNetwork();
   const pending = usePendingTzaAccount(account.address.pkh);
   const removePendingAccount = useRemovePendingTzaAccount();
   const { openWith } = useDynamicModalActions();
-  const [preferFund, setPreferFund] = useState(false);
-  const { balance, error, isLoading, refresh } = useTzaBalance(
-    account.address.pkh,
-    network
-  );
+  const { balance } = useTzaBalance(account.address.pkh, network);
   const minimumMutez = useMemo(
     () =>
       pending?.account.keyring
@@ -48,83 +35,68 @@ export const PendingTzaInitialization = ({
     [pending]
   );
 
-  const onDiscard = () => {
-    if (!pending) {
-      return;
-    }
-    void openWith(
-      <ConfirmationModal
-        buttonLabel="Discard"
-        description="The pending tza account and its local keys will be removed. This cannot be undone."
-        onSubmit={() => {
-          void removePendingAccount(pending.account);
-          onClose?.();
-        }}
-        title="Discard pending account"
-      />
-    );
-  };
-
   if (!pending) {
-    return (
-      <p className="text-sm text-orange-light" data-testid="pending-tza-missing">
-        This pending account does not belong to the selected network.
-      </p>
-    );
+    return null;
   }
-
-  if (minimumMutez === undefined) {
-    return (
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-orange-light" data-testid="pending-tza-missing">
-          The local keyring of this pending account is missing. Restore it from
-          its seed phrase.
-        </p>
-        <PendingTzaKeyRecovery account={pending.account} />
-        {balance === 0 && (
-          <Button onClick={onDiscard} size="sm" variant="tertiary">
-            Discard pending account
-          </Button>
-        )}
-      </div>
-    );
-  }
-
-  const canInitialize = balance !== undefined && balance >= minimumMutez;
-
-  if (!canInitialize || preferFund) {
-    return (
-      <FundTzaStep
-        balance={balance}
-        balanceError={error}
-        isBalanceLoading={isLoading}
-        minimumMutez={minimumMutez}
-        onContinue={() => setPreferFund(false)}
-        onDiscard={onDiscard}
-        onRefreshBalance={refresh}
-        tzaPkh={account.address.pkh}
-      />
-    );
-  }
-
-  if (!pending.prepared) {
-    return (
-      <div className="flex flex-col gap-4">
-        <p className="text-sm text-orange-light" data-testid="pending-tza-missing">
-          The encrypted key material for this pending account is missing.
-        </p>
-        <PendingTzaKeyRecovery account={pending.account} />
-      </div>
-    );
-  }
+  const canInitialize =
+    pending.prepared !== undefined && minimumMutez !== undefined;
+  const isReady =
+    canInitialize && balance !== undefined && balance >= minimumMutez;
+  const status = !canInitialize
+    ? "Keys missing"
+    : isReady
+      ? "Ready to initialize"
+      : "Needs funding";
 
   return (
-    <InitializeTzaStep
-      balance={balance}
-      draft={pending.prepared}
-      minimumMutez={minimumMutez}
-      onAddFunds={() => setPreferFund(true)}
-      onClose={() => undefined}
-    />
+    <div
+      className="mbe-4 rounded-lg border border-gray-800 p-3.5"
+      data-testid="pending-tza-card"
+    >
+      <div className="mbe-2 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold">Account needs initialization</h2>
+        <span
+          className="
+            rounded-md bg-orange/15 px-2 py-0.5 text-xs text-orange-light
+          "
+          data-testid="pending-tza-status"
+        >
+          {status}
+        </span>
+      </div>
+      <p className="mbs-1 text-sm text-gray-400">
+        This account is saved locally but cannot send until it is initialized
+        on-chain.
+      </p>
+      {canInitialize ? (
+        <Button
+          className="mbs-3 inline-full"
+          data-testid="open-initialize-tza"
+          onClick={() =>
+            void openWith(
+              <InitializeTzaAccountModal account={pending.account} />,
+              { size: "md" }
+            )
+          }
+          size="md"
+          type="button"
+        >
+          Initialize
+        </Button>
+      ) : (
+        <div className="mbs-3 flex flex-col gap-3">
+          <PendingTzaKeyRecovery account={pending.account} />
+          {balance === 0 && (
+            <Button
+              onClick={() => void removePendingAccount(pending.account)}
+              size="sm"
+              variant="tertiary"
+            >
+              Discard pending account
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
   );
 };

@@ -169,9 +169,11 @@ export const AccountDrawerDisplay = ({
             <h2 className="flex-1 truncate text-base font-semibold min-inline-0">
               {account.label}
             </h2>
-            {!isPending && (
-              <RenameRemoveMenuSwitch account={account} onCloseDrawer={onCloseDrawer} />
-            )}
+            <RenameRemoveMenuSwitch
+              account={account}
+              isPending={isPending}
+              onCloseDrawer={onCloseDrawer}
+            />
             {onCloseDrawer && <CloseDrawerButton onClose={onCloseDrawer} />}
           </div>
           <div className="min-inline-0">
@@ -257,7 +259,6 @@ export const AccountDrawerDisplay = ({
         account={account}
         initialTab={initialAssetsTab}
         nfts={nfts}
-        onCloseDrawer={onCloseDrawer}
         tokens={tokens}
       />
     </div>
