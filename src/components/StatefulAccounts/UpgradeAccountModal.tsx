@@ -1,5 +1,6 @@
 import {
   Button,
+  Checkbox,
   Dialog,
   Field,
   cn,
@@ -364,28 +365,26 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                   )}
                 </Field.Root>
                 {!hasSeed && (
-                  <label
-                    className="
-                      mbs-4 flex items-start gap-2 text-sm text-gray-300
-                      select-none
-                    "
-                    data-testid="random-tz5-option"
+                  <Checkbox.Root
+                    checked={randomTz5Accepted}
+                    className="mbs-4 items-start text-sm text-gray-300"
+                    data-testid="random-tz5-checkbox"
+                    onCheckedChange={({ checked }) =>
+                      setRandomTz5Accepted(checked)
+                    }
                   >
-                    <input
-                      checked={randomTz5Accepted}
-                      data-testid="random-tz5-checkbox"
-                      className="mbs-1"
-                      onChange={event =>
-                        setRandomTz5Accepted(event.target.checked)
-                      }
-                      type="checkbox"
-                    />
-                    <span>
+                    <Checkbox.Control className="mbs-1">
+                      <Checkbox.Indicator />
+                    </Checkbox.Control>
+                    <Checkbox.Label
+                      className="text-gray-300"
+                      data-testid="random-tz5-option"
+                    >
                       This account has no seed phrase. Generate a random tz5
                       key as the new default; it cannot be recovered from a
                       seed, so download a backup afterwards.
-                    </span>
-                  </label>
+                    </Checkbox.Label>
+                  </Checkbox.Root>
                 )}
               </>
             )}

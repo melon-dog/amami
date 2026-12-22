@@ -1,4 +1,4 @@
-import { Button, Field, useDialogCloseGuard } from "@amami/components";
+import { Button, Checkbox, Field, useDialogCloseGuard } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import {
   generateViennaKeyMaterial,
@@ -292,27 +292,24 @@ export const UpgradeAccountsRunStep = ({
               )}
             </Field.Root>
             {hasSeedlessAccounts && (
-              <label
-                className="
-                  mbs-4 flex items-start gap-2 text-sm text-gray-300 select-none
-                "
-                data-testid="batch-random-tz5-option"
+              <Checkbox.Root
+                checked={randomTz5Accepted}
+                className="mbs-4 items-start text-sm text-gray-300"
+                data-testid="random-tz5-checkbox"
+                onCheckedChange={({ checked }) => setRandomTz5Accepted(checked)}
               >
-                <input
-                  checked={randomTz5Accepted}
-                  data-testid="random-tz5-checkbox"
-                  className="mbs-1"
-                  onChange={event =>
-                    setRandomTz5Accepted(event.target.checked)
-                  }
-                  type="checkbox"
-                />
-                <span>
+                <Checkbox.Control className="mbs-1">
+                  <Checkbox.Indicator />
+                </Checkbox.Control>
+                <Checkbox.Label
+                  className="text-gray-300"
+                  data-testid="batch-random-tz5-option"
+                >
                   Some accounts have no seed phrase. Their tz5 default key will
                   be random and cannot be recovered from a seed; download a
                   backup afterwards.
-                </span>
-              </label>
+                </Checkbox.Label>
+              </Checkbox.Root>
             )}
             <Button
               className="mbs-4 inline-full"
