@@ -31,6 +31,7 @@ import {
   readCachedNftPreviewCount,
   writeCachedNftPreviewCount,
 } from "../../utils/cached-nft-preview-counts";
+import { WarningIcon } from "../../assets/icons";
 
 export { AccountTileBase, type IconGradientOptions, gradientFromColor };
 
@@ -145,7 +146,7 @@ export const AccountTile = memo(function AccountTile({
                 <span
                   className="
                     shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
-                    text-xs text-orange-light
+                    text-xs text-orange-light animate-pulse
                   "
                   data-testid="insecure-signing-key-badge"
                 >
@@ -188,16 +189,16 @@ export const AccountTile = memo(function AccountTile({
           <div className="mbs-4 flex gap-1">
             {previewNFTs.length > 0
               ? previewNFTs.map(nft => (
-                  <AccountTileNFT
-                    key={fullId(nft)}
-                    nft={nft}
-                    owner={pkh}
-                    onUnavailable={() => hideNFT(nft)}
-                  />
-                ))
+                <AccountTileNFT
+                  key={fullId(nft)}
+                  nft={nft}
+                  owner={pkh}
+                  onUnavailable={() => hideNFT(nft)}
+                />
+              ))
               : Array.from({ length: previewCount }, (_, index) => (
-                  <Skeleton className="rounded-sm block-8 inline-8" key={index} />
-                ))}
+                <Skeleton className="rounded-sm block-8 inline-8" key={index} />
+              ))}
             {hasMoreNFTs && (
               <Link
                 data-testid="show-more-nfts-link"
