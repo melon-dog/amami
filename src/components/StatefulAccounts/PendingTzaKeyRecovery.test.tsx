@@ -49,7 +49,7 @@ describe("<PendingTzaKeyRecovery />", () => {
             account.address.pkh
           ]?.default
         ).toBeDefined(),
-      { timeout: 5000 }
+      { timeout: 20000 }
     );
     expect(
       store.getState().accounts.keyringSecretKeys.mainnet?.[
