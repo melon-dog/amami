@@ -120,6 +120,9 @@ describe("<InitializeTzaAccountModal />", () => {
       "ooTza"
     );
     expect(store.getState().accounts.items[0]).not.toHaveProperty("pendingInit");
+    expect(await screen.findByTestId("tza-init-success")).toBeInTheDocument();
+    expect(screen.getByText("Account initialized")).toBeInTheDocument();
+    expect(screen.getByTestId("tza-init-success-done")).toBeInTheDocument();
   });
 
   it("recovers an account that was already initialized on-chain", async () => {
@@ -143,6 +146,8 @@ describe("<InitializeTzaAccountModal />", () => {
       )
     );
     expect(submitInitAccountOperation).not.toHaveBeenCalled();
+    expect(await screen.findByTestId("tza-init-success")).toBeInTheDocument();
+    expect(screen.getByText("Account recovered")).toBeInTheDocument();
   });
 
 });

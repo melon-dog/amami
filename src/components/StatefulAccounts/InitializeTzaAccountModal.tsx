@@ -8,6 +8,7 @@ import { KeyIcon } from "../../assets/icons";
 import { ModalContentWrapper } from "../Onboarding/ModalContentWrapper";
 import { FundTzaStep } from "./FundTzaStep";
 import { InitializeTzaStep } from "./InitializeTzaStep";
+import { TzaInitSuccess } from "./TzaInitSuccess";
 import { useTzaBalance } from "./useTzaBalance";
 
 type TzaInitStep = "checking" | "fund" | "initialize";
@@ -35,6 +36,7 @@ export const InitializeTzaAccountModal = ({
     network
   );
   const [step, setStep] = useState<TzaInitStep>("checking");
+  const [success, setSuccess] = useState<"initialized" | "recovered">();
   const minimumMutez = useMemo(
     () =>
       pending?.account.keyring
@@ -63,6 +65,9 @@ export const InitializeTzaAccountModal = ({
     <Dialog.Positioner>
       <Dialog.Content className="flex flex-col max-block-[calc(100vh-4rem)]">
         <Dialog.CloseTrigger aria-label="Close" />
+        {success ? (
+          <TzaInitSuccess account={account} onDone={close} outcome={success} />
+        ) : (
         <ModalContentWrapper
           icon={<KeyIcon className="block-6 inline-6" />}
           subtitle="Fund the counterfactual address, then initialize it on-chain."
@@ -94,11 +99,12 @@ export const InitializeTzaAccountModal = ({
                 draft={pending.prepared}
                 minimumMutez={minimumMutez}
                 onAddFunds={() => setStep("fund")}
-                onClose={close}
+                onSuccess={setSuccess}
               />
             )}
           </div>
         </ModalContentWrapper>
+        )}
       </Dialog.Content>
     </Dialog.Positioner>
   );

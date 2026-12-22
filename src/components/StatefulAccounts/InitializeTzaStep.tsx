@@ -19,7 +19,6 @@ import { CustomError } from "@amami/utils";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
-import { useToast } from "../../hooks/useToast";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { PasswordInput } from "../PasswordInput";
 
@@ -30,20 +29,19 @@ export const InitializeTzaStep = ({
   minimumMutez,
   balance,
   onAddFunds,
-  onClose,
+  onSuccess,
 }: {
   draft: PreparedTzaAccount;
   minimumMutez: number;
   balance?: number;
   onAddFunds: () => void;
-  onClose: () => void;
+  onSuccess: (outcome: "initialized" | "recovered") => void;
 }) => {
   const network = useSelectedNetwork();
   const savePreparedTzaAccount = useSavePreparedTzaAccount();
   const syncAccountKeyring = useSyncAccountKeyring();
   const validateMasterPassword = useValidateMasterPassword();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
-  const toast = useToast();
   const [recovery, setRecovery] = useState<RecoveryStatus>("checking");
   const form = useForm<{ password: string }>({
     mode: "onTouched",
@@ -92,11 +90,7 @@ export const InitializeTzaStep = ({
     handleAsyncAction(async () => {
       await savePreparedTzaAccount(draft);
       await syncAccountKeyring(draft.account, network).catch(() => undefined);
-      toast({
-        description: "Recovered the already initialized tza address.",
-        status: "success",
-      });
-      onClose();
+      onSuccess("recovered");
     });
 
   const onInitialize = ({ password }: { password: string }) =>
@@ -124,11 +118,7 @@ export const InitializeTzaStep = ({
         }
         await savePreparedTzaAccount(draft);
         await syncAccountKeyring(draft.account, network).catch(() => undefined);
-        toast({
-          description: "Recovered the already initialized tza address.",
-          status: "success",
-        });
-        onClose();
+        onSuccess("recovered");
         return;
       }
       const keys = await decryptPreparedTzaAccountKeys(draft, password);
@@ -141,8 +131,7 @@ export const InitializeTzaStep = ({
       await waitForViennaOperation(toolkit.rpc, submitted.opHash);
       await savePreparedTzaAccount(draft);
       await syncAccountKeyring(draft.account, network).catch(() => undefined);
-      toast({ description: "tza address initialized!", status: "success" });
-      onClose();
+      onSuccess("initialized");
     });
 
   if (recovery === "checking") {
