@@ -397,7 +397,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                   className="mbs-4 text-sm text-orange-light"
                   data-testid="upgrade-balance-shortfall"
                 >
-                  This account may need{" "}
+                  This account needs{" "}
                   {formatTezAmount(minimumMutez - balance)} tez more to cover
                   the operations.
                 </p>
