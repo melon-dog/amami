@@ -3,6 +3,7 @@ import {
   bytesToHex,
   encodeBlsSignedOperation,
   encodeContractDestination,
+  encodeManagerContentsUnsignedBytes,
   mockBlsAddress,
   mockBlsAddressB,
   mockBlsAddressC,
@@ -325,6 +326,31 @@ describe("nativeMultisig", () => {
     it("rejects malformed operation bytes", async () => {
       await expect(
         decodeNativeMultisigSigningRequest(withBytes("00"))
+      ).rejects.toThrow("The signing request contains invalid operation bytes");
+    });
+
+    it("cannot import a request with a tza destination yet", async () => {
+      // Known limitation, see decodeNativeMultisigSigningRequest: Taquito's
+      // decoder does not know the tza account-hash tag (00 ff <hash20>).
+      const unsignedBytes = bytesToHex(
+        encodeManagerContentsUnsignedBytes({
+          branch,
+          contents: [
+            {
+              source: multisig.address.pkh,
+              fee: 1420,
+              counter: "1",
+              gas_limit: 1000,
+              storage_limit: 0,
+              amount: "10000",
+              destination: TZA,
+            },
+          ],
+        })
+      );
+
+      await expect(
+        decodeNativeMultisigSigningRequest(withBytes(unsignedBytes))
       ).rejects.toThrow("The signing request contains invalid operation bytes");
     });
 

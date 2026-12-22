@@ -160,6 +160,12 @@ export const decodeNativeMultisigSigningRequest = async (
   const forger = new LocalForger();
   let decoded;
 
+  // Known limitation: Taquito's local-forging decoder only knows the classic
+  // account-hash tags (tz1-tz5), so a `tza` destination forged as
+  // `00 ff <hash20>` cannot be parsed here. Local coordinator flows do not use
+  // this decoder; importing a shared signing request with a tza destination
+  // fails with the generic message below. Fix with our own Vienna operation
+  // decoder (see libs/tezos/src/vienna) or when Taquito supports the prefix.
   try {
     decoded = await forger.parse(request.unsignedBytes);
   } catch {
