@@ -66,8 +66,12 @@ const deriveInput = (
  * Salt of a seed-derived `tza` account:
  * `m / "SLIP-0028" / "1729" / <account> / "tza" / "salt"`, 16 bytes.
  *
- * No TZIP defines it yet (Amami scheme), but deriving it from the seed is what
- * makes the counterfactual address reproducible from the seed backup.
+ * This is an Amami scheme: no TZIP defines how a stateful account derives its
+ * salt yet, but deriving it from the seed is what makes the counterfactual
+ * address reproducible from the seed backup.
+ *
+ * TODO: copy the Tezos standard once it is defined. Changing the labels (or
+ * the salt length) changes every derived `tza` address and its tests.
  */
 export const deriveTzaSalt = ({
   mnemonic,
