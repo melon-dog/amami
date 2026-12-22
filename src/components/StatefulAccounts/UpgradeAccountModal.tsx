@@ -13,9 +13,15 @@ import {
   useSelectedNetwork,
   useValidateMasterPassword,
 } from "@amami/state";
-import { getRpcChainId, upgradeAcknowledgmentStatement } from "@amami/tezos";
+import {
+  formatTezAmount,
+  getManagerKey,
+  getRpcAccountStates,
+  getRpcChainId,
+  upgradeAcknowledgmentStatement,
+} from "@amami/tezos";
 import { CustomError } from "@amami/utils";
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { QuantumIcon } from "../../assets/icons";
@@ -29,6 +35,7 @@ import { type RescueKeyMaterial } from "./rescueKeyInput";
 import { type RescueKeySource, RescueKeySourceSelector } from "./RescueKeySourceSelector";
 import { usePqKeyDerivation } from "./usePqKeyDerivation";
 import { hasInsecureSigningKey } from "./upgradeEligibility";
+import { minimumUpgradeBalanceMutez } from "./upgradeFunding";
 import { useRotateDefaultKey } from "./useRotateDefaultKey";
 import { UpgradeSuccessModal } from "./UpgradeSuccessModal";
 import { UpgradeSummary } from "./UpgradeSummary";
@@ -43,6 +50,8 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const rescueKeyDerivation = usePqKeyDerivation();
   const rotateDefaultKey = useRotateDefaultKey();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
+
+
   const [upgradeMaterial, setUpgradeMaterial] = useState<{
     rescueKey: Awaited<ReturnType<typeof generateViennaKeyMaterial>>;
     chainId: string;
@@ -58,6 +67,8 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
   const [password, setPassword] = useState<string>();
   const [preparedRescueKey, setPreparedRescueKey] = useState<RescueKeyMaterial>();
   const [randomTz5Accepted, setRandomTz5Accepted] = useState(false);
+  const [balance, setBalance] = useState<number>();
+  const [managerKey, setManagerKey] = useState<string>();
   // The synced keyring cache decides whether only the final rotation is
   // left. The submit path re-checks on-chain, so a stale cache is safe.
   const mode: "full" | "rotate" | "secure" = !account.keyring
@@ -65,6 +76,43 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
     : hasInsecureSigningKey(account)
       ? "rotate"
       : "secure";
+
+  const minimumMutez = useMemo(() => {
+    if (mode === "rotate") {
+      return minimumUpgradeBalanceMutez({
+        account,
+        needsReveal: false,
+        mode: "rotate",
+      });
+    }
+    if (!preparedRescueKey) {
+      return undefined;
+    }
+
+    return minimumUpgradeBalanceMutez({
+      account,
+      rescuePublicKey: preparedRescueKey.publicKey,
+      needsReveal: managerKey === undefined,
+    });
+  }, [account, managerKey, mode, preparedRescueKey]);
+
+  useEffect(() => {
+    let cancelled = false;
+    Promise.all([
+      getRpcAccountStates([account.address.pkh], network),
+      getManagerKey(account.address.pkh, network),
+    ])
+      .then(([states, manager]) => {
+        if (!cancelled) {
+          setBalance(states[0].balance);
+          setManagerKey(manager);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [account.address.pkh, network]);
 
   const hasSeed = account.type === "mnemonic";
 
@@ -341,6 +389,19 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 )}
               </>
             )}
+            {isReview &&
+              balance !== undefined &&
+              minimumMutez !== undefined &&
+              balance < minimumMutez && (
+                <p
+                  className="mbs-4 text-sm text-orange-light"
+                  data-testid="upgrade-balance-shortfall"
+                >
+                  This account may need{" "}
+                  {formatTezAmount(minimumMutez - balance)} tez more to cover
+                  the operations.
+                </p>
+              )}
               </>
             )}
           </Dialog.Body>

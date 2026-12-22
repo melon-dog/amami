@@ -39,6 +39,8 @@ vi.mock("@amami/state", async () => ({
 
 vi.mock("@amami/tezos", async () => ({
   ...(await vi.importActual("@amami/tezos")),
+  getManagerKey: vi.fn(),
+  getRpcAccountStates: vi.fn(),
   getRpcChainId: vi.fn().mockResolvedValue("NetX"),
   submitUpgradeAccountOperation: vi.fn().mockResolvedValue({ opHash: "ooUpgrade" }),
   submitKeyringChangeOperation: vi.fn().mockResolvedValue({ opHash: "ooRotate" }),
@@ -47,6 +49,8 @@ vi.mock("@amami/tezos", async () => ({
 
 import {
   derivePublicKeyPair,
+  getManagerKey,
+  getRpcAccountStates,
   getRpcChainId,
   mockBlsPublicKey,
   mockBlsPublicKeyHash,
@@ -89,6 +93,18 @@ beforeEach(async () => {
   vi.mocked(submitUpgradeAccountOperation).mockResolvedValue({ opHash: "ooUpgrade" } as any);
   vi.mocked(getRpcChainId).mockClear();
   vi.mocked(getRpcChainId).mockResolvedValue("NetX");
+  vi.mocked(getManagerKey).mockReset();
+  vi.mocked(getManagerKey).mockResolvedValue(ED_PUBLIC);
+  vi.mocked(getRpcAccountStates).mockReset();
+  vi.mocked(getRpcAccountStates).mockResolvedValue([
+    {
+      address: ED_PKH,
+      balance: 100_000_000,
+      stakedBalance: 0,
+      unstakedBalance: 0,
+      delegate: null,
+    },
+  ] as any);
   vi.mocked(submitKeyringChangeOperation).mockClear();
   vi.mocked(submitKeyringChangeOperation).mockResolvedValue({ opHash: "ooRotate" } as any);
   vi.mocked(waitForViennaOperation).mockClear();
@@ -473,5 +489,31 @@ describe("<UpgradeAccountModal />", () => {
       expect(submitKeyringChangeOperation).toHaveBeenCalledTimes(1)
     );
     expect(submitUpgradeAccountOperation).not.toHaveBeenCalled();
+  });
+
+  it("warns when the balance does not cover both operations", async () => {
+    vi.mocked(getRpcAccountStates).mockResolvedValue([
+      {
+        address: ED_PKH,
+        balance: 0,
+        stakedBalance: 0,
+        unstakedBalance: 0,
+        delegate: null,
+      },
+    ] as any);
+    const user = userEvent.setup();
+    render(<UpgradeAccountModal account={account} />, { store });
+
+    await act(() => user.type(screen.getByTestId("password"), PASSWORD));
+    await acceptRandomTz5(user);
+    await act(() => user.tab());
+    await waitFor(() =>
+      expect(screen.getByTestId("upgrade-account-continue")).toBeEnabled()
+    );
+    await act(() => user.click(screen.getByTestId("upgrade-account-continue")));
+
+    expect(
+      await screen.findByTestId("upgrade-balance-shortfall")
+    ).toBeInTheDocument();
   });
 });

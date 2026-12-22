@@ -1,3 +1,4 @@
+import { ML_DSA_44_PUBLIC_KEY_BYTES } from "@amami/pq-crypto";
 import {
   VIENNA_ACCOUNT_OPERATION_LIMITS,
   VIENNA_REVEAL_OPERATION_LIMITS,
@@ -27,8 +28,9 @@ describe("minimumUpgradeBalanceMutez", () => {
         needsReveal: false,
       })
     ).toBe(
-      Number(VIENNA_ACCOUNT_OPERATION_LIMITS.fee) +
+      2 * Number(VIENNA_ACCOUNT_OPERATION_LIMITS.fee) +
         keyringBytes * DEFAULT_UPGRADE_COST_PER_BYTE +
+        ML_DSA_44_PUBLIC_KEY_BYTES * DEFAULT_UPGRADE_COST_PER_BYTE +
         UPGRADE_BALANCE_BUFFER_MUTEZ
     );
   });
@@ -63,6 +65,24 @@ describe("minimumUpgradeBalanceMutez", () => {
         costPerByte: 100,
         bufferMutez: 0,
       })
-    ).toBe(Number(VIENNA_ACCOUNT_OPERATION_LIMITS.fee) + keyringBytes * 100);
+    ).toBe(
+      2 * Number(VIENNA_ACCOUNT_OPERATION_LIMITS.fee) +
+        keyringBytes * 100 +
+        ML_DSA_44_PUBLIC_KEY_BYTES * 100
+    );
+  });
+
+  it("only charges the rotation when the account is already stateful", () => {
+    expect(
+      minimumUpgradeBalanceMutez({
+        account: { pk },
+        needsReveal: false,
+        mode: "rotate",
+      })
+    ).toBe(
+      Number(VIENNA_ACCOUNT_OPERATION_LIMITS.fee) +
+        ML_DSA_44_PUBLIC_KEY_BYTES * DEFAULT_UPGRADE_COST_PER_BYTE +
+        UPGRADE_BALANCE_BUFFER_MUTEZ
+    );
   });
 });

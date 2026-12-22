@@ -141,10 +141,17 @@ export const UpgradeAccountsRunStep = ({
           }
         }
         if (rotateOnly) {
+          const [states] = await Promise.all([
+            getRpcAccountStates([account.address.pkh], network),
+          ]);
           items.push({
             account,
-            balance: 0,
-            minimumMutez: 0,
+            balance: states[0].balance,
+            minimumMutez: minimumUpgradeBalanceMutez({
+              account,
+              needsReveal: false,
+              mode: "rotate",
+            }),
             rotateOnly: true,
           });
           continue;
