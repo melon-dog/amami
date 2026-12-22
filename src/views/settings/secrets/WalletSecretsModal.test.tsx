@@ -340,7 +340,6 @@ describe("<WalletSecretsModal />", () => {
     await act(async () =>
       resolveScan({
         accounts: 1,
-        cachedAccounts: 0,
         derived: 60,
         matched: 0,
         elapsedMs: 1,
@@ -365,7 +364,6 @@ describe("<WalletSecretsModal />", () => {
     discoveryMock.scan.mockReset();
     discoveryMock.scan.mockResolvedValue({
       accounts: 1,
-      cachedAccounts: 0,
       derived: 60,
       matched: 0,
       elapsedMs: 1,

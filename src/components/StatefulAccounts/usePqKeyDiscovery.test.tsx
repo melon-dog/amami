@@ -1,7 +1,6 @@
 import { mockMnemonicAccount } from "@amami/core";
 import { type AmamiStore, accountsActions, makeStore } from "@amami/state";
 
-import { deriveRescueKey } from "./pqKeyDerivation";
 import { type PqScanProgress, usePqKeyDiscovery } from "./usePqKeyDiscovery";
 import { act, renderHook } from "../../mocks/testUtils";
 
@@ -50,7 +49,7 @@ beforeEach(() => {
 });
 
 describe("usePqKeyDiscovery", () => {
-  it("derives every candidate without early stop and caches them", async () => {
+  it("derives every candidate without early stop and caches only the matches", async () => {
     const { result } = renderHook(() => usePqKeyDiscovery(), { store });
 
     let summary: Awaited<ReturnType<typeof result.current.scan>> | undefined;
@@ -66,7 +65,7 @@ describe("usePqKeyDiscovery", () => {
     );
     expect(
       store.getState().settings.pqDerivedKeys[account.seedFingerPrint]
-    ).toHaveLength(60);
+    ).toHaveLength(1);
   });
 
   it("scans hidden accounts too", async () => {
@@ -90,29 +89,7 @@ describe("usePqKeyDiscovery", () => {
     );
     expect(
       store.getState().settings.pqDerivedKeys[account.seedFingerPrint]
-    ).toHaveLength(120);
-  });
-
-  it("reuses cached account indices on the next scan", async () => {
-    const { result } = renderHook(() => usePqKeyDiscovery(), { store });
-    const params = {
-      mnemonic: "test mnemonic",
-      seedFingerPrint: account.seedFingerPrint,
-    };
-
-    await act(async () => {
-      await result.current.scan(params);
-    });
-    const callsBefore = vi.mocked(deriveRescueKey).mock.calls.length;
-    let second: Awaited<ReturnType<typeof result.current.scan>> | undefined;
-    await act(async () => {
-      second = await result.current.scan(params);
-    });
-
-    expect(second).toEqual(
-      expect.objectContaining({ accounts: 1, cachedAccounts: 1, derived: 60 })
-    );
-    expect(vi.mocked(deriveRescueKey).mock.calls.length).toBe(callsBefore);
+    ).toHaveLength(1);
   });
 
   it("keeps one overall progress across accounts, offset included", async () => {
@@ -126,7 +103,7 @@ describe("usePqKeyDiscovery", () => {
       progressTotalKeys: 180,
     };
 
-    // The first pass derives and caches every key of both accounts.
+    // The first pass derives every key of both accounts.
     await act(async () => {
       await result.current.scan(params);
     });

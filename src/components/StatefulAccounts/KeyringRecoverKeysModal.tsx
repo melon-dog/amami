@@ -60,7 +60,11 @@ export const KeyringRecoverKeysModal = ({
     try {
       await validateMasterPassword?.(password);
       const mnemonic = await getDecryptedMnemonic(account, password);
-      await scan({ mnemonic, seedFingerPrint: account.seedFingerPrint });
+      await scan({
+        mnemonic,
+        seedFingerPrint: account.seedFingerPrint,
+        extraPublicKeys: keyring.keys.map(key => key.publicKey),
+      });
       const { matched, recovered } = await recoverMatchedKeys({
         mnemonic,
         seedFingerPrint: account.seedFingerPrint,

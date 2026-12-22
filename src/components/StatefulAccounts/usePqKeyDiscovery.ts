@@ -32,15 +32,12 @@ export type PqScanProgress = {
 
 export type PqScanResult = {
   accounts: number;
-  cachedAccounts: number;
   derived: number;
   matched: number;
   elapsedMs: number;
 };
 
 export const KEYS_PER_ACCOUNT = 60;
-/** Minimum time a cached account stays on screen, so the progress bar is visible. */
-const CACHED_ACCOUNT_DELAY_MS = 100;
 const MAX_KEY_INDEX = 20;
 
 const pathId = (key: DerivedPqKey) =>
@@ -49,11 +46,6 @@ const pathId = (key: DerivedPqKey) =>
 const yieldToUi = () =>
   new Promise<void>(resolve => {
     setTimeout(resolve, 0);
-  });
-
-const sleep = (ms: number) =>
-  new Promise<void>(resolve => {
-    setTimeout(resolve, ms);
   });
 
 const knownPublicKeys = (
@@ -114,9 +106,9 @@ function* deriveCandidates({
 }
 
 /**
- * Derives and caches every TZIP key of a seed for each of its accounts (hidden
- * ones included). No early stop, and already cached accounts are reused unless
- * `force` is set.
+ * Derives every TZIP key of a seed for each of its accounts (hidden ones
+ * included). No early stop; only the keys which match a keyring are cached, so
+ * the cache never grows with the candidates which are not in use.
  */
 export const usePqKeyDiscovery = () => {
   const dispatch = useAppDispatch();
@@ -135,13 +127,14 @@ export const usePqKeyDiscovery = () => {
   const scan = async ({
     mnemonic,
     seedFingerPrint,
-    force = false,
+    extraPublicKeys,
     progressBase = { keyIndex: 0, derived: 0, matched: 0 },
     progressTotalKeys,
   }: {
     mnemonic: string;
     seedFingerPrint: string;
-    force?: boolean;
+    /** Keys of a local keyring which may not be in the global state yet. */
+    extraPublicKeys?: string[];
     /** Keys, derived and matched already completed by previous scans of the same run. */
     progressBase?: { keyIndex: number; derived: number; matched: number };
     /** Keys of the whole run; defaults to the keys of this scan. */
@@ -155,15 +148,17 @@ export const usePqKeyDiscovery = () => {
       network.name,
       seedFingerPrint
     );
+    extraPublicKeys?.forEach(publicKey => known.add(publicKey));
+    // Drop cached keys which no longer belong to a keyring: caches written
+    // before this pruning kept every candidate instead of only the matches.
     const byPath = new Map<string, DerivedPqKey>(
-      (store.getState().settings.pqDerivedKeys[seedFingerPrint] ?? []).map(
-        key => [pathId(key), key]
-      )
+      (store.getState().settings.pqDerivedKeys[seedFingerPrint] ?? [])
+        .filter(key => known.has(key.publicKey))
+        .map(key => [pathId(key), key])
     );
     let derived = 0;
     let matched = 0;
     let accounts = 0;
-    let cachedAccounts = 0;
 
     const seedAccounts = store
       .getState()
@@ -198,62 +193,29 @@ export const usePqKeyDiscovery = () => {
 
     try {
       for (const accountIndex of accountIndices) {
-        const cached = [...byPath.values()].filter(
-          key => key.accountIndex === accountIndex
-        );
-        const isCached = !force && cached.length === KEYS_PER_ACCOUNT;
-
-        if (isCached) {
-          cachedAccounts += 1;
-          // Fill the bar progressively instead of jumping to the end.
-          const stepDelayMs = CACHED_ACCOUNT_DELAY_MS / cached.length;
-          for (let index = 0; index < cached.length; index++) {
-            if (isCancelled()) {
-              break;
-            }
-            const entry = cached[index];
-            derived += 1;
-            if (known.has(entry.publicKey)) {
-              matched += 1;
-            }
-            await sleep(stepDelayMs);
-            overallDone += 1;
-            setProgress({
-              accountIndex,
-              ...accountByIndex.get(accountIndex),
-              keyIndex: index + 1,
-              keysPerAccount: KEYS_PER_ACCOUNT,
-              overallKeyIndex: progressBase.keyIndex + overallDone,
-              overallKeys,
-              derived: progressBase.derived + derived,
-              matched: progressBase.matched + matched,
-            });
+        let keyIndex = 0;
+        for (const entry of deriveCandidates({ mnemonic, accountIndex })) {
+          if (isCancelled()) {
+            break;
           }
-        } else {
-          let keyIndex = 0;
-          for (const entry of deriveCandidates({ mnemonic, accountIndex })) {
-            if (isCancelled()) {
-              break;
-            }
-            await yieldToUi();
+          await yieldToUi();
+          derived += 1;
+          keyIndex += 1;
+          overallDone += 1;
+          if (known.has(entry.publicKey)) {
             byPath.set(pathId(entry), entry);
-            derived += 1;
-            keyIndex += 1;
-            overallDone += 1;
-            if (known.has(entry.publicKey)) {
-              matched += 1;
-            }
-            setProgress({
-              accountIndex,
-              ...accountByIndex.get(accountIndex),
-              keyIndex,
-              keysPerAccount: KEYS_PER_ACCOUNT,
-              overallKeyIndex: progressBase.keyIndex + overallDone,
-              overallKeys,
-              derived: progressBase.derived + derived,
-              matched: progressBase.matched + matched,
-            });
+            matched += 1;
           }
+          setProgress({
+            accountIndex,
+            ...accountByIndex.get(accountIndex),
+            keyIndex,
+            keysPerAccount: KEYS_PER_ACCOUNT,
+            overallKeyIndex: progressBase.keyIndex + overallDone,
+            overallKeys,
+            derived: progressBase.derived + derived,
+            matched: progressBase.matched + matched,
+          });
         }
         accounts += 1;
         dispatch(
@@ -272,7 +234,6 @@ export const usePqKeyDiscovery = () => {
 
     return {
       accounts,
-      cachedAccounts,
       derived,
       matched,
       elapsedMs: Date.now() - startedAt,
