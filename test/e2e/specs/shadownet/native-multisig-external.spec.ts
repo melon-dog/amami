@@ -384,7 +384,8 @@ test("rejects invalid operation signing requests", async () => {
   delete baseRequest.ready;
 
   const participantDrawer = await openAccountDrawer(user2Page, participantMultisigAccount());
-  const signRequest = participantDrawer.getByTestId("account-drawer-sign-request-button");
+  await participantDrawer.getByTestId("popover-cta").click();
+  const signRequest = user2Page.getByTestId("popover-sign-multisig-request");
   await expect(signRequest).toBeEnabled();
   await signRequest.click();
   await expect(user2Page.getByTestId("native-signing-request-input")).toBeVisible();

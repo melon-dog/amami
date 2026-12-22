@@ -1,14 +1,11 @@
-import { useDynamicModalActions } from "@amami/components";
 import {
   type Account,
   type FA12TokenBalance,
   type FA2TokenBalance,
   type NFTBalance,
-  isNativeMultisigAccount,
 } from "@amami/core";
 import {
   useAccountBalance,
-  useImplicitAccounts,
   useIsAssetsInitialized,
   usePendingTzaPkhSet,
   useSelectedNetwork,
@@ -21,20 +18,11 @@ import { type ReactElement, useEffect, useMemo } from "react";
 
 import { AssetsPanel, type AssetsPanelTab } from "./AssetsPanel/AssetsPanel";
 import { RenameRemoveMenuSwitch } from "./RenameRemoveMenuSwitch";
-import {
-  IncomingArrow,
-  KeyIcon,
-  OutgoingArrow,
-} from "../../assets/icons";
+import { IncomingArrow, OutgoingArrow } from "../../assets/icons";
 import { AccountTileIcon } from "../AccountTile/AccountTileIcon";
 import { CloseDrawerButton } from "../CloseDrawerButton";
 import { CopyableAddress } from "../CopyableText";
-import { NativeMultisigRequestWizardModal } from "../SendFlow/Multisig/Wizard/NativeMultisigRequestWizardModal";
 import { useTzaBalance } from "../StatefulAccounts/useTzaBalance";
-import {
-  NATIVE_MULTISIG_SIGN_REQUEST_HINT,
-  getLocalNativeMultisigSigners,
-} from "../SendFlow/Multisig/Wizard/nativeMultisigSigners";
 import {
   NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT,
   useNativeMultisigNeedsProof,
@@ -108,16 +96,9 @@ export const AccountDrawerDisplay = ({
   account,
   initialAssetsTab,
 }: Props) => {
-  const isNativeMultisig = isNativeMultisigAccount(account);
   const pendingTzaPkhs = usePendingTzaPkhSet();
   const isPending = pendingTzaPkhs.has(account.address.pkh);
-  const implicitAccounts = useImplicitAccounts();
-  const localNativeMultisigSigner = getLocalNativeMultisigSigners(
-    account,
-    implicitAccounts
-  ).at(0);
   const nativeNeedsProof = useNativeMultisigNeedsProof(account);
-  const { openWith } = useDynamicModalActions();
   const { run: runNativeMultisigAction } = useNativeMultisigRevealGuard();
   const pkh = account.address.pkh;
   const balance = useAccountBalance(pkh);
@@ -218,36 +199,6 @@ export const AccountDrawerDisplay = ({
         </div>
       </div>
 
-      {isNativeMultisig && (
-        <div className="mbs-6 flex items-center gap-1 inline-full">
-          <ActionButton
-            disabled={!localNativeMultisigSigner}
-            hint={NATIVE_MULTISIG_SIGN_REQUEST_HINT}
-            icon={<KeyIcon className="block-5 inline-5" stroke="currentColor" />}
-            label="Sign request"
-            onClick={() => {
-              if (localNativeMultisigSigner) {
-                void openWith(
-                  <NativeMultisigRequestWizardModal
-                    preferredPkh={localNativeMultisigSigner.address.pkh}
-                    role="participant"
-                  />,
-                  { size: "lg" }
-                );
-              }
-            }}
-            testId="account-drawer-sign-request-button"
-          />
-        </div>
-      )}
-      {isNativeMultisig && !localNativeMultisigSigner && (
-        <p
-          className="mbs-2 text-xs text-gray-450"
-          data-testid="native-multisig-sign-request-hint"
-        >
-          {NATIVE_MULTISIG_SIGN_REQUEST_HINT}
-        </p>
-      )}
       {nativeNeedsProof && (
         <p
           className="mbs-2 text-xs text-orange-light"

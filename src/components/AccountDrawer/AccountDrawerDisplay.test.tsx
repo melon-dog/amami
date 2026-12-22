@@ -1,5 +1,4 @@
 import {
-  mockBlsSecretKeyAccount,
   mockFA1TokenRaw,
   mockImplicitAccount,
   mockMnemonicAccount,
@@ -24,16 +23,12 @@ import {
   GHOSTNET,
   MAINNET,
   formatPkh,
-  mockBlsAddressB,
-  mockBlsProofB,
-  mockBlsPublicKeyB,
   truncateMiddle,
 } from "@amami/tezos";
 import { type TzktCombinedOperation, mockTzktTezTransfer } from "@amami/tzkt";
 
 import {
   act,
-  dynamicModalContextMock,
   render,
   screen,
   userEvent,
@@ -42,7 +37,6 @@ import {
 } from "../../mocks/testUtils";
 
 import { AccountCard } from ".";
-import { NativeMultisigRequestWizardModal } from "../SendFlow/Multisig/Wizard/NativeMultisigRequestWizardModal";
 
 const { updateAccountStates, updateTokenBalance } = assetsSlice.actions;
 
@@ -255,43 +249,6 @@ describe("<AccountDrawerDisplay />", () => {
 
       expect(await screen.findByPlaceholderText("0.000000")).toBeInTheDocument();
     });
-
-    it("shows Sign request disabled when no local tz4 signer matches", async () => {
-      render(<AccountCard accountPkh={native.address.pkh} />, { store });
-
-      const signRequest = await screen.findByRole("button", { name: "Sign request" });
-      expect(signRequest).toBeDisabled();
-      expect(screen.getByTestId("native-multisig-sign-request-hint")).toHaveTextContent(
-        "Import a tz4 account that is a signer in this multisig to sign requests."
-      );
-    });
-
-    it("opens the participant signing request wizard when a local tz4 signer matches", async () => {
-      const user = userEvent.setup();
-      const signer = mockBlsSecretKeyAccount("BLS Two", {
-        address: mockBlsAddressB(),
-        pk: mockBlsPublicKeyB,
-        proof: mockBlsProofB,
-      });
-      addTestAccount(store, signer);
-      dynamicModalContextMock.openWith.mockClear();
-      render(<AccountCard accountPkh={native.address.pkh} />, { store });
-
-      const signRequest = await screen.findByRole("button", { name: "Sign request" });
-      expect(signRequest).toBeEnabled();
-      expect(
-        screen.queryByTestId("native-multisig-sign-request-hint")
-      ).not.toBeInTheDocument();
-      await act(() => user.click(signRequest));
-
-      expect(dynamicModalContextMock.openWith).toHaveBeenCalledWith(
-        <NativeMultisigRequestWizardModal
-          preferredPkh={signer.address.pkh}
-          role="participant"
-        />,
-        { size: "lg" }
-      );
-    });
   });
 
   describe("Operations tab", () => {
@@ -468,15 +425,6 @@ describe("<AccountDrawerDisplay />", () => {
         loadMore: vi.fn(),
       });
       multisigsFixture.forEach(account => addTestAccount(store, account));
-    });
-
-    it("does not offer Sign request for contract multisigs", async () => {
-      render(<AccountCard accountPkh={multisigAccount.address.pkh} />, { store });
-
-      await screen.findByRole("button", { name: "Send" });
-      expect(
-        screen.queryByRole("button", { name: "Sign request" })
-      ).not.toBeInTheDocument();
     });
 
     it("displays signers in the approvers tab", async () => {
