@@ -14,6 +14,7 @@ import {
   assertViennaSignedOperationSize,
   assertViennaUnsignedOperationSize,
   bytesToHex,
+  concatBytesList,
   dummyForAuthSignatureJson,
   encodeManagerContentsUnsignedBytes,
   encodeSignatureRaw,
@@ -46,6 +47,7 @@ import {
   namedSignatureFeeBytesFor,
 } from "./estimateUtils";
 import { operationsToWalletParams } from "./helpers";
+import { type NativeMultisigAccount } from "./NativeMultisigTypes";
 import {
   type Operation,
   makeFA12TransactionParameter,
@@ -441,6 +443,103 @@ export const estimateTzaOperations = async (
       : {}),
     ...(revealEstimate ? { revealEstimate } : {}),
     estimates,
+  };
+};
+
+export type NativeMultisigOperationPlan = {
+  branch: string;
+  chainId: string;
+  counter: string;
+  protocol: string;
+  reveal?: RevealContent;
+  contents: ManagerContent[];
+  unsignedBytes: string;
+  watermarkedBytes: string;
+};
+
+/** Watermark of manager operations (0x03). */
+const MANAGER_OPERATION_WATERMARK = Uint8Array.of(3);
+
+/**
+ * Forges the manager operation of a native multisig with the Vienna encoders,
+ * which understand `tza` destinations (Taquito's local forger does not).
+ */
+export const buildNativeMultisigOperationPlan = async ({
+  tezosToolkit,
+  sender,
+  operations,
+  estimates,
+  revealEstimate,
+}: {
+  tezosToolkit: TezosToolkit;
+  sender: NativeMultisigAccount;
+  operations: Operation[];
+  estimates: Estimation[];
+  revealEstimate?: Estimation;
+}): Promise<NativeMultisigOperationPlan> => {
+  if (estimates.length !== operations.length) {
+    throw new CustomError("Every operation needs an estimate.");
+  }
+  const source = sender.address.pkh;
+  const rpc = tezosToolkit.rpc;
+  const [context, header] = await Promise.all([
+    getViennaChainContext(
+      rpc as unknown as Parameters<typeof getViennaChainContext>[0],
+      source
+    ),
+    rpc.getBlockHeader(),
+  ]);
+  let managerKey: unknown;
+  try {
+    managerKey = await rpc.getManagerKey(source);
+  } catch {
+    managerKey = undefined;
+  }
+
+  let counter = BigInt(context.counter);
+  let reveal: RevealContent | undefined;
+  if (managerKey === null) {
+    if (!revealEstimate) {
+      throw new CustomError("The multisig reveal estimate is missing.");
+    }
+    reveal = {
+      source,
+      fee: revealEstimate.fee,
+      counter: counter.toString(),
+      gas_limit: revealEstimate.gasLimit,
+      storage_limit: revealEstimate.storageLimit,
+      public_key: sender.publicKey,
+      ...(sender.proof ? { proof: sender.proof } : {}),
+    };
+    counter += 1n;
+  }
+  const contents = operations.map((operation, index) => {
+    const content = managerContentOf(
+      operation,
+      source,
+      estimates[index],
+      counter.toString()
+    );
+    counter += 1n;
+    return content;
+  });
+  const unsigned = encodeManagerContentsUnsignedBytes({
+    branch: context.branch,
+    reveal,
+    contents,
+  });
+
+  return {
+    branch: context.branch,
+    chainId: context.chainId,
+    counter: context.counter,
+    protocol: header.protocol,
+    reveal,
+    contents,
+    unsignedBytes: bytesToHex(unsigned),
+    watermarkedBytes: bytesToHex(
+      concatBytesList([MANAGER_OPERATION_WATERMARK, unsigned])
+    ),
   };
 };
 

@@ -1,6 +1,8 @@
 import {
   MAINNET,
+  bytesToHex,
   encodeBlsSignedOperation,
+  encodeContractDestination,
   mockBlsAddress,
   mockBlsAddressB,
   mockBlsAddressC,
@@ -37,34 +39,27 @@ import {
 } from "./testUtils";
 
 const rpc = vi.hoisted(() => ({
-  getChainId: vi.fn().mockResolvedValue("NetX"),
+  getBlockHeader: vi.fn(),
+  getChainId: vi.fn(),
   getConstants: vi.fn(),
+  getContract: vi.fn(),
+  getManagerKey: vi.fn(),
+  getMempoolFilter: vi.fn(),
   injectOperation: vi.fn(),
   aggregateProofs: vi.fn(),
   aggregateSignatures: vi.fn(),
-}));
-
-const workflow = vi.hoisted(() => ({
-  estimate: { batch: vi.fn() },
-  prepare: { batch: vi.fn() },
-  toSignable: vi.fn(),
+  simulateOperation: vi.fn(),
 }));
 
 vi.mock("@taquito/taquito", () => ({
   RpcReadAdapter: class {},
   TezosToolkit: class {
     rpc = rpc;
-    prepareFor = vi.fn(() => workflow);
   },
 }));
 
-const estimateResult = {
-  burnFeeMutez: 0,
-  gasLimit: 169,
-  storageLimit: 0,
-  suggestedFeeMutez: 289,
-  totalCost: 269,
-};
+const BRANCH = "BLE5zd2FEN3BEtW6muJC66JMP6K1EvEVwZ45nG6Rz9zLdzGTGTF";
+const TZA = "tzaaDNZGhmLtn6L9vjPTWyLzQGTyLWrzxNik";
 
 const multisig = mockNativeMultisigAccount(0, { proof: mockBlsProof });
 const nativeOperations = makeAccountOperations(multisig, undefined, [mockTezOperation(0)]);
@@ -82,83 +77,91 @@ const threeParticipantMultisig = mockNativeMultisigAccount(0, {
 
 beforeEach(() => {
   vi.clearAllMocks();
+  rpc.getBlockHeader.mockResolvedValue({ hash: BRANCH, protocol: "Proto" });
   rpc.getChainId.mockResolvedValue("NetX");
-  workflow.estimate.batch.mockResolvedValue([estimateResult]);
+  rpc.getContract.mockResolvedValue({ counter: "4" });
+  rpc.getManagerKey.mockResolvedValue(mockBlsPublicKey);
+  rpc.getConstants.mockResolvedValue({
+    cost_per_byte: 250,
+    origination_size: 257,
+    hard_gas_limit_per_operation: 1_040_000,
+    hard_gas_limit_per_block: 2_080_000,
+    hard_storage_limit_per_operation: 60_000,
+    max_operations_time_to_live: 100,
+    minimal_block_delay: 10,
+  });
+  rpc.getMempoolFilter.mockRejectedValue(new Error("no filter"));
+  rpc.simulateOperation.mockImplementation(async ({ operation }: any) => ({
+    contents: operation.contents.map(() => ({
+      metadata: {
+        operation_result: {
+          status: "applied",
+          consumed_milligas: "1000000",
+          paid_storage_size_diff: "0",
+        },
+      },
+    })),
+  }));
 });
 
 describe("nativeMultisig", () => {
   describe("estimateNativeMultisig", () => {
-    it("uses the detached workflow and returns estimates", async () => {
+    it("estimates through the Vienna simulation", async () => {
       const estimated = await estimateNativeMultisig(nativeOperations as any, MAINNET);
 
-      expect(workflow.estimate.batch).toHaveBeenCalled();
-      expect(estimated).toEqual({
+      expect(rpc.simulateOperation).toHaveBeenCalled();
+      expect(estimated).toMatchObject({
         ...nativeOperations,
         network: MAINNET,
         chainId: "NetX",
-        estimates: [executeParams({ fee: 289, gasLimit: 169 })],
       });
+      expect(estimated.estimates).toHaveLength(1);
+      expect(estimated.estimates[0]).toEqual(
+        expect.objectContaining({
+          fee: expect.any(Number),
+          gasLimit: expect.any(Number),
+          storageLimit: expect.any(Number),
+        })
+      );
+      expect(estimated.revealEstimate).toBeUndefined();
     });
 
     it("extracts the automatic reveal estimate", async () => {
-      const revealEstimate = {
-        ...estimateResult,
-        gasLimit: 2,
-        storageLimit: 5,
-        suggestedFeeMutez: 6,
-        totalCost: 7,
-      };
-      workflow.estimate.batch.mockResolvedValueOnce([revealEstimate, estimateResult]);
+      rpc.getManagerKey.mockResolvedValue(null);
 
       const estimated = await estimateNativeMultisig(nativeOperations as any, MAINNET);
 
-      expect(estimated.revealEstimate).toEqual(
-        executeParams({ fee: 7, gasLimit: 2, storageLimit: 5 })
-      );
-      expect(estimated.estimates).toEqual([
-        executeParams({ fee: 289, gasLimit: 169 }),
-      ]);
+      expect(estimated.revealEstimate).toEqual({
+        fee: expect.any(Number),
+        gasLimit: expect.any(Number),
+        storageLimit: expect.any(Number),
+      });
+      expect(estimated.estimates).toHaveLength(1);
     });
   });
 
   describe("createNativeMultisigProposal", () => {
-    it("stores a signable local request", async () => {
-      workflow.prepare.batch.mockResolvedValue({
-        opOb: { branch: "BLockBranch", protocol: "Proto", contents: [] },
-        counter: 5,
-      });
-      workflow.toSignable.mockResolvedValue({
-        unsignedBytes: "aabbcc",
-        watermarkedBytes: "03aabbcc",
-      });
-      rpc.getConstants.mockResolvedValue({
-        max_operations_time_to_live: 100,
-        minimal_block_delay: 10,
-      });
+    const tzaTezOperation = {
+      type: "tez" as const,
+      amount: "1000000",
+      recipient: { type: "implicit" as const, pkh: TZA },
+    };
+    const tzaOperations = makeAccountOperations(multisig, undefined, [tzaTezOperation]);
 
+    it("stores a signable local request", async () => {
       const estimated = {
-        ...nativeOperations,
+        ...tzaOperations,
         estimates: [executeParams({ fee: 123, gasLimit: 456, storageLimit: 7 })],
         network: MAINNET,
         chainId: "NetX",
       };
       const proposal = await createNativeMultisigProposal(estimated as any, MAINNET);
 
-      expect(workflow.prepare.batch).toHaveBeenCalledWith([
-        expect.objectContaining({
-          kind: "transaction",
-          fee: 123,
-          gasLimit: 456,
-          storageLimit: 7,
-        }),
-      ]);
       expect(proposal).toEqual(
         expect.objectContaining({
           multisigAddress: multisig.address.pkh,
           networkName: MAINNET.name,
-          unsignedBytes: "aabbcc",
-          watermarkedBytes: "03aabbcc",
-          branch: "BLockBranch",
+          branch: BRANCH,
           counter: 5,
           protocol: "Proto",
           signatureShares: [],
@@ -169,17 +172,14 @@ describe("nativeMultisig", () => {
       );
       expect(proposal.id).toMatch(/^[0-9a-f]{12}$/);
       expect(proposal.expiresAt).toBeGreaterThan(proposal.createdAt);
+      expect(proposal.watermarkedBytes).toBe(`03${proposal.unsignedBytes}`);
+      // The tza destination keeps its 0xff account-hash tag.
+      expect(proposal.unsignedBytes).toContain(
+        bytesToHex(encodeContractDestination(TZA)).slice(2)
+      );
     });
 
     it("fails when the node cannot provide expiry constants", async () => {
-      workflow.prepare.batch.mockResolvedValue({
-        opOb: { branch: "BLockBranch", protocol: "Proto", contents: [] },
-        counter: 5,
-      });
-      workflow.toSignable.mockResolvedValue({
-        unsignedBytes: "aabbcc",
-        watermarkedBytes: "03aabbcc",
-      });
       rpc.getConstants.mockRejectedValue(new Error("RPC failed"));
 
       await expect(

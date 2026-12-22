@@ -20,18 +20,12 @@ import {
   type NativeMultisigPendingOperation,
   type NativeMultisigSigningRequest,
 } from "./NativeMultisigTypes";
-import { estimateToEstimation } from "./estimateUtils";
-import { operationsToBatchParams, operationsToWalletParams } from "./helpers";
+import { type ImplicitAccount } from "./Account";
+import { buildNativeMultisigOperationPlan, estimateTzaOperations } from "./viennaExecution";
 
 type NativeOperations = Extract<AccountOperations, { type: "native_multisig" }>;
 
 const getDetachedToolkit = (network: Network) => new TezosToolkit(network.rpcUrl);
-
-const getIdentity = (account: NativeMultisigAccount) => ({
-  pkh: account.address.pkh,
-  publicKey: account.publicKey,
-  ...(account.proof ? { proof: account.proof } : {}),
-});
 
 export const estimateNativeMultisig = async (
   operations: NativeOperations,
@@ -39,21 +33,37 @@ export const estimateNativeMultisig = async (
 ): Promise<EstimatedAccountOperations> => {
   const toolkit = getDetachedToolkit(network);
   const chainId = await toolkit.rpc.getChainId();
-  const batchParams = operationsToBatchParams(operations);
-  const workflow = toolkit.prepareFor(getIdentity(operations.sender));
-  const estimates = await workflow.estimate.batch(batchParams as any);
-
-  let revealEstimate;
-  if (estimates.length > batchParams.length) {
-    revealEstimate = estimateToEstimation(estimates.shift()!);
-  }
+  const sender = operations.sender;
+  // The aggregate BLS key stands in for the signer so the shared Vienna
+  // estimation (which knows tza destinations) can simulate the operation.
+  const aggregateSigner: ImplicitAccount = {
+    type: "secret_key",
+    curve: "bls",
+    label: sender.label,
+    address: sender.address,
+    pk: sender.publicKey,
+    ...(sender.proof ? { proof: sender.proof } : {}),
+  };
+  const estimated = await estimateTzaOperations(
+    {
+      type: "implicit",
+      sender: aggregateSigner,
+      signer: aggregateSigner,
+      operations: operations.operations,
+    },
+    network,
+    toolkit,
+    chainId
+  );
 
   return {
     ...operations,
     network,
     chainId,
-    estimates: estimates.map(estimateToEstimation),
-    revealEstimate,
+    estimates: estimated.estimates,
+    ...(estimated.revealEstimate
+      ? { revealEstimate: estimated.revealEstimate }
+      : {}),
   };
 };
 
@@ -66,10 +76,16 @@ export const createNativeMultisigProposal = async (
   }
 
   const toolkit = getDetachedToolkit(network);
-  const workflow = toolkit.prepareFor(getIdentity(operations.sender));
-  const prepared = await workflow.prepare.batch(operationsToWalletParams(operations) as any);
-  const signable = await workflow.toSignable(prepared);
-  const chainId = operations.chainId ?? (await toolkit.rpc.getChainId());
+  const plan = await buildNativeMultisigOperationPlan({
+    tezosToolkit: toolkit,
+    sender: operations.sender,
+    operations: operations.operations,
+    estimates: operations.estimates,
+    ...(operations.revealEstimate
+      ? { revealEstimate: operations.revealEstimate }
+      : {}),
+  });
+  const chainId = operations.chainId ?? plan.chainId;
   const createdAt = Date.now();
 
   let expiresAt: number;
@@ -95,11 +111,11 @@ export const createNativeMultisigProposal = async (
     operations: operations.operations,
     estimates: operations.estimates,
     revealEstimate: operations.revealEstimate,
-    unsignedBytes: signable.unsignedBytes,
-    watermarkedBytes: signable.watermarkedBytes,
-    branch: prepared.opOb.branch,
-    counter: prepared.counter,
-    protocol: prepared.opOb.protocol,
+    unsignedBytes: plan.unsignedBytes,
+    watermarkedBytes: plan.watermarkedBytes,
+    branch: plan.branch,
+    counter: Number(plan.counter),
+    protocol: plan.protocol,
     chainId,
     createdAt,
     expiresAt,
