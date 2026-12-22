@@ -50,7 +50,7 @@ export const PendingTzaInitialization = ({ account }: { account: Account }) => {
 
   return (
     <div
-      className="mbe-4 rounded-lg border border-gray-800 p-3.5"
+      className="mbe-4 rounded-lg p-3.5"
       data-testid="pending-tza-card"
     >
       <div className="mbe-2 flex items-center justify-between gap-2">
