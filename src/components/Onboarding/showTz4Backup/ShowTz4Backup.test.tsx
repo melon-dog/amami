@@ -43,7 +43,7 @@ beforeEach(() => {
 });
 
 describe("<ShowTz4Backup />", () => {
-  it("links to the tz4 guide while the backup is pending confirmation", () => {
+  it("links to the tz4 guide on the same line as the ownership warning", () => {
     render(fixture());
 
     const learnMore = screen.getByRole("link", {
@@ -52,14 +52,57 @@ describe("<ShowTz4Backup />", () => {
     expect(learnMore).toBeVisible();
     expect(learnMore).toHaveAttribute("href", "https://amami.jtez.xyz/tz4");
     expect(learnMore).toHaveAttribute("target", "_blank");
-    expect(screen.getByTestId("tz4-secret-key")).toHaveTextContent("********");
+
+    const warning = screen.getByText("Anyone with this key controls the tz4 address.");
+    expect(warning.parentElement).toBe(learnMore.parentElement);
+    expect(warning.parentElement).toHaveClass("flex");
+    expect(warning.parentElement).not.toHaveClass("flex-col");
+    expect(learnMore.previousElementSibling).toBe(warning);
+  });
+
+  it("masks the secret key with as many characters as the key has", () => {
+    render(fixture());
+
+    expect(screen.getByTestId("tz4-secret-key")).toHaveTextContent(
+      "*".repeat(mockBlsSecretKey.length)
+    );
+  });
+
+  it("groups the secret key into blocks without changing its value", async () => {
+    const user = userEvent.setup();
+    render(fixture());
+
+    const field = screen.getByTestId("tz4-secret-key");
+    expect(screen.getByText("Secret key · tz4 (BLS)")).toBeVisible();
+    expect(field.children).toHaveLength(Math.ceil(mockBlsSecretKey.length / 6));
+
+    await act(() => user.click(screen.getByTestId("show-tz4-secret-key-button")));
+
+    expect(field).toHaveTextContent(mockBlsSecretKey);
+  });
+
+  it("keeps the reveal toggle inside the secret field with an accessible state", async () => {
+    const user = userEvent.setup();
+    render(fixture());
+
+    const toggle = screen.getByTestId("show-tz4-secret-key-button");
+    expect(screen.getByTestId("tz4-secret-box")).toContainElement(toggle);
+    expect(toggle).toHaveAttribute("aria-label", "Show secret key");
+    expect(toggle).toHaveAttribute("aria-pressed", "false");
+
+    await act(() => user.click(toggle));
+
+    expect(toggle).toHaveAttribute("aria-label", "Hide secret key");
+    expect(toggle).toHaveAttribute("aria-pressed", "true");
   });
 
   it("hides the secret key until the user reveals it", async () => {
     const user = userEvent.setup();
     render(fixture());
 
-    expect(screen.getByTestId("tz4-secret-key")).toHaveTextContent("********");
+    expect(screen.getByTestId("tz4-secret-key")).toHaveTextContent(
+      "*".repeat(mockBlsSecretKey.length)
+    );
     expect(screen.queryByText(mockBlsSecretKey)).not.toBeInTheDocument();
 
     await act(() => user.click(screen.getByTestId("show-tz4-secret-key-button")));

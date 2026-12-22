@@ -38,7 +38,7 @@ export const ChooseMultisigType = () => {
               Native tz4 Multisig (BLS)
             </Button>
             <Tz4LearnMoreLink
-              className="justify-center"
+              className="justify-center text-sm"
               href={MULTISIG_COMPARISON_URL}
               label="Compare contract and native multisig"
             />

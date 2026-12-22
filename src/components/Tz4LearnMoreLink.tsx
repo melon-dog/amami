@@ -13,7 +13,7 @@ export const Tz4LearnMoreLink = ({
   href?: string;
 }) => (
   <ExternalLink
-    className={cn("gap-1 text-sm font-semibold text-green", className)}
+    className={cn("gap-1 font-semibold text-green", className)}
     href={href}
   >
     <span className="underline">{label}</span>

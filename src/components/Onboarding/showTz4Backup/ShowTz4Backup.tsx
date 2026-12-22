@@ -10,6 +10,16 @@ import { Tz4LearnMoreLink } from "../../Tz4LearnMoreLink";
 import { ModalContentWrapper } from "../ModalContentWrapper";
 import { SecretCopyButton } from "../SecretCopyButton";
 
+const SECRET_KEY_GROUP_SIZE = 6;
+
+const groupSecretKey = (secretKey: string) => {
+  const groups: string[] = [];
+  for (let index = 0; index < secretKey.length; index += SECRET_KEY_GROUP_SIZE) {
+    groups.push(secretKey.slice(index, index + SECRET_KEY_GROUP_SIZE));
+  }
+  return groups;
+};
+
 export const ShowTz4Backup = ({
   secretKey,
   account,
@@ -41,31 +51,51 @@ export const ShowTz4Backup = ({
       title="Record tz4 Secret Key"
     >
       <div className="flex flex-col inline-full">
-        <div className="mbe-4 rounded-sm border border-gray-500 p-3">
+        <div
+          className="mbe-4 rounded-sm border border-gray-500 p-3"
+          data-testid="tz4-secret-box"
+        >
+          <div className="mbe-2 flex items-center justify-between gap-2">
+            <p className="
+              text-xs font-semibold tracking-wide text-gray-400 uppercase
+            ">
+              Secret key · tz4 (BLS)
+            </p>
+            <Button
+              aria-label={isHidden ? "Show secret key" : "Hide secret key"}
+              aria-pressed={!isHidden}
+              data-testid="show-tz4-secret-key-button"
+              onClick={() => setIsHidden(!isHidden)}
+              size="xs"
+              variant="ghost"
+            >
+              {isHidden ? <EyeSlashIcon /> : <EyeIcon />}
+            </Button>
+          </div>
           <p
-            className="font-mono text-sm break-all select-none"
+            aria-hidden={isHidden}
+            className="
+              flex flex-wrap gap-x-2 gap-y-1 font-mono text-sm select-none
+            "
             data-testid="tz4-secret-key"
             style={{ WebkitTextSecurity: isHidden ? "disc" : "none" } as React.CSSProperties}
           >
-            {isHidden ? "********" : secretKey}
+            {groupSecretKey(isHidden ? "*".repeat(secretKey.length) : secretKey).map(
+              (group, index) => (
+                <span key={index}>{group}</span>
+              )
+            )}
           </p>
         </div>
-        <div className="flex justify-between gap-4 inline-full">
-          <Button
-            className="inline-full"
-            data-testid="show-tz4-secret-key-button"
-            onClick={() => setIsHidden(!isHidden)}
-            variant="outline"
-          >
-            {isHidden ? <EyeSlashIcon /> : <EyeIcon />}
-            {isHidden ? "Show" : "Hide"} secret key
-          </Button>
-          <SecretCopyButton value={secretKey} />
+        <SecretCopyButton value={secretKey} />
+        <div className="
+          mbs-4 flex flex-wrap items-baseline justify-center gap-x-1.5
+        ">
+          <p className="text-center text-xs text-orange">
+            Anyone with this key controls the tz4 address.
+          </p>
+          <Tz4LearnMoreLink className="text-xs" />
         </div>
-        <p className="mbs-4 text-center text-xs text-orange">
-          Anyone with this key controls the tz4 address.
-        </p>
-        <Tz4LearnMoreLink className="mbs-3" />
         <Checkbox.Root
           checked={isBackupConfirmed}
           className="mbs-4"

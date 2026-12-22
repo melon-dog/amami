@@ -21,11 +21,13 @@ test("generates a tz4 address and shows its secret key during backup", async ({ 
   await expect(learnMore).toBeVisible();
   await expect(learnMore).toHaveAttribute("href", "https://amami.jtez.xyz/tz4");
   const secretKeyField = page.getByTestId("tz4-secret-key");
-  await expect(secretKeyField).toHaveText("********");
+  const maskedSecretKey = await secretKeyField.innerText();
+  expect(maskedSecretKey).toMatch(/^\*+$/);
 
   await page.getByTestId("show-tz4-secret-key-button").click();
   const secretKey = (await secretKeyField.innerText()).trim();
   expect(secretKey).toMatch(/^BLsk/);
+  expect(maskedSecretKey).toHaveLength(secretKey.length);
   const expected = await deriveTz4KeyPair(secretKey);
 
   const confirm = page.getByRole("button", { name: "OK, I've saved it" });
