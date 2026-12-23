@@ -5,7 +5,6 @@ import {
   createContext,
   forwardRef,
   useContext,
-  useEffect,
   useMemo,
   useState,
 } from "react";
@@ -177,28 +176,3 @@ export const useDisclosure = ({ defaultOpen = false }: { defaultOpen?: boolean }
   );
 };
 
-export const useMediaQuery = (queries: string[]) => {
-  const key = queries.join("|");
-  const [matches, setMatches] = useState<boolean[]>(() =>
-    queries.map(query => (typeof window === "undefined" ? false : window.matchMedia(query).matches))
-  );
-
-  useEffect(() => {
-    const lists = key.split("|").map(query => window.matchMedia(query));
-    const update = () => {
-      const next = lists.map(list => list.matches);
-      setMatches(previous =>
-        previous.length === next.length && previous.every((value, index) => value === next[index])
-          ? previous
-          : next
-      );
-    };
-
-    update();
-    lists.forEach(list => list.addEventListener("change", update));
-
-    return () => lists.forEach(list => list.removeEventListener("change", update));
-  }, [key]);
-
-  return matches;
-};
