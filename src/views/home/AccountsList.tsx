@@ -1,4 +1,4 @@
-import { Button, useDynamicModalActions } from "@amami/components";
+import { useDynamicModalActions } from "@amami/components";
 import { type Account, getAccountGroupLabel } from "@amami/core";
 import {
   usePendingTzaAccounts,
@@ -10,6 +10,7 @@ import {
 import { compact, groupBy } from "@amami/utils";
 
 import { AccountGroup } from "./AccountGroup";
+import { AccountListActionButton } from "./AccountListActionButton";
 import { AddAccountIcon, KeyIcon, QuantumIcon } from "../../assets/icons";
 import { NestedScroll } from "../../components/NestedScroll";
 import { useOnboardingModal } from "../../components/Onboarding/useOnboardingModal";
@@ -71,59 +72,36 @@ export const AccountsList = ({
         <NestedScroll>
           {compact(accountTiles)}
           <div className="mbs-4 flex flex-col gap-2">
-            <Button
-              className="
-                border border-dashed border-gray-500 bg-black block-22.5
-                inline-full
-              "
-              onClick={onOpen}
-              variant="outline"
-            >
-              <p className="
-                flex items-center gap-1 text-sm font-normal text-gray-400
-              ">
+            {upgradableCount > 1 && (
+              <AccountListActionButton
+                icon={<QuantumIcon className="shrink-0 block-3.5 inline-3.5" />}
+                label={`Upgrade accounts (${upgradableCount})`}
+                onClick={() =>
+                  openWith(<UpgradeAccountsModal />, { size: "lg" })
+                }
+                testId="upgrade-accounts-button"
+              />
+            )}
+            <AccountListActionButton
+              icon={
                 <AddAccountIcon
                   className="shrink-0 block-3.5 inline-3.5"
                   stroke="currentcolor"
                 />
-                Add Account
-              </p>
-            </Button>
-            <Button
-              className="
-                border border-dashed border-gray-500 bg-black block-22.5
-                inline-full
-              "
+              }
+              label="Add Account"
+              onClick={onOpen}
+            />
+            <AccountListActionButton
+              icon={
+                <KeyIcon
+                  className="shrink-0 block-3.5 inline-3.5"
+                  stroke="currentcolor"
+                />
+              }
+              label="Create New Multisig"
               onClick={() => openWith(<ChooseMultisigType />)}
-              variant="outline"
-            >
-              <p className="
-                flex items-center gap-1 text-sm font-normal text-gray-400
-              ">
-                <KeyIcon className="shrink-0 block-3.5 inline-3.5" stroke="currentcolor" />
-                Create New Multisig
-              </p>
-            </Button>
-            {upgradableCount > 1 && (
-              <Button
-                className="
-                  border border-dashed border-gray-500 bg-black block-22.5
-                  inline-full
-                "
-                data-testid="upgrade-accounts-button"
-                onClick={() =>
-                  openWith(<UpgradeAccountsModal />, { size: "lg" })
-                }
-                variant="outline"
-              >
-                <p className="
-                  flex items-center gap-1 text-sm font-normal text-gray-400
-                ">
-                  <QuantumIcon className="shrink-0 block-3.5 inline-3.5" />
-                  Upgrade accounts ({upgradableCount})
-                </p>
-              </Button>
-            )}
+            />
           </div>
         </NestedScroll>
       </div>
