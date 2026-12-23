@@ -387,6 +387,35 @@ describe("<UpgradeAccountsModal />", () => {
     ).toBeInTheDocument();
   });
 
+  it("marks a completed account with a check", async () => {
+    let resolvePending: () => void = () => {};
+    let calls = 0;
+    vi.mocked(waitForViennaOperation).mockImplementation(() => {
+      calls += 1;
+      // Second account's upgrade wait: keep it running after the first is done.
+      if (calls === 3) {
+        return new Promise<void>(resolve => {
+          resolvePending = resolve;
+        });
+      }
+      return Promise.resolve();
+    });
+    const user = userEvent.setup();
+    renderModal();
+
+    await startRun(user);
+
+    expect(
+      await screen.findByTestId("upgrade-account-done-check")
+    ).toBeInTheDocument();
+
+    await waitFor(() => expect(calls).toBe(3));
+    await act(async () => resolvePending());
+    expect(
+      await screen.findByTestId("upgrade-accounts-summary")
+    ).toHaveTextContent("2 of 2 accounts upgraded.");
+  });
+
   it("excludes accounts already initialized on-chain", async () => {
     syncAccountKeyringMock.mockImplementation(async (account: any) =>
       account.address.pkh === ED_PKH

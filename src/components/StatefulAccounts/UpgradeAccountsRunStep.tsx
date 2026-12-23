@@ -17,6 +17,7 @@ import { CustomError } from "@amami/utils";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
+import { CheckmarkIcon } from "../../assets/icons";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { PasswordInput } from "../PasswordInput";
 import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
@@ -397,10 +398,16 @@ export const UpgradeAccountsRunStep = ({
                   )}
                 </div>
                 <span className={`
-                  text-xs
+                  flex items-center gap-1.5 text-xs
                   ${STATUS_CLASS[entry.status]}
                 `}>
                   {STATUS_TEXT[entry.status]}
+                  {entry.status === "done" && (
+                    <CheckmarkIcon
+                      className="block-3.5 inline-3.5"
+                      data-testid="upgrade-account-done-check"
+                    />
+                  )}
                 </span>
               </div>
             );
