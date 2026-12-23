@@ -23,7 +23,7 @@ type FieldContextValue = {
 
 const FieldContext = createContext<FieldContextValue | undefined>(undefined);
 
-const useFieldContext = () => useContext(FieldContext);
+export const useFieldContext = () => useContext(FieldContext);
 
 type FieldRootProps = HTMLAttributes<HTMLDivElement> & {
   disabled?: boolean;
