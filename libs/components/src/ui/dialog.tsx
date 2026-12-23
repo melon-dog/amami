@@ -13,8 +13,9 @@ import {
   useState,
 } from "react";
 
+import { hasOpenPopover } from "./popover";
 import { CloseButton, PortalContainerContext } from "./primitives";
-import { registerTopLayerElement } from "./top-layer";
+import { getTopLayerElement, registerTopLayerElement } from "./top-layer";
 import { cn, isMotionEnabled } from "./utils";
 
 type DisclosureVariant = "dialog" | "drawer";
@@ -109,6 +110,7 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
 ) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeTimeoutRef = useRef<number | undefined>(undefined);
+  const closeRequestedRef = useRef(false);
   const onExitCompleteRef = useRef(onExitComplete);
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const [isMounted, setIsMounted] = useState(open);
@@ -237,10 +239,16 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     };
   }, [preventScroll, shouldRender]);
 
-  const requestClose = () => {
-    if (!open || closeBlocked) {
+  const requestClose = useCallback(() => {
+    if (!open || closeBlocked || closeRequestedRef.current) {
       return;
     }
+
+    // The native cancel may follow the keydown fallback below; close only once.
+    closeRequestedRef.current = true;
+    queueMicrotask(() => {
+      closeRequestedRef.current = false;
+    });
 
     if (onOpenChange) {
       onOpenChange({ open: false });
@@ -252,7 +260,7 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     if (dialog?.open) {
       dialog.close();
     }
-  };
+  }, [closeBlocked, onOpenChange, open]);
 
   const handleClose = () => {
     setIsMounted(false);
@@ -275,6 +283,35 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
       requestClose();
     }
   };
+
+  // The browser only emits `cancel` while focus is inside the dialog. Some
+  // views leave focus on the page behind it, so handle Escape here as well.
+  useEffect(() => {
+    if (!open || !closeOnEscape || modal === false) {
+      return;
+    }
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      const dialog = dialogRef.current;
+
+      if (
+        event.key !== "Escape" ||
+        event.defaultPrevented ||
+        hasOpenPopover() ||
+        !dialog?.open ||
+        getTopLayerElement() !== dialog
+      ) {
+        return;
+      }
+
+      event.preventDefault();
+      requestClose();
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [closeOnEscape, modal, open, requestClose]);
 
   return (
     <dialog

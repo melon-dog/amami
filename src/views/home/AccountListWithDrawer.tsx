@@ -2,7 +2,7 @@ import { type Account, fullId } from "@amami/core";
 import { useAccountNfts, useGetOwnedAccountSafe } from "@amami/state";
 import { Drawer, Portal } from "@amami/components";
 
-import { useCallback, useEffect } from "react";
+import { useCallback } from "react";
 import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { AccountsList } from "./AccountsList";
@@ -29,19 +29,6 @@ export const AccountListWithDrawer = () => {
       void navigate(isNFT ? `/home/${ownerPkh}` : "/home", { replace: true });
     }
   }, [isNFT, navigate, ownerPkh]);
-
-  // For some reason the drawer doesn't close on esc for this particular component
-  // Until we figure out why, we'll have this crutch
-  useEffect(() => {
-    const handleEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && ownerPkh) {
-        closeDrawer();
-      }
-    };
-    document.addEventListener("keydown", handleEsc);
-
-    return () => document.removeEventListener("keydown", handleEsc);
-  }, [closeDrawer, ownerPkh]);
 
   const selectAccount = useCallback(
     (account: Account) => {

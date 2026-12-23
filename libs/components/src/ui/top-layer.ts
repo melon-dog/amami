@@ -26,6 +26,8 @@ export const registerTopLayerElement = (element: HTMLElement) => {
 
 const getSnapshot = () => elements.at(-1) ?? null;
 
+export const getTopLayerElement = getSnapshot;
+
 const subscribe = (listener: Listener) => {
   listeners.add(listener);
 

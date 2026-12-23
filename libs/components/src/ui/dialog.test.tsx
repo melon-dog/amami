@@ -1,6 +1,6 @@
 import { useState } from "react";
 
-import { Dialog, Drawer, Portal, useDialogCloseGuard, useTopLayerElement } from ".";
+import { Dialog, Drawer, Popover, Portal, useDialogCloseGuard, useTopLayerElement } from ".";
 import { act, fireEvent, render, screen } from "../testUtils";
 
 type OpenChangeHandler = (details: { open: boolean }) => void;
@@ -170,6 +170,68 @@ describe("Dialog", () => {
     );
 
     expect(screen.getByTestId("top-layer")).toHaveTextContent("DIALOG");
+  });
+
+  it("closes on Escape even when focus is outside the dialog", () => {
+    const onOpenChange = vi.fn();
+    renderDialog(onOpenChange);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(onOpenChange).toHaveBeenCalledWith({ open: false });
+  });
+
+  it("lets an open popover handle Escape before the dialog", () => {
+    const onOpenChange = vi.fn();
+
+    render(
+      <Dialog.Root onOpenChange={onOpenChange} open>
+        <Portal>
+          <Dialog.Positioner>
+            <Dialog.Content>
+              <Popover.Root open>
+                <Popover.Positioner>
+                  <Popover.Content>popover content</Popover.Content>
+                </Popover.Positioner>
+              </Popover.Root>
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+    );
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(onOpenChange).not.toHaveBeenCalled();
+  });
+
+  it("only closes the topmost dialog on Escape", () => {
+    const onOuterOpenChange = vi.fn();
+    const onInnerOpenChange = vi.fn();
+
+    render(
+      <>
+        <Dialog.Root onOpenChange={onOuterOpenChange} open>
+          <Portal>
+            <Dialog.Positioner>
+              <Dialog.Content>outer dialog</Dialog.Content>
+            </Dialog.Positioner>
+          </Portal>
+        </Dialog.Root>
+        <Dialog.Root onOpenChange={onInnerOpenChange} open>
+          <Portal>
+            <Dialog.Positioner>
+              <Dialog.Content>inner dialog</Dialog.Content>
+            </Dialog.Positioner>
+          </Portal>
+        </Dialog.Root>
+      </>
+    );
+
+    fireEvent.keyDown(document, { key: "Escape" });
+
+    expect(onInnerOpenChange).toHaveBeenCalledWith({ open: false });
+    expect(onOuterOpenChange).not.toHaveBeenCalled();
   });
 });
 

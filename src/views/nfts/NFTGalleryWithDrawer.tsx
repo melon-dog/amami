@@ -2,7 +2,7 @@ import { type NFTBalance, type NFTBalanceWithOwner } from "@amami/core";
 import { Drawer, Portal } from "@amami/components";
 import { type RawPkh } from "@amami/tezos";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { NFTDrawerBody } from "./NFTDrawerBody";
 import { NFTGallery } from "./NFTGallery";
@@ -14,17 +14,6 @@ export const NFTGalleryWithDrawer = ({
 }) => {
   const [drawerNFT, setDrawerNFT] = useState<NFTBalanceWithOwner | undefined>(undefined);
   const [isDrawerOpen, setIsDrawerOpen] = useState(false);
-
-  useEffect(() => {
-    const onEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setIsDrawerOpen(false);
-      }
-    };
-    document.addEventListener("keydown", onEscape);
-
-    return () => document.removeEventListener("keydown", onEscape);
-  }, []);
 
   const openDrawer = (nft: NFTBalanceWithOwner) => {
     setDrawerNFT(nft);

@@ -39,6 +39,11 @@ type PopoverContextValue = {
 
 const PopoverContext = createContext<PopoverContextValue | undefined>(undefined);
 
+let openPopoverCount = 0;
+
+/** True while a popover or menu is open, so dialogs can let it handle Escape. */
+export const hasOpenPopover = () => openPopoverCount > 0;
+
 /** Must match the popover exit animation in `src/index.css`. */
 const POPOVER_EXIT_DURATION = 140;
 
@@ -107,6 +112,18 @@ const PopoverRoot = forwardRef<HTMLDivElement, PopoverRootProps>(function Popove
 
     return () => clearTimeout(timer);
   }, [isMounted, open]);
+
+  useEffect(() => {
+    if (!open) {
+      return;
+    }
+
+    openPopoverCount += 1;
+
+    return () => {
+      openPopoverCount -= 1;
+    };
+  }, [open]);
 
   const { refs, floatingStyles } = useFloating({
     open,
