@@ -1,9 +1,8 @@
-import { Switch } from "@amami/components";
+import { JsonHighlight, Switch } from "@amami/components";
 
 import { useState } from "react";
 
 import { WarningIcon } from "../../assets/icons";
-import { JsonHighlight } from "../../components/AccountDrawer/JsonHighlight";
 
 const parseJsonPayload = (payload: string): object | null => {
   try {

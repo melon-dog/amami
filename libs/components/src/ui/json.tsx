@@ -1,8 +1,17 @@
-import { memo, useMemo } from "react";
+import { type ComponentPropsWithoutRef, memo, useMemo } from "react";
 
-type JsonTokenType = "key" | "string" | "number" | "boolean" | "null" | "punctuation" | "plain";
+import { cn } from "./utils";
 
-type JsonToken = {
+type JsonTokenType =
+  | "key"
+  | "string"
+  | "number"
+  | "boolean"
+  | "null"
+  | "punctuation"
+  | "plain";
+
+export type JsonToken = {
   type: JsonTokenType;
   value: string;
   start: number;
@@ -90,4 +99,49 @@ export const JsonHighlight = memo(function JsonHighlight({ json = "" }: { json?:
       value
     );
   });
+});
+
+export type JsonMaxHeight = "none" | "sm" | "md" | "lg";
+
+const JSON_MAX_HEIGHT_CLASSES: Record<JsonMaxHeight, string | undefined> = {
+  none: undefined,
+  sm: "max-block-50",
+  md: "max-block-72",
+  lg: "max-block-100",
+};
+
+/** Scroll container with the shared JSON max-height scale. */
+export const JsonFrame = ({
+  children,
+  className,
+  maxHeight = "none",
+  ...props
+}: ComponentPropsWithoutRef<"div"> & { maxHeight?: JsonMaxHeight }) => (
+  <div
+    className={cn("overflow-y-auto", JSON_MAX_HEIGHT_CLASSES[maxHeight], className)}
+    {...props}
+  >
+    {children}
+  </div>
+);
+
+/** Syntax-highlighted JSON, either from a raw string or a JavaScript value. */
+export const JsonViewer = memo(function JsonViewer({
+  className,
+  json,
+  space = 2,
+  value,
+}: {
+  className?: string;
+  json?: string;
+  space?: number;
+  value?: unknown;
+}) {
+  const text = json ?? JSON.stringify(value, null, space);
+
+  return (
+    <pre className={cn("text-xs/4.5 whitespace-pre-wrap", className)}>
+      <JsonHighlight json={text} />
+    </pre>
+  );
 });

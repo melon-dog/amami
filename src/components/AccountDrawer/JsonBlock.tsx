@@ -1,6 +1,4 @@
-import { cn } from "@amami/components";
-
-import { JsonHighlight } from "./JsonHighlight";
+import { JsonHighlight, cn } from "@amami/components";
 
 /** Syntax-highlighted JSON on a plain <pre>, without any surrounding card. */
 export const JsonBlock = ({

@@ -3,6 +3,7 @@ export * from "./button";
 export * from "./data-display";
 export * from "./dialog";
 export * from "./forms";
+export * from "./json";
 export * from "./popover";
 export * from "./primitives";
 export * from "./skeleton";

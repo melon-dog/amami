@@ -1,5 +1,5 @@
-import { JsonHighlight, tokenizeJson } from "./JsonHighlight";
-import { render, screen } from "../../mocks/testUtils";
+import { render, screen } from "../testUtils";
+import { JsonFrame, JsonHighlight, JsonViewer, tokenizeJson } from "./json";
 
 describe("tokenizeJson", () => {
   it("classifies JSON tokens", () => {
@@ -61,5 +61,45 @@ describe("<JsonHighlight />", () => {
     expect(screen.getByText("2")).toHaveClass("text-orange-light");
     expect(screen.getByText("true")).toHaveClass("text-orange");
     expect(screen.getByText("null")).toHaveClass("text-gray-450");
+  });
+});
+
+describe("<JsonViewer />", () => {
+  it("renders a value as formatted JSON", () => {
+    const value = { name: "Tezzardz", count: 2 };
+    const { container } = render(<JsonViewer value={value} />);
+
+    expect(container.querySelector("pre")?.textContent).toBe(JSON.stringify(value, null, 2));
+  });
+
+  it("honours the space prop", () => {
+    const value = { nested: { name: "Tezzardz" } };
+    const { container } = render(<JsonViewer space={1} value={value} />);
+
+    expect(container.querySelector("pre")?.textContent).toBe(JSON.stringify(value, null, 1));
+  });
+
+  it("prefers a raw json string over the value", () => {
+    const { container } = render(<JsonViewer json='{"raw":true}' value={{ ignored: true }} />);
+
+    expect(container.querySelector("pre")?.textContent).toBe('{"raw":true}');
+  });
+
+  it("renders nothing for values without a JSON representation", () => {
+    const { container } = render(<JsonViewer value={undefined} />);
+
+    expect(container.querySelector("pre")?.textContent).toBe("");
+  });
+});
+
+describe("<JsonFrame />", () => {
+  it("applies the requested max height and scrolls", () => {
+    render(
+      <JsonFrame data-testid="frame" maxHeight="sm">
+        content
+      </JsonFrame>
+    );
+
+    expect(screen.getByTestId("frame")).toHaveClass("overflow-y-auto", "max-block-50");
   });
 });
