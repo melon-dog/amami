@@ -2,6 +2,7 @@ import { type ImplicitAccount, type MnemonicAccount } from "@amami/core";
 import { decrypt, encrypt } from "@amami/crypto";
 import { type Keyring } from "@amami/pq-crypto";
 import { CustomError } from "@amami/utils";
+import { useMemo } from "react";
 
 import { useGetSecretKey } from "./getAccountData";
 import { useSelectedNetwork } from "./network";
@@ -127,6 +128,22 @@ export const useSaveAccountKeyring = () => {
       );
     }
   };
+};
+
+/** Key names of the keyring secrets staged for an account on the selected network. */
+export const usePendingKeyringSecretNames = (pkh: string): string[] => {
+  const network = useSelectedNetwork();
+  const pending = useAppSelector(
+    state => state.accounts.pendingKeyringSecrets[network.name]?.[pkh]
+  );
+
+  return useMemo(
+    () =>
+      Object.entries(pending ?? {}).flatMap(([keyName, secret]) =>
+        secret ? [keyName] : []
+      ),
+    [pending]
+  );
 };
 
 export const usePendingKeyringSecret = (flush?: () => Promise<void>) => {

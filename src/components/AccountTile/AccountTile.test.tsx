@@ -314,7 +314,7 @@ describe("pending multisig operations", () => {
     render(<AccountTile account={account} />, { store });
 
     const badge = screen.getByTestId("pending-multisig-badge");
-    expect(badge).toHaveTextContent("1 pending");
+    expect(badge).toHaveTextContent("1 awaiting approval");
     expect(badge).toHaveAttribute("tabindex", "0");
 
     fireEvent.mouseEnter(badge.parentElement!);

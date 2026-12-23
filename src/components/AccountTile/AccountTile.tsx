@@ -169,7 +169,7 @@ export const AccountTile = memo(function AccountTile({
                     data-testid="pending-multisig-badge"
                     tabIndex={0}
                   >
-                    {pendingMultisigOperations} pending
+                    {pendingMultisigOperations} awaiting approval
                   </span>
                 </Tooltip>
               )}

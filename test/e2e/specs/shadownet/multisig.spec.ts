@@ -69,7 +69,7 @@ test("creates a multisig and executes an approved transfer", async ({ page, requ
   // Approve with the second approver
   await page.goto("/#/home");
   const approveDrawer = await openMultisigDrawer(page);
-  await approveDrawer.getByTestId("account-card-pending-tab").click();
+  await approveDrawer.getByTestId("account-card-actions-tab").click();
   const pendingOperation = approveDrawer.getByTestId(/multisig-pending-operation-/);
   await expect(pendingOperation).toBeVisible({ timeout: 60_000 });
   await pendingOperation.getByRole("button", { name: "Approve" }).click();
@@ -79,7 +79,7 @@ test("creates a multisig and executes an approved transfer", async ({ page, requ
   // Execute once the threshold is reached
   await page.goto("/#/home");
   const executeDrawer = await openMultisigDrawer(page);
-  await executeDrawer.getByTestId("account-card-pending-tab").click();
+  await executeDrawer.getByTestId("account-card-actions-tab").click();
   const executableOperation = executeDrawer.getByTestId(/multisig-pending-operation-/);
   const executeButton = executableOperation.getByRole("button", { name: "Execute" }).first();
   await expect(executeButton).toBeVisible({ timeout: 120_000 });

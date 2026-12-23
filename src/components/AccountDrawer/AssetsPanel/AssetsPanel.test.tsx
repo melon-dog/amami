@@ -3,14 +3,17 @@ import {
   mockImplicitAccount,
   mockMultisigAccount,
   mockNativeMultisigAccount,
+  mockSecretKeyAccount,
 } from "@amami/core";
 import { multisigPendingOpsFixtures } from "@amami/multisig";
 import {
   type AmamiStore,
+  accountsActions,
   addTestAccount,
   makeStore,
   multisigsActions,
 } from "@amami/state";
+import { MAINNET, mockPk } from "@amami/tezos";
 import { executeParams } from "@amami/test-utils";
 import {
   type TzktCombinedOperation,
@@ -18,7 +21,7 @@ import {
   getRelatedTokenTransfers,
 } from "@amami/tzkt";
 
-import { AssetsPanel } from "./AssetsPanel";
+import { AssetsPanel, parseAssetsPanelTab } from "./AssetsPanel";
 import { act, render, screen, userEvent, waitFor, within } from "../../../mocks/testUtils";
 
 vi.mock("@amami/core", async () => ({
@@ -69,7 +72,7 @@ describe("<AssetsPanel />", () => {
       );
     });
 
-    it("hides pending tab when no pending operations", async () => {
+    it("hides actions tab when no pending operations", async () => {
       vi.mocked(getCombinedOperations).mockResolvedValue([]);
       vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
 
@@ -77,10 +80,10 @@ describe("<AssetsPanel />", () => {
       render(<AssetsPanel account={multisigAccount} nfts={[]} tokens={[]} />, { store });
       await screen.findByTestId("account-card-operations-tab");
 
-      expect(screen.queryByTestId("account-card-pending-tab-panel")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("account-card-actions-tab-panel")).not.toBeInTheDocument();
     });
 
-    it("displays pending tab when pending operations are present", async () => {
+    it("displays actions tab when pending operations are present", async () => {
       vi.mocked(getCombinedOperations).mockResolvedValue([]);
       vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
 
@@ -103,7 +106,7 @@ describe("<AssetsPanel />", () => {
       render(<AssetsPanel account={multisig} nfts={[]} tokens={[]} />, { store });
       await screen.findByTestId("account-card-operations-tab");
 
-      expect(screen.getByTestId("account-card-pending-tab-panel")).toBeInTheDocument();
+      expect(screen.getByTestId("account-card-actions-tab-panel")).toBeInTheDocument();
     });
   });
 
@@ -171,6 +174,48 @@ describe("<AssetsPanel />", () => {
     });
   });
 
+  describe("pending upgrade", () => {
+    it("shows the rotation card for an upgraded account with a classic default", async () => {
+      vi.mocked(getCombinedOperations).mockResolvedValue([]);
+      vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
+      const account = {
+        ...mockSecretKeyAccount(0),
+        keyring: {
+          keys: [{ name: "default", scheme: "ed25519" as const, publicKey: mockPk(0) }],
+        },
+      };
+      addTestAccount(store, account);
+
+      render(<AssetsPanel account={account} nfts={[]} tokens={[]} />, { store });
+
+      expect(await screen.findByTestId("upgrade-pending-card")).toBeVisible();
+      expect(screen.getByTestId("upgrade-pending-status")).toHaveTextContent("Pending");
+      expect(screen.getByTestId("rotate-signing-key")).toBeVisible();
+    });
+
+    it("shows the upgrade card while a rescue key awaits confirmation", async () => {
+      vi.mocked(getCombinedOperations).mockResolvedValue([]);
+      vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
+      const account = mockSecretKeyAccount(0);
+      addTestAccount(store, account);
+      store.dispatch(
+        accountsActions.stagePendingKeyringSecret({
+          networkName: MAINNET.name,
+          pkh: account.address.pkh,
+          keyName: "rescue_key",
+          encryptedSecretKey: { mock: "encrypted" } as any,
+          publicKey: mockPk(0),
+        })
+      );
+
+      render(<AssetsPanel account={account} nfts={[]} tokens={[]} />, { store });
+
+      expect(await screen.findByTestId("upgrade-pending-card")).toBeVisible();
+      expect(screen.getByText("Upgrade pending")).toBeVisible();
+      expect(screen.queryByTestId("rotate-signing-key")).not.toBeInTheDocument();
+    });
+  });
+
   describe("approvers tab", () => {
     it("shows the approvers of a multisig account", async () => {
       const user = userEvent.setup();
@@ -197,6 +242,15 @@ describe("<AssetsPanel />", () => {
       await screen.findByTestId("account-card-operations-tab");
 
       expect(screen.queryByTestId("account-card-approvers-tab")).not.toBeInTheDocument();
+    });
+  });
+
+  describe("parseAssetsPanelTab", () => {
+    it("maps the legacy pending value to actions", () => {
+      expect(parseAssetsPanelTab("pending")).toBe("actions");
+      expect(parseAssetsPanelTab("nfts")).toBe("nfts");
+      expect(parseAssetsPanelTab("unknown")).toBeUndefined();
+      expect(parseAssetsPanelTab(null)).toBeUndefined();
     });
   });
 

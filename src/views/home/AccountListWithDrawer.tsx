@@ -8,7 +8,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router";
 import { AccountsList } from "./AccountsList";
 import { AccountCard } from "../../components/AccountDrawer";
 import { accountDrawerBackground } from "../../components/AccountDrawer/account-drawer-background";
-import { isAssetsPanelTab } from "../../components/AccountDrawer/AssetsPanel/AssetsPanel";
+import { parseAssetsPanelTab } from "../../components/AccountDrawer/AssetsPanel/AssetsPanel";
 import { NFTDrawerBody } from "../nfts/NFTDrawerBody";
 
 export const AccountListWithDrawer = () => {
@@ -77,9 +77,7 @@ export const AccountListWithDrawer = () => {
                     >
                       <AccountCard
                         accountPkh={selectedAccount.address.pkh}
-                        initialAssetsTab={
-                          isAssetsPanelTab(requestedTab) ? requestedTab : undefined
-                        }
+                        initialAssetsTab={parseAssetsPanelTab(requestedTab)}
                         onCloseDrawer={closeDrawer}
                       />
                     </Drawer.Body>

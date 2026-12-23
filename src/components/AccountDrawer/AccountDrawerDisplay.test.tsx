@@ -446,16 +446,16 @@ describe("<AccountDrawerDisplay />", () => {
       store.dispatch(multisigsActions.setPendingOperations([multisigOperationFixture]));
 
       render(<AccountCard accountPkh={multisigAccount.address.pkh} />, { store });
-      await screen.findByTestId("account-card-pending-tab-panel");
+      await screen.findByTestId("account-card-actions-tab-panel");
 
-      const { getAllByTestId } = within(screen.getByTestId("account-card-pending-tab-panel"));
+      const { getAllByTestId } = within(screen.getByTestId("account-card-actions-tab-panel"));
       const pendingOps = getAllByTestId(/multisig-pending-operation/i);
       expect(pendingOps).toHaveLength(1);
       expect(pendingOps[0]).toHaveTextContent(/-0.1 ꜩ/i);
       expect(pendingOps[0]).toHaveTextContent(/Send to:tz1UN.{1,3}oBUB3/i);
     });
 
-    it("hides pending operations tab if there are none", async () => {
+    it("hides actions tab if there are no pending operations", async () => {
       const multisigWithNoOps: Multisig = {
         ...multisigsFixture[2],
         pendingOperationsBigmapId: 0,
@@ -465,7 +465,7 @@ describe("<AccountDrawerDisplay />", () => {
       render(<AccountCard accountPkh={multisigAccount.address.pkh} />, { store });
       await screen.findByTestId("account-card-operations-tab");
 
-      expect(screen.queryByTestId("account-card-pending-tab-panel")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("account-card-actions-tab-panel")).not.toBeInTheDocument();
     });
 
     it("displays operations under operations tab if any", async () => {
