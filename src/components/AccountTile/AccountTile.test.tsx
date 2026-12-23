@@ -313,7 +313,29 @@ describe("pending multisig operations", () => {
 
     render(<AccountTile account={account} />, { store });
 
-    expect(screen.getByTestId("pending-multisig-badge")).toHaveTextContent("1 pending");
+    const badge = screen.getByTestId("pending-multisig-badge");
+    expect(badge).toHaveTextContent("1 pending");
+    expect(badge).toHaveAttribute("tabindex", "0");
+
+    fireEvent.mouseEnter(badge.parentElement!);
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Multisig operations waiting for approvals before they can be executed."
+    );
+  });
+
+  it("explains the insecure signing key badge on hover", () => {
+    const account = mockMnemonicAccount(0);
+    addTestAccount(store, account);
+
+    render(<AccountTile account={account} />, { store });
+
+    const badge = screen.getByTestId("insecure-signing-key-badge");
+    fireEvent.mouseEnter(badge.parentElement!);
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "This account signs with a classic key that is not post-quantum. Upgrade it to rotate the signing key."
+    );
   });
 
   it("does not show the badge for other account types", () => {
@@ -339,8 +361,13 @@ describe("native multisig setup badge", () => {
     });
     render(<AccountTile account={native} />, { store });
 
-    expect(screen.getByTestId("native-multisig-setup-badge")).toHaveTextContent(
-      "Incomplete proof"
+    const badge = screen.getByTestId("native-multisig-setup-badge");
+    expect(badge).toHaveTextContent("Incomplete proof");
+
+    fireEvent.mouseEnter(badge.parentElement!);
+
+    expect(screen.getByRole("tooltip")).toHaveTextContent(
+      "Generate your proof fragment and send it to the coordinator."
     );
   });
 

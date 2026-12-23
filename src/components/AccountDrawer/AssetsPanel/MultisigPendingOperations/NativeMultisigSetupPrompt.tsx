@@ -4,6 +4,7 @@ import { Button, useDynamicModalActions } from "@amami/components";
 import { NativeMultisigSetupWizardModal } from "../../../SendFlow/Multisig/Wizard/NativeMultisigSetupWizardModal";
 import {
   getNativeMultisigSetupStatus,
+  getNativeMultisigSetupStatusDescription,
   getNativeMultisigSetupStatusLabel,
 } from "../../../SendFlow/Multisig/Wizard/nativeMultisigSetup";
 
@@ -19,7 +20,6 @@ export const NativeMultisigSetupPrompt = ({
     return null;
   }
 
-  const isParticipant = account.setup?.role === "participant";
   const title =
     status === "waiting-final-proof"
       ? "Waiting for final proof"
@@ -29,11 +29,7 @@ export const NativeMultisigSetupPrompt = ({
           ? "Finish multisig setup"
           : "Complete multisig setup";
 
-  const description = isParticipant
-    ? status === "waiting-final-proof"
-      ? "Paste the final ready JSON from the coordinator to complete this multisig."
-      : "Generate your proof fragment and send it to the coordinator."
-    : "Collect every participant's proof fragments to complete the reveal proof before sending operations.";
+  const description = getNativeMultisigSetupStatusDescription(status);
 
   return (
     <div className="mbe-4 rounded-lg border border-gray-800 p-3.5">

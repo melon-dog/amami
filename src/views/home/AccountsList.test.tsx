@@ -343,7 +343,14 @@ describe("<AccountsList />", () => {
       const group = screen.getByTestId(
         `account-group-Seedphrase ${pending.seedFingerPrint}`
       );
-      expect(within(group).getByTestId("pending-tza-badge")).toBeInTheDocument();
+      const badge = within(group).getByTestId("pending-tza-badge");
+      expect(badge).toBeInTheDocument();
+
+      fireEvent.mouseEnter(badge.parentElement!);
+
+      expect(screen.getByRole("tooltip")).toHaveTextContent(
+        "This post-quantum account is not initialized on-chain yet. Fund it and initialize it before it can send operations."
+      );
     });
 
     it("keeps listing the pending account on other networks", () => {

@@ -90,6 +90,21 @@ export const getNativeMultisigSetupStatusLabel = (
   }
 };
 
+export const getNativeMultisigSetupStatusDescription = (
+  status: NonNullable<ReturnType<typeof getNativeMultisigSetupStatus>>
+): string => {
+  switch (status) {
+    case "missing-proof":
+      return "Collect every participant's proof fragments to complete the reveal proof before sending operations.";
+    case "incomplete-proof":
+      return "Generate your proof fragment and send it to the coordinator.";
+    case "waiting-final-proof":
+      return "Paste the final ready JSON from the coordinator to complete this multisig.";
+    case "finish-setup":
+      return "The final proof is ready. Finish the setup to start using this multisig.";
+  }
+};
+
 export const verifyNativeMultisigDefinitionParticipants = async (
   definition: Pick<
     NativeMultisigMultisigDefinition,

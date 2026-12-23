@@ -1,4 +1,4 @@
-import { Separator, Skeleton, useAddressKind } from "@amami/components";
+import { Separator, Skeleton, Tooltip, useAddressKind } from "@amami/components";
 import {
   type Account,
   type NFTBalance,
@@ -25,6 +25,7 @@ import { hasNFTPreviewMedia } from "./nftThumbnail";
 import { color as identiconColor } from "../Identicon";
 import {
   getNativeMultisigSetupStatus,
+  getNativeMultisigSetupStatusDescription,
   getNativeMultisigSetupStatusLabel,
 } from "../SendFlow/Multisig/Wizard/nativeMultisigSetup";
 import {
@@ -131,48 +132,62 @@ export const AccountTile = memo(function AccountTile({
                 <h2 className="truncate text-sm font-semibold">{addressKind.label}</h2>
               )}
               {isPending && (
-                <span
-                  className="
-                    shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
-                    text-xs text-orange-light
-                  "
-                  data-testid="pending-tza-badge"
-                >
-                  Needs initialization
-                </span>
+                <Tooltip content="This post-quantum account is not initialized on-chain yet. Fund it and initialize it before it can send operations.">
+                  <span
+                    className="
+                      shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
+                      text-xs text-orange-light
+                    "
+                    data-testid="pending-tza-badge"
+                    tabIndex={0}
+                  >
+                    Needs initialization
+                  </span>
+                </Tooltip>
               )}
               {account.type !== "multisig" && hasInsecureSigningKey(account) && (
-                <span
-                  className="
-                    shrink-0 animate-pulse rounded-md bg-orange/15 px-1.5 py-0.5
-                    font-mono text-xs text-orange-light
-                  "
-                  data-testid="insecure-signing-key-badge"
-                >
-                  Insecure signing key
-                </span>
+                <Tooltip content="This account signs with a classic key that is not post-quantum. Upgrade it to rotate the signing key.">
+                  <span
+                    className="
+                      shrink-0 animate-pulse rounded-md bg-orange/15 px-1.5
+                      py-0.5 font-mono text-xs text-orange-light
+                    "
+                    data-testid="insecure-signing-key-badge"
+                    tabIndex={0}
+                  >
+                    Insecure signing key
+                  </span>
+                </Tooltip>
               )}
               {pendingMultisigOperations > 0 && (
-                <span
-                  className="
-                    shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
-                    text-xs text-orange-light
-                  "
-                  data-testid="pending-multisig-badge"
-                >
-                  {pendingMultisigOperations} pending
-                </span>
+                <Tooltip content="Multisig operations waiting for approvals before they can be executed.">
+                  <span
+                    className="
+                      shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
+                      text-xs text-orange-light
+                    "
+                    data-testid="pending-multisig-badge"
+                    tabIndex={0}
+                  >
+                    {pendingMultisigOperations} pending
+                  </span>
+                </Tooltip>
               )}
               {nativeSetupStatus && (
-                <span
-                  className="
-                    shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
-                    text-xs text-orange-light
-                  "
-                  data-testid="native-multisig-setup-badge"
+                <Tooltip
+                  content={getNativeMultisigSetupStatusDescription(nativeSetupStatus)}
                 >
-                  {getNativeMultisigSetupStatusLabel(nativeSetupStatus)}
-                </span>
+                  <span
+                    className="
+                      shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
+                      text-xs text-orange-light
+                    "
+                    data-testid="native-multisig-setup-badge"
+                    tabIndex={0}
+                  >
+                    {getNativeMultisigSetupStatusLabel(nativeSetupStatus)}
+                  </span>
+                </Tooltip>
               )}
             </div>
             <p className="font-mono text-xs text-gray-450" data-testid="account-address">
