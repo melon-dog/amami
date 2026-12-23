@@ -1,9 +1,8 @@
 import { type MultisigAccount } from "@amami/core";
 import { UnrecognizedMichelsonError, parseRawMichelson } from "@amami/multisig";
-import { Accordion } from "@amami/components";
+import { Accordion, JsonFrame, JsonViewer } from "@amami/components";
 
 import { MultisigDecodedOperation } from "./MultisigDecodedOperation";
-import { JsonBlock } from "../../JsonBlock";
 
 type ParsedOperations =
   | { status: "success"; operations: ReturnType<typeof parseRawMichelson> }
@@ -80,14 +79,13 @@ const UnrecognizedOperation = ({ rawMichelson }: { rawMichelson: string }) => (
       </Accordion.ItemTrigger>
       <Accordion.ItemContent>
         <Accordion.ItemBody className="pbe-3">
-          <JsonBlock
-            className="
-              overflow-y-auto border-s-2 border-gray-700 ps-3 text-gray-300
-              max-block-100
-            "
-            space={1}
-            value={JSON.parse(rawMichelson)}
-          />
+          <JsonFrame className="border-s-2 border-gray-700 ps-3" maxHeight="lg">
+            <JsonViewer
+              className="text-gray-300"
+              space={1}
+              value={JSON.parse(rawMichelson)}
+            />
+          </JsonFrame>
         </Accordion.ItemBody>
       </Accordion.ItemContent>
     </Accordion.Item>

@@ -24,7 +24,7 @@ export const PermissionRequestDetails = memo(function PermissionRequestDetails({
           </Accordion.ItemTrigger>
           <Accordion.ItemContent>
             <Accordion.ItemBody className="px-3.75 pbe-3.75">
-              <JsValueWrap className="overflow-auto max-block-50" value={request} />
+              <JsValueWrap value={request} />
             </Accordion.ItemBody>
           </Accordion.ItemContent>
         </Accordion.Item>

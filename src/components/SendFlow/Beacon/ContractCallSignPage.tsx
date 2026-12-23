@@ -10,7 +10,7 @@ import { useSignWithBeacon } from "./useSignWithBeacon";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
 import { TezTile } from "../../AssetTiles/TezTile";
 import { SignButton } from "../SignButton";
-import { JsonAccordion } from "../JsonAccordion";
+import { JsonAccordion } from "../../Json/JsonAccordion";
 import { SignPageFee } from "../SignPageFee";
 import { headerText } from "../SignPageHeader";
 

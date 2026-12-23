@@ -1,3 +1,4 @@
+import { JsonFrame, JsonViewer } from "@amami/components";
 import { type NativeMultisigDecodedOperation } from "@amami/core";
 import { parsePkh, prettyTezAmount } from "@amami/tezos";
 import { OpKind } from "@taquito/rpc";
@@ -109,12 +110,12 @@ export const NativeMultisigSigningOperation = ({
             </p>
             <details className="mbs-2">
               <summary className="cursor-pointer text-xs text-gray-400">Parameters</summary>
-              <pre className="
-                mbs-1 overflow-x-auto rounded-sm bg-gray-800 p-2 font-mono
-                text-xs text-gray-300
-              ">
-                {JSON.stringify(operation.parameters.value, null, 2)}
-              </pre>
+              <JsonFrame className="mbs-1 rounded-sm bg-gray-800 p-2" maxHeight="sm">
+                <JsonViewer
+                  className="font-mono text-gray-300"
+                  value={operation.parameters.value}
+                />
+              </JsonFrame>
             </details>
           </OperationRow>
         );

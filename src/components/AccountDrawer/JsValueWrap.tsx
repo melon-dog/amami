@@ -1,19 +1,30 @@
+import {
+  Card,
+  JsonFrame,
+  type JsonMaxHeight,
+  JsonViewer,
+  cn,
+} from "@amami/components";
 import { type ComponentProps, memo } from "react";
-import { Card, cn } from "@amami/components";
-
-import { JsonBlock } from "./JsonBlock";
 
 // Wrapper for any JavaScript value
 export const JsValueWrap = memo(function JsValueWrap({
   value,
   space = 2,
+  maxHeight = "sm",
   className,
   ...props
-}: { value: any; space?: number } & ComponentProps<typeof Card.Root>) {
+}: {
+  value: unknown;
+  space?: number;
+  maxHeight?: JsonMaxHeight;
+} & ComponentProps<typeof Card.Root>) {
   return (
     <Card.Root {...props} className={cn("rounded-[5px] bg-gray-700", className)}>
       <Card.Body>
-        <JsonBlock space={space} value={value} />
+        <JsonFrame maxHeight={maxHeight}>
+          <JsonViewer space={space} value={value} />
+        </JsonFrame>
       </Card.Body>
     </Card.Root>
   );

@@ -1,4 +1,4 @@
-import { Accordion, Card } from "@amami/components";
+import { Accordion, Card, JsonViewer } from "@amami/components";
 import { type NFTBalanceWithOwner, tokenName } from "@amami/core";
 
 import { AttributesAccordionItem } from "./drawer/AttributesAccordionItem";
@@ -6,7 +6,6 @@ import { NftSectionTrigger } from "./drawer/NftSectionTrigger";
 import { PropertiesAccordionItem } from "./drawer/PropertiesAccordionItem";
 import { TagsSection } from "./drawer/TagsSection";
 import { NFTDrawerMedia } from "./NFTDrawerMedia";
-import { JsonBlock } from "../../components/AccountDrawer/JsonBlock";
 import { NFTOwnedCountBadge } from "../../components/NFTOwnedCountBadge";
 
 export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
@@ -58,7 +57,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
           <NftSectionTrigger title="JSON" />
           <Accordion.ItemContent>
             <Accordion.ItemBody className="pbe-4">
-              <JsonBlock
+              <JsonViewer
                 className="border-s-2 border-gray-700 ps-3 text-gray-300"
                 value={nft}
               />

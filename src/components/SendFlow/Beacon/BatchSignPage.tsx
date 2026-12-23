@@ -40,10 +40,7 @@ export const BatchSignPage = ({ operation, message }: BeaconSignPageProps) => {
                   </Accordion.ItemTrigger>
                   <Accordion.ItemContent>
                     <Accordion.ItemBody className="px-3.75 pbe-3.75">
-                      <JsValueWrap
-                        className="overflow-y-auto max-block-50"
-                        value={message.operationDetails}
-                      />
+                      <JsValueWrap value={message.operationDetails} />
                     </Accordion.ItemBody>
                   </Accordion.ItemContent>
                 </Accordion.Item>

@@ -1,7 +1,6 @@
-import { Accordion } from "@amami/components";
+import { Accordion, JsonViewer } from "@amami/components";
 
 import { FormLabel } from "../FormLabel";
-import { JsonBlock } from "../AccountDrawer/JsonBlock";
 
 export const JsonAccordion = ({
   label,
@@ -29,7 +28,7 @@ export const JsonAccordion = ({
         </Accordion.ItemTrigger>
         <Accordion.ItemContent>
           <Accordion.ItemBody className="pbe-3">
-            <JsonBlock
+            <JsonViewer
               className="border-s-2 border-gray-700 ps-3 text-gray-300"
               value={value}
             />

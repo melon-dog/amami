@@ -24,11 +24,20 @@ describe("<JsValueWrap />", () => {
     expect(container.querySelector("pre")?.textContent).toBe("");
   });
 
+  it("applies the requested max height to the scroll frame", () => {
+    const { container } = render(<JsValueWrap maxHeight="md" value={{ name: "Tezzardz" }} />);
+
+    expect(container.querySelector("pre")?.parentElement).toHaveClass(
+      "overflow-y-auto",
+      "max-block-72"
+    );
+  });
+
   it("merges the passed className", () => {
     const { container } = render(
-      <JsValueWrap className="overflow-auto max-block-50" value={{ name: "Tezzardz" }} />
+      <JsValueWrap className="custom-class" value={{ name: "Tezzardz" }} />
     );
 
-    expect(container.querySelector("div")).toHaveClass("overflow-auto", "max-block-50");
+    expect(container.querySelector("div")).toHaveClass("custom-class", "bg-gray-700");
   });
 });

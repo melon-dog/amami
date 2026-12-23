@@ -1,4 +1,4 @@
-import { JsonHighlight, Switch } from "@amami/components";
+import { JsonFrame, JsonViewer, Switch } from "@amami/components";
 
 import { useState } from "react";
 
@@ -55,14 +55,12 @@ export const BeaconPayloadPreview = ({
           </div>
         )}
       </div>
-      <div className="
-        overflow-y-auto rounded-lg border border-gray-700 bg-gray-800 p-4
-        max-block-72
-      ">
+      <JsonFrame
+        className="rounded-lg border border-gray-700 bg-gray-800 p-4"
+        maxHeight="md"
+      >
         {jsonPayload ? (
-          <pre className="text-sm whitespace-pre-wrap text-gray-300">
-            <JsonHighlight json={JSON.stringify(jsonPayload, null, 2)} />
-          </pre>
+          <JsonViewer className="text-sm text-gray-300" value={jsonPayload} />
         ) : (
           <p className="
             font-mono text-sm break-all whitespace-pre-wrap text-gray-300
@@ -70,7 +68,7 @@ export const BeaconPayloadPreview = ({
             {showRaw ? payload : parsedPayload.trim()}
           </p>
         )}
-      </div>
+      </JsonFrame>
       {parsingError && (
         <div className="
           mbs-3 flex items-start gap-2 rounded-lg border border-orange
