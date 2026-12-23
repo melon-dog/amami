@@ -9,6 +9,7 @@ import {
 import {
   type CSSProperties,
   type HTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactElement,
   type MouseEvent as ReactMouseEvent,
   type ReactNode,
@@ -19,6 +20,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -226,6 +228,9 @@ const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(functi
     };
 
     return cloneElement(children as ReactElement<Record<string, unknown>>, {
+      ...props,
+      "aria-expanded": context?.open,
+      "aria-haspopup": props["aria-haspopup"] ?? "dialog",
       onClick: (event: ReactMouseEvent<HTMLElement>) => {
         childProps.onClick?.(event);
         handleClick(event);
@@ -234,7 +239,14 @@ const PopoverTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(functi
   }
 
   return (
-    <button onClick={handleClick} ref={ref} type="button" {...props}>
+    <button
+      aria-expanded={context?.open}
+      aria-haspopup={props["aria-haspopup"] ?? "dialog"}
+      onClick={handleClick}
+      ref={ref}
+      type="button"
+      {...props}
+    >
       {children}
     </button>
   );
@@ -365,13 +377,78 @@ const MenuRoot = forwardRef<HTMLDivElement, MenuRootProps>(function MenuRoot(
   );
 });
 
-const MenuTrigger = PopoverTrigger;
+const MenuTrigger = forwardRef<HTMLButtonElement, PopoverTriggerProps>(function MenuTrigger(
+  props,
+  ref
+) {
+  return <PopoverTrigger aria-haspopup="menu" ref={ref} {...props} />;
+});
 const MenuPositioner = PopoverPositioner;
 const MenuContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function MenuContent(
-  { className, ...props },
+  { className, onKeyDown, ...props },
   ref
 ) {
   const context = useContext(PopoverContext);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+
+  const setRefs = (node: HTMLDivElement | null) => {
+    menuRef.current = node;
+
+    if (typeof ref === "function") {
+      ref(node);
+    } else if (ref) {
+      ref.current = node;
+    }
+  };
+
+  useEffect(() => {
+    if (context?.open) {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
+      menuRef.current
+        ?.querySelector<HTMLElement>('[role="menuitem"]:not(:disabled)')
+        ?.focus();
+      return;
+    }
+
+    if (menuRef.current?.contains(document.activeElement)) {
+      previousFocusRef.current?.focus();
+    }
+    previousFocusRef.current = null;
+  }, [context?.open]);
+
+  const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    onKeyDown?.(event);
+
+    if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) {
+      return;
+    }
+
+    event.preventDefault();
+    const items = Array.from(
+      event.currentTarget.querySelectorAll<HTMLElement>('[role="menuitem"]:not(:disabled)')
+    );
+
+    if (items.length === 0) {
+      return;
+    }
+
+    const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+    let nextIndex = 0;
+
+    if (event.key === "ArrowDown") {
+      nextIndex = currentIndex === -1 ? 0 : (currentIndex + 1) % items.length;
+    } else if (event.key === "ArrowUp") {
+      nextIndex =
+        currentIndex === -1
+          ? items.length - 1
+          : (currentIndex - 1 + items.length) % items.length;
+    } else if (event.key === "End") {
+      nextIndex = items.length - 1;
+    }
+
+    items[nextIndex]?.focus();
+  };
 
   return (
     <div
@@ -383,7 +460,8 @@ const MenuContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(f
         getPopoverAnimationClass(context),
         className
       )}
-      ref={ref}
+      onKeyDown={handleKeyDown}
+      ref={setRefs}
       role="menu"
       {...props}
     />
@@ -475,6 +553,17 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
     whileElementsMounted: autoUpdate,
   });
   const isClosing = isMounted && !open;
+  const tooltipId = useId();
+  const describedBy = isValidElement(children)
+    ? (children.props as { "aria-describedby"?: string })["aria-describedby"]
+    : undefined;
+  const trigger = isValidElement(children)
+    ? cloneElement(children as ReactElement<{ "aria-describedby"?: string }>, {
+        "aria-describedby": isMounted
+          ? [describedBy, tooltipId].filter(Boolean).join(" ")
+          : describedBy,
+      })
+    : children;
 
   // Keep the tooltip mounted while its exit animation runs.
   useEffect(() => {
@@ -535,7 +624,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
       onMouseLeave={() => setOpen(false)}
       ref={refs.setReference}
     >
-      {children}
+      {trigger}
       {isMounted && typeof document !== "undefined"
         ? createPortal(
           <div
@@ -556,6 +645,7 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
                 getTooltipAnimationClass(isClosing),
                 contentClassName
               )}
+              id={tooltipId}
               role="tooltip"
               style={{
                 ...(background ? { background: background as string } : {}),
