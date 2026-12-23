@@ -45,13 +45,11 @@ export const useCopyToClipboard = ({
   const base = useBaseCopyToClipboard({ ...options, writeText: writeToClipboard });
 
   const copy = async (value: string) => {
-    const error = await base.copy(value);
-
-    if (!error && sensitive) {
+    if (sensitive) {
       scheduleClipboardClear();
     }
 
-    return error;
+    return base.copy(value);
   };
 
   return { ...base, copy };

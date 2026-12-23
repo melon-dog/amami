@@ -40,13 +40,6 @@ export const useCopyToClipboard = ({
 
   /** Resolves to the write error, or undefined when the copy succeeded. */
   const copy = async (value: string): Promise<unknown> => {
-    try {
-      await writeText(value);
-    } catch (error) {
-      setCopied(false);
-      return error;
-    }
-
     setCopied(true);
 
     if (timeoutRef.current !== undefined) {
@@ -56,6 +49,13 @@ export const useCopyToClipboard = ({
       setCopied(false);
       timeoutRef.current = undefined;
     }, feedbackDuration);
+
+    try {
+      await writeText(value);
+    } catch (error) {
+      reset();
+      return error;
+    }
 
     return undefined;
   };

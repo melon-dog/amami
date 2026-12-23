@@ -1,6 +1,6 @@
 import { type Address, parsePkh } from "@amami/tezos";
 import { type TzktAlias } from "@amami/tzkt";
-import { useDisclosure } from "../../ui";
+import { useCopyToClipboard } from "../../hooks";
 
 import { useCallback } from "react";
 
@@ -27,13 +27,13 @@ export const useAddressPill = ({
 
   const addressKind = useAddressKind(address);
   const showIcons = mode !== "no_icons";
-  const { onOpen, onClose: closePopover, open: isPopoverOpen } = useDisclosure();
+  const {
+    copied: isPopoverOpen,
+    copy,
+    reset: closePopover,
+  } = useCopyToClipboard({ feedbackDuration: 1000 });
 
-  const onClick = useCallback(async () => {
-    await navigator.clipboard.writeText(address.pkh);
-    onOpen();
-    setTimeout(closePopover, 1000);
-  }, [onOpen, address.pkh, closePopover]);
+  const onClick = useCallback(() => copy(address.pkh), [address.pkh, copy]);
 
   return {
     addressKind,

@@ -1,9 +1,10 @@
 import { Button, Popover, cn } from "@amami/components";
 import { formatPkh, truncateMiddle } from "@amami/tezos";
 
-import { type ComponentProps, useEffect, useRef, useState } from "react";
+import { type ComponentProps } from "react";
 
 import { FileCopyIcon } from "../assets/icons";
+import { useCopyToClipboard } from "../hooks/useCopyToClipboard";
 import { CopiedNotice } from "./CopiedNotice";
 import { HASH_DISPLAY_LENGTH } from "./HashText";
 
@@ -52,30 +53,14 @@ export const CopyableText = ({
   copyIconSize?: number;
   textClassName?: string;
 } & ComponentProps<"div">) => {
-  const [copied, setCopied] = useState(false);
-  const closeTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  useEffect(
-    () => () => {
-      if (closeTimer.current !== undefined) {
-        clearTimeout(closeTimer.current);
-      }
-    },
-    []
-  );
+  const { copied, copy, reset } = useCopyToClipboard({ feedbackDuration: 1000 });
 
   const onClickCopyIcon = async () => {
     if (!copyValue) {
       return;
     }
 
-    await navigator.clipboard.writeText(copyValue);
-
-    if (closeTimer.current !== undefined) {
-      clearTimeout(closeTimer.current);
-    }
-    setCopied(true);
-    closeTimer.current = setTimeout(() => setCopied(false), 1000);
+    await copy(copyValue);
   };
 
   return (
@@ -85,7 +70,7 @@ export const CopyableText = ({
         <Popover.Root
           onOpenChange={({ open }) => {
             if (!open) {
-              setCopied(false);
+              reset();
             }
           }}
           open={copied}

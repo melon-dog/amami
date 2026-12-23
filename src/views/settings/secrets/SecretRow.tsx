@@ -1,13 +1,13 @@
-import { Button, Popover } from "@amami/components";
+import { Button, Popover, useToggleMnemonic } from "@amami/components";
 import { decrypt } from "@amami/crypto";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
 import { HoverReveal } from "../../../components/HoverReveal";
 import { Tooltip } from "../../../components/ui/tooltip";
 import { CopiedNotice } from "../../../components/CopiedNotice";
+import { useCopyToClipboard } from "../../../hooks/useCopyToClipboard";
 import { type WalletSecretEntry } from "./useWalletSecrets";
 
-const HIDE_DELAY_MS = 30_000;
 const COPIED_DELAY_MS = 1_000;
 
 const messageOf = (error: unknown): string =>
@@ -22,24 +22,22 @@ export const SecretRow = ({
 }) => {
   const [revealed, setRevealed] = useState<string>();
   const [isRevealing, setIsRevealing] = useState(false);
-  const [copied, setCopied] = useState(false);
   const [error, setError] = useState<string>();
-  const timers = useRef<Array<ReturnType<typeof setTimeout>>>([]);
+  const { isVisible, toggleMnemonic } = useToggleMnemonic();
+  const { copied, copy, reset } = useCopyToClipboard({
+    feedbackDuration: COPIED_DELAY_MS,
+    sensitive: true,
+  });
 
-  useEffect(
-    () => () => {
-      timers.current.forEach(clearTimeout);
-    },
-    []
-  );
-
-  const schedule = (callback: () => void, delay: number) => {
-    timers.current.push(setTimeout(callback, delay));
-  };
+  useEffect(() => {
+    if (!isVisible) {
+      setRevealed(undefined);
+    }
+  }, [isVisible]);
 
   const onReveal = async () => {
-    if (revealed) {
-      setRevealed(undefined);
+    if (isVisible) {
+      toggleMnemonic();
       return;
     }
     setIsRevealing(true);
@@ -47,7 +45,7 @@ export const SecretRow = ({
       const value = await decrypt(entry.encrypted, password);
       setError(undefined);
       setRevealed(value);
-      schedule(() => setRevealed(undefined), HIDE_DELAY_MS);
+      toggleMnemonic();
     } catch (revealError) {
       setError(messageOf(revealError));
     } finally {
@@ -59,14 +57,8 @@ export const SecretRow = ({
     if (!revealed) {
       return;
     }
-    try {
-      await navigator.clipboard.writeText(revealed);
-      setError(undefined);
-      setCopied(true);
-      schedule(() => setCopied(false), COPIED_DELAY_MS);
-    } catch (copyError) {
-      setError(messageOf(copyError));
-    }
+    const copyError = await copy(revealed);
+    setError(copyError ? messageOf(copyError) : undefined);
   };
 
   return (
@@ -113,15 +105,15 @@ export const SecretRow = ({
             type="button"
             variant="ghost"
           >
-            {revealed ? "Hide" : "Reveal"}
+            {isVisible ? "Hide" : "Reveal"}
           </Button>
         </div>
       </div>
-      {revealed && (
+      {isVisible && revealed && (
         <Popover.Root
           onOpenChange={({ open }) => {
             if (!open) {
-              setCopied(false);
+              reset();
             }
           }}
           open={copied}

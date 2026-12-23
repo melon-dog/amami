@@ -1,8 +1,6 @@
 import { Button, Textarea } from "@amami/components";
 
-import { useEffect, useRef, useState } from "react";
-
-const COPIED_DURATION = 2000;
+import { useCopyToClipboard } from "../../../../hooks/useCopyToClipboard";
 
 export const JsonPacketBox = ({
   title,
@@ -17,33 +15,7 @@ export const JsonPacketBox = ({
   testId: string;
   copyTestId?: string;
 }) => {
-  const [copied, setCopied] = useState(false);
-  const timeoutRef = useRef<number | undefined>(undefined);
-
-  useEffect(
-    () => () => {
-      if (timeoutRef.current !== undefined) {
-        window.clearTimeout(timeoutRef.current);
-      }
-    },
-    []
-  );
-
-  const onCopy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      if (timeoutRef.current !== undefined) {
-        window.clearTimeout(timeoutRef.current);
-      }
-      timeoutRef.current = window.setTimeout(() => {
-        setCopied(false);
-        timeoutRef.current = undefined;
-      }, COPIED_DURATION);
-    } catch {
-      setCopied(false);
-    }
-  };
+  const { copied, copy } = useCopyToClipboard();
 
   return (
     <div
@@ -64,7 +36,7 @@ export const JsonPacketBox = ({
       <Button
         className="mbs-2 inline-full"
         data-testid={copyTestId ?? `${testId}-copy`}
-        onClick={() => void onCopy()}
+        onClick={() => void copy(value)}
         size="lg"
         type="button"
       >
