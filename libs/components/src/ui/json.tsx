@@ -131,8 +131,8 @@ export const JsonViewer = memo(function JsonViewer({
   json,
   space = 2,
   value,
-}: {
-  className?: string;
+  ...props
+}: Omit<ComponentPropsWithoutRef<"pre">, "children"> & {
   json?: string;
   space?: number;
   value?: unknown;
@@ -140,7 +140,7 @@ export const JsonViewer = memo(function JsonViewer({
   const text = json ?? JSON.stringify(value, null, space);
 
   return (
-    <pre className={cn("text-xs/4.5 whitespace-pre-wrap", className)}>
+    <pre className={cn("text-xs/4.5 whitespace-pre-wrap", className)} {...props}>
       <JsonHighlight json={text} />
     </pre>
   );

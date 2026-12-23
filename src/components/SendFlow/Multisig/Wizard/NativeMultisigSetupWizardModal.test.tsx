@@ -238,10 +238,10 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     expect(screen.queryByTestId("back-button")).not.toBeInTheDocument();
 
     const inviteValue = await screen.findByTestId("native-invite-json-value");
-    expect((inviteValue as HTMLTextAreaElement).value).toContain(
+    expect(inviteValue.textContent).toContain(
       '"type": "native-multisig-invite"'
     );
-    expect((inviteValue as HTMLTextAreaElement).value).toContain("Team Multisig");
+    expect(inviteValue.textContent).toContain("Team Multisig");
     await act(() => user.click(screen.getByTestId("native-invite-json-copy")));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.any(String)));
     expect(writeText.mock.calls[0][0]).toContain('"type": "native-multisig-invite"');
@@ -318,10 +318,10 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     expect(screen.queryByTestId("back-button")).not.toBeInTheDocument();
 
     const readyValue = await screen.findByTestId("native-ready-json-value");
-    expect((readyValue as HTMLTextAreaElement).value).toContain(
+    expect(readyValue.textContent).toContain(
       '"type": "native-multisig-ready"'
     );
-    expect((readyValue as HTMLTextAreaElement).value).toContain(mockBlsProof);
+    expect(readyValue.textContent).toContain(mockBlsProof);
 
     await act(() => user.click(screen.getByTestId("finish-coordinator-setup")));
     await waitFor(() => expect(getAccount().setup).toBeUndefined());
@@ -458,7 +458,7 @@ describe("<NativeMultisigSetupWizardModal />", () => {
       )
     ).toBeInTheDocument();
     const participantValue = screen.getByTestId("native-participant-json-value");
-    expect((participantValue as HTMLTextAreaElement).value).toContain(
+    expect(participantValue.textContent).toContain(
       '"type": "native-multisig-participant"'
     );
     await act(() => user.click(screen.getByTestId("native-participant-json-copy")));
@@ -512,10 +512,10 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     await submitPassword(user);
 
     const fragmentValue = await screen.findByTestId("native-proof-fragment-json-value");
-    expect((fragmentValue as HTMLTextAreaElement).value).toContain(
+    expect(fragmentValue.textContent).toContain(
       '"type": "native-multisig-proof-fragment"'
     );
-    expect(JSON.parse((fragmentValue as HTMLTextAreaElement).value).participant).toBe(
+    expect(JSON.parse(fragmentValue.textContent).participant).toBe(
       mockBlsAddress().pkh
     );
     expect(screen.getByTestId("participant-fragment-progress")).toHaveTextContent(
@@ -540,7 +540,7 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     const secondFragmentValue = await screen.findByTestId(
       "native-proof-fragment-json-value"
     );
-    expect(JSON.parse((secondFragmentValue as HTMLTextAreaElement).value).participant).toBe(
+    expect(JSON.parse(secondFragmentValue.textContent).participant).toBe(
       mockBlsAddressB().pkh
     );
     expect(screen.getByTestId("participant-fragment-progress")).toHaveTextContent(
@@ -764,15 +764,15 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     await submitPassword(user);
     const fragmentField = (await screen.findByTestId(
       "native-proof-fragment-json-value"
-    )) as HTMLTextAreaElement;
-    const fragmentJson = fragmentField.value;
+    ));
+    const fragmentJson = fragmentField.textContent;
 
     unmount();
     renderWizard(getAccount());
 
     expect(
-      (await screen.findByTestId("native-proof-fragment-json-value")) as HTMLTextAreaElement
-    ).toHaveValue(fragmentJson);
+      (await screen.findByTestId("native-proof-fragment-json-value")).textContent
+    ).toBe(fragmentJson);
     expect(screen.getByTestId("participant-fragment-progress")).toHaveTextContent(
       "1 of 1 local participant fragments generated"
     );
@@ -820,7 +820,7 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     await act(() => user.click(screen.getByTestId("generate-participant-fragment")));
     await submitPassword(user);
     const firstFragment = await screen.findByTestId("native-proof-fragment-json-value");
-    expect(JSON.parse((firstFragment as HTMLTextAreaElement).value).participant).toBe(
+    expect(JSON.parse(firstFragment.textContent).participant).toBe(
       mockBlsAddress().pkh
     );
     expect(screen.getByTestId("participant-fragment-progress")).toHaveTextContent(
@@ -842,7 +842,7 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     await act(() => user.click(screen.getByTestId("generate-participant-fragment")));
     await submitPassword(user);
     const secondFragment = await screen.findByTestId("native-proof-fragment-json-value");
-    expect(JSON.parse((secondFragment as HTMLTextAreaElement).value).participant).toBe(
+    expect(JSON.parse(secondFragment.textContent).participant).toBe(
       mockBlsAddressB().pkh
     );
     expect(screen.getByTestId("participant-fragment-progress")).toHaveTextContent(
@@ -863,7 +863,7 @@ describe("<NativeMultisigSetupWizardModal />", () => {
       mockBlsAddress().pkh
     );
     const selectedFirstFragment = screen.getByTestId("native-proof-fragment-json-value");
-    expect(JSON.parse((selectedFirstFragment as HTMLTextAreaElement).value).participant).toBe(
+    expect(JSON.parse(selectedFirstFragment.textContent).participant).toBe(
       mockBlsAddress().pkh
     );
     expect(screen.getByTestId("participant-fragment-continue")).toBeEnabled();
@@ -871,7 +871,7 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     unmount();
     renderWizard(getAccount());
     const reopenedFragment = await screen.findByTestId("native-proof-fragment-json-value");
-    expect(JSON.parse((reopenedFragment as HTMLTextAreaElement).value).participant).toBe(
+    expect(JSON.parse(reopenedFragment.textContent).participant).toBe(
       mockBlsAddress().pkh
     );
     expect(screen.getByTestId("participant-fragment-progress")).toHaveTextContent(

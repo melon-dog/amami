@@ -2,7 +2,7 @@ import { type NativeMultisigAccount } from "@amami/core";
 
 import { AddressField } from "../../AddressField";
 import { FormErrorMessage } from "../../../FormErrorMessage";
-import { JsonPacketBox } from "./JsonPacketBox";
+import { JsonPacket } from "../../../Json/JsonPacket";
 
 export const CoordinatorInviteStep = ({
   account,
@@ -19,7 +19,7 @@ export const CoordinatorInviteStep = ({
     <AddressField address={account.address} label="Multisig" pkhVisibleChars={10} />
     {inviteJson ? (
       <div className="mbs-5">
-        <JsonPacketBox
+        <JsonPacket
           copyLabel="Copy invite JSON"
           testId="native-invite-json"
           title="JSON for each participant"

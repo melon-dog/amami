@@ -247,7 +247,7 @@ describe("<NativeMultisigRequestWizardModal /> coordinator", () => {
     );
 
     const requestValue = screen.getByTestId("native-request-json-value");
-    const requestText = (requestValue as HTMLTextAreaElement).value;
+    const requestText = requestValue.textContent;
     expect(requestText).toContain('"type": "native-multisig-request"');
     expect(requestText).toContain('"requestId": "request-1"');
     expect(requestText).toContain('"type": "native-multisig-ready"');
@@ -419,7 +419,7 @@ describe("<NativeMultisigRequestWizardModal /> coordinator", () => {
     ]?.[0];
     expect(nextProposal?.signatureShares).toEqual([]);
     expect(
-      (await screen.findByTestId("native-request-json-value") as HTMLTextAreaElement).value
+      (await screen.findByTestId("native-request-json-value") ).textContent
     ).toContain('"requestId": "request-2"');
   });
 
@@ -574,7 +574,7 @@ describe("<NativeMultisigRequestWizardModal /> participant", () => {
     await act(() => user.click(screen.getByTestId("sign-native-request-button")));
     await submitPassword(user);
     const shareValue = await screen.findByTestId("native-signature-share-json-value");
-    const shareJson = (shareValue as HTMLTextAreaElement).value;
+    const shareJson = (shareValue ).textContent;
     const packet = parseNativeMultisigSignatureShare(shareJson);
     expect(packet.requestId).toBe("request-1");
     expect(packet.participant).toBe(mockBlsAddressB().pkh);
@@ -596,8 +596,8 @@ describe("<NativeMultisigRequestWizardModal /> participant", () => {
     await submitPassword(user);
     const secondShareValue = (await screen.findByTestId(
       "native-signature-share-json-value"
-    )) as HTMLTextAreaElement;
-    const secondShare = parseNativeMultisigSignatureShare(secondShareValue.value);
+    ));
+    const secondShare = parseNativeMultisigSignatureShare(secondShareValue.textContent);
     expect(secondShare.participant).toBe(mockBlsAddress().pkh);
     expect(screen.queryByTestId("sign-as-another-participant")).not.toBeInTheDocument();
     await act(() => user.click(screen.getByTestId("finish-signing-request")));

@@ -13,7 +13,7 @@ import { useEffect, useState } from "react";
 import { KeyIcon } from "../../../../assets/icons";
 import { FormErrorMessage } from "../../../FormErrorMessage";
 import { FlowPageHeading } from "../../FormPageHeader";
-import { JsonPacketBox } from "./JsonPacketBox";
+import { JsonPacket } from "../../../Json/JsonPacket";
 
 type ReadyJsonState =
   | { status: "loading" }
@@ -113,7 +113,7 @@ export const NativeMultisigReadyModal = ({
 
         {state.status === "ready" && (
           <div className="mbs-4">
-            <JsonPacketBox
+            <JsonPacket
               copyLabel="Copy final proof JSON"
               testId="native-ready-shared-json"
               title="Final proof JSON for participants"

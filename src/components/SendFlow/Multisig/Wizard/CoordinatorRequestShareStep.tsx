@@ -8,7 +8,7 @@ import { Button } from "@amami/components";
 import { AddressField } from "../../AddressField";
 import { FormErrorMessage } from "../../../FormErrorMessage";
 import { HashText } from "../../../HashText";
-import { JsonPacketBox } from "./JsonPacketBox";
+import { JsonPacket } from "../../../Json/JsonPacket";
 
 export const CoordinatorRequestShareStep = ({
   account,
@@ -37,7 +37,7 @@ export const CoordinatorRequestShareStep = ({
     </div>
     {requestJson ? (
       <div className="mbs-4">
-        <JsonPacketBox
+        <JsonPacket
           copyLabel="Copy request JSON"
           testId="native-request-json"
           title="JSON for each participant"

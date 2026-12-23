@@ -1,6 +1,6 @@
 import { Button } from "@amami/components";
 
-import { JsonPacketBox } from "./JsonPacketBox";
+import { JsonPacket } from "../../../Json/JsonPacket";
 
 export const ParticipantRequestShareStep = ({
   shareJson,
@@ -19,7 +19,7 @@ export const ParticipantRequestShareStep = ({
       to complete the operation.
     </p>
     {shareJson && (
-      <JsonPacketBox
+      <JsonPacket
         copyLabel="Copy signature JSON"
         testId="native-signature-share-json"
         title="JSON for coordinator"

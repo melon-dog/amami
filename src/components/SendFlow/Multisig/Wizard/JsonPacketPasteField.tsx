@@ -1,7 +1,8 @@
-import { Button, Field, Textarea } from "@amami/components";
+import { Button, Field } from "@amami/components";
 
 import { FormErrorMessage } from "../../../FormErrorMessage";
 import { FormLabel } from "../../../FormLabel";
+import { JsonInput } from "../../../Json/JsonInput";
 
 export type JsonPacketPasteAction = {
   label: string;
@@ -30,9 +31,8 @@ export const JsonPacketPasteField = ({
 }) => (
   <Field.Root invalid={!!error}>
     <FormLabel size="sm">{label}</FormLabel>
-    <Textarea
+    <JsonInput
       aria-label={label}
-      className="font-mono text-xs min-block-32"
       data-testid={testId}
       onChange={event => onChange(event.target.value)}
       placeholder={placeholder}

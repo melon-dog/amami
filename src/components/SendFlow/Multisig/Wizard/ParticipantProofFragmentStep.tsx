@@ -2,7 +2,7 @@ import { type ImplicitAccount } from "@amami/core";
 import { Button } from "@amami/components";
 
 import { FormErrorMessage } from "../../../FormErrorMessage";
-import { JsonPacketBox } from "./JsonPacketBox";
+import { JsonPacket } from "../../../Json/JsonPacket";
 import { WizardAccountSelect } from "./WizardAccountSelect";
 
 export const ParticipantProofFragmentStep = ({
@@ -68,7 +68,7 @@ export const ParticipantProofFragmentStep = ({
       {fragmentJson && (
         <>
           <div className="mbs-4">
-            <JsonPacketBox
+            <JsonPacket
               copyLabel="Copy proof fragment JSON"
               testId="native-proof-fragment-json"
               title={`Proof fragment for ${selectedAccount.label}`}

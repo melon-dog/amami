@@ -4,7 +4,7 @@ import { formatPkh } from "@amami/tezos";
 import { AddressField } from "../../AddressField";
 import { HashText } from "../../../HashText";
 import { PublicInfoRow } from "../../../PublicInfoRow";
-import { JsonPacketBox } from "./JsonPacketBox";
+import { JsonPacket } from "../../../Json/JsonPacket";
 
 export const CoordinatorReadyStep = ({
   account,
@@ -42,7 +42,7 @@ export const CoordinatorReadyStep = ({
 
     {readyJson ? (
       <div className="mbs-5">
-        <JsonPacketBox
+        <JsonPacket
           copyLabel="Copy final JSON"
           testId="native-ready-json"
           title="JSON for each participant"

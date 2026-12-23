@@ -2,7 +2,7 @@ import { type ImplicitAccount } from "@amami/core";
 import { Button } from "@amami/components";
 
 import { WizardAccountSelect } from "./WizardAccountSelect";
-import { JsonPacketBox } from "./JsonPacketBox";
+import { JsonPacket } from "../../../Json/JsonPacket";
 
 export const ParticipantShareAccountStep = ({
   ownedTz4Accounts,
@@ -37,7 +37,7 @@ export const ParticipantShareAccountStep = ({
 
     {packageJson && (
       <div className="mbs-4">
-        <JsonPacketBox
+        <JsonPacket
           copyLabel="Copy participant JSON"
           testId="native-participant-json"
           title="JSON for coordinator"

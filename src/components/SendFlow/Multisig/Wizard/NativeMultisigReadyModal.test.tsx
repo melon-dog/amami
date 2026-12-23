@@ -66,12 +66,12 @@ describe("<NativeMultisigReadyModal />", () => {
 
     const field = (await screen.findByTestId(
       "native-ready-shared-json-value"
-    )) as HTMLTextAreaElement;
+    ));
     expect(screen.getByRole("heading", { name: "Final proof" })).toBeInTheDocument();
     expect(screen.getByTestId("native-ready-shared-json-copy")).toHaveTextContent(
       "Copy final proof JSON"
     );
-    const ready = JSON.parse(field.value);
+    const ready = JSON.parse(field.textContent);
     expect(ready).toEqual(
       expect.objectContaining({
         type: "native-multisig-ready",
@@ -89,7 +89,7 @@ describe("<NativeMultisigReadyModal />", () => {
     expect(getNetworkChainIdMock).toHaveBeenCalledWith(MAINNET);
 
     await act(() => user.click(screen.getByTestId("native-ready-shared-json-copy")));
-    await waitFor(() => expect(writeText).toHaveBeenCalledWith(field.value));
+    await waitFor(() => expect(writeText).toHaveBeenCalledWith(field.textContent));
   });
 
   it("shows retry on chain ID errors and generates after retrying", async () => {
