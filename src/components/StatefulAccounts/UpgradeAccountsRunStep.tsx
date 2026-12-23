@@ -33,7 +33,9 @@ const errorMessage = (error: unknown): string =>
   error instanceof Error ? error.message : String(error);
 
 const STATUS_TEXT: Record<UpgradeStepStatus, string> = {
-  pending: "Pending",
+  waiting: "Waiting",
+  preparing: "Preparing…",
+  ready: "Ready to upgrade",
   upgrading: "Upgrading…",
   done: "Upgraded",
   failed: "Failed",
@@ -41,7 +43,9 @@ const STATUS_TEXT: Record<UpgradeStepStatus, string> = {
 };
 
 const STATUS_CLASS: Record<UpgradeStepStatus, string> = {
-  pending: "text-gray-450",
+  waiting: "text-gray-450",
+  preparing: "text-gray-400",
+  ready: "text-gray-300",
   upgrading: "text-gray-200",
   done: "text-green-light",
   failed: "text-orange-light",
@@ -91,7 +95,7 @@ export const UpgradeAccountsRunStep = ({
     Object.fromEntries(
       accounts.map(account => [
         account.address.pkh,
-        { status: "pending" as const },
+        { status: "waiting" as const },
       ])
     )
   );
@@ -112,9 +116,62 @@ export const UpgradeAccountsRunStep = ({
   } = form;
 
   useEffect(() => {
-    const state = { cancelled: false };
+    const state: { cancelled: boolean } = { cancelled: false };
     setPrepared(undefined);
     setPrepareError(undefined);
+    const prepareAccount = async (
+      account: ImplicitAccount
+    ): Promise<PreparedUpgrade> => {
+      const synced = await syncAccountKeyring(account, network).catch(
+        () => undefined
+      );
+      const rotateOnly = synced?.status === "synced";
+      let rescueKey = rotateOnly
+        ? undefined
+        : reuseRescueKey
+          ? (sharedRescueKeyRef.current ?? sharedRescueKey)
+          : undefined;
+      if (!rotateOnly && !rescueKey) {
+        rescueKey = await generateViennaKeyMaterial(
+          "rescue_key",
+          "slh-dsa-sha2-128s"
+        );
+        if (reuseRescueKey) {
+          sharedRescueKeyRef.current = rescueKey;
+        }
+      }
+      if (rotateOnly) {
+        const [states] = await Promise.all([
+          getRpcAccountStates([account.address.pkh], network),
+        ]);
+        return {
+          account,
+          balance: states[0].balance,
+          minimumMutez: minimumUpgradeBalanceMutez({
+            account,
+            needsReveal: false,
+            mode: "rotate",
+          }),
+          rotateOnly: true,
+        };
+      }
+      const [states, managerKey] = await Promise.all([
+        getRpcAccountStates([account.address.pkh], network),
+        getManagerKey(account.address.pkh, network),
+      ]);
+      return {
+        account,
+        rescueKey,
+        balance: states[0].balance,
+        minimumMutez: minimumUpgradeBalanceMutez({
+          account,
+          rescuePublicKey: rescueKey!.publicKey,
+          needsReveal: managerKey === undefined,
+        }),
+        rotateOnly: false,
+      };
+    };
+
     void (async () => {
       const items: PreparedUpgrade[] = [];
       for (const account of accounts) {
@@ -122,55 +179,21 @@ export const UpgradeAccountsRunStep = ({
           return;
         }
         await yieldToUi();
-        const synced = await syncAccountKeyring(account, network).catch(
-          () => undefined
-        );
-        const rotateOnly = synced?.status === "synced";
-        let rescueKey = rotateOnly
-          ? undefined
-          : reuseRescueKey
-            ? (sharedRescueKeyRef.current ?? sharedRescueKey)
-            : undefined;
-        if (!rotateOnly && !rescueKey) {
-          rescueKey = await generateViennaKeyMaterial(
-            "rescue_key",
-            "slh-dsa-sha2-128s"
-          );
-          if (reuseRescueKey) {
-            sharedRescueKeyRef.current = rescueKey;
-          }
+        const pkh = account.address.pkh;
+        setStatuses(current => ({
+          ...current,
+          [pkh]: { status: "preparing" },
+        }));
+        try {
+          items.push(await prepareAccount(account));
+          setStatuses(current => ({ ...current, [pkh]: { status: "ready" } }));
+        } catch (error) {
+          setStatuses(current => ({
+            ...current,
+            [pkh]: { status: "failed", error: errorMessage(error) },
+          }));
+          throw error;
         }
-        if (rotateOnly) {
-          const [states] = await Promise.all([
-            getRpcAccountStates([account.address.pkh], network),
-          ]);
-          items.push({
-            account,
-            balance: states[0].balance,
-            minimumMutez: minimumUpgradeBalanceMutez({
-              account,
-              needsReveal: false,
-              mode: "rotate",
-            }),
-            rotateOnly: true,
-          });
-          continue;
-        }
-        const [states, managerKey] = await Promise.all([
-          getRpcAccountStates([account.address.pkh], network),
-          getManagerKey(account.address.pkh, network),
-        ]);
-        items.push({
-          account,
-          rescueKey,
-          balance: states[0].balance,
-          minimumMutez: minimumUpgradeBalanceMutez({
-            account,
-            rescuePublicKey: rescueKey!.publicKey,
-            needsReveal: managerKey === undefined,
-          }),
-          rotateOnly: false,
-        });
       }
       if (!state.cancelled) {
         setPrepared(items);
@@ -334,7 +357,7 @@ export const UpgradeAccountsRunStep = ({
         <div className="flex flex-col gap-3" data-testid="upgrade-accounts-progress">
           {accounts.map(account => {
             const entry = statuses[account.address.pkh] ?? {
-              status: "pending" as const,
+              status: "waiting" as const,
             };
             const item = prepared?.find(
               candidate => candidate.account.address.pkh === account.address.pkh
@@ -375,9 +398,9 @@ export const UpgradeAccountsRunStep = ({
                 </div>
                 <span className={`
                   text-xs
-                  ${isPreparing ? "text-gray-450" : STATUS_CLASS[entry.status]}
+                  ${STATUS_CLASS[entry.status]}
                 `}>
-                  {isPreparing ? "Preparing…" : STATUS_TEXT[entry.status]}
+                  {STATUS_TEXT[entry.status]}
                 </span>
               </div>
             );

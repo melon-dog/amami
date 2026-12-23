@@ -9,7 +9,9 @@ export type UpgradeAccountsResults = Record<
 >;
 
 export type UpgradeStepStatus =
-  | "pending"
+  | "waiting"
+  | "preparing"
+  | "ready"
   | "upgrading"
   | "done"
   | "failed"

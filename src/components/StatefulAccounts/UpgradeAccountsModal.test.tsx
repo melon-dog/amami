@@ -213,6 +213,41 @@ describe("<UpgradeAccountsModal />", () => {
     await waitFor(() => expect(submit).toBeEnabled());
   });
 
+  it("marks each account as it is prepared", async () => {
+    let resolveKey: (value: any) => void = () => {};
+    generateViennaKeyMaterialMock.mockImplementationOnce(
+      () =>
+        new Promise(resolve => {
+          resolveKey = resolve;
+        })
+    );
+    const user = userEvent.setup();
+    renderModal();
+
+    await act(() => user.click(screen.getByTestId("rescue-key-source-random")));
+    await goToSelect(user);
+    await act(() =>
+      user.click(screen.getByTestId("upgrade-accounts-continue"))
+    );
+
+    const prepared = () => screen.getByTestId(`upgrade-account-${ED_PKH}`);
+    const waiting = () =>
+      screen.getByTestId(`upgrade-account-${mockBlsPublicKeyHash}`);
+    expect(prepared()).toHaveTextContent("Preparing…");
+    expect(waiting()).toHaveTextContent("Waiting");
+
+    await act(async () => {
+      resolveKey({
+        name: "rescue_key",
+        scheme: "slh-dsa-sha2-128s",
+        publicKey: "SLpk1yg5nCRm73NpN4FZY2QzB2m2o3Z6TZwCgbquKLxsvrAGYkkAMA",
+        secretKey: "SLsk1dummy",
+      });
+    });
+
+    await waitFor(() => expect(prepared()).toHaveTextContent("Ready to upgrade"));
+  });
+
   it("lets the user choose the rescue key source", async () => {
     const user = userEvent.setup();
     renderModal();
