@@ -22,18 +22,30 @@ export const AccountListActionButton = ({
       "block-22.5 inline-full",
       tone === "default"
         ? "border border-dashed border-gray-500 bg-black"
-        : "border-dashed"
+        : "group relative overflow-hidden border-dashed"
     )}
     data-testid={testId}
     onClick={onClick}
     variant={tone === "warning" ? "warningOutline" : "outline"}
   >
+    {tone === "warning" && (
+      <span
+        aria-hidden="true"
+        className="
+          pointer-events-none absolute inset-0 animate-pulse bg-orange/15
+        "
+        data-testid={testId ? `${testId}-pulse` : undefined}
+      />
+    )}
     <span
       className={cn(
-        "flex gap-1.5 text-sm font-normal",
+        "relative flex gap-1.5 text-sm font-normal",
         tone === "default"
           ? "items-center text-gray-400"
-          : "items-center text-center text-orange-light"
+          : `
+            items-center text-center text-orange-light
+            group-hover:text-white
+          `
       )}
     >
       {description ? (

@@ -45,7 +45,7 @@ const variantClasses: Record<ButtonVariant, string> = {
   warning:
     "rounded-md bg-orange text-white hover:bg-orange-light disabled:bg-gray-500 disabled:text-gray-450",
   warningOutline:
-    "rounded-md border border-orange/50 bg-orange/15 text-orange-light hover:border-orange hover:bg-orange/20 disabled:border-gray-600 disabled:bg-transparent disabled:text-gray-450",
+    "rounded-md border border-orange/50 bg-transparent text-orange-light hover:border-orange hover:bg-orange/20 disabled:border-gray-600 disabled:bg-transparent disabled:text-gray-450",
   ghost: "rounded-md bg-transparent hover:bg-gray-800 disabled:text-gray-450",
   outline:
     "rounded-md border border-gray-500 bg-transparent hover:border-gray-600 hover:bg-gray-600 disabled:text-gray-450",
