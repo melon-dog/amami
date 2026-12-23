@@ -51,7 +51,7 @@
     "@noble/curves": "2.5.2",
     "@noble/hashes": "^2.5.1",
     "@noble/post-quantum": "^0.8.1",
-    "@reduxjs/toolkit": "^2.16.0",
+    "@reduxjs/toolkit": "^2.17.0",
     "@reown/walletkit": "^1.7.0",
     "@tanstack/react-query": "^5.108.9",
     "@taquito/ledger-signer": "^25.2.0",
