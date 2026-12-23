@@ -31,7 +31,6 @@ import {
   readCachedNftPreviewCount,
   writeCachedNftPreviewCount,
 } from "../../utils/cached-nft-preview-counts";
-import { WarningIcon } from "../../assets/icons";
 
 export { AccountTileBase, type IconGradientOptions, gradientFromColor };
 
