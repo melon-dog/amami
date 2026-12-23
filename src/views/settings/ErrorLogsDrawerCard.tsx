@@ -1,44 +1,17 @@
 import { errorsActions, useAppSelector } from "@amami/state";
 import { type ErrorContext, formatDateTime } from "@amami/utils";
-import { Button, ButtonLink, Drawer, Portal, Separator, useDisclosure } from "@amami/components";
+import { Button, ButtonLink, Separator } from "@amami/components";
 
 import { useDispatch } from "react-redux";
 
-import { SettingsDrawerHeader } from "./SettingsDrawerHeader";
+import { SettingsDrawerCard } from "./SettingsDrawer";
 import { OutlineExclamationCircleIcon } from "../../assets/icons";
-import { SettingsCardWithDrawerIcon } from "../../components/SettingsRows";
 
-export const ErrorLogsDrawerCard = () => {
-  const { open, onClose: closeDrawer, onOpen } = useDisclosure();
-
-  return (
-    <>
-      <SettingsCardWithDrawerIcon left="Error Logs" isSelected={open} onClick={onOpen} />
-      <Drawer.Root
-        onOpenChange={e => {
-          if (!e.open) {
-            closeDrawer();
-          }
-        }}
-        open={open}
-        placement="end"
-        preventScroll={false}
-      >
-        <Portal>
-          <Drawer.Backdrop />
-          <Drawer.Positioner>
-            <Drawer.Content>
-              <Drawer.Body>
-                <SettingsDrawerHeader onClose={closeDrawer} title="Error Logs" />
-                <ErrorLogsDrawerBody />
-              </Drawer.Body>
-            </Drawer.Content>
-          </Drawer.Positioner>
-        </Portal>
-      </Drawer.Root>
-    </>
-  );
-};
+export const ErrorLogsDrawerCard = () => (
+  <SettingsDrawerCard left="Error Logs" title="Error Logs">
+    <ErrorLogsDrawerBody />
+  </SettingsDrawerCard>
+);
 
 const ErrorLogsDrawerBody = () => {
   const errors = [...useAppSelector(s => s.errors)].reverse();
