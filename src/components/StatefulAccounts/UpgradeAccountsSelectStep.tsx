@@ -6,7 +6,7 @@ import {
   useVisibleImplicitAccounts,
 } from "@amami/state";
 import { truncateMiddle } from "@amami/tezos";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
 import {
@@ -29,13 +29,21 @@ export const UpgradeAccountsSelectStep = ({
   const [available, setAvailable] = useState<ImplicitAccount[]>();
   const [checked, setChecked] = useState(0);
   const [selected, setSelected] = useState<Set<string>>(new Set());
+  // Keyring syncs update the accounts store, which recomputes `upgradable`.
+  // Key the effect on the address list so a sync cannot restart the check.
+  const upgradableRef = useRef(upgradable);
+  upgradableRef.current = upgradable;
+  const upgradableKey = useMemo(
+    () => upgradable.map(account => account.address.pkh).join(","),
+    [upgradable]
+  );
 
   useEffect(() => {
     let cancelled = false;
     setAvailable(undefined);
     setChecked(0);
     void Promise.all(
-      upgradable.map(account =>
+      upgradableRef.current.map(account =>
         syncAccountKeyring(account, network)
           .then(result =>
             result.status === "synced" &&
@@ -63,7 +71,7 @@ export const UpgradeAccountsSelectStep = ({
     return () => {
       cancelled = true;
     };
-  }, [upgradable, network, syncAccountKeyring]);
+  }, [upgradableKey, network, syncAccountKeyring]);
 
   const toggle = (pkh: string) =>
     setSelected(current => {
