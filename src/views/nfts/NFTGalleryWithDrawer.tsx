@@ -40,7 +40,6 @@ export const NFTGalleryWithDrawer = ({
           }
         }}
         open={isDrawerOpen}
-        placement="end"
         preventScroll={false}
       >
         <Portal>

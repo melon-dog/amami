@@ -46,7 +46,6 @@ export type DialogRootProps = {
   onExitComplete?: () => void;
   onOpenChange?: (details: { open: boolean }) => void;
   open?: boolean;
-  placement?: string;
   preventScroll?: boolean;
   size?: DialogSize;
   variant?: DisclosureVariant;
@@ -101,7 +100,6 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     onExitComplete,
     onOpenChange,
     open = false,
-    placement = "center",
     preventScroll = false,
     size = "md",
     variant = "dialog",
@@ -332,7 +330,6 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
         className
       )}
       aria-modal={modal || undefined}
-      data-placement={placement}
       data-state={isClosing ? "closing" : open ? "open" : "closed"}
       data-variant={variant}
       onCancel={handleCancel}

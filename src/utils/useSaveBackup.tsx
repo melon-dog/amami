@@ -37,7 +37,6 @@ export const useSaveBackup = () => {
           }
         }}
         open={open}
-        placement="center"
       >
         <Portal>
           <Dialog.Positioner>

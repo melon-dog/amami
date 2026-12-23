@@ -14,7 +14,6 @@ const renderDialog = (
       closeOnInteractOutside={closeOnInteractOutside}
       onOpenChange={onOpenChange}
       open
-      placement="center"
     >
       <Portal>
         <Dialog.Backdrop />
@@ -33,7 +32,6 @@ const renderDrawer = (onOpenChange: OpenChangeHandler, closeOnInteractOutside?: 
       closeOnInteractOutside={closeOnInteractOutside}
       onOpenChange={onOpenChange}
       open
-      placement="end"
     >
       <Portal>
         <Drawer.Backdrop />

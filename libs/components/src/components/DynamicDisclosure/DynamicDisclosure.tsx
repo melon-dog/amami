@@ -215,7 +215,6 @@ export const useDynamicModal = () => {
           }
         }}
         open={isOpen}
-        placement="center"
         preventScroll={false}
       >
         <Portal>
@@ -267,7 +266,6 @@ export const useDynamicDrawer = () => {
           }
         }}
         open={isOpen}
-        placement="end"
       >
         <Portal>
           <Drawer.Backdrop />

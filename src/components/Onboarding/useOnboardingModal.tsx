@@ -131,7 +131,6 @@ export const useOnboardingModal = (onModalClose?: () => void) => {
           }
         }}
         open={open}
-        placement="center"
       >
         <Portal>
           {hasAccounts && <Dialog.Backdrop />}

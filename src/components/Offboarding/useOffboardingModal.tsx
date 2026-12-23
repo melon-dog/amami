@@ -14,7 +14,6 @@ export const useOffboardingModal = () => {
           }
         }}
         open={open}
-        placement="center"
       >
         <Portal>
           <Dialog.Backdrop />

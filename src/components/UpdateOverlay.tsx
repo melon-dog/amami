@@ -101,7 +101,6 @@ export const UpdateOverlay = ({
       closeOnEscape={false}
       closeOnInteractOutside={false}
       open={open}
-      placement="center"
     >
       <Portal>
         <Dialog.Positioner>

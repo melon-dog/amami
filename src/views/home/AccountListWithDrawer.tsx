@@ -50,7 +50,6 @@ export const AccountListWithDrawer = () => {
           }
         }}
         open={selectedAccount !== undefined}
-        placement="end"
         preventScroll={false}
       >
         <Portal>
