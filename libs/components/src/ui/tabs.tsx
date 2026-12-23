@@ -110,8 +110,8 @@ const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(function Tab
     }
 
     const nextTab = tabs[nextIndex];
-    nextTab?.focus();
-    nextTab?.click();
+    nextTab.focus();
+    nextTab.click();
   };
 
   return (
