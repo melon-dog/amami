@@ -271,8 +271,14 @@ describe("<AccountsList />", () => {
 
       render(<AccountsList />, { store });
 
-      expect(screen.getByTestId("upgrade-accounts-button")).toHaveTextContent(
-        "Upgrade accounts (2)"
+      const upgrade = screen.getByTestId("upgrade-accounts-button");
+      expect(upgrade).toHaveTextContent("Batch Upgrade");
+      expect(upgrade).toHaveTextContent(
+        "2 of your accounts have insecure signing keys."
+      );
+      expect(upgrade).toHaveClass("bg-orange/15", "border-orange/50");
+      expect(screen.getByText("Add Account").closest("button")).not.toHaveClass(
+        "bg-orange/15"
       );
     });
 
@@ -302,7 +308,7 @@ describe("<AccountsList />", () => {
       render(<AccountsList />, { store });
 
       expect(screen.getByTestId("upgrade-accounts-button")).toHaveTextContent(
-        "Upgrade accounts (2)"
+        "2 of your accounts have insecure signing keys."
       );
       expect(
         screen.getAllByTestId("insecure-signing-key-badge")[0]

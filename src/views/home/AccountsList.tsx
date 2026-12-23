@@ -11,7 +11,7 @@ import { compact, groupBy } from "@amami/utils";
 
 import { AccountGroup } from "./AccountGroup";
 import { AccountListActionButton } from "./AccountListActionButton";
-import { AddAccountIcon, KeyIcon, QuantumIcon } from "../../assets/icons";
+import { AddAccountIcon, KeyIcon, WarningIcon } from "../../assets/icons";
 import { NestedScroll } from "../../components/NestedScroll";
 import { useOnboardingModal } from "../../components/Onboarding/useOnboardingModal";
 import { ChooseMultisigType } from "../../components/SendFlow/MultisigAccount/ChooseMultisigType";
@@ -74,12 +74,14 @@ export const AccountsList = ({
           <div className="mbs-4 flex flex-col gap-2">
             {upgradableCount > 1 && (
               <AccountListActionButton
-                icon={<QuantumIcon className="shrink-0 block-3.5 inline-3.5" />}
-                label={`Upgrade accounts (${upgradableCount})`}
+                description={`${upgradableCount} of your accounts have insecure signing keys.`}
+                icon={<WarningIcon className="shrink-0 block-4 inline-4" />}
+                label="Batch Upgrade"
                 onClick={() =>
                   openWith(<UpgradeAccountsModal />, { size: "lg" })
                 }
                 testId="upgrade-accounts-button"
+                tone="warning"
               />
             )}
             <AccountListActionButton

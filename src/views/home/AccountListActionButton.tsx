@@ -1,29 +1,55 @@
-import { Button } from "@amami/components";
+import { Button, cn } from "@amami/components";
 import { type ReactNode } from "react";
 
-/** Outlined action button of the home account list. */
+/** Action button of the home account list, neutral or highlighted as urgent. */
 export const AccountListActionButton = ({
+  description,
   icon,
   label,
   onClick,
   testId,
+  tone = "default",
 }: {
-  icon: ReactNode;
+  description?: ReactNode;
+  icon?: ReactNode;
   label: ReactNode;
   onClick: () => void;
   testId?: string;
+  tone?: "default" | "warning";
 }) => (
   <Button
-    className="
-      border border-dashed border-gray-500 bg-black block-22.5 inline-full
-    "
+    className={cn(
+      "block-22.5 inline-full",
+      tone === "default"
+        ? "border border-dashed border-gray-500 bg-black"
+        : "border-dashed"
+    )}
     data-testid={testId}
     onClick={onClick}
-    variant="outline"
+    variant={tone === "warning" ? "warningOutline" : "outline"}
   >
-    <p className="flex items-center gap-1 text-sm font-normal text-gray-400">
-      {icon}
-      {label}
-    </p>
+    <span
+      className={cn(
+        "flex gap-1.5 text-sm font-normal",
+        tone === "default"
+          ? "items-center text-gray-400"
+          : "items-center text-center text-orange-light"
+      )}
+    >
+      {description ? (
+        <span className="flex flex-col gap-0.5 whitespace-normal">
+          <span className="flex items-center justify-center gap-1.5">
+            {icon}
+            <span className="text-base font-semibold">{label}</span>
+          </span>
+          <span className="text-xs">{description}</span>
+        </span>
+      ) : (
+        <>
+          {icon}
+          <span>{label}</span>
+        </>
+      )}
+    </span>
   </Button>
 );
