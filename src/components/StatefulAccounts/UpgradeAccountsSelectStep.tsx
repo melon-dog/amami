@@ -5,7 +5,7 @@ import {
   useSyncAccountKeyring,
   useVisibleImplicitAccounts,
 } from "@amami/state";
-import { truncateMiddle } from "@amami/tezos";
+import { mapWithConcurrency, truncateMiddle } from "@amami/tezos";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import { UpgradeAccountsStepLayout } from "./UpgradeAccountsStepLayout";
@@ -13,6 +13,9 @@ import {
   getUpgradableAccounts,
   hasInsecureSigningKey,
 } from "./upgradeEligibility";
+
+/** Max concurrent keyring syncs while checking the accounts. */
+const SYNC_CONCURRENCY = 4;
 
 export const UpgradeAccountsSelectStep = ({
   onContinue,
@@ -42,22 +45,24 @@ export const UpgradeAccountsSelectStep = ({
     let cancelled = false;
     setAvailable(undefined);
     setChecked(0);
-    void Promise.all(
-      upgradableRef.current.map(account =>
-        syncAccountKeyring(account, network)
-          .then(result =>
-            result.status === "synced" &&
+    void mapWithConcurrency(
+      upgradableRef.current,
+      SYNC_CONCURRENCY,
+      async account => {
+        try {
+          const result = await syncAccountKeyring(account, network);
+          return result.status === "synced" &&
             !hasInsecureSigningKey({ ...account, keyring: result.keyring })
-              ? undefined
-              : account
-          )
-          .catch(() => account)
-          .finally(() => {
-            if (!cancelled) {
-              setChecked(count => count + 1);
-            }
-          })
-      )
+            ? undefined
+            : account;
+        } catch {
+          return account;
+        } finally {
+          if (!cancelled) {
+            setChecked(count => count + 1);
+          }
+        }
+      }
     ).then(results => {
       if (cancelled) {
         return;

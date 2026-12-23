@@ -52,4 +52,26 @@ describe("<UpgradeAccountsSelectStep />", () => {
     expect(await screen.findByTestId("upgrade-accounts-list")).toBeInTheDocument();
     expect(syncMock).toHaveBeenCalledTimes(1);
   });
+
+  it("limits how many keyring syncs run at once", async () => {
+    for (let index = 1; index <= 6; index++) {
+      addTestAccount(store, mockMnemonicAccount(index));
+    }
+    let inFlight = 0;
+    let maxInFlight = 0;
+    syncMock.mockImplementation(async (item: typeof account) => {
+      inFlight += 1;
+      maxInFlight = Math.max(maxInFlight, inFlight);
+      await new Promise(resolve => setTimeout(resolve, 10));
+      inFlight -= 1;
+      return { status: "legacy", account: item };
+    });
+
+    render(<UpgradeAccountsSelectStep onContinue={vi.fn()} />, { store });
+
+    expect(await screen.findByTestId("upgrade-accounts-list")).toBeInTheDocument();
+    expect(maxInFlight).toBeLessThanOrEqual(4);
+    expect(maxInFlight).toBeGreaterThan(1);
+    expect(syncMock).toHaveBeenCalledTimes(7);
+  });
 });

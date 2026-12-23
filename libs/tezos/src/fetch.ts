@@ -53,7 +53,8 @@ export const fetchRpcJson = async (url: string): Promise<unknown> => {
   return response.data;
 };
 
-const mapWithConcurrency = async <T, R>(
+/** Runs `mapper` over `items` with at most `concurrency` promises in flight. */
+export const mapWithConcurrency = async <T, R>(
   items: T[],
   concurrency: number,
   mapper: (item: T) => Promise<R>
