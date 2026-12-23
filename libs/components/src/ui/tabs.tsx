@@ -1,6 +1,7 @@
 import {
   type ComponentPropsWithoutRef,
   type HTMLAttributes,
+  type KeyboardEvent as ReactKeyboardEvent,
   createContext,
   forwardRef,
   useContext,
@@ -11,6 +12,7 @@ import {
 import { cn } from "./utils";
 
 type TabsContextValue = {
+  baseId: string;
   setValue: (value: string) => void;
   value: string;
 };
@@ -27,6 +29,7 @@ const TabsRoot = forwardRef<HTMLDivElement, TabsRootProps>(function TabsRoot(
   { children, className, defaultValue, onValueChange, value: valueProp, ...props },
   ref
 ) {
+  const baseId = useId();
   const fallbackValue = useId();
   const [internalValue, setInternalValue] = useState(defaultValue ?? fallbackValue);
   const value = valueProp ?? internalValue;
@@ -40,7 +43,7 @@ const TabsRoot = forwardRef<HTMLDivElement, TabsRootProps>(function TabsRoot(
   };
 
   return (
-    <TabsContext.Provider value={{ setValue, value }}>
+    <TabsContext.Provider value={{ baseId, setValue, value }}>
       <div className={cn("flex flex-col", className)} ref={ref} {...props}>
         {children}
       </div>
@@ -66,6 +69,10 @@ export type TabsTriggerProps = ComponentPropsWithoutRef<"button"> & {
   value: string;
 };
 
+const tabId = (baseId: string, value: string) => `${baseId}-tab-${encodeURIComponent(value)}`;
+const tabPanelId = (baseId: string, value: string) =>
+  `${baseId}-panel-${encodeURIComponent(value)}`;
+
 const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(function TabsTrigger(
   { className, value, ...props },
   ref
@@ -73,8 +80,43 @@ const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(function Tab
   const context = useContext(TabsContext);
   const isActive = context?.value === value;
 
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLButtonElement>) => {
+    if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
+      return;
+    }
+
+    event.preventDefault();
+    const tabs = Array.from(
+      event.currentTarget
+        .closest('[role="tablist"]')
+        ?.querySelectorAll<HTMLButtonElement>('[role="tab"]') ?? []
+    );
+    const currentIndex = tabs.indexOf(event.currentTarget);
+
+    if (currentIndex === -1) {
+      return;
+    }
+
+    let nextIndex = currentIndex;
+
+    if (event.key === "ArrowLeft") {
+      nextIndex = (currentIndex - 1 + tabs.length) % tabs.length;
+    } else if (event.key === "ArrowRight") {
+      nextIndex = (currentIndex + 1) % tabs.length;
+    } else if (event.key === "Home") {
+      nextIndex = 0;
+    } else if (event.key === "End") {
+      nextIndex = tabs.length - 1;
+    }
+
+    const nextTab = tabs[nextIndex];
+    nextTab?.focus();
+    nextTab?.click();
+  };
+
   return (
     <button
+      aria-controls={context ? tabPanelId(context.baseId, value) : undefined}
       aria-selected={isActive}
       className={cn(
         `
@@ -87,9 +129,12 @@ const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(function Tab
         className
       )}
       data-state={isActive ? "active" : "inactive"}
+      id={context ? tabId(context.baseId, value) : undefined}
       onClick={() => context?.setValue(value)}
+      onKeyDown={onKeyDown}
       ref={ref}
       role="tab"
+      tabIndex={isActive ? 0 : -1}
       type="button"
       {...props}
     />
@@ -114,8 +159,10 @@ const TabsContent = forwardRef<HTMLDivElement, TabsContentProps>(function TabsCo
 
   return (
     <div
+      aria-labelledby={context ? tabId(context.baseId, value) : undefined}
       className={cn(className)}
       hidden={context?.value !== value}
+      id={context ? tabPanelId(context.baseId, value) : undefined}
       ref={ref}
       role="tabpanel"
       {...props}

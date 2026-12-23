@@ -66,6 +66,44 @@ describe("Tabs", () => {
     );
   });
 
+  it("moves selection with the arrow keys, wrapping around", () => {
+    renderTabs();
+
+    const first = screen.getByRole("tab", { name: "First" });
+    const second = screen.getByRole("tab", { name: "Second" });
+
+    expect(first).toHaveAttribute("tabindex", "0");
+    expect(second).toHaveAttribute("tabindex", "-1");
+
+    fireEvent.keyDown(first, { key: "ArrowRight" });
+
+    expect(second).toHaveAttribute("aria-selected", "true");
+    expect(second).toHaveFocus();
+    expect(second).toHaveAttribute("tabindex", "0");
+
+    fireEvent.keyDown(second, { key: "ArrowRight" });
+
+    expect(first).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(first, { key: "End" });
+
+    expect(second).toHaveAttribute("aria-selected", "true");
+
+    fireEvent.keyDown(second, { key: "Home" });
+
+    expect(first).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("wires tabs and panels with matching ids", () => {
+    renderTabs();
+
+    const tab = screen.getByRole("tab", { name: "First" });
+    const panel = screen.getByRole("tabpanel");
+
+    expect(panel).toHaveAttribute("id", tab.getAttribute("aria-controls"));
+    expect(panel).toHaveAttribute("aria-labelledby", tab.id);
+  });
+
   it("exposes the current value through useTabsValue", () => {
     const ValueProbe = () => <span data-testid="value">{useTabsValue()}</span>;
 
