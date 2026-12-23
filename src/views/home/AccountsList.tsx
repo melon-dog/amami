@@ -10,7 +10,7 @@ import {
 import { compact, groupBy } from "@amami/utils";
 
 import { AccountGroup } from "./AccountGroup";
-import { AddAccountIcon, KeyIcon } from "../../assets/icons";
+import { AddAccountIcon, KeyIcon, QuantumIcon } from "../../assets/icons";
 import { NestedScroll } from "../../components/NestedScroll";
 import { useOnboardingModal } from "../../components/Onboarding/useOnboardingModal";
 import { ChooseMultisigType } from "../../components/SendFlow/MultisigAccount/ChooseMultisigType";
@@ -104,7 +104,7 @@ export const AccountsList = ({
                 Create New Multisig
               </p>
             </Button>
-            {upgradableCount > 0 && (
+            {upgradableCount > 1 && (
               <Button
                 className="
                   border border-dashed border-gray-500 bg-black block-22.5
@@ -119,10 +119,7 @@ export const AccountsList = ({
                 <p className="
                   flex items-center gap-1 text-sm font-normal text-gray-400
                 ">
-                  <KeyIcon
-                    className="shrink-0 block-3.5 inline-3.5"
-                    stroke="currentcolor"
-                  />
+                  <QuantumIcon className="shrink-0 block-3.5 inline-3.5" />
                   Upgrade accounts ({upgradableCount})
                 </p>
               </Button>

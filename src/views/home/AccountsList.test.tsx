@@ -264,18 +264,30 @@ describe("<AccountsList />", () => {
   });
 
   describe("upgrading accounts", () => {
-    it("offers the upgrade wizard when there are eligible accounts", () => {
+    it("offers the upgrade wizard when more than one account is eligible", () => {
+      store.dispatch(networksActions.setCurrent(VIENNANET));
+      addTestAccount(store, mockSecretKeyAccount(0));
+      addTestAccount(store, mockSecretKeyAccount(1));
+
+      render(<AccountsList />, { store });
+
+      expect(screen.getByTestId("upgrade-accounts-button")).toHaveTextContent(
+        "Upgrade accounts (2)"
+      );
+    });
+
+    it("hides the upgrade wizard when only one account is eligible", () => {
       store.dispatch(networksActions.setCurrent(VIENNANET));
       addTestAccount(store, mockSecretKeyAccount(0));
 
       render(<AccountsList />, { store });
 
-      expect(screen.getByTestId("upgrade-accounts-button")).toHaveTextContent(
-        "Upgrade accounts (1)"
-      );
+      expect(
+        screen.queryByTestId("upgrade-accounts-button")
+      ).not.toBeInTheDocument();
     });
 
-    it("offers the upgrade wizard for a stateful account with an insecure key", () => {
+    it("counts a stateful account with an insecure key as not upgraded", () => {
       store.dispatch(networksActions.setCurrent(VIENNANET));
       addTestAccount(store, {
         ...mockSecretKeyAccount(0),
@@ -285,15 +297,16 @@ describe("<AccountsList />", () => {
           ],
         },
       });
+      addTestAccount(store, mockSecretKeyAccount(1));
 
       render(<AccountsList />, { store });
 
       expect(screen.getByTestId("upgrade-accounts-button")).toHaveTextContent(
-        "Upgrade accounts (1)"
+        "Upgrade accounts (2)"
       );
-      expect(screen.getByTestId("insecure-signing-key-badge")).toHaveTextContent(
-        "Insecure signing key"
-      );
+      expect(
+        screen.getAllByTestId("insecure-signing-key-badge")[0]
+      ).toHaveTextContent("Insecure signing key");
     });
 
     it("hides the upgrade wizard when every account has a post-quantum key", () => {
