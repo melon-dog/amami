@@ -6,7 +6,7 @@ export const JsonInput = ({ className, ...props }: ComponentProps<typeof Textare
   <Textarea
     className={cn(
       `
-        resize-none font-mono text-xs field-sizing-content max-block-72
+        field-sizing-content resize-none font-mono text-xs max-block-72
         min-block-32
       `,
       className

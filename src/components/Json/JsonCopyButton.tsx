@@ -38,7 +38,7 @@ export const JsonCopyButton = ({
           size="xs"
           variant="ghost"
         >
-          <FileCopyIcon className="block-4 inline-4 stroke-current" />
+          <FileCopyIcon className="stroke-current block-4 inline-4" />
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>

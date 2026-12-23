@@ -35,9 +35,9 @@ describe("<JsValueWrap />", () => {
 
   it("merges the passed className", () => {
     const { container } = render(
-      <JsValueWrap className="custom-class" value={{ name: "Tezzardz" }} />
+      <JsValueWrap className="mbs-4" value={{ name: "Tezzardz" }} />
     );
 
-    expect(container.querySelector("div")).toHaveClass("custom-class", "bg-gray-700");
+    expect(container.querySelector("div")).toHaveClass("mbs-4", "bg-gray-700");
   });
 });
