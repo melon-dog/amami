@@ -144,8 +144,8 @@ export const AccountTile = memo(function AccountTile({
               {account.type !== "multisig" && hasInsecureSigningKey(account) && (
                 <span
                   className="
-                    shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
-                    text-xs text-orange-light animate-pulse
+                    shrink-0 animate-pulse rounded-md bg-orange/15 px-1.5 py-0.5
+                    font-mono text-xs text-orange-light
                   "
                   data-testid="insecure-signing-key-badge"
                 >
