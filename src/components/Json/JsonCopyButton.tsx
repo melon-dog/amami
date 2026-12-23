@@ -29,13 +29,16 @@ export const JsonCopyButton = ({
       <Popover.Trigger asChild>
         <Button
           aria-label={label}
-          className="bg-gray-900/80 backdrop-blur-xs"
+          className="
+            bg-gray-900/80 text-gray-400 backdrop-blur-xs
+            hover:text-green
+          "
           data-testid={testId}
           onClick={() => void copy(value)}
           size="xs"
           variant="ghost"
         >
-          <FileCopyIcon className="block-4 inline-4" />
+          <FileCopyIcon className="block-4 inline-4 stroke-current" />
         </Button>
       </Popover.Trigger>
       <Popover.Positioner>

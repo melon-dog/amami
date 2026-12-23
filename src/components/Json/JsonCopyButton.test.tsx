@@ -21,6 +21,14 @@ describe("<JsonCopyButton />", () => {
     expect(await screen.findByText("Copied", { exact: true })).toBeVisible();
   });
 
+  it("renders the icon with an inherited stroke", () => {
+    render(<JsonCopyButton value="{}" />);
+
+    const icon = screen.getByRole("button", { name: "Copy JSON" }).querySelector("svg");
+
+    expect(icon).toHaveClass("stroke-current");
+  });
+
   it("uses the given label as the accessible name", () => {
     render(<JsonCopyButton label="Copy final proof JSON" value="{}" />);
 
