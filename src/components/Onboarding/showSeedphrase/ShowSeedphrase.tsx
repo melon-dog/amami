@@ -2,7 +2,7 @@ import { Button } from "@amami/components";
 import { useState } from "react";
 
 import { EyeIcon, EyeSlashIcon, KeyIcon } from "../../../assets/icons";
-import { MnemonicWordIndex } from "../MnemonicWordIndex";
+import { MnemonicWordTile } from "../../MnemonicWordsGrid/MnemonicWordTile";
 import { ModalContentWrapper } from "../ModalContentWrapper";
 import { type OnboardingStep, type ShowSeedphraseStep } from "../OnboardingStep";
 import { SecretCopyButton } from "../SecretCopyButton";
@@ -29,14 +29,7 @@ export const ShowSeedphrase = ({
           "
         >
           {account.mnemonic.split(" ").map((item, index) => (
-            <div
-              className="
-                flex flex-1 basis-31.5 rounded-sm border border-gray-500 p-1.5
-                min-inline-max
-              "
-              key={index}
-            >
-              <MnemonicWordIndex index={index} />
+            <MnemonicWordTile className="basis-31.5 p-1.5" index={index} key={index}>
               <p
                 className="font-mono text-sm whitespace-nowrap"
                 data-testid={`mnemonic-word-${index}`}
@@ -44,7 +37,7 @@ export const ShowSeedphrase = ({
               >
                 {isHidden ? "********" : item}
               </p>
-            </div>
+            </MnemonicWordTile>
           ))}
         </div>
         <div className="mbs-5 flex justify-between gap-4 inline-full">
