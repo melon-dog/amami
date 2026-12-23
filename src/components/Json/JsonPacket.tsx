@@ -25,7 +25,7 @@ export const JsonPacket = ({
       <JsonFrame className="min-block-36" maxHeight="sm">
         <JsonViewer data-testid={`${testId}-value`} json={value} />
       </JsonFrame>
-      <div className="absolute inset-e-2 inset-bs-2">
+      <div className="absolute inset-e-2 inset-be-2">
         <JsonCopyButton
           label={copyLabel}
           testId={copyTestId ?? `${testId}-copy`}
