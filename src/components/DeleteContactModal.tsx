@@ -5,6 +5,7 @@ import { contactsActions, useAppDispatch } from "@amami/state";
 import { type FC } from "react";
 
 import { WarningIcon } from "../assets/icons";
+import { useHistoryBackDismiss } from "../hooks/useHistoryBackDismiss";
 import { CopyableAddress } from "./CopyableText";
 import { ModalHeader } from "./ModalHeader";
 
@@ -19,6 +20,7 @@ export const DeleteContactModal: FC<{
 }> = ({ contact }) => {
   const dispatch = useAppDispatch();
   const { onClose } = useDynamicModalContext();
+  useHistoryBackDismiss(onClose);
   const onDeleteContact = () => {
     dispatch(contactsActions.remove(contact.pkh));
     onClose();

@@ -2,6 +2,7 @@ import { useAsyncActionHandler } from "@amami/state";
 import { Button, Dialog, useDynamicModalContext } from "@amami/components";
 
 import { WarningIcon } from "../assets/icons";
+import { useHistoryBackDismiss } from "../hooks/useHistoryBackDismiss";
 import { ModalHeader } from "./ModalHeader";
 
 export const ConfirmationModal = ({
@@ -17,6 +18,12 @@ export const ConfirmationModal = ({
 }) => {
   const { onClose } = useDynamicModalContext();
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
+
+  useHistoryBackDismiss(() => {
+    if (!isLoading) {
+      onClose();
+    }
+  });
 
   const onClick = () => {
     void handleAsyncAction(async () => {

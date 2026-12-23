@@ -11,13 +11,14 @@ import {
 import { FormProvider, useForm } from "react-hook-form";
 
 import { WarningIcon } from "../../assets/icons";
+import { useHistoryBackDismiss } from "../../hooks/useHistoryBackDismiss";
 import { offboardWallet } from "../../utils/offboard";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 
 const CONFIRMATION_CODE = "wasabi";
 
-export const OffboardingForm = () => {
+export const OffboardingForm = ({ onClose }: { onClose: () => void }) => {
   const form = useForm<{ check: boolean; confirmationCode: string }>({
     mode: "onTouched",
   });
@@ -28,6 +29,12 @@ export const OffboardingForm = () => {
     getValues,
   } = form;
   const { isLoading, handleAsyncAction } = useAsyncActionHandler();
+
+  useHistoryBackDismiss(() => {
+    if (!isLoading) {
+      onClose();
+    }
+  });
 
   const onSubmit = () => {
     if (!getValues("check") || getValues("confirmationCode") !== CONFIRMATION_CODE) {

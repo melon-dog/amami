@@ -20,7 +20,7 @@ export const useOffboardingModal = () => {
           <Dialog.Backdrop />
           <Dialog.Positioner>
             <Dialog.Content className="bg-gray-900">
-              <OffboardingForm />
+              <OffboardingForm onClose={onClose} />
             </Dialog.Content>
           </Dialog.Positioner>
         </Portal>

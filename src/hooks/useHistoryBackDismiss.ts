@@ -33,7 +33,7 @@ export const useHistoryBackDismiss = (onDismiss: () => void) => {
         return;
       }
       entered = true;
-      marker = `keyring-password-${Date.now()}-${++modalSequence}`;
+      marker = `amami-modal-${Date.now()}-${++modalSequence}`;
       const previousState =
         window.history.state && typeof window.history.state === "object"
           ? window.history.state
