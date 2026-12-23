@@ -128,7 +128,10 @@ describe("<ShowTz4Backup />", () => {
 
     await act(() => user.click(screen.getByRole("button", { name: "Copy to clipboard" })));
 
-    expect(window.electronAPI.clipboardWriteText).toHaveBeenCalledWith(mockBlsSecretKey);
+    expect(window.electronAPI.clipboardWriteText).toHaveBeenCalledWith(
+      mockBlsSecretKey,
+      true
+    );
   });
 
   it("requires explicit confirmation and only then persists the account", async () => {

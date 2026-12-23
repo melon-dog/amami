@@ -24,7 +24,7 @@ describe("<SecretCopyButton />", () => {
 
     const copyButton = screen.getByRole("button", { name: "Copy to clipboard" });
     fireEvent.click(copyButton);
-    expect(clipboardWriteText).toHaveBeenCalledWith("secret");
+    expect(clipboardWriteText).toHaveBeenCalledWith("secret", true);
     expect(clipboardWriteText).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Copied", { exact: true })).toBeVisible();
     expect(screen.queryByText("Copied!")).not.toBeInTheDocument();

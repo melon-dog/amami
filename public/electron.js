@@ -17,6 +17,7 @@ const electronUpdater = require("electron-updater");
 const { Level } = require("level");
 const log = require("electron-log");
 const fs = require("fs");
+const { createHash } = require("node:crypto");
 
 // The AppImage is packed from the deb/rpm tree, so it can carry their package-type marker, and a
 // deb/rpm install started from another AppImage inherits that one's APPIMAGE and APPDIR: only a
@@ -824,12 +825,20 @@ function start() {
     }
   });
 
-  ipcMain.on("clipboard-write", (event, text) => {
+  let lastSensitiveClipboardHash;
+
+  const hashText = text => createHash("sha256").update(text).digest("hex");
+
+  ipcMain.on("clipboard-write", (event, text, sensitive) => {
     if (!isTrustedSender(event)) {
       return;
     }
 
     clipboard.writeText(text);
+
+    if (sensitive && typeof text === "string") {
+      lastSensitiveClipboardHash = hashText(text);
+    }
   });
 
   ipcMain.on("clipboard-clear", event => {
@@ -837,7 +846,21 @@ function start() {
       return;
     }
 
-    clipboard.clear();
+    if (lastSensitiveClipboardHash === undefined) {
+      return;
+    }
+
+    try {
+      // Only clear if the clipboard still holds the sensitive value: the user
+      // may have copied something else in the meantime.
+      if (hashText(clipboard.readText()) === lastSensitiveClipboardHash) {
+        clipboard.clear();
+      }
+    } catch (error) {
+      log.error("Unable to inspect the clipboard before clearing it", error);
+    } finally {
+      lastSensitiveClipboardHash = undefined;
+    }
   });
 }
 

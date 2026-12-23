@@ -9,11 +9,11 @@ const SECRET_CLIPBOARD_TIMEOUT = 30_000;
 // from the clipboard even if the view that copied it unmounts.
 let clipboardClearTimeout: number | undefined;
 
-const writeToClipboard = (value: string) => {
+const writeToClipboard = (value: string, sensitive: boolean) => {
   const api = getElectronAPI();
 
   if (api) {
-    api.clipboardWriteText(value);
+    api.clipboardWriteText(value, sensitive);
     return;
   }
 
@@ -42,7 +42,10 @@ export const useCopyToClipboard = ({
   sensitive = false,
   ...options
 }: CopyToClipboardOptions = {}) => {
-  const base = useBaseCopyToClipboard({ ...options, writeText: writeToClipboard });
+  const base = useBaseCopyToClipboard({
+    ...options,
+    writeText: value => writeToClipboard(value, sensitive),
+  });
 
   const copy = async (value: string) => {
     if (sensitive) {

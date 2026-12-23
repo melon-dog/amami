@@ -21,7 +21,7 @@ contextBridge.exposeInMainWorld("electronAPI", {
   // Notify Electron that app update should be installed.
   installAppUpdateAndQuit: () => ipcRenderer.send("install-app-update"),
 
-  clipboardWriteText: text => ipcRenderer.send("clipboard-write", text),
+  clipboardWriteText: (text, sensitive) => ipcRenderer.send("clipboard-write", text, sensitive),
   clipboardClear: () => ipcRenderer.send("clipboard-clear"),
 
   getLegacyBackup: () => ipcRenderer.invoke("getLegacyBackup"),

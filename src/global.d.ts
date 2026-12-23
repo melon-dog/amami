@@ -5,7 +5,7 @@ export { };
 declare global {
   interface Window {
     electronAPI: {
-      clipboardWriteText: (text: string) => void;
+      clipboardWriteText: (text: string, sensitive?: boolean) => void;
       clipboardClear: () => void;
       onDeeplink: (callback: (url: string) => void) => void;
       onAppUpdateDownloaded: (callback: (version?: string) => void) => void;
