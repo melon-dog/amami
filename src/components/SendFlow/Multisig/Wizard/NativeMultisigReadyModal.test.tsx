@@ -68,7 +68,7 @@ describe("<NativeMultisigReadyModal />", () => {
       "native-ready-shared-json-value"
     ));
     expect(screen.getByRole("heading", { name: "Final proof" })).toBeInTheDocument();
-    expect(screen.getByTestId("native-ready-shared-json-copy")).toHaveTextContent(
+    expect(screen.getByTestId("native-ready-shared-json-copy")).toHaveAccessibleName(
       "Copy final proof JSON"
     );
     const ready = JSON.parse(field.textContent);
