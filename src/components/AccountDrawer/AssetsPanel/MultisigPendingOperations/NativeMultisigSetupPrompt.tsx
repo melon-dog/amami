@@ -32,7 +32,7 @@ export const NativeMultisigSetupPrompt = ({
   const description = getNativeMultisigSetupStatusDescription(status);
 
   return (
-    <div className="mbe-4 rounded-lg border border-gray-800 p-3.5">
+    <div className="mbe-4 rounded-lg p-3.5">
       <div className="mbe-2 flex items-center justify-between gap-2">
         <h2 className="text-sm font-semibold">{title}</h2>
         <span

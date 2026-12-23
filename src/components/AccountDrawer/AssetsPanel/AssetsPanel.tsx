@@ -21,7 +21,7 @@ import { TokensTab } from "./TokensTab";
 import { RoundStatusDot } from "../../RoundStatusDot";
 import { SmallTab } from "../../SmallTab";
 import { PendingTzaInitialization } from "../../StatefulAccounts/PendingTzaInitialization";
-import { usePendingUpgrade } from "../../StatefulAccounts/usePendingUpgrade";
+import { useUpgradeState } from "../../StatefulAccounts/useUpgradeState";
 import { useNativeMultisigNeedsProof } from "../../SendFlow/Multisig/useNativeMultisigRevealGuard";
 import { getNativeMultisigSetupStatus } from "../../SendFlow/Multisig/Wizard/nativeMultisigSetup";
 
@@ -61,7 +61,7 @@ export const AssetsPanel = ({
 }) => {
   const pendingTzaPkhs = usePendingTzaPkhSet();
   const isPendingTza = pendingTzaPkhs.has(account.address.pkh);
-  const pendingUpgrade = usePendingUpgrade(account);
+  const upgradeState = useUpgradeState(account);
   const hasPendingMultisigOperations = useHasPendingMultisigOperations(account);
   const hasPendingUnstakeRequests = useHasUnstakeRequests(account.address.pkh);
   const nativeNeedsProof = useNativeMultisigNeedsProof(account);
@@ -72,7 +72,7 @@ export const AssetsPanel = ({
   const showSetupPrompt = !!nativeSetupStatus && (hasActiveSetup || nativeNeedsProof);
   const showActionsTab =
     isPendingTza ||
-    !!pendingUpgrade ||
+    !!upgradeState ||
     hasPendingMultisigOperations ||
     hasPendingUnstakeRequests ||
     showSetupPrompt;
@@ -127,7 +127,7 @@ export const AssetsPanel = ({
             ) : (
               <ActionsTab
                 account={account}
-                pendingUpgrade={pendingUpgrade}
+                upgradeState={upgradeState}
                 hasPendingMultisigOperations={hasPendingMultisigOperations}
                 hasPendingUnstakeRequests={hasPendingUnstakeRequests}
                 showSetupPrompt={showSetupPrompt}

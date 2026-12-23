@@ -9,24 +9,24 @@ import { NativeMultisigPendingOperations } from "./MultisigPendingOperations/Nat
 import { NativeMultisigSetupPrompt } from "./MultisigPendingOperations/NativeMultisigSetupPrompt";
 import { PendingUnstakeRequests } from "./PendingUnstakeRequests";
 import { UpgradePendingCard } from "../../StatefulAccounts/UpgradePendingCard";
-import { type PendingUpgradeStatus } from "../../StatefulAccounts/usePendingUpgrade";
+import { type UpgradeState } from "../../StatefulAccounts/useUpgradeState";
 
 export const ActionsTab = ({
   account,
-  pendingUpgrade,
+  upgradeState,
   hasPendingMultisigOperations,
   hasPendingUnstakeRequests,
   showSetupPrompt,
 }: {
   account: Account;
-  pendingUpgrade?: PendingUpgradeStatus;
+  upgradeState?: UpgradeState;
   hasPendingMultisigOperations: boolean;
   hasPendingUnstakeRequests: boolean;
   showSetupPrompt: boolean;
 }) => (
   <>
-    {pendingUpgrade && account.type !== "multisig" && (
-      <UpgradePendingCard account={account} status={pendingUpgrade} />
+    {upgradeState && account.type !== "multisig" && (
+      <UpgradePendingCard account={account} status={upgradeState} />
     )}
     {isNativeMultisigAccount(account) && (
       <>

@@ -2,46 +2,66 @@ import { Button, useDynamicModalActions } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 
 import { UpgradeAccountModal } from "./UpgradeAccountModal";
-import { type PendingUpgradeStatus } from "./usePendingUpgrade";
+import { type UpgradeState } from "./useUpgradeState";
 
-/** Pending upgrade work of an account, shown in the drawer's Actions tab. */
+const COPY: Record<
+  UpgradeState,
+  { title: string; chip: string; description: string; cta?: string }
+> = {
+  available: {
+    title: "Insecure signing key",
+    chip: "Action needed",
+    description:
+      "This account still signs with a classic key that is not post-quantum. Upgrade it to keep your address with a post-quantum keyring.",
+    cta: "Upgrade account",
+  },
+  rotate: {
+    title: "Signing key rotation pending",
+    chip: "Pending",
+    description:
+      "Your account is upgraded, but it still signs with a classic key. Rotate it to a post-quantum key to finish the upgrade.",
+    cta: "Rotate signing key",
+  },
+  submitted: {
+    title: "Upgrade pending",
+    chip: "Pending",
+    description:
+      "The upgrade was submitted and is waiting for on-chain confirmation. It reconciles automatically when the account syncs.",
+  },
+};
+
+/** Upgrade work of an account, shown in the drawer's Actions tab. */
 export const UpgradePendingCard = ({
   account,
   status,
 }: {
   account: ImplicitAccount;
-  status: PendingUpgradeStatus;
+  status: UpgradeState;
 }) => {
   const { openWith } = useDynamicModalActions();
-  const isRotation = status === "rotate";
+  const { title, chip, description, cta } = COPY[status];
 
   return (
     <div
-      className="mbe-4 rounded-lg border border-gray-800 p-3.5"
+      className="mbe-4 rounded-lg p-3.5"
       data-testid="upgrade-pending-card"
     >
       <div className="mbe-2 flex items-center justify-between gap-2">
-        <h2 className="text-sm font-semibold">
-          {isRotation ? "Signing key rotation pending" : "Upgrade pending"}
-        </h2>
+        <h2 className="text-sm font-semibold">{title}</h2>
         <span
           className="
             rounded-md bg-orange/15 px-2 py-0.5 text-xs text-orange-light
           "
           data-testid="upgrade-pending-status"
         >
-          Pending
+          {chip}
         </span>
       </div>
-      <p className="mbs-1 text-sm text-gray-400">
-        {isRotation
-          ? "Your account is upgraded, but it still signs with a classic key. Rotate it to a post-quantum key to finish the upgrade."
-          : "The upgrade was submitted and is waiting for on-chain confirmation. It reconciles automatically when the account syncs."}
-      </p>
-      {isRotation && (
+      <p className="mbs-1 text-sm text-gray-400">{description}</p>
+      {cta && (
         <Button
           className="mbs-3 inline-full"
-          data-testid="rotate-signing-key"
+          data-testid="upgrade-pending-cta"
           onClick={() =>
             void openWith(<UpgradeAccountModal account={account} />, {
               size: "lg",
@@ -50,7 +70,7 @@ export const UpgradePendingCard = ({
           size="md"
           type="button"
         >
-          Rotate signing key
+          {cta}
         </Button>
       )}
     </div>

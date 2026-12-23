@@ -1,6 +1,8 @@
 import {
+  type Account,
   estimate,
   mockImplicitAccount,
+  mockMnemonicAccount,
   mockMultisigAccount,
   mockNativeMultisigAccount,
   mockSecretKeyAccount,
@@ -12,8 +14,9 @@ import {
   addTestAccount,
   makeStore,
   multisigsActions,
+  networksActions,
 } from "@amami/state";
-import { MAINNET, mockPk } from "@amami/tezos";
+import { VIENNANET, mockPk } from "@amami/tezos";
 import { executeParams } from "@amami/test-utils";
 import {
   type TzktCombinedOperation,
@@ -174,10 +177,44 @@ describe("<AssetsPanel />", () => {
     });
   });
 
-  describe("pending upgrade", () => {
-    it("shows the rotation card for an upgraded account with a classic default", async () => {
+  describe("upgrade state", () => {
+    const renderPanel = (account: Account) =>
+      render(<AssetsPanel account={account} nfts={[]} tokens={[]} />, { store });
+
+    beforeEach(() => {
       vi.mocked(getCombinedOperations).mockResolvedValue([]);
       vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
+    });
+
+    it("offers the upgrade for a classic account on an experimental network", async () => {
+      store.dispatch(networksActions.setCurrent(VIENNANET));
+      const account = mockMnemonicAccount(0);
+      addTestAccount(store, account);
+
+      renderPanel(account);
+
+      expect(await screen.findByTestId("upgrade-pending-card")).toBeVisible();
+      expect(screen.getByTestId("upgrade-pending-status")).toHaveTextContent(
+        "Action needed"
+      );
+      expect(screen.getByTestId("upgrade-pending-cta")).toHaveTextContent(
+        "Upgrade account"
+      );
+    });
+
+    it("hides the upgrade action on non-experimental networks", async () => {
+      const account = mockMnemonicAccount(0);
+      addTestAccount(store, account);
+
+      renderPanel(account);
+
+      await screen.findByTestId("account-card-operations-tab");
+      expect(screen.queryByTestId("upgrade-pending-card")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("account-card-actions-tab")).not.toBeInTheDocument();
+    });
+
+    it("shows the rotation card for an upgraded account with a classic default", async () => {
+      store.dispatch(networksActions.setCurrent(VIENNANET));
       const account = {
         ...mockSecretKeyAccount(0),
         keyring: {
@@ -186,21 +223,22 @@ describe("<AssetsPanel />", () => {
       };
       addTestAccount(store, account);
 
-      render(<AssetsPanel account={account} nfts={[]} tokens={[]} />, { store });
+      renderPanel(account);
 
       expect(await screen.findByTestId("upgrade-pending-card")).toBeVisible();
       expect(screen.getByTestId("upgrade-pending-status")).toHaveTextContent("Pending");
-      expect(screen.getByTestId("rotate-signing-key")).toBeVisible();
+      expect(screen.getByTestId("upgrade-pending-cta")).toHaveTextContent(
+        "Rotate signing key"
+      );
     });
 
     it("shows the upgrade card while a rescue key awaits confirmation", async () => {
-      vi.mocked(getCombinedOperations).mockResolvedValue([]);
-      vi.mocked(getRelatedTokenTransfers).mockResolvedValue([]);
+      store.dispatch(networksActions.setCurrent(VIENNANET));
       const account = mockSecretKeyAccount(0);
       addTestAccount(store, account);
       store.dispatch(
         accountsActions.stagePendingKeyringSecret({
-          networkName: MAINNET.name,
+          networkName: VIENNANET.name,
           pkh: account.address.pkh,
           keyName: "rescue_key",
           encryptedSecretKey: { mock: "encrypted" } as any,
@@ -208,11 +246,11 @@ describe("<AssetsPanel />", () => {
         })
       );
 
-      render(<AssetsPanel account={account} nfts={[]} tokens={[]} />, { store });
+      renderPanel(account);
 
       expect(await screen.findByTestId("upgrade-pending-card")).toBeVisible();
       expect(screen.getByText("Upgrade pending")).toBeVisible();
-      expect(screen.queryByTestId("rotate-signing-key")).not.toBeInTheDocument();
+      expect(screen.queryByTestId("upgrade-pending-cta")).not.toBeInTheDocument();
     });
   });
 
