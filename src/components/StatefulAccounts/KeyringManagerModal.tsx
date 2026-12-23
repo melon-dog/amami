@@ -1,4 +1,4 @@
-import { Button, Dialog } from "@amami/components";
+import { Button, Dialog, cn } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import {
   KEYRING_FULL_ERROR,
@@ -13,6 +13,7 @@ import { CustomError } from "@amami/utils";
 import { useState } from "react";
 
 import { KeyIcon } from "../../assets/icons";
+import { useHasOverflowY } from "../../hooks/useHasOverflowY";
 import { useToast } from "../../hooks/useToast";
 import { ModalHeader } from "../ModalHeader";
 import { getKeyringActionCopy } from "./keyringActionCopy";
@@ -62,6 +63,9 @@ export const KeyringManagerModal = ({
     setKeyring,
   });
   const mutations = useKeyringMutations({ account, keyring });
+  const { hasOverflow, setNode } = useHasOverflowY<HTMLDivElement>(
+    `${keyring.keys.length}:${syncStatus}`
+  );
 
   const isSynced = syncStatus === "synced";
   const isReadOnly = account.type === "ledger";
@@ -148,7 +152,17 @@ export const KeyringManagerModal = ({
             subtitle={`Stateful account keyring for ${account.label}`}
             title="Manage keyring"
           />
-          <Dialog.Body className="mbs-6 overflow-y-auto min-block-0">
+          <Dialog.Body
+            className={cn(
+              `
+                mbs-6 overflow-y-auto min-block-0
+                motion-safe:transition-[padding-inline-end]
+                motion-safe:duration-150
+              `,
+              hasOverflow && "pe-6"
+            )}
+            ref={setNode}
+          >
             <div className="flex flex-col gap-5">
               <KeyringSyncStatusBanners
                 hasCachedKeyring={keyring.keys.length > 0}
