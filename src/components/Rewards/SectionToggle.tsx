@@ -15,7 +15,7 @@ export const SectionToggle = ({
 }) => (
   <div
     aria-label="Rewards section"
-    className="flex rounded-md bg-surface-raised p-1 inline-full"
+    className="flex rounded-md bg-surface p-1 inline-full"
     role="group"
   >
     {SECTIONS.map(({ value: option, label }) => {
