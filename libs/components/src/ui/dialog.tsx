@@ -446,11 +446,11 @@ const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
       const getRunningChildAnimations = () =>
         typeof content.getAnimations === "function"
           ? content
-              .getAnimations({ subtree: true })
-              .filter(
-                animation =>
-                  animation !== activeAnimation && animation.playState === "running"
-              )
+            .getAnimations({ subtree: true })
+            .filter(
+              animation =>
+                animation !== activeAnimation && animation.playState === "running"
+            )
           : [];
 
       const restoreOverflowIfSettled = () => {
@@ -653,7 +653,7 @@ const DrawerContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
       <div
         className={cn(
           `
-            flex flex-col border-s border-border bg-surface-raised block-full
+            flex flex-col border-s border-border bg-surface block-full
             inline-full max-inline-148.5
           `,
           isClosing ? "motion-safe:animate-drawer-out" : `animate-drawer-in`,
