@@ -1,6 +1,6 @@
 import { type Account } from "@amami/core";
 
-import { type ReactNode } from "react";
+import { type ReactNode, forwardRef } from "react";
 
 import { AccountIdentity } from "../AccountIdentity";
 import { Identicon } from "../Identicon";
@@ -25,21 +25,25 @@ export type AccountGradientCardProps = {
  * Replaces the old `accountIconGradient` color wash with the real avatar
  * (blurred + masked) so the header matches the `AccountTile` visual language.
  */
-export const AccountGradientCard = ({
-  account,
-  children,
-  className,
-  dataTestId,
-  footer,
-  footerTestId,
-  headerRight,
-  headerTestId,
-  showHeader = true,
-  transparent = false,
-  variant,
-}: AccountGradientCardProps) => {
-  const isTransparent = transparent || variant === "transparent";
-  return (
+export const AccountGradientCard = forwardRef<HTMLDivElement, AccountGradientCardProps>(
+  (
+    {
+      account,
+      children,
+      className,
+      dataTestId,
+      footer,
+      footerTestId,
+      headerRight,
+      headerTestId,
+      showHeader = true,
+      transparent = false,
+      variant,
+    },
+    ref
+  ) => {
+    const isTransparent = transparent || variant === "transparent";
+    return (
   <div
     className={`
       relative mbe-4 animate-content-in overflow-hidden rounded-lg
@@ -47,6 +51,7 @@ export const AccountGradientCard = ({
       ${className ?? ""}
     `}
     data-testid={dataTestId}
+    ref={ref}
   >
     {showHeader && (
       <div
@@ -69,7 +74,7 @@ export const AccountGradientCard = ({
         </div>
       </div>
     )}
-    <div className="relative z-10 px-4">{children}</div>
+    <div className="relative z-10">{children}</div>
     {footer && (
       <div
         className="relative z-10 rounded-b-lg bg-gray-800/40 p-4"
@@ -80,4 +85,5 @@ export const AccountGradientCard = ({
     )}
   </div>
   );
-};
+  }
+);

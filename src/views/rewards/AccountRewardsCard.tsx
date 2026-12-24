@@ -1,10 +1,9 @@
-import { Button, Card } from "@amami/components";
+import { Button } from "@amami/components";
 import { type Account } from "@amami/core";
 import { useAccountDelegate } from "@amami/state";
 import { useState } from "react";
 
-import { AccountIdentity } from "../../components/AccountIdentity";
-import { accountIconGradient } from "../../components/AccountTile/AccountTile";
+import { AccountGradientCard } from "../../components/AccountCard/AccountGradientCard";
 import { AddressPill } from "../../components/AddressPill/AddressPill";
 import { AccountRewards } from "../../components/Rewards/AccountRewards";
 import { type RewardsSection } from "../../components/Rewards/types";
@@ -77,32 +76,19 @@ export const AccountRewardsCard = ({
   });
 
   return (
-    <Card.Root
-      className="relative mbe-4 animate-content-in rounded-b-lg bg-surface"
-      data-testid="account-rewards-card"
+    <AccountGradientCard
+      account={account}
+      dataTestId="account-rewards-card"
+      headerRight={
+        delegate ? (
+          <AddressPill address={delegate} />
+        ) : (
+          <p className="text-sm text-text-subtle">Not delegated</p>
+        )
+      }
+      headerTestId="header"
       ref={cardRef}
     >
-      <div
-        className="flex items-center rounded-t-lg p-4"
-        data-testid="header"
-        style={{
-          background: accountIconGradient({
-            left: "-10px",
-            top: "-10px",
-            account,
-            radius: "100px",
-            mainBackgroundColor: "var(--color-surface-raised)",
-          }),
-        }}
-      >
-        <AccountIdentity account={account}>
-          {delegate ? (
-            <AddressPill address={delegate} />
-          ) : (
-            <p className="text-sm text-text-subtle">Not delegated</p>
-          )}
-        </AccountIdentity>
-      </div>
       {/* Each card scrolls horizontally on its own when there is not enough
           room, so the lists keep a readable width instead of shrinking. */}
       <div className="overflow-x-auto">
@@ -128,6 +114,6 @@ export const AccountRewardsCard = ({
           />
         </div>
       </div>
-    </Card.Root>
+    </AccountGradientCard>
   );
 };
