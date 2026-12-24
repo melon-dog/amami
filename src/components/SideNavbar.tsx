@@ -92,8 +92,7 @@ export const SideNavbar = () => {
 };
 
 const SELECTED_MENU_ITEM_CLASSES = `
-  bg-surface-raised text-text font-medium
-  border-s-2 border-green
+  rounded-e-md bg-surface-raised text-text font-medium
 `;
 
 const UNSELECTED_MENU_ITEM_CLASSES = `
