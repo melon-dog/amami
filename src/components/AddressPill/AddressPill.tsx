@@ -36,7 +36,7 @@ export const AddressPill = memo(
       <div data-testid="address-pill" {...props} className={cn("max-inline-max", className)}>
         <div
           className="
-            flex items-center rounded-lg border border-border bg-(--pill-bg) px-1
+            flex items-center rounded-md border border-border bg-(--pill-bg) px-1
             transition-colors duration-150 [--pill-bg:var(--color-gray-600)]
             [--pill-icon:var(--color-gray-450)]
             [--pill-text:var(--color-gray-300)]
