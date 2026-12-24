@@ -55,7 +55,7 @@ export const AddressPill = memo(
         >
           {showIcons && (
             <LeftIcon
-              className="ms-1 block-4 inline-4"
+              className="ms-1 block-4 inline-4 transition-colors duration-150"
               stroke="var(--pill-icon)"
               addressKind={addressKind}
               data-testid="address-pill-left-icon"
@@ -84,7 +84,7 @@ export const AddressPill = memo(
                 unstyled
               >
                 <AddressPillText
-                  className="mx-1"
+                  className="mx-1 transition-colors duration-150"
                   addressKind={addressKind}
                   alias={addressAlias}
                   data-testid="address-pill-text"

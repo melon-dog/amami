@@ -23,6 +23,7 @@ export const LeftIcon = memo(
             className="
               ms-1 inline-flex shrink-0 items-center font-standard
               text-xs/normal font-semibold tracking-[0.04em] uppercase
+              transition-colors duration-150
             "
             data-testid={testId ?? `${type}-icon`}
             style={{ ...props.style, color: props.stroke ?? "var(--color-gray-450)" }}
