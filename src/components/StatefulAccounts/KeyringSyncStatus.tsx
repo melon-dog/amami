@@ -18,7 +18,7 @@ export const KeyringSyncStatusBanners = ({
   <>
     {syncStatus === "loading" && (
       <p
-        className="text-xs text-gray-400"
+        className="text-xs text-text-muted"
         data-testid="keyring-sync-loading"
       >
         Verifying the on-chain keyring…
@@ -28,7 +28,7 @@ export const KeyringSyncStatusBanners = ({
       <div
         className="
           flex items-center justify-between gap-2 rounded-md border
-          border-orange/50 bg-gray-800 p-3
+          border-orange/50 bg-surface-raised p-3
         "
         data-testid="keyring-sync-error"
       >
@@ -47,7 +47,7 @@ export const KeyringSyncStatusBanners = ({
     )}
     {syncStatus === "legacy" && (
       <p
-        className="text-xs text-gray-400"
+        className="text-xs text-text-muted"
         data-testid="keyring-not-stateful"
       >
         This account is not a stateful account on this network.

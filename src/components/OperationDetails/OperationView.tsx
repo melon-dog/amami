@@ -33,7 +33,7 @@ export const OperationView = ({ operation }: { operation: Operation }) => {
             <OutgoingArrow className="me-2" />
             {Number(operation.amount) > 1 && (
               <>
-                <p className="text-sm font-semibold text-gray-450">x{operation.amount}</p>
+                <p className="text-sm font-semibold text-text-subtle">x{operation.amount}</p>
                 &nbsp;
               </>
             )}

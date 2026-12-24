@@ -276,7 +276,7 @@ describe("<AccountsList />", () => {
       expect(upgrade).toHaveTextContent(
         "2 of your accounts have insecure signing keys."
       );
-      expect(upgrade).toHaveClass("border-orange/50");
+      expect(upgrade).toHaveClass("border-orange/40");
       expect(screen.getByTestId("upgrade-accounts-button-pulse")).toHaveClass(
         "animate-pulse",
         "bg-orange/15"

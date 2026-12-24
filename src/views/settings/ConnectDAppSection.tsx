@@ -64,16 +64,16 @@ export const ConnectDAppSection = () => {
 
   return (
     <div>
-      <p className="mbs-2 text-sm text-gray-400 select-none">
+      <p className="mbs-2 text-sm text-text-muted select-none">
         Connect a dApp using a pairing request.
       </p>
       <ol className="
-        mbs-3 mbe-5 list-decimal space-y-1 ps-5 text-sm text-gray-400
+        mbs-3 mbe-5 list-decimal space-y-1 ps-5 text-sm text-text-muted
         select-none
       ">
         <li>
-          Open the dApp and choose <span className="text-white">octez.connect</span> (or{" "}
-          <span className="text-white">Beacon</span>) as the connection
+          Open the dApp and choose <span className="text-text">octez.connect</span> (or{" "}
+          <span className="text-text">Beacon</span>) as the connection
           method.
         </li>
         <li>Copy the pairing request shown by the dApp.</li>
@@ -86,7 +86,7 @@ export const ConnectDAppSection = () => {
       >
         Connect with Copied Pairing Request
       </Button>
-      <p className="mbs-4 text-sm text-gray-400 select-none">
+      <p className="mbs-4 text-sm text-text-muted select-none">
         You can also connect automatically by opening a deeplink from the dApp.
       </p>
     </div>

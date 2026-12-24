@@ -63,7 +63,7 @@ const ActionButton = ({
 }) => (
   <button
     className={`
-      group flex items-center justify-center gap-2 rounded-lg text-gray-300
+      group flex items-center justify-center gap-2 rounded-lg text-text
       transition-colors min-inline-0
       hover:text-green
       focus-visible:outline-2 focus-visible:outline-offset-2
@@ -78,7 +78,7 @@ const ActionButton = ({
     type="button"
   >
     <span className="
-      shrink-0 text-gray-400 transition-colors
+      shrink-0 text-text-muted transition-colors
       group-hover:text-green
     ">
       {icon}

@@ -7,7 +7,7 @@ export const Skeleton = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div
     return (
       <div
         aria-hidden="true"
-        className={cn("bg-gray-600", "motion-safe:animate-pulse", className)}
+        className={cn("bg-surface-raised", "motion-safe:animate-pulse", className)}
         ref={ref}
         {...props}
       />

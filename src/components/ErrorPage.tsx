@@ -27,7 +27,7 @@ export const ErrorPage = () => {
     >
       {saveBackupModal}
       <div className="
-        rounded-lg border border-gray-700 bg-gray-900 p-10
+        rounded-lg border border-border bg-surface p-10
         shadow-[0px_0px_30px_rgba(0,0,0,0.30)] inline-120
       ">
         <ModalContentWrapper
@@ -51,7 +51,7 @@ export const ErrorPage = () => {
 
             {isLoggedIn && (
               <Button
-                className="rounded-sm border-gray-600 inline-full"
+                className="rounded-sm border-border-strong inline-full"
                 onClick={saveBackup}
                 size="lg"
                 variant="tertiary"

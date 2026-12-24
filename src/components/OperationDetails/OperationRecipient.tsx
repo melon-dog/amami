@@ -40,7 +40,7 @@ export const OperationRecipient = ({
   }
   if (!address) {
     return (
-      <p className="text-gray-500" data-testid="recipient">
+      <p className="text-text0" data-testid="recipient">
         N/A
       </p>
     );
@@ -49,7 +49,7 @@ export const OperationRecipient = ({
     <>
       <ArrowDownIcon
         aria-hidden="true"
-        className="me-1.5 shrink-0 -rotate-90 text-gray-450 block-4 inline-4"
+        className="me-1.5 shrink-0 -rotate-90 text-text-subtle block-4 inline-4"
       />
       <AddressPill
         address={address}

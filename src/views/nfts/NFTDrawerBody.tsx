@@ -31,7 +31,7 @@ export const NFTDrawerBody = ({
   return (
     <>
       <div
-        className="flex items-center justify-between pbe-4 text-gray-400"
+        className="flex items-center justify-between pbe-4 text-text-muted"
         data-testid="nft-drawer-body"
       >
         <AddressPill address={parsePkh(nft.owner)} />
@@ -41,7 +41,7 @@ export const NFTDrawerBody = ({
         <div className="flex-1 overflow-y-auto pe-6 min-block-0">
           <NFTDrawerCard key={`${nft.owner}:${fullId(nft)}`} nft={nft} />
         </div>
-        <div className="shrink-0 border-bs border-gray-800 pbs-4">
+        <div className="shrink-0 border-bs border-border pbs-4">
           <Button
             className="inline-full"
             disabled={nativeNeedsProof}

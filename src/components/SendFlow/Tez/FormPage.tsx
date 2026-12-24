@@ -102,7 +102,7 @@ export const FormPage = ({
                 )}
               </Field.Root>
               <div aria-hidden="true" className="flex justify-center py-1">
-                <ArrowDownIcon className="text-gray-450 block-4 inline-4" />
+                <ArrowDownIcon className="text-text-subtle block-4 inline-4" />
               </div>
               <Field.Root className="mbs-2" invalid={!!errors.recipient}>
                 <KnownAccountsAutocomplete

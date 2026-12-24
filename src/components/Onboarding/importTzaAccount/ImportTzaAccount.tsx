@@ -105,7 +105,7 @@ export const ImportTzaAccount = ({
     >
       <div className="flex flex-col gap-4 inline-full">
         {found === undefined && error === undefined && (
-          <p className="text-sm text-gray-400" data-testid="import-tza-progress">
+          <p className="text-sm text-text-muted" data-testid="import-tza-progress">
             Scanning account {progress} of {TZA_IMPORT_SCAN}…
           </p>
         )}
@@ -116,7 +116,7 @@ export const ImportTzaAccount = ({
         )}
         {found !== undefined && found.length === 0 && (
           <>
-            <p className="text-sm text-gray-400" data-testid="import-tza-empty">
+            <p className="text-sm text-text-muted" data-testid="import-tza-empty">
               No tza accounts found in the first {TZA_IMPORT_SCAN} accounts of
               this seed phrase.
             </p>
@@ -135,11 +135,11 @@ export const ImportTzaAccount = ({
             <div className="flex flex-col gap-2" data-testid="import-tza-found">
               {found.map(entry => (
                 <div
-                  className="rounded-md border border-gray-800 px-3 py-2"
+                  className="rounded-md border border-border px-3 py-2"
                   key={entry.address}
                 >
                   <p className="font-mono text-xs break-all">{entry.address}</p>
-                  <p className="text-xs text-gray-450">
+                  <p className="text-xs text-text-subtle">
                     {entry.pending
                       ? "Pending initialization"
                       : "Initialized on-chain"}

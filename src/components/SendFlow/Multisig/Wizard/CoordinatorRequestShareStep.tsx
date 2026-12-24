@@ -30,8 +30,8 @@ export const CoordinatorRequestShareStep = ({
   <>
     <AddressField address={account.address} label="Multisig" pkhVisibleChars={10} />
     <div className="mbs-4">
-      <p className="mbe-1 font-mono text-xs text-gray-400">Request ID</p>
-      <p className="font-mono text-xs text-gray-200" data-testid="native-request-id">
+      <p className="mbe-1 font-mono text-xs text-text-muted">Request ID</p>
+      <p className="font-mono text-xs text-text" data-testid="native-request-id">
         <HashText hash={proposal.id} />
       </p>
     </div>
@@ -51,7 +51,7 @@ export const CoordinatorRequestShareStep = ({
     )}
 
     <div className="mbs-5">
-      <p className="mbe-2 text-sm font-semibold text-gray-200">Participants</p>
+      <p className="mbe-2 text-sm font-semibold text-text">Participants</p>
       {account.signers.map(participant => {
         const share = proposal.signatureShares.find(
           item => item.participant === participant.pkh
@@ -60,7 +60,7 @@ export const CoordinatorRequestShareStep = ({
         return (
           <div
             className="
-              flex items-center justify-between gap-3 border-bs border-gray-800
+              flex items-center justify-between gap-3 border-bs border-border
               py-2.5
               first:border-transparent
             "
@@ -68,10 +68,10 @@ export const CoordinatorRequestShareStep = ({
             key={participant.pkh}
           >
             <div className="min-inline-0">
-              <p className="truncate text-sm font-semibold text-gray-100">
+              <p className="truncate text-sm font-semibold text-text">
                 {participant.label?.trim() || formatPkh(participant.pkh, 8)}
               </p>
-              <p className="font-mono text-xs text-gray-450">
+              <p className="font-mono text-xs text-text-subtle">
                 {formatPkh(participant.pkh, 10)}
               </p>
             </div>
@@ -88,7 +88,7 @@ export const CoordinatorRequestShareStep = ({
                 Sign
               </Button>
             ) : (
-              <span className="text-xs text-gray-450">Awaiting signature</span>
+              <span className="text-xs text-text-subtle">Awaiting signature</span>
             )}
           </div>
         );

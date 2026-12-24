@@ -11,13 +11,13 @@ export const RewardRow = ({
 }: PropsWithChildren<{ icon: ReactNode; testId: string }>) => (
   <div
     className="
-      flex items-center gap-3 border-be border-gray-800 py-4 inline-full
+      flex items-center gap-3 border-be border-border py-4 inline-full
       last:border-transparent
     "
     data-testid={testId}
   >
     <div className="
-      grid shrink-0 place-items-center rounded-lg bg-gray-800 block-9 inline-9
+      grid shrink-0 place-items-center rounded-lg bg-surface-raised block-9 inline-9
     ">
       {icon}
     </div>

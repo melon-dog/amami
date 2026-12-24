@@ -52,12 +52,12 @@ export const ShowTz4Backup = ({
     >
       <div className="flex flex-col inline-full">
         <div
-          className="mbe-4 rounded-sm border border-gray-500 p-3"
+          className="mbe-4 rounded-sm border border-border-strong p-3"
           data-testid="tz4-secret-box"
         >
           <div className="mbe-2 flex items-center justify-between gap-2">
             <p className="
-              text-xs font-semibold tracking-wide text-gray-400 uppercase
+              text-xs font-semibold tracking-wide text-text-muted uppercase
             ">
               Secret key · tz4 (BLS)
             </p>

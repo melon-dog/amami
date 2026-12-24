@@ -126,7 +126,7 @@ export const DerivationPath = ({
                 onCheckedChange={() => setIsCustomPath(v => !v)}
                 variant="danger"
               >
-                <span className="text-xs text-gray-400">
+                <span className="text-xs text-text-muted">
                   {isCustomPath ? "Custom" : "Default"}
                 </span>
                 <Switch.Control data-testid="custom-path-switch">

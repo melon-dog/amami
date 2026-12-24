@@ -20,7 +20,7 @@ export const BatchOperationList = ({
         <div
           className={cn(
             "flex flex-col gap-1 py-3",
-            index < operations.length - 1 && "border-be border-gray-800"
+            index < operations.length - 1 && "border-be border-border"
           )}
           data-testid="batch-operation"
         >

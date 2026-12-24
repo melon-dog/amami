@@ -12,17 +12,13 @@ import { memo, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 
 import { AccountTileBalances } from "./AccountTileBalances";
-import {
-  AccountTileBase,
-  type IconGradientOptions,
-  gradientFromColor,
-} from "./AccountTileBase";
+import { AccountTileBase, type IconGradientOptions, gradientFromColor } from "./AccountTileBase";
 import { AccountTileIcon } from "./AccountTileIcon";
 import { AccountTileNFT } from "./AccountTileNFT";
 import { HashText } from "../HashText";
 import { hasInsecureSigningKey } from "../StatefulAccounts/upgradeEligibility";
 import { hasNFTPreviewMedia } from "./nftThumbnail";
-import { color as identiconColor } from "../Identicon";
+import { Identicon, color as identiconColor } from "../Identicon";
 import {
   getNativeMultisigSetupStatus,
   getNativeMultisigSetupStatusDescription,
@@ -100,7 +96,8 @@ export const AccountTile = memo(function AccountTile({
   return (
     <div
       className="
-        z-2 flex cursor-pointer flex-col rounded-lg border border-solid p-4
+        relative z-2 flex cursor-pointer flex-col overflow-hidden rounded-lg
+        border border-solid p-4
         outline-0 -outline-offset-2 outline-green/60
         hover:outline-1
         motion-safe:hover:transition-[outline-color,outline-width]
@@ -109,16 +106,21 @@ export const AccountTile = memo(function AccountTile({
       data-testid="account-tile-container"
       onClick={() => onSelect?.(account)}
       style={{
-        background: accountIconGradient({
-          left: "-10px",
-          top: "-10px",
-          account,
-          radius: previewNFTs.length > 0 ? "120px" : "100px",
-        }),
         borderColor: isSelected ? "var(--color-orange-light)" : "var(--color-gray-900)",
       }}
     >
-      <div className="flex items-center gap-3 min-inline-0">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-s-0 inset-bs-0 z-0 block-32 inline-32 overflow-hidden rounded-lg"
+        style={{
+          filter: "blur(20px)",
+          maskImage: "radial-gradient(circle at 0% 0%, black 0%, transparent 70%)",
+          opacity: 0.4,
+        }}
+      >
+        <Identicon address={account.address} identiconSize={96} stretch />
+      </div>
+      <div className="relative z-10 flex items-center gap-3 min-inline-0">
         <AccountTileIcon account={account} size="lg" />
         <div
           className="
@@ -190,7 +192,7 @@ export const AccountTile = memo(function AccountTile({
                 </Tooltip>
               )}
             </div>
-            <p className="font-mono text-xs text-gray-450" data-testid="account-address">
+            <p className="font-mono text-xs text-text-subtle" data-testid="account-address">
               <HashText hash={pkh} />
             </p>
           </div>
@@ -220,11 +222,11 @@ export const AccountTile = memo(function AccountTile({
                 to={`/home/${pkh}?tab=nfts`}
               >
                 <div className="
-                  rounded-sm border border-transparent bg-gray-600 block-8
+                  rounded-sm border border-transparent bg-border-strong block-8
                   hover:border-green/60
                   motion-safe:transition-opacity motion-safe:duration-150
                 ">
-                  <p className="text-center font-bold text-gray-450 inline-8">…</p>
+                  <p className="text-center font-bold text-text-subtle inline-8">…</p>
                 </div>
               </Link>
             )}

@@ -220,7 +220,7 @@ export const WalletSecretsModal = () => {
               data-testid="wallet-secrets-scan-section"
             >
               <p className="
-                m-0 text-xs font-semibold tracking-[0.08em] text-gray-450
+                m-0 text-xs font-semibold tracking-[0.08em] text-text-subtle
                 uppercase
               ">
                 Seed key scan on {network.name}
@@ -229,7 +229,7 @@ export const WalletSecretsModal = () => {
                 <>
                   <PqScanProgress progress={progress} />
                   <p
-                    className="m-0 font-mono text-xs text-gray-450"
+                    className="m-0 font-mono text-xs text-text-subtle"
                     data-testid="wallet-secrets-scan-seed"
                   >
                     Seed {(seedIndex ?? 0) + 1} of {seeds.length}
@@ -239,7 +239,7 @@ export const WalletSecretsModal = () => {
                 <>
                   {scanSummary && (
                     <p
-                      className="m-0 text-xs text-gray-400"
+                      className="m-0 text-xs text-text-muted"
                       data-testid="wallet-secrets-scan-summary"
                     >
                       {scanSummary}

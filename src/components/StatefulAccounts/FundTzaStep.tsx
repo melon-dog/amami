@@ -139,9 +139,9 @@ export const FundTzaStep = ({
   return (
     <div className="flex flex-col gap-4 inline-full">
       <div>
-        <p className="mbe-1 text-xs text-gray-450">Counterfactual tza address</p>
+        <p className="mbe-1 text-xs text-text-subtle">Counterfactual tza address</p>
         <div
-          className="rounded-md border border-gray-600 bg-gray-800 p-3"
+          className="rounded-md border border-border-strong bg-surface-raised p-3"
           data-testid="tza-address"
         >
           <CopyableText
@@ -155,16 +155,16 @@ export const FundTzaStep = ({
         </div>
       </div>
       <div className="flex items-center justify-between gap-3 text-xs">
-        <span className="text-gray-400">
+        <span className="text-text-muted">
           Balance:{" "}
-          <span className="text-gray-200" data-testid="tza-balance">
+          <span className="text-text" data-testid="tza-balance">
             {balance === undefined ? "…" : `${formatTezAmount(balance)} tez`}
           </span>
         </span>
-        <span className="text-gray-400">
+        <span className="text-text-muted">
           Needed to initialize:{" "}
           <span
-            className="text-gray-200"
+            className="text-text"
             data-testid="tza-minimum-balance"
           >
             {formatTezAmount(minimumMutez)} tez
@@ -184,11 +184,11 @@ export const FundTzaStep = ({
         <>
           {canFundFromWallet ? (
             <>
-              <p className="text-sm text-gray-400">
+              <p className="text-sm text-text-muted">
                 Send tez to the address above from one of your accounts, or fund
                 it externally and check the balance again.
               </p>
-              <p className="text-xs text-gray-450" data-testid="tza-funding-amount">
+              <p className="text-xs text-text-subtle" data-testid="tza-funding-amount">
                 You will send {formatTezAmount(missingMutez)} tez.
               </p>
               <FormProvider {...form}>
@@ -229,7 +229,7 @@ export const FundTzaStep = ({
               </FormProvider>
             </>
           ) : (
-            <p className="text-sm text-gray-400" data-testid="tza-external-funding">
+            <p className="text-sm text-text-muted" data-testid="tza-external-funding">
               No other account in this wallet can fund it. Send tez to the
               address above from another wallet, then check the balance.
             </p>

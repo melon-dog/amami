@@ -34,7 +34,7 @@ export const Slider = ({ children }: Props) => {
 
   return (
     <div
-      className="relative overflow-hidden rounded-e-[30px] bg-gray-700"
+      className="relative overflow-hidden rounded-e-[30px] bg-surface-raised"
       style={{
         backgroundImage:
           "linear-gradient(180deg, transparent 36.43%, color-mix(in srgb, var(--color-gray-900) 50%, transparent) 53.65%, var(--color-gray-900) 76.24%)",
@@ -78,7 +78,7 @@ export const Slider = ({ children }: Props) => {
             className={`
               rounded-full transition-all block-2.5
               ${index === active ? `bg-green inline-6` : `
-                bg-gray-400 inline-2.5
+                bg-text-muted inline-2.5
               `}
             `}
           />

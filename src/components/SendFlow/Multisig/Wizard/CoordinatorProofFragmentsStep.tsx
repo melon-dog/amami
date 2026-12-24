@@ -47,7 +47,7 @@ export const CoordinatorProofFragmentsStep = ({
         return (
           <div
             className="
-              flex items-center justify-between gap-3 border-bs border-gray-800
+              flex items-center justify-between gap-3 border-bs border-border
               py-3
               first:border-transparent
             "
@@ -55,15 +55,15 @@ export const CoordinatorProofFragmentsStep = ({
             key={participant.pkh}
           >
             <div className="min-inline-0">
-              <p className="truncate text-sm font-semibold text-gray-100">
+              <p className="truncate text-sm font-semibold text-text">
                 {participant.label?.trim() || formatPkh(participant.pkh, 8)}
               </p>
-              <p className="font-mono text-xs text-gray-450">
+              <p className="font-mono text-xs text-text-subtle">
                 {formatPkh(participant.pkh, 10)}
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <span className="text-xs text-gray-300">
+              <span className="text-xs text-text">
                 {statusLabel(fragment, local)}
               </span>
               {local && !fragment && (
@@ -84,7 +84,7 @@ export const CoordinatorProofFragmentsStep = ({
     </div>
 
     <div className="mbs-5">
-      <p className="mbe-2 text-sm font-semibold text-gray-200">
+      <p className="mbe-2 text-sm font-semibold text-text">
         External participant proof fragments
       </p>
       <JsonPacketPasteField

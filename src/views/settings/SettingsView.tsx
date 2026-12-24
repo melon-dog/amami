@@ -83,10 +83,10 @@ const AdvancedSection = () => {
 const SectionContainer = ({ title, children }: PropsWithChildren<{ title: string }>) => (
   <div className="mbe-6 max-inline-137.5">
     <h2 className="
-      mbe-2 text-xs font-semibold tracking-[0.08em] text-gray-450 uppercase
+      mbe-2 text-xs font-semibold tracking-[0.08em] text-text-subtle uppercase
     ">
       {title}
     </h2>
-    <div className="overflow-hidden rounded-lg bg-gray-900">{children}</div>
+    <div className="overflow-hidden rounded-lg bg-surface">{children}</div>
   </div>
 );

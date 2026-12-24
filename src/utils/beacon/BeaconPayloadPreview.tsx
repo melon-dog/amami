@@ -35,13 +35,13 @@ export const BeaconPayloadPreview = ({
       <div className="mbe-3 flex items-center justify-between">
         <div>
           <h3 className="text-lg font-semibold">Review the message</h3>
-          <p className="mbs-1 text-sm text-gray-400">
+          <p className="mbs-1 text-sm text-text-muted">
             Check the content before approving this signature.
           </p>
         </div>
         {!parsingError && (
           <div className="flex items-center gap-2">
-            <span className="text-sm text-gray-400">Raw</span>
+            <span className="text-sm text-text-muted">Raw</span>
             <Switch.Root
               aria-label="Show raw payload"
               checked={showRaw}
@@ -56,14 +56,14 @@ export const BeaconPayloadPreview = ({
         )}
       </div>
       <JsonFrame
-        className="rounded-lg border border-gray-700 bg-gray-800 p-4"
+        className="rounded-lg border border-border bg-surface-raised p-4"
         maxHeight="md"
       >
         {jsonPayload ? (
-          <JsonViewer className="text-sm text-gray-300" value={jsonPayload} />
+          <JsonViewer className="text-sm text-text" value={jsonPayload} />
         ) : (
           <p className="
-            font-mono text-sm break-all whitespace-pre-wrap text-gray-300
+            font-mono text-sm break-all whitespace-pre-wrap text-text
           ">
             {showRaw ? payload : parsedPayload.trim()}
           </p>
@@ -87,8 +87,8 @@ export const BeaconPayloadPreview = ({
       {validationWarning && (
         <div
           className="
-            mbs-3 flex items-start gap-2 rounded-lg border border-gray-600
-            bg-gray-800 p-3 text-sm text-gray-300
+            mbs-3 flex items-start gap-2 rounded-lg border border-border-strong
+            bg-surface-raised p-3 text-sm text-text
           "
           data-testid="beacon-payload-warning"
         >

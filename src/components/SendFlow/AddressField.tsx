@@ -18,7 +18,7 @@ export const AddressField = ({
   <div>
     <FormLabel size="sm">{label}</FormLabel>
     <div className="
-      flex items-center rounded-md border border-gray-500 bg-gray-800 px-2
+      flex items-center rounded-md border border-border-strong bg-surface-raised px-2
       block-12
     ">
       <AddressTile

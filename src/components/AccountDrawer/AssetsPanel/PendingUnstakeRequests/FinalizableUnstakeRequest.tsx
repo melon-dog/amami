@@ -60,11 +60,11 @@ export const FinalizableUnstakeRequest = ({
 
   return (
     <div {...props} className="
-      flex items-center justify-between gap-3 border-be border-gray-800 py-3
+      flex items-center justify-between gap-3 border-be border-border py-3
       last:border-transparent
     ">
       <div className="flex items-center gap-3 min-inline-0">
-        <span className="font-mono text-sm text-gray-200">
+        <span className="font-mono text-sm text-text">
           {prettyTezAmount(totalFinalizableAmount)}
         </span>
         <span className="text-xs text-green">Ready to be finalized</span>

@@ -16,7 +16,7 @@ export const TezTile = ({
     className={
       compact
         ? "flex items-center"
-        : "flex items-center rounded-sm bg-gray-800 p-3.75 block-15"
+        : "flex items-center rounded-sm bg-surface-raised p-3.75 block-15"
     }
   >
     <TezIcon className={compact ? "me-2" : "me-3"} />

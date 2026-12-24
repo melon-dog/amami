@@ -10,7 +10,7 @@ export const ContractMultisigInfo = ({ account }: { account: MultisigAccount }) 
       testId="contract-threshold"
       value={`${account.threshold} of ${account.signers.length}`}
     />
-    <p className="mbs-5 mbe-1 font-mono text-xs text-gray-400">Approvers</p>
+    <p className="mbs-5 mbe-1 font-mono text-xs text-text-muted">Approvers</p>
     {account.signers.map((signer, index) => (
       <PublicInfoRow
         copyLabel={`Copy approver ${index + 1} address`}

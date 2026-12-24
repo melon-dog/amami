@@ -7,13 +7,13 @@ export const UpgradeSuccessSecretsNotice = ({
   onInspect: () => void;
 }) => (
   <div
-    className="mbs-4 rounded-md border border-gray-700 bg-gray-800/60 p-3"
+    className="mbs-4 rounded-md border border-border bg-surface-raised/60 p-3"
     data-testid="upgrade-success-secrets"
   >
-    <p className="m-0 text-sm font-semibold text-gray-100">
+    <p className="m-0 text-sm font-semibold text-text">
       Write down your secrets
     </p>
-    <p className="mbs-1 text-xs text-gray-400">
+    <p className="mbs-1 text-xs text-text-muted">
       Your seed phrase, your tz4 address key and this account&apos;s recovery
       key only exist on this device and in your backup. The rescue key cannot
       recover a lost key, and your master password cannot be reset.

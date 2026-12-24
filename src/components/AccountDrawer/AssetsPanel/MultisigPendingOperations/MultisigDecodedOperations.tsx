@@ -50,7 +50,7 @@ export const MultisigDecodedOperations = ({
         // it is safe to use index here because the array is static
         <div
           className={i < operations.length - 1 ? `
-            border-be border-gray-800 pbe-3
+            border-be border-border pbe-3
           ` : undefined}
           key={i}
         >
@@ -63,15 +63,15 @@ export const MultisigDecodedOperations = ({
 
 const UnrecognizedOperation = ({ rawMichelson }: { rawMichelson: string }) => (
   <Accordion.Root collapsible>
-    <Accordion.Item className="border-be border-gray-700" value="item-0">
+    <Accordion.Item className="border-be border-border" value="item-0">
       <Accordion.ItemTrigger className="
         group px-0 py-3
         focus-visible:outline-2 focus-visible:outline-green
       ">
         <h2 className="
           flex-1 text-start text-xs font-semibold tracking-[0.08em]
-          text-gray-400 uppercase transition-colors
-          group-hover:text-white
+          text-text-muted uppercase transition-colors
+          group-hover:text-text
         ">
           Unrecognized operation
         </h2>
@@ -79,9 +79,9 @@ const UnrecognizedOperation = ({ rawMichelson }: { rawMichelson: string }) => (
       </Accordion.ItemTrigger>
       <Accordion.ItemContent>
         <Accordion.ItemBody className="pbe-3">
-          <JsonFrame className="border-s-2 border-gray-700 ps-3" maxHeight="lg">
+          <JsonFrame className="border-s-2 border-border ps-3" maxHeight="lg">
             <JsonViewer
-              className="text-gray-300"
+              className="text-text"
               space={1}
               value={JSON.parse(rawMichelson)}
             />

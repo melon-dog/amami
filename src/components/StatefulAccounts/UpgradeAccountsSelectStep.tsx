@@ -92,7 +92,7 @@ export const UpgradeAccountsSelectStep = ({
   if (available === undefined) {
     return (
       <UpgradeAccountsStepLayout>
-        <p className="text-sm text-gray-400" data-testid="upgrade-accounts-checking">
+        <p className="text-sm text-text-muted" data-testid="upgrade-accounts-checking">
           Checking your accounts…{" "}
           <span className="ms-2 font-mono">
             {checked} / {upgradable.length}
@@ -104,7 +104,7 @@ export const UpgradeAccountsSelectStep = ({
   if (available.length === 0) {
     return (
       <UpgradeAccountsStepLayout>
-        <p className="text-sm text-gray-400" data-testid="upgrade-accounts-empty">
+        <p className="text-sm text-text-muted" data-testid="upgrade-accounts-empty">
           All your accounts are already upgraded.
         </p>
       </UpgradeAccountsStepLayout>
@@ -115,7 +115,7 @@ export const UpgradeAccountsSelectStep = ({
     <UpgradeAccountsStepLayout
       footer={
         <>
-          <p className="mbe-4 text-sm text-gray-400">
+          <p className="mbe-4 text-sm text-text-muted">
             Select the accounts to upgrade. Each one keeps its address and
             current signing key, and gets its own rescue key.
           </p>
@@ -142,9 +142,9 @@ export const UpgradeAccountsSelectStep = ({
           <Checkbox.Root
             checked={selected.has(account.address.pkh)}
             className="
-              items-center gap-3 rounded-lg border border-gray-800
-              bg-gray-900/40 px-3 py-2.5 transition-colors inline-full
-              hover:border-gray-700
+              items-center gap-3 rounded-lg border border-border
+              bg-surface/40 px-3 py-2.5 transition-colors inline-full
+              hover:border-border
               data-[state=checked]:border-green/40
               data-[state=checked]:bg-green/5
             "
@@ -156,7 +156,7 @@ export const UpgradeAccountsSelectStep = ({
               <Checkbox.Indicator />
             </Checkbox.Control>
             <Checkbox.Label>{account.label}</Checkbox.Label>
-            <span className="ms-auto font-mono text-xs text-gray-450">
+            <span className="ms-auto font-mono text-xs text-text-subtle">
               {truncateMiddle(account.address.pkh, 13)}
             </span>
           </Checkbox.Root>

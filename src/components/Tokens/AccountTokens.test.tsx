@@ -8,7 +8,7 @@ describe("<AccountTokens />", () => {
     const account = { ...mockImplicitAccount(0), label: "test label" };
     render(<AccountTokens account={account} tokens={[mockFA12Token(0, account)]} />);
     expect(screen.getByTestId("header")).toHaveTextContent("test label");
-    expect(screen.getByTestId("account-tokens")).toHaveClass("bg-gray-900");
+    expect(screen.getByTestId("account-tokens")).toHaveClass("bg-surface");
     expect(screen.getAllByTestId("token-tile")[0]).toHaveClass("pbs-4");
   });
 

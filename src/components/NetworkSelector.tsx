@@ -31,9 +31,9 @@ export const NetworkSelector = () => {
       <Popover.Trigger asChild>
         <button
           className="
-            flex items-center gap-1.5 rounded-md bg-gray-800 px-2 py-1 font-mono
-            text-xs text-gray-300 transition-colors inline-full
-            hover:bg-gray-700 hover:text-white
+            flex items-center gap-1.5 rounded-md bg-surface-raised px-2 py-1 font-mono
+            text-xs text-text transition-colors inline-full
+            hover:bg-surface-raised hover:text-text
           "
           data-testid="network-selector"
           type="button"

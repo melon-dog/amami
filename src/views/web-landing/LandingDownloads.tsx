@@ -99,7 +99,7 @@ export const LandingDownloads = () => {
           Download Amami
         </h2>
         <p className="
-          hidden font-standard text-xs text-gray-450
+          hidden font-standard text-xs text-text-subtle
           sm:block
         ">
           Latest release | Direct download

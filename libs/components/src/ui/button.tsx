@@ -36,24 +36,24 @@ const sizeClasses: Record<ButtonSize, string> = {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "rounded-md border border-green/60 bg-green/10 text-green-light hover:border-green-light hover:bg-green/20 disabled:border-gray-600 disabled:bg-transparent disabled:text-gray-450",
+    "rounded-md border border-green/50 bg-green/12 text-green hover:border-green hover:bg-green/20 disabled:border-border disabled:bg-transparent disabled:text-text-subtle",
   secondary:
-    "rounded-md border border-gray-500 bg-transparent text-gray-200 hover:border-gray-600 hover:bg-gray-600 disabled:text-gray-450",
+    "rounded-md border border-border-strong bg-surface-raised text-text hover:border-text-subtle hover:bg-surface disabled:text-text-subtle",
   tertiary:
-    "rounded-md border border-gray-500 bg-transparent hover:border-gray-600 hover:bg-gray-600 disabled:text-gray-450",
-  plain: "bg-transparent p-0 hover:bg-transparent",
+    "rounded-md border border-border bg-transparent text-text-muted hover:border-border-strong hover:bg-surface-raised hover:text-text disabled:text-text-subtle",
+  plain: "bg-transparent p-0 text-text-muted hover:text-text",
   warning:
-    "rounded-md bg-orange text-white hover:bg-orange-light disabled:bg-gray-500 disabled:text-gray-450",
+    "rounded-md bg-orange text-text hover:bg-orange-light disabled:bg-surface-raised disabled:text-text-subtle",
   warningOutline:
-    "rounded-md border border-orange/50 bg-transparent text-orange-light hover:border-orange hover:bg-orange/20 disabled:border-gray-600 disabled:bg-transparent disabled:text-gray-450",
-  ghost: "rounded-md bg-transparent hover:bg-gray-800 disabled:text-gray-450",
+    "rounded-md border border-orange/40 bg-transparent text-orange hover:border-orange hover:bg-orange/15 disabled:border-border disabled:bg-transparent disabled:text-text-subtle",
+  ghost: "rounded-md bg-transparent text-text-muted hover:bg-surface-raised hover:text-text disabled:text-text-subtle",
   outline:
-    "rounded-md border border-gray-500 bg-transparent hover:border-gray-600 hover:bg-gray-600 disabled:text-gray-450",
-  specialCTA: "bg-transparent p-0 text-green-light hover:text-green disabled:text-gray-450",
+    "rounded-md border border-border-strong bg-transparent text-text hover:border-text-muted hover:bg-surface-raised disabled:text-text-subtle",
+  specialCTA: "bg-transparent p-0 text-green hover:text-green-light disabled:text-text-subtle",
   CTAWithIcon:
-    "gap-0! font-normal! bg-transparent px-[7px] py-2 text-gray-300 stroke-gray-450 hover:text-green hover:stroke-green disabled:text-gray-450",
+    "gap-0! font-normal! bg-transparent px-[7px] py-2 text-text-muted stroke-text-subtle hover:text-green hover:stroke-green disabled:text-text-subtle",
   popover:
-    "h-8 w-full justify-start gap-2 rounded-md bg-transparent px-2.5 text-sm text-gray-200 stroke-gray-400 hover:bg-gray-800 hover:text-gray-100 hover:stroke-gray-100 disabled:text-gray-450",
+    "h-8 w-full justify-start gap-2 rounded-md bg-transparent px-2.5 text-sm text-text-muted stroke-text-subtle hover:bg-surface-raised hover:text-text hover:stroke-text disabled:text-text-subtle",
   unstyled: "border-0 bg-transparent p-0",
 };
 

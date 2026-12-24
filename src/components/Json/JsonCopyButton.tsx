@@ -30,7 +30,7 @@ export const JsonCopyButton = ({
         <Button
           aria-label={label}
           className="
-            bg-gray-900/80 text-gray-400 backdrop-blur-xs
+            bg-surface/80 text-text-muted backdrop-blur-xs
             hover:text-green
           "
           data-testid={testId}

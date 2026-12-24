@@ -39,7 +39,7 @@ export const NoItems = ({
       </h2>
       <p
         className={`
-          mbe-7.5 text-center text-gray-400
+          mbe-7.5 text-center text-text-muted
           ${size === "lg" ? "text-xl" : `text-base`}
         `}
       >

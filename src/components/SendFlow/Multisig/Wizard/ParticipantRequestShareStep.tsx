@@ -14,7 +14,7 @@ export const ParticipantRequestShareStep = ({
   onDone: () => void;
 }) => (
   <>
-    <p className="mbe-4 text-sm text-gray-400">
+    <p className="mbe-4 text-sm text-text-muted">
       Your signature is ready. Send it to the coordinator. The coordinator will paste this JSON
       to complete the operation.
     </p>

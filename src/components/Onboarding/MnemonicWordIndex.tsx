@@ -10,7 +10,7 @@ export const MnemonicWordIndex = ({
   <h2
     className={cn(
       `
-        me-1.5 shrink-0 text-end font-mono text-sm font-semibold text-gray-400
+        me-1.5 shrink-0 text-end font-mono text-sm font-semibold text-text-muted
         inline-4.75
       `,
       className

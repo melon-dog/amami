@@ -40,7 +40,7 @@ export const ContractThresholdField = ({ signersCount }: { signersCount: number 
             },
           })}
         />
-        <p className="text-xs text-gray-450" data-testid="max-signers">
+        <p className="text-xs text-text-subtle" data-testid="max-signers">
           out of {signersCount}
         </p>
       </div>

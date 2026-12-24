@@ -7,7 +7,7 @@ import { useNavigate, useParams, useSearchParams } from "react-router";
 
 import { AccountsList } from "./AccountsList";
 import { AccountCard } from "../../components/AccountDrawer";
-import { accountDrawerBackground } from "../../components/AccountDrawer/account-drawer-background";
+import { Identicon } from "../../components/Identicon";
 import { parseAssetsPanelTab } from "../../components/AccountDrawer/AssetsPanel/AssetsPanel";
 import { NFTDrawerBody } from "../nfts/NFTDrawerBody";
 
@@ -71,9 +71,22 @@ export const AccountListWithDrawer = () => {
                     data-testid="account-drawer-account-layer"
                     inert={isNFT}
                   >
+                    <div
+                      aria-hidden="true"
+                      className="h-64 pointer-events-none absolute inset-0 z-0 overflow-hidden blur-xl opacity-20"
+                      data-testid="account-drawer-background"
+                      style={{
+                        maskImage: "linear-gradient(to bottom, black 0%, transparent 256px)",
+                      }}
+                    >
+                      <Identicon
+                        address={selectedAccount.address}
+                        identiconSize={256}
+                        stretch
+                      />
+                    </div>
                     <Drawer.Body
-                      className="overflow-hidden overflow-y-scroll pe-0!"
-                      style={{ background: accountDrawerBackground(selectedAccount) }}
+                      className="relative z-10 overflow-hidden overflow-y-scroll pe-0! bg-transparent"
                     >
                       <AccountCard
                         accountPkh={selectedAccount.address.pkh}

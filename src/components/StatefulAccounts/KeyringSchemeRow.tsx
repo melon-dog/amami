@@ -27,7 +27,7 @@ export const KeyringSchemeRow = ({
   return (
     <div
       className="
-        flex flex-col gap-2 border-be border-gray-800 pbs-3 pbe-3
+        flex flex-col gap-2 border-be border-border pbs-3 pbe-3
         first:pbs-0
         last:border-transparent
       "
@@ -35,7 +35,7 @@ export const KeyringSchemeRow = ({
     >
       <div className="flex items-center justify-between gap-2">
         <div className={cn(!entry && "opacity-25")}>
-          <p className="m-0 font-mono text-xs font-semibold text-gray-100">
+          <p className="m-0 font-mono text-xs font-semibold text-text">
             {label}
             {isDefault && <KeyringBadge tone="default">default</KeyringBadge>}
           </p>

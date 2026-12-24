@@ -47,7 +47,7 @@ export const AddressTile = ({
       {...flexProps}
       className={cn(
         `
-          flex items-center justify-between rounded-sm bg-gray-800 p-[9px_10px]
+          flex items-center justify-between rounded-sm bg-surface-raised p-[9px_10px]
           inline-full
         `,
         expand ? "gap-4" : "gap-2.5",
@@ -60,7 +60,7 @@ export const AddressTile = ({
         {addressKind.type === "unknown" ? (
           <p
             className={cn(
-              "ms-2.5 text-sm text-gray-300",
+              "ms-2.5 text-sm text-text",
               showFullAddress && "flex-1 min-inline-0"
             )}
             title={address.pkh}
@@ -111,7 +111,7 @@ export const AddressTile = ({
             {!showFullAddress && (
               <p
                 className={cn(
-                  "text-xs text-gray-300",
+                  "text-xs text-text",
                   expand ? "ms-3 whitespace-nowrap" : `
                     ms-2.5 shrink-0 whitespace-nowrap
                   `

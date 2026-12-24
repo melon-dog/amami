@@ -25,7 +25,7 @@ export const WalletSecretsList = ({
 
   if (groups.length === 0) {
     return (
-      <p className="text-sm text-gray-400" data-testid="wallet-secrets-empty">
+      <p className="text-sm text-text-muted" data-testid="wallet-secrets-empty">
         This wallet has no stored secrets.
       </p>
     );
@@ -36,7 +36,7 @@ export const WalletSecretsList = ({
       {groups.map(({ group, items }) => (
         <section key={group}>
           <h3 className="
-            mbe-2 text-xs font-semibold tracking-[0.08em] text-gray-450
+            mbe-2 text-xs font-semibold tracking-[0.08em] text-text-subtle
             uppercase
           ">
             {group}

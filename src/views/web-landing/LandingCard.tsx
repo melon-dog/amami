@@ -14,8 +14,8 @@ export const LandingCard = ({
 }>) => (
   <Component
     className={cn(
-      "rounded-xl border bg-gray-900 p-6",
-      highlighted ? "border-green/50" : "border-gray-700",
+      "rounded-xl border bg-surface p-6",
+      highlighted ? "border-green/50" : "border-border",
       className
     )}
   >
@@ -44,7 +44,7 @@ export const LandingCardHeader = ({
           inline-11
         `,
         iconTone === "accent" ? "bg-green/10 text-green-light" : `
-          bg-gray-800 text-gray-300
+          bg-surface-raised text-text
         `
       )}
     >
@@ -52,10 +52,10 @@ export const LandingCardHeader = ({
     </div>
     <div className="flex-1 min-inline-0">
       <div className="flex items-start justify-between gap-3">
-        <h3 className="text-base font-semibold text-white">{title}</h3>
+        <h3 className="text-base font-semibold text-text">{title}</h3>
         {action}
       </div>
-      {subtitle && <p className="mbs-2 text-sm/normal text-gray-400">{subtitle}</p>}
+      {subtitle && <p className="mbs-2 text-sm/normal text-text-muted">{subtitle}</p>}
     </div>
   </div>
 );

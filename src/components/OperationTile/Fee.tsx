@@ -55,8 +55,8 @@ export const Fee = ({
 
   return (
     <div className="flex items-center justify-center">
-      <h2 className="me-1 text-base font-semibold text-gray-450">Fee:</h2>
-      <p className="font-mono text-gray-400" data-testid="fee">
+      <h2 className="me-1 text-base font-semibold text-text-subtle">Fee:</h2>
+      <p className="font-mono text-text-muted" data-testid="fee">
         {prettyTezAmount(totalFee)}
       </p>
     </div>

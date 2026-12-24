@@ -16,7 +16,7 @@ export const KeyringTextButton = ({
         text-xs font-semibold transition-colors
         focus-visible:outline-2 focus-visible:outline-offset-2
         focus-visible:outline-green
-        disabled:cursor-default disabled:text-gray-450
+        disabled:cursor-default disabled:text-text-subtle
       `,
       tone === "positive"
         ? `

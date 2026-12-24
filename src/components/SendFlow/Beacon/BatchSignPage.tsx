@@ -31,7 +31,7 @@ export const BatchSignPage = ({ operation, message }: BeaconSignPageProps) => {
               flex-1 overflow-x-hidden overflow-y-auto pe-2 min-block-0
             ">
               <Accordion.Root collapsible>
-                <Accordion.Item className="rounded-lg border-0 bg-gray-800" value="item-0">
+                <Accordion.Item className="rounded-lg border-0 bg-surface-raised" value="item-0">
                   <Accordion.ItemTrigger className="px-3.75">
                     <h2 className="
                       flex-1 py-1.5 text-start text-sm font-semibold
@@ -50,8 +50,8 @@ export const BatchSignPage = ({ operation, message }: BeaconSignPageProps) => {
               <AddressTile address={signer.address} />
               <div className="my-3 flex items-center justify-between px-1">
                 <div className="flex">
-                  <p className="me-1 text-sm text-gray-450">Transactions:</p>
-                  <p className="text-sm text-gray-400" data-testid="transaction-length">
+                  <p className="me-1 text-sm text-text-subtle">Transactions:</p>
+                  <p className="text-sm text-text-muted" data-testid="transaction-length">
                     {transactionCount}
                   </p>
                 </div>

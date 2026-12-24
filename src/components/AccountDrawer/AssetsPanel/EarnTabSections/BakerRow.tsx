@@ -22,7 +22,7 @@ export const BakerRow = ({
         {baker ? (
           <AddressPill address={baker} data-testid="current-baker" />
         ) : (
-          <p className="text-sm text-gray-450">--</p>
+          <p className="text-sm text-text-subtle">--</p>
         )}
         {children}
       </>

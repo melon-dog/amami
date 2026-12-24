@@ -17,7 +17,7 @@ export const TransactionAddresses = ({
       <AddressTile address={sender} showFullAddress={true} />
     </div>
     <div aria-hidden="true" className="flex justify-center py-1">
-      <ArrowDownIcon className="text-gray-450 block-4 inline-4" />
+      <ArrowDownIcon className="text-text-subtle block-4 inline-4" />
     </div>
     <div className="mbs-1">
       <FormLabel size="sm">To</FormLabel>

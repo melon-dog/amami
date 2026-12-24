@@ -37,7 +37,7 @@ export const AccountTokenRow = ({
         @max-3xl:gap-y-2
       `,
       isFirst && !hasAccountHeader ? "pbs-0" : "pbs-4",
-      isLast ? "border-transparent" : "border-gray-700"
+      isLast ? "border-transparent" : "border-border"
     )}
     data-testid="token-tile"
     role="listitem"

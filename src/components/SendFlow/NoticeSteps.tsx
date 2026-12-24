@@ -13,19 +13,19 @@ export const NoticeSteps = ({
       <div className="contents" key={step}>
         <div className="flex items-center gap-2">
           <span className="
-            flex items-center justify-center rounded-full bg-gray-800 font-mono
-            text-xs text-gray-300 block-6 inline-6
+            flex items-center justify-center rounded-full bg-surface-raised font-mono
+            text-xs text-text block-6 inline-6
           ">
             {index + 1}
           </span>
           <span className="
-            font-mono text-xs tracking-wide text-gray-400 uppercase
+            font-mono text-xs tracking-wide text-text-muted uppercase
           ">
             {step}
           </span>
         </div>
         {index < steps.length - 1 && (
-          <div className="mx-3 flex-1 border-bs border-dashed border-gray-700" />
+          <div className="mx-3 flex-1 border-bs border-dashed border-border" />
         )}
       </div>
     ))}

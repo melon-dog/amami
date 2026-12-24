@@ -152,7 +152,7 @@ export const NFTPreview = ({
           className={cn(
             `
               absolute inset-s-0 inset-e-0 inset-be-0 z-2 bg-black/65 px-3 py-2
-              text-sm/normal font-medium text-white
+              text-sm/normal font-medium text-text
               motion-safe:transition-transform motion-safe:duration-200
               motion-reduce:transition-none
             `,

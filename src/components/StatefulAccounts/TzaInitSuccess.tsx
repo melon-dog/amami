@@ -46,7 +46,7 @@ export const TzaInitSuccess = ({
       <div className="mbs-6" data-testid="tza-init-success">
         <ul className="m-0 flex list-none flex-col gap-2.5 p-0">
           {(isRecovered ? RECOVERED_CHECKLIST : CHECKLIST).map(item => (
-            <li className="flex items-start gap-2 text-sm text-gray-300" key={item}>
+            <li className="flex items-start gap-2 text-sm text-text" key={item}>
               <CheckmarkIcon
                 aria-hidden="true"
                 className="mbs-0.5 shrink-0 block-5 inline-5"

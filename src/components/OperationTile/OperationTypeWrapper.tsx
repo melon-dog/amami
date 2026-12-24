@@ -11,7 +11,7 @@ export const OperationTypeWrapper = ({ children }: PropsWithChildren) => {
   }
 
   return (
-    <p className="me-1 text-sm text-gray-300" data-testid="operation-type">
+    <p className="me-1 text-sm text-text" data-testid="operation-type">
       {children}
     </p>
   );

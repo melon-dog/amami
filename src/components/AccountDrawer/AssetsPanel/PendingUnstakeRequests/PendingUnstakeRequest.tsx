@@ -19,16 +19,16 @@ export const PendingUnstakeRequest = ({
 
   return (
     <div {...props} className="
-      flex items-center justify-between gap-3 border-be border-gray-800 py-3
+      flex items-center justify-between gap-3 border-be border-border py-3
       last:border-transparent
     ">
       <div className="flex items-center gap-3 min-inline-0">
-        <span className="font-mono text-sm text-gray-200">
+        <span className="font-mono text-sm text-text">
           {prettyTezAmount(request.amount)}
         </span>
-        <span className="text-xs text-gray-450">cycle {request.cycle}</span>
+        <span className="text-xs text-text-subtle">cycle {request.cycle}</span>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5 text-xs text-gray-450">
+      <div className="flex shrink-0 items-center gap-1.5 text-xs text-text-subtle">
         <span>
           Ready in cycle{" "}
           <a

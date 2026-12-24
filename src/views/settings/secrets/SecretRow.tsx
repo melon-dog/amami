@@ -63,13 +63,13 @@ export const SecretRow = ({
 
   return (
     <div
-      className="flex flex-col gap-1 border-be border-gray-800 pbs-3 pbe-3"
+      className="flex flex-col gap-1 border-be border-border pbs-3 pbe-3"
       data-testid={`secret-${entry.id}`}
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-inline-0">
           <p className="
-            m-0 flex items-center gap-2 truncate text-sm text-gray-100
+            m-0 flex items-center gap-2 truncate text-sm text-text
           ">
             {entry.label}
             {entry.derivedFromSeed && (
@@ -90,7 +90,7 @@ export const SecretRow = ({
             )}
           </p>
           {entry.detail && (
-            <p className="m-0 truncate font-mono text-xs text-gray-450">
+            <p className="m-0 truncate font-mono text-xs text-text-subtle">
               {entry.detail}
             </p>
           )}
@@ -124,7 +124,7 @@ export const SecretRow = ({
             aria-label="Copy secret"
             className="
               m-0 cursor-pointer border-0 bg-transparent p-0 text-start
-              font-mono text-xs break-all text-gray-300
+              font-mono text-xs break-all text-text
             "
             data-testid={`secret-value-${entry.id}`}
             onClick={onCopy}

@@ -46,7 +46,7 @@ export const CoordinatorReviewStep = ({
     </div>
 
     <div className="mbs-5">
-      <p className="mbe-2 text-sm font-semibold text-gray-200">Participants</p>
+      <p className="mbe-2 text-sm font-semibold text-text">Participants</p>
       {participants.map(participant => (
         <NativeMultisigParticipantCard key={participant.pkh} participant={participant} />
       ))}

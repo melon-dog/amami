@@ -12,10 +12,10 @@ export const BackupProgress = ({
 
   return (
     <div
-      className="flex flex-col gap-2 p-6 text-sm text-gray-400"
+      className="flex flex-col gap-2 p-6 text-sm text-text-muted"
       data-testid="backup-progress"
     >
-      <p className="m-0 text-gray-200">
+      <p className="m-0 text-text">
         Encrypting your backup with {kdfDisplayName(CURRENT_KDF)}…
       </p>
       <div
@@ -23,7 +23,7 @@ export const BackupProgress = ({
         aria-valuemin={0}
         aria-valuenow={done}
         className="
-          relative overflow-hidden rounded-full bg-gray-800 block-1 inline-full
+          relative overflow-hidden rounded-full bg-surface-raised block-1 inline-full
         "
         data-testid="backup-progress-bar"
         role="progressbar"

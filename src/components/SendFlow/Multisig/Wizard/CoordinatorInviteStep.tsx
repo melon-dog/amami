@@ -12,7 +12,7 @@ export const CoordinatorInviteStep = ({
   inviteJson?: string;
 }) => (
   <>
-    <p className="mbe-4 text-sm text-gray-400">
+    <p className="mbe-4 text-sm text-text-muted">
       With this JSON each participant can add the multisig to their Amami and generate their
       proof fragment.
     </p>

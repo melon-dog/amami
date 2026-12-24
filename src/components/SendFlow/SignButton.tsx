@@ -276,7 +276,7 @@ export const SignButton = ({
               signableKeys.length > 1 && (
                 <Accordion.Root className="mbs-4" collapsible>
                   <Accordion.Item
-                    className="border-bs border-gray-700"
+                    className="border-bs border-border"
                     value="advanced"
                   >
                     <Accordion.ItemTrigger
@@ -284,12 +284,12 @@ export const SignButton = ({
                       data-testid="vienna-key-advanced-toggle"
                     >
                       <span className="
-                        flex-1 font-mono text-xs font-medium text-gray-400
+                        flex-1 font-mono text-xs font-medium text-text-muted
                       ">
                         Advanced
                       </span>
                       <span
-                        className="me-2 font-mono text-xs text-gray-450"
+                        className="me-2 font-mono text-xs text-text-subtle"
                         data-testid="vienna-key-selected-summary"
                       >
                         {signingKeyLabel(selectedKey)}

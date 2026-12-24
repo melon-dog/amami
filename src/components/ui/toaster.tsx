@@ -342,7 +342,7 @@ export const Toaster = () => {
                 className={cn(
                   `
                     mbs-2 flex items-start gap-3 rounded-lg border
-                    border-gray-700 bg-gray-900/95 px-4 py-3 shadow-lg
+                    border-border bg-surface/95 px-4 py-3 shadow-lg
                     backdrop-blur-xs
                   `,
                   getToastAnimationClass(toast)
@@ -351,10 +351,10 @@ export const Toaster = () => {
                 {renderStatusIcon(toast.type)}
                 <div className="flex-1 wrap-anywhere min-inline-0">
                   {toast.title && (
-                    <div className="text-sm font-semibold text-gray-100">{toast.title}</div>
+                    <div className="text-sm font-semibold text-text">{toast.title}</div>
                   )}
                   {toast.description && (
-                    <div className="text-xs text-gray-400">{toast.description}</div>
+                    <div className="text-xs text-text-muted">{toast.description}</div>
                   )}
                   {toast.action && (
                     <div className="mbs-3 flex items-center gap-2">

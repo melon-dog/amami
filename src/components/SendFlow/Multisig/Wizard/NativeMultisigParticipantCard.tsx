@@ -14,15 +14,15 @@ export const NativeMultisigParticipantCard = ({
   <div
     className="
       mbe-2 flex items-center justify-between gap-3 rounded-md border
-      border-gray-800 bg-gray-800/40 p-3
+      border-border bg-surface-raised/40 p-3
     "
     data-testid={`native-participant-card-${participant.pkh}`}
   >
     <div className="min-inline-0">
-      <p className="truncate text-sm font-semibold text-gray-100">
+      <p className="truncate text-sm font-semibold text-text">
         {participant.label?.trim() || formatPkh(participant.pkh, 8)}
       </p>
-      <p className="font-mono text-xs text-gray-450">
+      <p className="font-mono text-xs text-text-subtle">
         <HashText hash={participant.pkh} />
       </p>
     </div>

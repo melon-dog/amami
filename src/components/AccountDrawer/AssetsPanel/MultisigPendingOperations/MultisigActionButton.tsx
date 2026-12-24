@@ -18,7 +18,7 @@ export const MultisigActionButton = ({
     case "awaitingApprovalByExternalSigner": {
       return (
         <div className="flex items-center self-end" data-testid="multisig-signer-awaiting-approval">
-          <p className="me-1 text-gray-300">Awaiting Approval</p>
+          <p className="me-1 text-text">Awaiting Approval</p>
           <HourglassIcon className="mbs-0.5" />
         </div>
       );
@@ -26,7 +26,7 @@ export const MultisigActionButton = ({
     case "approved": {
       return (
         <div className="mbe-2 flex items-center self-end" data-testid="multisig-signer-approved">
-          <p className="me-1 text-gray-300">Approved</p>
+          <p className="me-1 text-text">Approved</p>
           <CheckmarkIcon className="mbs-0.5" />
         </div>
       );

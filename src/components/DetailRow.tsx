@@ -14,13 +14,13 @@ export const DetailRow = ({
     data-testid={label}
     {...props}
     className={`
-      flex items-center justify-between gap-4 border-be border-gray-800 py-3
+      flex items-center justify-between gap-4 border-be border-border py-3
       ${className ?? ""}
     `}
   >
-    <h2 className="text-sm text-gray-400">{label}</h2>
+    <h2 className="text-sm text-text-muted">{label}</h2>
     <div className="
-      flex items-center gap-3 text-sm font-medium text-white min-inline-0
+      flex items-center gap-3 text-sm font-medium text-text min-inline-0
     ">{value}</div>
   </div>
 );

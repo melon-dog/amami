@@ -32,7 +32,7 @@ export const KeyringNamedKeyRow = ({
         isRescue
           ? "flex flex-col gap-2"
           : `
-            flex flex-col gap-2 border-be border-gray-800 pbs-3 pbe-3
+            flex flex-col gap-2 border-be border-border pbs-3 pbe-3
             first:pbs-0
             last:border-transparent
           `
@@ -40,7 +40,7 @@ export const KeyringNamedKeyRow = ({
       data-testid={isRescue ? "keyring-key-rescue_key" : `keyring-key-${entry.name}`}
     >
       <div className="flex items-center justify-between gap-2">
-        <p className="m-0 font-mono text-xs font-semibold text-gray-100">
+        <p className="m-0 font-mono text-xs font-semibold text-text">
           {algorithmLabel}
         </p>
         <div className="flex items-center gap-1">
@@ -80,7 +80,7 @@ export const KeyringNamedKeyRow = ({
         </div>
       </div>
       {!isRescue && (
-        <p className="mbs-1 mbe-0 text-xs text-gray-400">{entry.scheme}</p>
+        <p className="mbs-1 mbe-0 text-xs text-text-muted">{entry.scheme}</p>
       )}
       <CopyableText
         className={isRescue ? "inline-full" : "mbs-2 inline-full"}

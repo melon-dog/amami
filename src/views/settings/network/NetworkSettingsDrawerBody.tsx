@@ -43,7 +43,7 @@ export const NetworkSettingsDrawerBody = () => {
         <div className="flex flex-col">
           {availableNetworks.map(network => (
             <Fragment key={network.name}>
-              <Separator className="border-gray-700" />
+              <Separator className="border-border" />
               <div className="flex justify-between" data-testid={`network-${network.name}`}>
                 <RadioGroup.Item className="flex-1 py-2" value={network.name}>
                   <RadioGroup.ItemHiddenInput />
@@ -66,7 +66,7 @@ export const NetworkSettingsDrawerBody = () => {
                           </span>
                         )}
                       </h2>
-                      <p className="truncate text-sm text-gray-400">{network.rpcUrl}</p>
+                      <p className="truncate text-sm text-text-muted">{network.rpcUrl}</p>
                     </div>
                   </RadioGroup.ItemText>
                 </RadioGroup.Item>
@@ -95,13 +95,13 @@ export const NetworkSettingsDrawerBody = () => {
       </RadioGroup.Root>
       <Button
         className="
-          mbs-4 border border-dashed border-gray-500 bg-black block-12
+          mbs-4 border border-dashed border-border-strong bg-surface block-12
           inline-full
         "
         onClick={() => openWith(<UpsertNetworkModal />)}
         variant="outline"
       >
-        <p className="flex items-center gap-1 text-sm font-normal text-gray-400">
+        <p className="flex items-center gap-1 text-sm font-normal text-text-muted">
           <PlusIcon className="shrink-0 block-3.5 inline-3.5" stroke="currentcolor" />
           Add Network
         </p>

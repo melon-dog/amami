@@ -44,10 +44,10 @@ const STATUS_TEXT: Record<UpgradeStepStatus, string> = {
 };
 
 const STATUS_CLASS: Record<UpgradeStepStatus, string> = {
-  waiting: "text-gray-450",
-  preparing: "text-gray-400",
-  ready: "text-gray-300",
-  upgrading: "text-gray-200",
+  waiting: "text-text-subtle",
+  preparing: "text-text-muted",
+  ready: "text-text",
+  upgrading: "text-text",
   done: "text-green-light",
   failed: "text-orange-light",
   partial: "text-orange-light",
@@ -300,7 +300,7 @@ export const UpgradeAccountsRunStep = ({
       <UpgradeAccountsStepLayout
         footer={
           <>
-            <p className="mbe-2 text-sm text-gray-400">
+            <p className="mbe-2 text-sm text-text-muted">
               Enter your wallet password once. Each account is upgraded in its
               own operation, one after another.
             </p>
@@ -318,7 +318,7 @@ export const UpgradeAccountsRunStep = ({
             {hasSeedlessAccounts && (
               <Checkbox.Root
                 checked={randomTz5Accepted}
-                className="mbs-4 items-start text-sm text-gray-300"
+                className="mbs-4 items-start text-sm text-text"
                 data-testid="random-tz5-checkbox"
                 onCheckedChange={({ checked }) => setRandomTz5Accepted(checked)}
               >
@@ -326,7 +326,7 @@ export const UpgradeAccountsRunStep = ({
                   <Checkbox.Indicator />
                 </Checkbox.Control>
                 <Checkbox.Label
-                  className="text-gray-300"
+                  className="text-text"
                   data-testid="batch-random-tz5-option"
                 >
                   Some accounts have no seed phrase. Their tz5 default key will
@@ -370,14 +370,14 @@ export const UpgradeAccountsRunStep = ({
               <div
                 className="
                   flex items-center justify-between gap-3 border-be
-                  border-gray-800 pbe-3
+                  border-border pbe-3
                 "
                 data-testid={`upgrade-account-${account.address.pkh}`}
                 key={account.address.pkh}
               >
                 <div className="flex flex-col min-inline-0">
                   <span className="truncate text-sm">{account.label}</span>
-                  <span className="font-mono text-xs text-gray-450">
+                  <span className="font-mono text-xs text-text-subtle">
                     {truncateMiddle(account.address.pkh, 13)}
                   </span>
                   {shortfall > 0 && (

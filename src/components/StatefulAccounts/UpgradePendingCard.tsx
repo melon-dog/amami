@@ -57,7 +57,7 @@ export const UpgradePendingCard = ({
           {chip}
         </span>
       </div>
-      <p className="mbs-1 text-sm text-gray-400">{description}</p>
+      <p className="mbs-1 text-sm text-text-muted">{description}</p>
       {cta && (
         <Button
           className="mbs-3 inline-full"

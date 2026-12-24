@@ -91,7 +91,7 @@ export const SigningKeySourceSelector = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-xs font-semibold text-gray-300">Signing key</p>
+      <p className="m-0 text-xs font-semibold text-text">Signing key</p>
       <div aria-label="Signing key source" className="flex gap-2" role="group">
         {options.map(option => (
           <Button
@@ -108,7 +108,7 @@ export const SigningKeySourceSelector = ({
           </Button>
         ))}
       </div>
-      <p className="m-0 text-xs text-gray-400">{description}</p>
+      <p className="m-0 text-xs text-text-muted">{description}</p>
       {selected !== "seed" && (
         <KeySourceWarning kind={selected === "specific" ? "specific" : "random"} />
       )}
@@ -125,7 +125,7 @@ export const SigningKeySourceSelector = ({
           {specificKey.error ? (
             <FormErrorMessage>{specificKey.error}</FormErrorMessage>
           ) : (
-            <p className="mbs-1 text-xs text-gray-450">
+            <p className="mbs-1 text-xs text-text-subtle">
               The key is stored encrypted on this device.
             </p>
           )}

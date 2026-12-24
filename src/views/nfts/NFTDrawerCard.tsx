@@ -14,7 +14,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
   return (
     <div>
       <Card.Root className="
-        relative aspect-square overflow-hidden rounded-lg bg-gray-800
+        relative aspect-square overflow-hidden rounded-lg bg-surface-raised
         inline-full
       ">
         <Card.Body className="relative p-0 block-full">
@@ -25,7 +25,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
             />
             <div className="
               absolute inset-s-0 inset-e-0 inset-be-0 z-3 flex flex-col gap-1.5
-              bg-linear-to-t from-gray-900/95 via-gray-900/60 to-transparent p-4
+              bg-linear-to-t from-surface/95 via-surface/60 to-transparent p-4
               pbs-12
             ">
               {name && (
@@ -40,7 +40,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
       </Card.Root>
 
       {nft.metadata.description && (
-        <p className="mbs-4 text-sm/normal text-gray-400" data-testid="nft-description">
+        <p className="mbs-4 text-sm/normal text-text-muted" data-testid="nft-description">
           {nft.metadata.description}
         </p>
       )}
@@ -58,7 +58,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
           <Accordion.ItemContent>
             <Accordion.ItemBody className="pbe-4">
               <JsonViewer
-                className="border-s-2 border-gray-700 ps-3 text-gray-300"
+                className="border-s-2 border-border ps-3 text-text"
                 value={nft}
               />
             </Accordion.ItemBody>

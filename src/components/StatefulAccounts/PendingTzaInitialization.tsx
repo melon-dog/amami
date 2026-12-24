@@ -59,7 +59,7 @@ export const PendingTzaInitialization = ({ account }: { account: Account }) => {
           {status}
         </span>
       </div>
-      <p className="mbs-1 text-sm text-gray-400">
+      <p className="mbs-1 text-sm text-text-muted">
         {canInitialize
           ? "This account is saved locally but cannot send until it is initialized on-chain."
           : "This network has no local keys for this account yet. Restore them from your seed phrase to use it here."}

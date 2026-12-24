@@ -18,7 +18,7 @@ export const ContactCard = ({ contact }: { contact: Contact }) => {
     <div
       className="
         flex items-center justify-between rounded-lg border border-solid
-        border-gray-900 px-5.25 py-4
+        border-border px-5.25 py-4
       "
       data-testid="contact-row"
       style={{

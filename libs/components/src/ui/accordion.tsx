@@ -184,7 +184,7 @@ const AccordionItemIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSp
       <span
         aria-hidden="true"
         className={cn(
-          "inline-flex text-gray-400 transition-transform",
+          "inline-flex text-text-muted transition-transform",
           context?.isOpen && "rotate-180",
           className
         )}

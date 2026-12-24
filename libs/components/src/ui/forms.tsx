@@ -66,8 +66,8 @@ const FieldLabel = forwardRef<HTMLLabelElement, FieldLabelProps>(
         className={cn(
           "select-none",
           size === "sm"
-            ? "mbe-1 block font-mono text-xs font-medium text-gray-400"
-            : "mbe-3 block text-base font-semibold text-white",
+            ? "mbe-1 block font-mono text-xs font-medium text-text-muted"
+            : "mbe-3 block text-base font-semibold text-text",
           className
         )}
         htmlFor={htmlFor ?? field?.controlId}
@@ -101,7 +101,7 @@ export const Field = {
 };
 
 const inputBaseClasses =
-  "w-full rounded-md border border-gray-500 bg-gray-800 text-white placeholder:text-gray-450 transition-colors hover:border-gray-450 focus:border-gray-450 focus:outline-none disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-orange";
+  "w-full rounded-md border border-border-strong bg-surface text-text placeholder:text-text-subtle transition-colors hover:border-text-subtle focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30 disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-orange";
 
 const inputSizeClasses: Record<"md" | "sm", string> = {
   md: "h-12 px-4 text-base",
@@ -153,11 +153,11 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       aria-invalid={field?.invalid || undefined}
       className={cn(
         `
-          rounded-sm border border-gray-500 bg-gray-800 px-3 py-2 text-base
-          text-white transition-colors inline-full min-block-32.5
-          placeholder:text-gray-450
-          hover:border-gray-450
-          focus:border-gray-450 focus:outline-none
+          rounded-sm border border-border-strong bg-surface px-3 py-2 text-base
+          text-text transition-colors inline-full min-block-32.5
+          placeholder:text-text-subtle
+          hover:border-text-subtle
+          focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30
           disabled:cursor-default disabled:opacity-60
           aria-invalid:border-orange
         `,
@@ -287,12 +287,12 @@ const CheckboxControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEleme
         className={cn(
           `
             flex shrink-0 items-center justify-center rounded-sm border
-            border-gray-500 bg-gray-900/60 text-green-light transition-colors
+            border-border-strong bg-surface/60 text-green-light transition-colors
             block-4 inline-4
             peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2
             peer-focus-visible:outline-green
             data-[state=checked]:border-green data-[state=checked]:bg-green/15
-            group-hover:data-[state=unchecked]:border-gray-400
+            group-hover:data-[state=unchecked]:border-text-muted
           `,
           context?.disabled && "opacity-60",
           className
@@ -330,7 +330,7 @@ const CheckboxIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEle
 
 const CheckboxLabel = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>(
   function CheckboxLabel({ className, ...props }, ref) {
-    return <span className={cn("text-sm text-gray-200 select-none", className)} ref={ref} {...props} />;
+    return <span className={cn("text-sm text-text select-none", className)} ref={ref} {...props} />;
   }
 );
 
@@ -404,7 +404,7 @@ const SwitchControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement
       <span
         className={cn(
           `
-            relative inline-flex shrink-0 rounded-full bg-gray-600 p-0.5
+            relative inline-flex shrink-0 rounded-full bg-border-strong p-0.5
             transition-colors block-5 inline-9
           `,
           context?.checked && "bg-green",
@@ -560,10 +560,10 @@ const NativeSelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTM
       <select
         className={cn(
           `
-            appearance-none rounded-sm border border-gray-500 bg-gray-800 px-3
-            pe-10 text-base text-white transition-colors block-12 inline-full
-            hover:border-gray-450
-            focus:border-gray-450 focus:outline-none
+            appearance-none rounded-sm border border-border-strong bg-surface px-3
+            pe-10 text-base text-text transition-colors block-12 inline-full
+            hover:border-text-subtle
+            focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30
             disabled:cursor-default disabled:opacity-60
           `,
           className
@@ -583,7 +583,7 @@ const NativeSelectIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpa
         className={cn(
           `
             pointer-events-none absolute inset-e-3 inset-bs-1/2 -translate-y-1/2
-            text-gray-400
+            text-text-muted
           `,
           className
         )}

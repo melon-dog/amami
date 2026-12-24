@@ -19,7 +19,7 @@ export const ParticipantRequestPasteStep = ({
   onContinue: () => void;
 }) => (
   <>
-    <p className="mbe-4 text-sm text-gray-400">
+    <p className="mbe-4 text-sm text-text-muted">
       Paste the signing request JSON the coordinator sent you. It starts with{" "}
       <span className="font-mono text-xs">native-multisig-request</span>.
     </p>

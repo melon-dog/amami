@@ -42,8 +42,8 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
                 my-2 flex items-center justify-between px-1 text-xs
               ">
                 <div className="flex items-center gap-2">
-                  <h2 className="text-gray-450">Owned</h2>
-                  <p className="font-mono text-gray-300" data-testid="nft-owned">
+                  <h2 className="text-text-subtle">Owned</h2>
+                  <p className="font-mono text-text" data-testid="nft-owned">
                     {nft.balance}
                   </p>
                 </div>
@@ -51,9 +51,9 @@ export const SignPage = (props: SignPageProps<{ nft: NFTBalance }>) => {
                 <SignPageFee fee={fee} isLoading={isReestimating} />
               </div>
 
-              <p className="mbs-1 text-xs text-gray-450">
+              <p className="mbs-1 text-xs text-text-subtle">
                 Quantity{" "}
-                <span className="font-mono text-gray-300">
+                <span className="font-mono text-text">
                   {(operations.operations[0] as FA2Transfer).amount} out of {nft.balance}
                 </span>
               </p>

@@ -31,7 +31,7 @@ export const EarnTab = ({ account }: { account: Account }) => {
           <DelegationPanel account={account} />
         ) : isUnsupportedStaking ? (
           <p
-            className="rounded-lg bg-gray-800 p-4 text-sm text-gray-400"
+            className="rounded-lg bg-surface-raised p-4 text-sm text-text-muted"
             data-testid="contract-multisig-staking-message"
           >
             Contract-based multisig accounts are originated accounts (KT1) and cannot stake tez.

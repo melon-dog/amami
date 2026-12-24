@@ -76,8 +76,8 @@ export const NativeMultisigSigningRequestDetails = ({
     </div>
 
     <div className="mbs-5" data-testid="decoded-signing-operations">
-      <p className="mbe-1 font-mono text-xs text-gray-400">Decoded operations</p>
-      <p className="text-xs text-gray-450">
+      <p className="mbe-1 font-mono text-xs text-text-muted">Decoded operations</p>
+      <p className="text-xs text-text-subtle">
         Decoded from the exact bytes this account will sign.
       </p>
       <div className="mbs-3 flex flex-col">

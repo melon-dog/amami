@@ -71,12 +71,12 @@ const NativePendingProposalCard = ({
         return (
           <MultisigParticipantRow address={participant} key={participant.pkh}>
             {signed ? (
-              <div className="flex items-center gap-1 text-sm text-gray-300">
+              <div className="flex items-center gap-1 text-sm text-text">
                 <CheckmarkIcon className="block-4 inline-4" />
                 Signed
               </div>
             ) : (
-              <span className="text-sm text-gray-450">Awaiting signature</span>
+              <span className="text-sm text-text-subtle">Awaiting signature</span>
             )}
           </MultisigParticipantRow>
         );

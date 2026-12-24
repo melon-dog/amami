@@ -16,7 +16,7 @@ export const AttributesAccordionItem = ({
   }
   return (
     <Accordion.Item
-      className="border-be border-gray-700"
+      className="border-be border-border"
       data-testid="attributes-section"
       value="attributes"
     >
@@ -26,12 +26,12 @@ export const AttributesAccordionItem = ({
           <div className="flex flex-wrap gap-2">
             {attributes.map(attribute => (
               <Capsule
-                className="rounded-md bg-gray-800 px-2.5 py-1.5 min-inline-0"
+                className="rounded-md bg-surface-raised px-2.5 py-1.5 min-inline-0"
                 data-testid="nft-attribute"
                 key={attribute.name}
               >
-                <p className="text-gray-400">{attribute.name}</p>
-                <p className="wrap-break-word text-white">{attribute.value}</p>
+                <p className="text-text-muted">{attribute.name}</p>
+                <p className="wrap-break-word text-text">{attribute.value}</p>
               </Capsule>
             ))}
           </div>

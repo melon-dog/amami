@@ -11,16 +11,16 @@ export const KeyringSectionHeader = ({
     <div className="flex items-center gap-3">
       <h3
         className="
-          m-0 text-xs font-semibold tracking-[0.08em] text-gray-450 uppercase
+          m-0 text-xs font-semibold tracking-[0.08em] text-text-subtle uppercase
         "
         id={id}
       >
         {title}
       </h3>
-      <div aria-hidden="true" className="flex-1 bg-gray-800 block-px" />
+      <div aria-hidden="true" className="flex-1 bg-surface-raised block-px" />
     </div>
     {description && (
-      <p className="m-0 text-xs text-gray-400">{description}</p>
+      <p className="m-0 text-xs text-text-muted">{description}</p>
     )}
   </div>
 );

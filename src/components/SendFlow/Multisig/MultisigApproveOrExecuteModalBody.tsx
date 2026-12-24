@@ -82,7 +82,7 @@ export const MultisigApproveOrExecuteModalBody = ({
         </div>
 
         <div className="mbs-5">
-          <p className="mbe-1 font-mono text-xs text-gray-400">Proposed operations</p>
+          <p className="mbe-1 font-mono text-xs text-text-muted">Proposed operations</p>
           <MultisigDecodedOperations rawMichelson={rawActions} sender={multisig} />
         </div>
 

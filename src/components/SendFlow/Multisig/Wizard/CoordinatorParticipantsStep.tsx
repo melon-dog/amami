@@ -41,14 +41,14 @@ export const CoordinatorParticipantsStep = ({
   removeParticipant: (pkh: string) => void;
 }) => (
   <>
-    <p className="mbe-4 text-sm text-gray-400">
+    <p className="mbe-4 text-sm text-text-muted">
       All participants must sign every operation.
     </p>
 
     <Field.Root>
       <FormLabel size="sm">Your tz4 accounts</FormLabel>
       {ownedTz4Accounts.length === 0 ? (
-        <p className="text-sm text-gray-450">
+        <p className="text-sm text-text-subtle">
           No local tz4 account with a proof is available. You can still add external participants.
         </p>
       ) : (
@@ -59,9 +59,9 @@ export const CoordinatorParticipantsStep = ({
               <Checkbox.Root
                 checked={selectedOwnedPkhs.includes(pkh)}
                 className="
-                  items-center gap-3 rounded-lg border border-gray-800
-                  bg-gray-900/40 p-3 transition-colors inline-full
-                  hover:border-gray-700
+                  items-center gap-3 rounded-lg border border-border
+                  bg-surface/40 p-3 transition-colors inline-full
+                  hover:border-border
                   data-[state=checked]:border-green/40
                   data-[state=checked]:bg-green/5
                 "
@@ -74,8 +74,8 @@ export const CoordinatorParticipantsStep = ({
                   <Checkbox.Indicator />
                 </Checkbox.Control>
                 <Checkbox.Label>
-                  <span className="font-semibold text-gray-100">{account.label}</span>
-                  <span className="block font-mono text-xs text-gray-450">
+                  <span className="font-semibold text-text">{account.label}</span>
+                  <span className="block font-mono text-xs text-text-subtle">
                     {formatPkh(pkh, 10)}
                   </span>
                 </Checkbox.Label>
@@ -87,7 +87,7 @@ export const CoordinatorParticipantsStep = ({
     </Field.Root>
 
     <div className="mbs-6">
-      <p className="mbe-2 text-sm font-semibold text-gray-200">External participants</p>
+      <p className="mbe-2 text-sm font-semibold text-text">External participants</p>
       <JsonPacketPasteField
         action={{
           label: "Add participant",
@@ -105,7 +105,7 @@ export const CoordinatorParticipantsStep = ({
     </div>
 
     <div className="mbs-6">
-      <p className="mbe-2 text-sm font-semibold text-gray-200">
+      <p className="mbe-2 text-sm font-semibold text-text">
         Participants ({participants.length})
       </p>
       {participants.map(participant => (

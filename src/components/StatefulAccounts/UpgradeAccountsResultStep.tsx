@@ -45,10 +45,10 @@ export const UpgradeAccountsResultStep = ({
           >
             {partial.map(account => (
               <div
-                className="rounded-md border border-orange/50 bg-gray-800 p-3"
+                className="rounded-md border border-orange/50 bg-surface-raised p-3"
                 key={account.address.pkh}
               >
-                <p className="m-0 text-xs text-gray-200">
+                <p className="m-0 text-xs text-text">
                   {account.label} ·{" "}
                   <span className="font-mono">
                     {truncateMiddle(account.address.pkh, 13)}
@@ -85,7 +85,7 @@ export const UpgradeAccountsResultStep = ({
     >
       <div className="flex flex-col gap-4 inline-full">
         <p
-          className="m-0 text-sm text-gray-200"
+          className="m-0 text-sm text-text"
           data-testid="upgrade-accounts-summary"
         >
           {done.length} of {accounts.length} accounts upgraded.
@@ -100,10 +100,10 @@ export const UpgradeAccountsResultStep = ({
           >
             {partial.map(account => (
               <div
-                className="rounded-md border border-orange/50 bg-gray-800 p-3"
+                className="rounded-md border border-orange/50 bg-surface-raised p-3"
                 key={account.address.pkh}
               >
-                <p className="m-0 text-xs text-gray-200">
+                <p className="m-0 text-xs text-text">
                   {account.label} ·{" "}
                   <span className="font-mono">
                     {truncateMiddle(account.address.pkh, 13)}
@@ -125,10 +125,10 @@ export const UpgradeAccountsResultStep = ({
           >
             {failed.map(account => (
               <div
-                className="rounded-md border border-orange/50 bg-gray-800 p-3"
+                className="rounded-md border border-orange/50 bg-surface-raised p-3"
                 key={account.address.pkh}
               >
-                <p className="m-0 text-xs text-gray-200">
+                <p className="m-0 text-xs text-text">
                   {account.label} ·{" "}
                   <span className="font-mono">
                     {truncateMiddle(account.address.pkh, 13)}
@@ -149,7 +149,7 @@ export const UpgradeAccountsResultStep = ({
             >
               {UPGRADE_SUCCESS_CHECKLIST.map(item => (
                 <li
-                  className="flex items-start gap-2 text-sm text-gray-300"
+                  className="flex items-start gap-2 text-sm text-text"
                   key={item}
                 >
                   <CheckmarkIcon
@@ -163,8 +163,8 @@ export const UpgradeAccountsResultStep = ({
             {requiresBackup && (
               <p
                 className="
-                  m-0 rounded-md border border-gray-700 bg-gray-800 p-3 text-xs
-                  text-gray-400
+                  m-0 rounded-md border border-border bg-surface-raised p-3 text-xs
+                  text-text-muted
                 "
                 data-testid="upgrade-accounts-backup"
               >

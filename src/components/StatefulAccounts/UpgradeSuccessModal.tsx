@@ -68,7 +68,7 @@ export const UpgradeSuccessModal = ({
           >
             {checklist.map(item => (
               <li
-                className="flex items-start gap-2 text-sm text-gray-300"
+                className="flex items-start gap-2 text-sm text-text"
                 key={item}
               >
                 <CheckmarkIcon
@@ -82,7 +82,7 @@ export const UpgradeSuccessModal = ({
           {showRotation && (
             <div
               className="
-                mbs-4 rounded-md border border-orange/50 bg-gray-800 p-3
+                mbs-4 rounded-md border border-orange/50 bg-surface-raised p-3
               "
               data-testid="upgrade-rotation-error"
             >
@@ -110,8 +110,8 @@ export const UpgradeSuccessModal = ({
           {requiresBackup && (
             <p
               className="
-                mbs-4 mbe-0 rounded-md border border-gray-700 bg-gray-800/60 p-3
-                text-sm text-gray-300
+                mbs-4 mbe-0 rounded-md border border-border bg-surface-raised/60 p-3
+                text-sm text-text
               "
               data-testid="upgrade-success-backup-reminder"
             >

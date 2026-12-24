@@ -80,7 +80,7 @@ export const InitializeTzaAccountModal = ({
               steps={["Fund", "Initialize"]}
             />
             {step === "checking" && (
-              <p className="text-sm text-gray-400">Checking the address…</p>
+              <p className="text-sm text-text-muted">Checking the address…</p>
             )}
             {step === "fund" && pending && minimumMutez !== undefined && (
               <FundTzaStep

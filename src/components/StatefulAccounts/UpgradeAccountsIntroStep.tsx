@@ -44,7 +44,7 @@ export const UpgradeAccountsIntroStep = ({
     >
       <div className="flex flex-col gap-4 inline-full">
         <NetworkLabel network={network} />
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-text-muted">
           Upgrade your accounts in place: they keep their address and current
           signing key,{" "}
           {rescueKeySource === "seed"

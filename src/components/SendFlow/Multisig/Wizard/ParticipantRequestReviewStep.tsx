@@ -34,8 +34,8 @@ export const ParticipantRequestReviewStep = ({
   return (
     <>
       {multisigAccount && (
-        <p className="mbe-3 text-sm text-gray-300" data-testid="signing-request-multisig-name">
-          Multisig: <span className="font-semibold text-gray-100">{multisigAccount.label}</span>
+        <p className="mbe-3 text-sm text-text" data-testid="signing-request-multisig-name">
+          Multisig: <span className="font-semibold text-text">{multisigAccount.label}</span>
         </p>
       )}
 
@@ -58,9 +58,9 @@ export const ParticipantRequestReviewStep = ({
           />
         </div>
       ) : (
-        <p className="mbs-5 text-sm text-gray-300" data-testid="signing-participant">
+        <p className="mbs-5 text-sm text-text" data-testid="signing-participant">
           Signing as participant:{" "}
-          <span className="font-semibold text-gray-100">{selectedAccount.label}</span> ·{" "}
+          <span className="font-semibold text-text">{selectedAccount.label}</span> ·{" "}
           <span className="font-mono text-xs">{formatPkh(selectedPkh, 10)}</span>
         </p>
       )}

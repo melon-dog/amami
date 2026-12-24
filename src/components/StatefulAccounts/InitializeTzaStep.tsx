@@ -135,12 +135,12 @@ export const InitializeTzaStep = ({
     });
 
   if (recovery === "checking") {
-    return <p className="text-sm text-gray-400">Checking the address…</p>;
+    return <p className="text-sm text-text-muted">Checking the address…</p>;
   }
   if (recovery === "available") {
     return (
       <div className="flex flex-col gap-4 inline-full">
-        <p className="text-sm text-gray-400">
+        <p className="text-sm text-text-muted">
           This address is already initialized on-chain with the saved keyring.
         </p>
         <Button
@@ -170,16 +170,16 @@ export const InitializeTzaStep = ({
         onSubmit={handleSubmit(onInitialize)}
       >
         <div className="flex items-center justify-between gap-3 text-xs">
-          <span className="text-gray-400">
+          <span className="text-text-muted">
             Balance:{" "}
-            <span className="text-gray-200" data-testid="tza-balance">
+            <span className="text-text" data-testid="tza-balance">
               {balance === undefined ? "…" : `${formatTezAmount(balance)} tez`}
             </span>
           </span>
-          <span className="text-gray-400">
+          <span className="text-text-muted">
             Needed:{" "}
             <span
-              className="text-gray-200"
+              className="text-text"
               data-testid="tza-minimum-balance"
             >
               {formatTezAmount(minimumMutez)} tez

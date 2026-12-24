@@ -21,11 +21,11 @@ const TOKEN_PATTERN =
   /"(?:\\.|[^"\\])*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|\b(?:true|false|null)\b|[{}[\],:]/g;
 
 const TOKEN_CLASS_NAMES: Partial<Record<JsonTokenType, string>> = {
-  key: "text-gray-300",
+  key: "text-text",
   string: "text-green",
   number: "text-orange-light",
   boolean: "text-orange",
-  null: "text-gray-450",
+  null: "text-text-subtle",
 };
 
 const isKey = (json: string, end: number) => {

@@ -35,7 +35,7 @@ export const PqScanProgress = ({
   <div data-testid="pq-scan-progress">
     <div
       className="
-        relative overflow-hidden rounded-full bg-gray-800 block-1 inline-full
+        relative overflow-hidden rounded-full bg-surface-raised block-1 inline-full
       "
       data-testid="scan-progress-bar"
     >
@@ -47,12 +47,12 @@ export const PqScanProgress = ({
       />
     </div>
     <p
-      className="mbs-3 font-mono text-xs text-gray-400"
+      className="mbs-3 font-mono text-xs text-text-muted"
       data-testid="scan-progress-text"
     >
       {progress ? progressLabel(progress) : "Preparing…"}
     </p>
-    <p className="m-0 font-mono text-xs text-gray-450">
+    <p className="m-0 font-mono text-xs text-text-subtle">
       {progress?.derived ?? 0} derived · {progress?.matched ?? 0} matched
     </p>
   </div>

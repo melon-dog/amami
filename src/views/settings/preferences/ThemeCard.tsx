@@ -14,8 +14,8 @@ const SWATCH_CLASSES = "rounded-full block-3 inline-3";
 
 const ThemeSwatches = ({ theme }: { theme: ThemeId }) => (
   <span className="flex items-center gap-1" data-theme={theme}>
-    <span className={cn(SWATCH_CLASSES, "bg-gray-900 ring-1 ring-gray-700")} />
-    <span className={cn(SWATCH_CLASSES, "bg-gray-500")} />
+    <span className={cn(SWATCH_CLASSES, "bg-surface ring-1 ring-border-strong")} />
+    <span className={cn(SWATCH_CLASSES, "bg-surface-raised")} />
     <span className={cn(SWATCH_CLASSES, "bg-green")} />
   </span>
 );

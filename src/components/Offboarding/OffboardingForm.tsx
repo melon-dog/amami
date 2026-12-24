@@ -56,12 +56,12 @@ export const OffboardingForm = ({ onClose }: { onClose: () => void }) => {
           title="Off-board Wallet"
         />
         <Dialog.Body>
-          <p className="text-sm/normal text-gray-400">
+          <p className="text-sm/normal text-text-muted">
             Please enter « {CONFIRMATION_CODE} » to confirm. The accounts are still available to be
             imported in the future; in order to regain access to your accounts, please make sure
             that you keep the recovery phrase.
           </p>
-          <Separator className="my-5 border-gray-700" />
+          <Separator className="my-5 border-border" />
           <Field.Root invalid={!!errors.check}>
             <Checkbox.Root {...register("check", { required: true })}>
               <Checkbox.HiddenInput />
@@ -69,14 +69,14 @@ export const OffboardingForm = ({ onClose }: { onClose: () => void }) => {
                 <Checkbox.Indicator />
               </Checkbox.Control>
               <Checkbox.Label>
-                <p className="ms-2 text-sm/normal text-gray-300">
+                <p className="ms-2 text-sm/normal text-text">
                   I have read the warning and I am certain I want to remove my private keys
                   locally. I also made sure to keep my recovery phrase.
                 </p>
               </Checkbox.Label>
             </Checkbox.Root>
           </Field.Root>
-          <Separator className="my-5 border-gray-700" />
+          <Separator className="my-5 border-border" />
           <Field.Root invalid={!!errors.confirmationCode}>
             <Input
               type="text"

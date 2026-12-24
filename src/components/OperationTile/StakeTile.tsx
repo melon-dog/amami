@@ -31,7 +31,7 @@ export const StakeTile = memo(({ operation }: { operation: StakeOperation }) => 
       title={
         <TzktLink counter={operation.counter} data-testid="title" hash={operation.hash}>
           <div className="flex items-center gap-1">
-            <h2 className="text-sm text-gray-400">Stake:</h2>
+            <h2 className="text-sm text-text-muted">Stake:</h2>
             <p className="font-mono text-base font-medium">{amount}</p>
           </div>
         </TzktLink>

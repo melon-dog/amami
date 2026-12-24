@@ -3,7 +3,7 @@ import { type IconProps } from "./types";
 
 export const PlusIcon = (props: IconProps) => (
   <IconBase
-    stroke="var(--color-gray-300)"
+    stroke="var(--color-text)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.6"

@@ -18,7 +18,7 @@ const InviteReview = ({
   onAdd: () => void;
 }) => (
   <>
-    <p className="mbe-4 text-sm text-gray-400">
+    <p className="mbe-4 text-sm text-text-muted">
       Review the multisig before adding it to your Amami.
     </p>
     <AddressField address={{ type: "implicit", pkh: invite.address }} label="Multisig" />
@@ -35,7 +35,7 @@ const InviteReview = ({
       />
     </div>
     <div className="mbs-4">
-      <p className="mbe-2 text-sm font-semibold text-gray-200">Participants</p>
+      <p className="mbe-2 text-sm font-semibold text-text">Participants</p>
       {invite.participants.map(participant => (
         <NativeMultisigParticipantCard
           key={participant.address}
@@ -90,7 +90,7 @@ export const ParticipantInviteStep = ({
     />
   ) : (
     <>
-      <p className="mbe-4 text-sm text-gray-400">
+      <p className="mbe-4 text-sm text-text-muted">
         Paste the invite JSON the coordinator sent you. It starts with
         {" "}<span className="font-mono text-xs">native-multisig-invite</span>.
       </p>

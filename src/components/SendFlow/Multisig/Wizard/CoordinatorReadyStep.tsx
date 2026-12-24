@@ -18,7 +18,7 @@ export const CoordinatorReadyStep = ({
       <h3 className="text-base font-semibold text-green-light">
         Multisig ready in your Amami
       </h3>
-      <p className="mbs-1 text-sm text-gray-300">
+      <p className="mbs-1 text-sm text-text">
         Send this JSON to every participant so their Amami also has the complete multisig.
       </p>
     </div>
@@ -31,9 +31,9 @@ export const CoordinatorReadyStep = ({
       value={account.proof}
     />
     <div className="mbs-4">
-      <p className="mbe-2 text-sm font-semibold text-gray-200">Participants</p>
+      <p className="mbe-2 text-sm font-semibold text-text">Participants</p>
       {account.signers.map(participant => (
-        <p className="font-mono text-xs text-gray-400" key={participant.pkh}>
+        <p className="font-mono text-xs text-text-muted" key={participant.pkh}>
           {participant.label?.trim() || formatPkh(participant.pkh, 8)} ·{" "}
           <HashText hash={participant.pkh} />
         </p>

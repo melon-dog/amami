@@ -25,9 +25,9 @@ const ParticipantSignatureRow = ({
   <div
     className="
       -mx-2 flex items-center justify-between gap-3 rounded-md border-bs
-      border-gray-800 px-2 py-2.5 transition-colors
+      border-border px-2 py-2.5 transition-colors
       first:border-transparent
-      hover:bg-gray-800/40
+      hover:bg-surface-raised/40
       data-[state=checked]:bg-green/5
     "
     data-state={isSelected ? "checked" : "unchecked"}
@@ -45,20 +45,20 @@ const ParticipantSignatureRow = ({
           <Checkbox.Indicator />
         </Checkbox.Control>
         <Checkbox.Label>
-          <span className="text-sm font-semibold text-gray-100">
+          <span className="text-sm font-semibold text-text">
             {participant.label?.trim() || formatPkh(participant.pkh, 8)}
           </span>
-          <span className="block font-mono text-xs text-gray-450">
+          <span className="block font-mono text-xs text-text-subtle">
             {formatPkh(participant.pkh, 10)}
           </span>
         </Checkbox.Label>
       </Checkbox.Root>
     ) : (
       <div className="min-inline-0">
-        <p className="truncate text-sm font-semibold text-gray-100">
+        <p className="truncate text-sm font-semibold text-text">
           {participant.label?.trim() || formatPkh(participant.pkh, 8)}
         </p>
-        <p className="font-mono text-xs text-gray-450">
+        <p className="font-mono text-xs text-text-subtle">
           {formatPkh(participant.pkh, 10)}
         </p>
       </div>
@@ -66,7 +66,7 @@ const ParticipantSignatureRow = ({
     {share ? (
       <span className="text-xs text-green-light">Signed</span>
     ) : (
-      <span className="text-xs text-gray-450">Pending</span>
+      <span className="text-xs text-text-subtle">Pending</span>
     )}
   </div>
 );
@@ -109,14 +109,14 @@ export const CoordinatorRequestSignaturesStep = ({
   <>
     <div className="mbe-4 flex items-center justify-between gap-3">
       <div>
-        <p className="font-mono text-xs text-gray-450">Request ID</p>
-        <p className="font-mono text-xs text-gray-200" data-testid="native-request-id">
+        <p className="font-mono text-xs text-text-subtle">Request ID</p>
+        <p className="font-mono text-xs text-text" data-testid="native-request-id">
           <HashText hash={proposal.id} />
         </p>
       </div>
       <p
         className="
-          rounded-md bg-gray-800 px-2 py-1 font-mono text-xs text-gray-200
+          rounded-md bg-surface-raised px-2 py-1 font-mono text-xs text-text
         "
         data-testid="native-request-signature-count"
       >
@@ -181,7 +181,7 @@ export const CoordinatorRequestSignaturesStep = ({
     </Button>
 
     <div className="mbs-5">
-      <p className="mbe-2 text-sm font-semibold text-gray-200">
+      <p className="mbe-2 text-sm font-semibold text-text">
         External participant signature shares
       </p>
       <JsonPacketPasteField

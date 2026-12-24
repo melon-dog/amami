@@ -559,7 +559,7 @@ const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
         className={cn(
           `
             relative overflow-y-auto overscroll-contain rounded-xl border
-            border-gray-700 bg-gray-900 px-6 pbs-12 pbe-6 shadow-2xl inline-full
+            border-border bg-surface-raised px-6 pbs-12 pbe-6 shadow-xl inline-full
             max-block-[calc(100dvh-2rem)]
             sm:px-8 sm:pbs-12 sm:pbe-8
             lg:px-10 lg:pbs-12 lg:pbe-10
@@ -653,7 +653,7 @@ const DrawerContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
       <div
         className={cn(
           `
-            flex flex-col border-s border-gray-800 bg-gray-900 block-full
+            flex flex-col border-s border-border bg-surface-raised block-full
             inline-full max-inline-148.5
           `,
           isClosing ? "motion-safe:animate-drawer-out" : `animate-drawer-in`,

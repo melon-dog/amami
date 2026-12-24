@@ -16,10 +16,10 @@ export const JsonPacket = ({
   testId: string;
   copyTestId?: string;
 }) => (
-  <div className="rounded-lg border border-gray-800 bg-gray-900/40 p-3" data-testid={testId}>
+  <div className="rounded-lg border border-border bg-surface/40 p-3" data-testid={testId}>
     <div className="mbe-2 flex items-center justify-between gap-2">
-      <p className="text-sm font-semibold text-gray-200">{title}</p>
-      <span className="font-mono text-xs text-gray-450">JSON</span>
+      <p className="text-sm font-semibold text-text">{title}</p>
+      <span className="font-mono text-xs text-text-subtle">JSON</span>
     </div>
     <div className="relative">
       <JsonFrame className="min-block-36" maxHeight="sm">

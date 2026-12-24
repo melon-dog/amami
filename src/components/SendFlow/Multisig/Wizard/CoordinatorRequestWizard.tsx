@@ -33,7 +33,7 @@ export const CoordinatorRequestWizard = ({
       <Dialog.Positioner>
         <Dialog.Content>
           <Dialog.CloseTrigger aria-label="Close" />
-          <div className="p-6 text-center text-sm text-gray-300">
+          <div className="p-6 text-center text-sm text-text">
             This signing request is no longer available.
           </div>
         </Dialog.Content>

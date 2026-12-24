@@ -7,7 +7,7 @@ describe("<JsValueWrap />", () => {
     const { container } = render(<JsValueWrap value={value} />);
 
     expect(container.querySelector("pre")?.textContent).toBe(JSON.stringify(value, null, 2));
-    expect(screen.getByText('"name"')).toHaveClass("text-gray-300");
+    expect(screen.getByText('"name"')).toHaveClass("text-text");
     expect(screen.getByText("2")).toHaveClass("text-orange-light");
   });
 
@@ -38,6 +38,6 @@ describe("<JsValueWrap />", () => {
       <JsValueWrap className="mbs-4" value={{ name: "Tezzardz" }} />
     );
 
-    expect(container.querySelector("div")).toHaveClass("mbs-4", "bg-gray-700");
+    expect(container.querySelector("div")).toHaveClass("mbs-4", "bg-surface-raised");
   });
 });

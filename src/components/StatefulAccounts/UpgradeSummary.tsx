@@ -41,14 +41,14 @@ export const UpgradeSummary = ({
     <UpgradeBenefits />
     {statement && (
       <div
-        className="mbs-4 rounded-md border border-gray-800 bg-gray-900/50 p-3"
+        className="mbs-4 rounded-md border border-border bg-surface/50 p-3"
         data-testid="upgrade-acknowledgment"
       >
-        <p className="mbe-1 text-xs font-semibold text-gray-300">
+        <p className="mbe-1 text-xs font-semibold text-text">
           You will sign this exact message:
         </p>
         <p
-          className="m-0 font-mono text-xs wrap-break-word text-gray-300"
+          className="m-0 font-mono text-xs wrap-break-word text-text"
           data-testid="upgrade-statement"
         >
           {renderStatement(statement, rescuePublicKey)}

@@ -56,7 +56,7 @@ export const KeyringSchemeList = ({
           </div>
           {otherKeys.length > 0 && (
             <div className="flex flex-col gap-3" data-testid="keyring-other-keys">
-              <h4 className="m-0 text-xs font-semibold text-gray-400">
+              <h4 className="m-0 text-xs font-semibold text-text-muted">
                 Other keys
               </h4>
               <div className="flex flex-col">

@@ -60,7 +60,7 @@ export const RescueKeySourceSelector = ({
 
   return (
     <div className="flex flex-col gap-3">
-      <p className="m-0 text-xs font-semibold text-gray-300">Rescue key</p>
+      <p className="m-0 text-xs font-semibold text-text">Rescue key</p>
       <div aria-label="Rescue key source" className="flex gap-2" role="group">
         {options.map(option => (
           <Button
@@ -78,7 +78,7 @@ export const RescueKeySourceSelector = ({
         ))}
       </div>
       <p
-        className="m-0 text-xs text-gray-400"
+        className="m-0 text-xs text-text-muted"
         data-testid="rescue-key-source-details"
       >
         {DESCRIPTIONS[context][selected.value]}

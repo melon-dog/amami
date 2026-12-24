@@ -29,13 +29,13 @@ export const TokenTile = ({
       data-testid="token-tile"
       {...flexProps}
       className={`
-        flex items-center justify-start rounded-sm bg-gray-800 p-3.75
+        flex items-center justify-start rounded-sm bg-surface-raised p-3.75
         ${compact ? "inline-full" : "inline-100"}
       `}
     >
       <div className="flex items-center">
         <AspectRatio className="me-3 block-7.5 inline-7.5" ratio={1}>
-          <TokenIcon className="rounded-sm bg-gray-500 p-[6.25px]" contract={contract} />
+          <TokenIcon className="rounded-sm bg-surface-raised p-[6.25px]" contract={contract} />
         </AspectRatio>
       </div>
       <PrettyNumber number={prettyAmount} />

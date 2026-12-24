@@ -22,7 +22,7 @@ export const ViewAllLink = ({
   `}>
     <ReactRouterLink
       className="
-        stroke-gray-450 text-gray-300
+        stroke-text-subtle text-text
         hover:stroke-green hover:text-green
       "
       to={`${to}?accounts=${owner}`}

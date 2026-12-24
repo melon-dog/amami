@@ -4,7 +4,7 @@ import { type IconProps } from "./types";
 export const LedgerIcon = (props: IconProps) => (
   <IconBase
     data-testid="ledger-icon"
-    fill="var(--color-gray-400)"
+    fill="var(--color-text-muted)"
     strokeWidth="0"
     viewBox="0 0 18 18"
     {...props}

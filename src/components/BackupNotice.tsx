@@ -33,7 +33,7 @@ export const BackupNotice = () => {
           <div
             className="
               flex items-start gap-3 rounded-lg border border-orange/50
-              bg-gray-900/95 px-4 py-3 shadow-lg backdrop-blur-xs
+              bg-surface/95 px-4 py-3 shadow-lg backdrop-blur-xs
             "
             role="alert"
           >
@@ -42,12 +42,12 @@ export const BackupNotice = () => {
               <p className="m-0 text-sm font-semibold text-orange-light">
                 {hasBackup ? "Your backup is out of date" : "No backup yet"}
               </p>
-              <p className="mbs-1 text-xs text-gray-400">
+              <p className="mbs-1 text-xs text-text-muted">
                 {hasBackup
                   ? "You saved new secrets after your last backup. Download a new backup to include them."
                   : "Your seed phrases and secret keys exist only on this device. Download a backup or write them down to keep a copy outside it."}
               </p>
-              <p className="mbs-1 text-xs text-gray-450">
+              <p className="mbs-1 text-xs text-text-subtle">
                 The rescue key is not a backup and cannot recover a lost key.
               </p>
               <div className="mbs-3 flex items-center gap-2">

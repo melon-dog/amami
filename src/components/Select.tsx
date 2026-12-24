@@ -32,9 +32,9 @@ export const Select = ({
         <button
           className={`
             flex cursor-pointer items-center justify-between gap-2 rounded-sm
-            border border-gray-500 bg-gray-800 font-normal text-gray-300
+            border border-border-strong bg-surface-raised font-normal text-text
             transition-colors inline-full
-            hover:border-gray-450
+            hover:border-text-subtle
             ${size === "sm" ? "px-3 block-10" : `
               p-[12px_15px_15px_15px] block-12
             `}
@@ -54,8 +54,8 @@ export const Select = ({
                 <List.Item
                   className="
                     mbe-1.25 cursor-pointer rounded-md bg-transparent p-2.75
-                    text-gray-200 select-none
-                    hover:bg-gray-800
+                    text-text select-none
+                    hover:bg-surface-raised
                   "
                   key={option.value}
                   onClick={() => {

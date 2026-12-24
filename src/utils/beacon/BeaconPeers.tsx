@@ -17,7 +17,7 @@ export const BeaconPeers = () => {
     return (
       <div data-testid="beacon-peers-empty">
         <Separator />
-        <p className="mbs-7.75 text-lg text-gray-400">Your dApps will appear here</p>
+        <p className="mbs-7.75 text-lg text-text-muted">Your dApps will appear here</p>
       </div>
     );
   }

@@ -3,8 +3,8 @@ import { type IconProps } from "./types";
 
 export const ThreeDotsIcon = (props: IconProps) => (
   <IconBase
-    fill="var(--color-gray-300)"
-    stroke="var(--color-gray-300)"
+    fill="var(--color-text)"
+    stroke="var(--color-text)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.5"

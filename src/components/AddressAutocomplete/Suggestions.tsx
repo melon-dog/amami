@@ -85,8 +85,8 @@ export const Suggestions = ({
     <Portal>
       <List.Root
         className="
-          fixed z-50 list-none overflow-y-auto rounded-lg border border-gray-600
-          bg-gray-800 p-1
+          fixed z-50 list-none overflow-y-auto rounded-lg border border-border-strong
+          bg-surface-raised p-1
         "
         data-placement={position?.placement ?? placement}
         data-testid="suggestions-list"
@@ -103,7 +103,7 @@ export const Suggestions = ({
           <List.Item
             className="
               rounded-md px-2 py-1 inline-full
-              hover:bg-gray-700/60
+              hover:bg-surface-raised/60
             "
             data-testid={`suggestion-${contact.pkh}`}
             key={contact.pkh}

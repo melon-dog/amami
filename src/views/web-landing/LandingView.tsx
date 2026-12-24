@@ -29,11 +29,11 @@ export const LandingView = () => {
               <div className="flex items-baseline gap-2.5">
                 <span className="
                   font-mono text-2xl leading-none font-light tracking-widest
-                  text-gray-300 uppercase
+                  text-text uppercase
                 ">
                   Amami
                 </span>
-                <AppVersion className="text-xs text-gray-450" short />
+                <AppVersion className="text-xs text-text-subtle" short />
               </div>
             </div>
 
@@ -61,11 +61,11 @@ export const LandingView = () => {
               ">
                 Amami
               </h1>
-              <p className="mbs-2 text-lg font-semibold text-gray-200">
+              <p className="mbs-2 text-lg font-semibold text-text">
                 Self-custodial Tezos wallet for the desktop
               </p>
               <Separator className="mbs-5 mbe-5 max-inline-100" />
-              <p className="text-sm/6 text-pretty text-gray-400 max-inline-130">
+              <p className="text-sm/6 text-pretty text-text-muted max-inline-130">
                 A feature-rich, self-custodial Tezos wallet for the desktop. Manage HD accounts,
                 multi-signature contracts, Ledger devices, staking, NFTs, and batch operations
                 locally. Your keys stay encrypted on your machine, with no telemetry or tracking.
@@ -81,7 +81,7 @@ export const LandingView = () => {
                 </ButtonLink>
               </div>
 
-              <p className="mbs-4 font-standard text-xs text-gray-450">
+              <p className="mbs-4 font-standard text-xs text-text-subtle">
                 Windows · macOS · Linux
               </p>
             </div>
@@ -97,7 +97,7 @@ export const LandingView = () => {
         <footer className="mbs-16">
           <Separator className="mbe-6" />
           <div className="
-            flex flex-col justify-between gap-4 text-xs text-gray-450
+            flex flex-col justify-between gap-4 text-xs text-text-subtle
             sm:flex-row sm:items-center
           ">
             <p>

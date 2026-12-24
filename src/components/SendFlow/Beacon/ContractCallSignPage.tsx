@@ -37,7 +37,7 @@ export const ContractCallSignPage = ({ operation, message }: BeaconSignPageProps
               <div className="flex flex-col gap-5">
                 <div className="
                   flex items-center justify-between gap-3 rounded-lg
-                  bg-gray-800/60 px-3.5 py-3
+                  bg-surface-raised/60 px-3.5 py-3
                 ">
                   <TezTile compact={true} mutezAmount={mutezAmount} />
                   <SignPageFee fee={fee} isLoading={isReestimating} />

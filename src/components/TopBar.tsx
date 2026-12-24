@@ -81,7 +81,7 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
     <>
       {isManualRefetching && <ManualRefetchWatcher onDone={onManualRefetchDone} />}
       <div className="
-        relative hidden text-xs text-gray-450 select-none
+        relative hidden text-xs text-text-muted select-none
         md:block
       ">
         <span
@@ -109,9 +109,9 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
       <IconButton
         className={cn(
           `
-            ms-2 me-8 rounded-md text-gray-400 transition-colors block-8
+            ms-2 me-8 rounded-md text-text-muted transition-colors block-8
             inline-8
-            hover:bg-gray-800/70 hover:text-white
+            hover:bg-surface-raised/70 hover:text-text
           `,
           (showUpdatedJustNow || isManualRefetching) && "pointer-events-none"
         )}
@@ -167,7 +167,7 @@ export const TopBar = ({ title, subtitle }: { title: string; subtitle?: string }
       <div className="flex items-center justify-between block-22">
         <div className="flex items-end">
           <h2 className="me-1.5 text-xl font-semibold">{title}</h2>
-          <p className="text-xs text-gray-450" data-testid="nft-total-amount">
+          <p className="text-xs text-text-muted" data-testid="nft-total-amount">
             {subtitle}
           </p>
         </div>

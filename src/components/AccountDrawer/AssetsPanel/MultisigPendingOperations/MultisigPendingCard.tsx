@@ -23,19 +23,19 @@ export const MultisigPendingCard = ({
 }) => (
   <section
     className="
-      border-be border-gray-800 pbe-5
+      border-be border-border pbe-5
       last:border-transparent
     "
     data-testid={testId}
   >
     <div className="mbe-2 flex items-center justify-between gap-3">
-      <h2 className="font-mono text-xs tracking-wide text-gray-400 uppercase">
+      <h2 className="font-mono text-xs tracking-wide text-text-muted uppercase">
         Pending #<HashText hash={id} />
       </h2>
       <div className="flex items-center gap-1.5">
-        <span className="text-xs text-gray-450">{statusLabel}</span>
+        <span className="text-xs text-text-subtle">{statusLabel}</span>
         <Capsule
-          className="rounded-md bg-gray-800 px-2 py-0.5 text-gray-300"
+          className="rounded-md bg-surface-raised px-2 py-0.5 text-text"
           data-testid={countTestId}
         >
           {countLabel}

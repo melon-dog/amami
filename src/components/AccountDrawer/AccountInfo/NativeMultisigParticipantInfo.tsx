@@ -15,10 +15,10 @@ export const NativeMultisigParticipantInfo = ({
 
   return (
     <div
-      className="mbs-3 rounded-md border border-gray-800 px-3"
+      className="mbs-3 rounded-md border border-border px-3"
       data-testid={prefix}
     >
-      <p className="mbs-2 font-mono text-xs text-gray-400">Participant {number}</p>
+      <p className="mbs-2 font-mono text-xs text-text-muted">Participant {number}</p>
       <PublicInfoRow
         copyLabel={`Copy participant ${number} address`}
         label="Address"

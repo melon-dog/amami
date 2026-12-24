@@ -36,10 +36,10 @@ export const PendingUnstakeRequests = ({
   return (
     <div {...props} className={cn("flex flex-col inline-full", className)}>
       <div className="mbe-1 flex items-center justify-between">
-        <h2 className="font-mono text-xs tracking-wide text-gray-400 uppercase">
+        <h2 className="font-mono text-xs tracking-wide text-text-muted uppercase">
           Pending Unstake
         </h2>
-        <Capsule className="rounded-md bg-gray-800 px-2 py-0.5 text-gray-300">
+        <Capsule className="rounded-md bg-surface-raised px-2 py-0.5 text-text">
           {totalOperationsCount}
         </Capsule>
       </div>

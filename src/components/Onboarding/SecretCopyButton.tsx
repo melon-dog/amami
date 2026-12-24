@@ -21,7 +21,7 @@ export const SecretCopyButton = ({ value }: { value: string }) => {
     >
       <Popover.Trigger asChild>
         <Button className="inline-full" onClick={() => void copy(value)} variant="outline">
-          <FileCopyIcon className="stroke-gray-450" />
+          <FileCopyIcon className="stroke-text-subtle" />
           Copy to clipboard
         </Button>
       </Popover.Trigger>

@@ -61,8 +61,8 @@ describe("<SignPageHeader />", () => {
       "rounded-md",
       "inset-s-2.5",
       "inset-bs-2.5",
-      "hover:bg-gray-800/70",
-      "hover:text-white"
+      "hover:bg-surface-raised/70",
+      "hover:text-text"
     );
     expect(screen.getByTestId("back-button").querySelector("svg")).toHaveClass(
       "block-6",

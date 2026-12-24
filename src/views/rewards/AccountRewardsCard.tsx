@@ -78,7 +78,7 @@ export const AccountRewardsCard = ({
 
   return (
     <Card.Root
-      className="relative mbe-4 animate-content-in rounded-b-lg bg-gray-900"
+      className="relative mbe-4 animate-content-in rounded-b-lg bg-surface"
       data-testid="account-rewards-card"
       ref={cardRef}
     >
@@ -91,7 +91,7 @@ export const AccountRewardsCard = ({
             top: "-10px",
             account,
             radius: "100px",
-            mainBackgroundColor: "var(--color-gray-800)",
+            mainBackgroundColor: "var(--color-surface-raised)",
           }),
         }}
       >
@@ -99,7 +99,7 @@ export const AccountRewardsCard = ({
           {delegate ? (
             <AddressPill address={delegate} />
           ) : (
-            <p className="text-sm text-gray-450">Not delegated</p>
+            <p className="text-sm text-text-subtle">Not delegated</p>
           )}
         </AccountIdentity>
       </div>

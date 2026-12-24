@@ -40,7 +40,7 @@ export const InternalPrefix = ({ operation }: { operation: TzktCombinedOperation
   }
 
   return (
-    <h2 className="me-1 text-base font-semibold text-gray-450" data-testid="internal-prefix">
+    <h2 className="me-1 text-base font-semibold text-text-subtle" data-testid="internal-prefix">
       Internal:
     </h2>
   );

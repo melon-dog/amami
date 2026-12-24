@@ -65,7 +65,7 @@ export const CopyableText = ({
 
   return (
     <div {...rest} className={cn("flex items-center min-inline-0", className)}>
-      <p className={cn("me-1.5 text-sm text-gray-400", textClassName)}>{displayText}</p>
+      <p className={cn("me-1.5 text-sm text-text-muted", textClassName)}>{displayText}</p>
       {copyValue && (
         <Popover.Root
           onOpenChange={({ open }) => {
@@ -80,7 +80,7 @@ export const CopyableText = ({
             aria-expanded={copied}
             aria-label={copyAriaLabel}
             className="
-              ms-1 grid shrink-0 place-items-center rounded-sm text-gray-300
+              ms-1 grid shrink-0 place-items-center rounded-sm text-text
               transition-colors block-4
               hover:text-green
             "

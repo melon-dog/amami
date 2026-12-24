@@ -32,9 +32,9 @@ export const SideNavbar = () => {
 
   return (
     <div
-      className="flex flex-col bg-gray-900"
+      className="flex flex-col bg-surface border-e border-border"
       data-testid="side-navbar"
-      style={{ padding: "0 30px 30px", width: "236px" }}
+      style={{ padding: "0 20px 20px", width: "236px" }}
     >
       <AppHeaderStrip topOffset={42}>
         <Link
@@ -46,8 +46,8 @@ export const SideNavbar = () => {
         >
           <MakiLogo className="block-9.5 inline-9.5" />
           <p className="
-            font-mono text-2xl leading-none font-light tracking-widest
-            text-gray-300 uppercase
+            font-sans text-base leading-none font-semibold tracking-tight
+            text-text
           ">
             Amami
           </p>
@@ -84,7 +84,7 @@ export const SideNavbar = () => {
               to={item.to}
             />
           ))}
-          <AppVersion className="mbs-6 text-start text-sm text-gray-450" />
+          <AppVersion className="mbs-6 text-start text-sm text-text-subtle" />
         </div>
       </div>
     </div>
@@ -92,17 +92,17 @@ export const SideNavbar = () => {
 };
 
 const SELECTED_MENU_ITEM_CLASSES = `
-  rounded-e-md bg-gray-800 text-white font-medium
-  hover:bg-gray-800
+  rounded-md bg-surface-raised text-text font-medium
+  border-s-2 border-green
 `;
 
 const UNSELECTED_MENU_ITEM_CLASSES = `
-  rounded-md bg-transparent text-gray-400
-  hover:bg-gray-800 hover:text-white
+  rounded-md bg-transparent text-text-muted
+  hover:bg-surface-raised hover:text-text
 `;
 
 const MENU_ITEM_CLASSES = `
-  relative mbe-1 flex items-center justify-start p-2.5 select-none
+  relative mbe-0.5 flex items-center justify-start px-3 py-2 select-none
   motion-safe:transition-colors motion-safe:duration-150
 `;
 
@@ -188,7 +188,7 @@ const TotalBalance = ({ network }: { network: string }) => {
   return (
     <div className="mbs-4" data-testid="total-balance">
       <p className="
-        mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none
+        mbe-1 text-xs tracking-wide text-text-subtle uppercase select-none
       ">Balance</p>
       <div className={showDollarAmounts ? "min-block-12.5" : "min-block-6"}>
         {totalMutez !== undefined ? (
@@ -241,14 +241,14 @@ const StakedTotal = ({ network }: { network: string }) => {
   return (
     <div className="mbs-4 mbe-9.25" data-testid="total-staked">
       <p className="
-        mbe-1 text-xs tracking-wide text-gray-450 uppercase select-none
+        mbe-1 text-xs tracking-wide text-text-subtle uppercase select-none
       ">Staked</p>
       <div className={showDollarAmounts ? "min-block-10" : "min-block-5"}>
         {mutez !== undefined ? (
           <>
-            <p className="truncate font-mono text-sm text-gray-300">{prettyTezAmount(mutez)}</p>
+            <p className="truncate font-mono text-sm text-text">{prettyTezAmount(mutez)}</p>
             {usd && (
-              <p className="mbs-0.5 truncate font-mono text-xs text-gray-450">
+              <p className="mbs-0.5 truncate font-mono text-xs text-text-subtle">
                 {formatUsdAmount(usd)}
               </p>
             )}

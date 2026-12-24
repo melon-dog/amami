@@ -63,18 +63,18 @@ describe("LandingDownloads", () => {
     render(<LandingDownloads />);
 
     expect(screen.getByRole("link", { name: /download for windows/i })).toHaveClass(
-      "text-green-light"
+      "text-green"
     );
     expect(screen.getByText("Your system")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /download for macos/i })).not.toHaveClass(
-      "text-green-light"
+      "text-green"
     );
 
     const detectedCard = screen
       .getByRole("heading", { level: 3, name: "Windows" })
       .closest("article");
 
-    expect(detectedCard).toHaveClass("rounded-xl", "border-green/50", "bg-gray-900");
+    expect(detectedCard).toHaveClass("rounded-xl", "border-green/50", "bg-surface");
     expect(detectedCard?.querySelector(".rounded-full")).toBeNull();
 
     const cardHeadings = screen

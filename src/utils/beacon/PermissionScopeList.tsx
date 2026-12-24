@@ -23,7 +23,7 @@ export const PermissionScopeList = memo(function PermissionScopeList({
       <h3 className="text-sm font-semibold">This app will be able to:</h3>
       <ul className="mbs-2 flex flex-col gap-1.5">
         {uniqueScopes.map(scope => (
-          <li className="flex items-center gap-2 text-sm text-gray-400" key={scope}>
+          <li className="flex items-center gap-2 text-sm text-text-muted" key={scope}>
             <CheckmarkIcon className="shrink-0 block-4.5 inline-4.5" />
             {permissionScopeLabel(scope)}
           </li>

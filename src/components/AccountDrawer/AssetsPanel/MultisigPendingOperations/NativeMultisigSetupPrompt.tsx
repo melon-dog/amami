@@ -44,7 +44,7 @@ export const NativeMultisigSetupPrompt = ({
           {getNativeMultisigSetupStatusLabel(status)}
         </span>
       </div>
-      <p className="mbs-1 text-sm text-gray-400">{description}</p>
+      <p className="mbs-1 text-sm text-text-muted">{description}</p>
       <Button
         className="mbs-3 inline-full"
         data-testid="continue-native-multisig-setup-button"

@@ -89,7 +89,7 @@ export const DeriveMnemonicAccountModal = ({
             extra={
               <Field.Root className="mbs-4">
                 <label className="
-                  mbe-3 block text-base font-semibold text-white
+                  mbe-3 block text-base font-semibold text-text
                 " htmlFor="derive-count">
                   How many addresses?
                 </label>

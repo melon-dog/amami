@@ -47,7 +47,7 @@ export const Stepper = ({
                   ? "border-green text-green-light"
                   : isCompleted
                     ? "border-green bg-green text-lg! font-extrabold text-black"
-                    : "border-gray-600 text-gray-400"
+                    : "border-border-strong text-text-muted"
               )}
             >
               {isCompleted ? "✓" : index + 1}
@@ -55,7 +55,7 @@ export const Stepper = ({
             <span
               className={cn(
                 "text-center font-mono text-xs/tight",
-                isCurrent ? "text-gray-200" : "text-gray-450"
+                isCurrent ? "text-text" : "text-text-subtle"
               )}
             >
               {label}
@@ -66,7 +66,7 @@ export const Stepper = ({
               aria-hidden="true"
               className={cn(
                 "mbs-3 flex-1 block-px",
-                isCompleted ? "bg-green" : "bg-gray-700"
+                isCompleted ? "bg-green" : "bg-surface-raised"
               )}
             />
           )}

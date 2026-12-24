@@ -30,10 +30,10 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
           aria-haspopup="menu"
           aria-label="More options"
           className="
-            grid shrink-0 place-items-center rounded-md text-gray-400
+            grid shrink-0 place-items-center rounded-md text-text-muted
             transition-colors block-8 inline-8
-            hover:bg-gray-800 hover:text-gray-100
-            data-[open=true]:bg-gray-800 data-[open=true]:text-gray-100
+            hover:bg-surface-raised hover:text-text
+            data-[open=true]:bg-surface-raised data-[open=true]:text-text
           "
           data-testid="popover-cta"
           data-open={open}

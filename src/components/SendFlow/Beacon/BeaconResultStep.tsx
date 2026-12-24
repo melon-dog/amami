@@ -60,7 +60,7 @@ export const BeaconResultStep = ({
           <FlowPageHeading
             icon={
               status === "pending" ? (
-                <Spinner className="text-gray-300" />
+                <Spinner className="text-text" />
               ) : status === "success" ? (
                 <CheckmarkIcon aria-hidden="true" />
               ) : (

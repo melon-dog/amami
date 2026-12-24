@@ -34,7 +34,7 @@ export const ParticipantCompleteStep = ({
           <h3 className="text-base font-semibold text-green-light">
             The multisig is ready in your Amami
           </h3>
-          <p className="mbs-1 text-sm text-gray-300">
+          <p className="mbs-1 text-sm text-text">
             It now has the reveal proof saved and can sign multisig requests.
           </p>
         </div>
@@ -54,7 +54,7 @@ export const ParticipantCompleteStep = ({
 
   return (
     <>
-      <p className="mbe-4 text-sm text-gray-400">
+      <p className="mbe-4 text-sm text-text-muted">
         Paste the final JSON the coordinator sent you to complete the multisig proof.
       </p>
       <AddressField address={account.address} label="Multisig" pkhVisibleChars={10} />

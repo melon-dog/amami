@@ -68,7 +68,7 @@ export const NativeMultisigSetupWizardModal = ({
             subTitle="Verifying the network saved for this setup."
             title="Native Multisig Setup"
           />
-          <p className="mbs-4 text-sm text-gray-300" role="status">
+          <p className="mbs-4 text-sm text-text" role="status">
             Verifying the network chain…
           </p>
         </Dialog.Content>

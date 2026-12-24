@@ -292,7 +292,7 @@ const PopoverContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>
       <div
         className={cn(
           `
-            rounded-xl border border-gray-700 bg-gray-900/95 shadow-2xl
+            rounded-xl border border-border bg-surface-raised/95 shadow-xl backdrop-blur
             backdrop-blur-xs inline-max max-inline-[calc(100vw-2rem)]
             min-inline-24
           `,
@@ -321,7 +321,7 @@ const PopoverArrow = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
         className={cn(
           `
             absolute inset-s-1/2 -inset-bs-1 -translate-x-1/2 rotate-45 border-s
-            border-bs border-gray-600 bg-gray-800 block-2 inline-2
+            border-bs border-border-strong bg-surface-raised block-2 inline-2
           `,
           className
         )}
@@ -454,7 +454,7 @@ const MenuContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(f
     <div
       className={cn(
         `
-          rounded-xl border border-gray-700 bg-gray-900/95 p-1 shadow-2xl
+          rounded-xl border border-border bg-surface-raised/95 p-1 shadow-xl backdrop-blur
           backdrop-blur-xs
         `,
         getPopoverAnimationClass(context),
@@ -484,10 +484,10 @@ const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function MenuItem(
       className={cn(
         `
           flex items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-sm
-          text-gray-200 inline-full
-          hover:bg-gray-800 hover:text-gray-100
+          text-text-muted inline-full
+          hover:bg-surface-raised hover:text-text
           focus-visible:outline-2 focus-visible:outline-green
-          disabled:text-gray-500
+          disabled:text-text0
         `,
         className
       )}
@@ -637,8 +637,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
               {...(restContentProps as HTMLAttributes<HTMLDivElement>)}
               className={cn(
                 `
-                  rounded-md border border-gray-700 bg-gray-900/95 px-2 py-1
-                  text-xs wrap-break-word text-gray-100 shadow-lg
+                  rounded-md border border-border bg-surface-raised/95 px-2 py-1
+                  text-xs wrap-break-word text-text shadow-lg
                   backdrop-blur-xs select-none
                   max-inline-[min(20rem,calc(100vw-2rem))]
                 `,

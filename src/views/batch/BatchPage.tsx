@@ -17,7 +17,7 @@ const FilterController = ({ batchPending }: { batchPending: number }) => (
       className={`
         flex-1 text-sm font-semibold
         ${
-        batchPending > 0 ? "text-orange-light" : "text-gray-450"
+        batchPending > 0 ? "text-orange-light" : "text-text-subtle"
       }
       `}
     >

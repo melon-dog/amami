@@ -4,16 +4,16 @@ import { Switch, cn } from "@amami/components";
 import { ChevronRightIcon } from "../assets/icons";
 
 const SETTINGS_ROW_CLASSES = `
-  flex items-center justify-between gap-3 border-bs border-gray-800 px-5 py-3.5
-  text-gray-200 transition-colors
+  flex items-center justify-between gap-3 border-bs border-border px-5 py-3.5
+  text-text transition-colors
   first:border-transparent
 `;
 
 const SETTINGS_SWITCH_CLASSES = `
-  justify-between border-bs border-gray-800 px-5 py-3.5 text-gray-200
+  justify-between border-bs border-border px-5 py-3.5 text-text
   transition-colors inline-full
   first:border-transparent
-  hover:bg-gray-800
+  hover:bg-surface-raised
 `;
 
 export const SettingsButtonRow = ({
@@ -27,9 +27,9 @@ export const SettingsButtonRow = ({
       SETTINGS_ROW_CLASSES,
       `
         cursor-pointer text-start inline-full
-        hover:bg-gray-800
+        hover:bg-surface-raised
       `,
-      isSelected && "bg-gray-800",
+      isSelected && "bg-surface-raised",
       className
     )}
     onClick={onClick}

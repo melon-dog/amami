@@ -121,11 +121,11 @@ const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(function Tab
       className={cn(
         `
           -mbe-0.5 border-be-2 border-transparent px-3 pbe-2 text-sm
-          text-gray-400 transition-colors
-          hover:text-white
+          text-text-muted transition-colors
+          hover:text-text
           aria-selected:border-orange
         `,
-        isActive && "font-semibold text-white",
+        isActive && "font-semibold text-text",
         className
       )}
       data-state={isActive ? "active" : "inactive"}

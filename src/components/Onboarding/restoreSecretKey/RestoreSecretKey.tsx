@@ -82,8 +82,8 @@ export const RestoreSecretKey = ({ goToStep }: { goToStep: (step: OnboardingStep
           {isBls && (
             <div
               className="
-                mbs-4 rounded-md border border-gray-700 bg-gray-800/60 p-3
-                text-sm text-gray-300
+                mbs-4 rounded-md border border-border bg-surface-raised/60 p-3
+                text-sm text-text
               "
               data-testid="tz4-import-notice"
             >

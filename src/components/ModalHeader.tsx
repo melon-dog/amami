@@ -2,7 +2,7 @@ import { Dialog, cn } from "@amami/components";
 import { type ReactNode } from "react";
 
 const ICON_TONES = {
-  neutral: "bg-gray-800",
+  neutral: "bg-surface-raised",
   warning: "bg-orange/10",
 } as const;
 
@@ -34,7 +34,7 @@ export const ModalHeader = ({
     <div className="flex-1 pe-8 min-inline-0">
       <h2 className="font-semibold">{title}</h2>
       {subtitle && (
-        <p className="mbs-2 text-sm/normal text-gray-400" data-testid={subtitleTestId}>
+        <p className="mbs-2 text-sm/normal text-text-muted" data-testid={subtitleTestId}>
           {subtitle}
         </p>
       )}

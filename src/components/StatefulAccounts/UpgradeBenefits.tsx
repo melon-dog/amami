@@ -66,11 +66,11 @@ export const UpgradeBenefits = () => (
               ">
                 {benefit.icon}
               </span>
-              <h3 className="m-0 text-xs font-semibold text-gray-100">
+              <h3 className="m-0 text-xs font-semibold text-text">
                 {benefit.title}
               </h3>
             </div>
-            <p className="mbs-2 mbe-0 text-xs text-gray-400">
+            <p className="mbs-2 mbe-0 text-xs text-text-muted">
               {benefit.description}
             </p>
           </div>
@@ -88,7 +88,7 @@ export const UpgradeBenefits = () => (
         </Fragment>
       ))}
     </div>
-    <p className="mbs-3 text-xs text-gray-400">
+    <p className="mbs-3 text-xs text-text-muted">
       The rescue key is not a wallet backup. It cannot restore a forgotten
       password, seed phrase or secret key.
     </p>

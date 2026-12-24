@@ -60,7 +60,7 @@ const PREVIEW_ACCOUNTS: Array<{
     color: "var(--color-gray-450)",
     icon: (
       <div className="
-        grid shrink-0 place-items-center rounded-sm bg-gray-500 block-10
+        grid shrink-0 place-items-center rounded-sm bg-surface-raised block-10
         inline-10
       ">
         <LedgerIcon className="block-6 inline-6" />
@@ -75,10 +75,10 @@ const PREVIEW_ACCOUNTS: Array<{
     color: "var(--color-gray-450)",
     icon: (
       <div className="
-        grid shrink-0 place-items-center rounded-sm bg-gray-500 block-10
+        grid shrink-0 place-items-center rounded-sm bg-surface-raised block-10
         inline-10
       ">
-        <KeyIcon className="stroke-gray-400 block-6 inline-6" />
+        <KeyIcon className="stroke-text-muted block-6 inline-6" />
       </div>
     ),
     label: "Team Multisig",
@@ -90,7 +90,7 @@ export const LandingWalletPreview = () => (
   <div
     aria-label="Amami wallet interface preview"
     className="
-      overflow-hidden rounded-2xl border border-gray-700 bg-black
+      overflow-hidden rounded-2xl border border-border bg-black
       shadow-[0px_0px_30px_rgba(0,0,0,0.30)]
     "
     data-testid="wallet-preview"
@@ -100,7 +100,7 @@ export const LandingWalletPreview = () => (
       sm:grid-cols-[196px_1fr]
     ">
       <div className="
-        hidden flex-col justify-between bg-gray-900 p-5
+        hidden flex-col justify-between bg-surface p-5
         sm:flex
       ">
         <div>
@@ -112,7 +112,7 @@ export const LandingWalletPreview = () => (
             />
             <span className="
               font-mono text-lg leading-none font-light tracking-widest
-              text-gray-300 uppercase
+              text-text uppercase
             ">
               Amami
             </span>
@@ -120,16 +120,16 @@ export const LandingWalletPreview = () => (
           <Separator className="mbs-4 mbe-4" />
           <div className="mbe-4">
             <Capsule className="
-              inline-flex items-center rounded-md border border-gray-500 px-2.5
+              inline-flex items-center rounded-md border border-border-strong px-2.5
               py-1
             ">
               mainnet
             </Capsule>
           </div>
           <div className="mbe-5">
-            <p className="mbe-1 text-xs tracking-wide text-gray-450 uppercase">Balance</p>
+            <p className="mbe-1 text-xs tracking-wide text-text-subtle uppercase">Balance</p>
             <p className="text-sm font-semibold">1,473.174635 ꜩ</p>
-            <p className="mbs-0.5 text-xs text-gray-450">$1,296.39</p>
+            <p className="mbs-0.5 text-xs text-text-subtle">$1,296.39</p>
           </div>
           <div className="space-y-1">
             {PREVIEW_NAV.map(item => (
@@ -137,8 +137,8 @@ export const LandingWalletPreview = () => (
                 className={cn(
                   "relative flex items-center rounded-md px-2.5 py-2 text-xs",
                   item.active
-                    ? "rounded-e-md bg-gray-800 font-medium text-white"
-                    : "text-gray-400"
+                    ? "rounded-e-md bg-surface-raised font-medium text-text"
+                    : "text-text-muted"
                 )}
                 key={item.label}
               >
@@ -165,7 +165,7 @@ export const LandingWalletPreview = () => (
           <div className="flex items-center gap-2">
             <span className="
               inline-flex items-center justify-center rounded-md border
-              border-gray-500 px-3 text-sm font-semibold block-8
+              border-border-strong px-3 text-sm font-semibold block-8
             ">
               Buy Tez
             </span>
@@ -192,7 +192,7 @@ export const LandingWalletPreview = () => (
                 }),
                 borderColor: account.selected
                   ? "var(--color-orange-light)"
-                  : "var(--color-gray-900)",
+                  : "var(--color-surface)",
               }}
             >
               <AccountTileBase
@@ -201,13 +201,13 @@ export const LandingWalletPreview = () => (
                 leftElement={
                   <div className="ms-3">
                     <p className="text-sm font-semibold">{account.label}</p>
-                    <p className="font-mono text-xs text-gray-450">{account.address}</p>
+                    <p className="font-mono text-xs text-text-subtle">{account.address}</p>
                   </div>
                 }
                 rightElement={
                   <div className="text-end">
                     <p className="text-sm font-semibold">{account.balance}</p>
-                    <p className="font-standard text-xs text-gray-450">{account.status}</p>
+                    <p className="font-standard text-xs text-text-subtle">{account.status}</p>
                   </div>
                 }
               />

@@ -27,7 +27,7 @@ export const RestoreBackupConfirm = ({
     >
       <Dialog.Body>
         <div className="flex flex-col gap-4 inline-full">
-          <p className="text-center text-sm/4.5 text-gray-400">
+          <p className="text-center text-sm/4.5 text-text-muted">
             This cannot be undone. Make sure you have a backup of the current wallet.
           </p>
           <Button

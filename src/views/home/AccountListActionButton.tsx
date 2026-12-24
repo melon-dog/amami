@@ -21,7 +21,7 @@ export const AccountListActionButton = ({
     className={cn(
       "block-22.5 inline-full",
       tone === "default"
-        ? "border border-dashed border-gray-500 bg-black"
+        ? "border border-dashed border-border-strong bg-surface"
         : "group relative overflow-hidden border-dashed"
     )}
     data-testid={testId}
@@ -41,10 +41,10 @@ export const AccountListActionButton = ({
       className={cn(
         "relative flex gap-1.5 text-sm font-normal",
         tone === "default"
-          ? "items-center text-gray-400"
+          ? "items-center text-text-muted"
           : `
             items-center text-center text-orange-light
-            group-hover:text-white
+            group-hover:text-text
           `
       )}
     >

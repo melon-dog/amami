@@ -77,8 +77,8 @@ export const RewardCycleRow = ({
         flex flex-1 items-center justify-between gap-3 min-inline-0
       ">
         <div className="flex flex-col min-inline-0">
-          <p className="text-sm text-gray-300">Cycle {reward.cycle}</p>
-          {details && <p className="truncate text-xs text-gray-450">{details}</p>}
+          <p className="text-sm text-text">Cycle {reward.cycle}</p>
+          {details && <p className="truncate text-xs text-text-subtle">{details}</p>}
         </div>
         <p
           className={cn(

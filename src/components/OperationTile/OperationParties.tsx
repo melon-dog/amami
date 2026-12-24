@@ -22,7 +22,7 @@ export const OperationParties = ({
     {from && to && (
       <ArrowDownIcon
         aria-hidden="true"
-        className="-rotate-90 text-gray-450 block-4 inline-4"
+        className="-rotate-90 text-text-subtle block-4 inline-4"
         data-testid="operation-parties-arrow"
       />
     )}

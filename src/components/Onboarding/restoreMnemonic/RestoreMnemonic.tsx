@@ -112,7 +112,7 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
             <div className="flex flex-col gap-4 inline-full">
               <NativeSelect.Root>
                 <NativeSelect.Field
-                  className="text-gray-450 block-12"
+                  className="text-text-subtle block-12"
                   data-testid="select"
                   onChange={event => handleMnemonicSizeChange(event.target.value)}
                   value={mnemonicSize}

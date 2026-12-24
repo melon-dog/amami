@@ -61,7 +61,11 @@ describe("<AccountTile />", () => {
     it("renders icon", () => {
       render(<AccountTile account={account} />, { store });
 
-      expect(screen.getByTestId(iconTestId)).toBeInTheDocument();
+      if (iconTestId === "identicon") {
+        expect(screen.getAllByTestId("identicon").length).toBeGreaterThan(0);
+      } else {
+        expect(screen.getByTestId(iconTestId)).toBeInTheDocument();
+      }
     });
 
     it("renders label", () => {

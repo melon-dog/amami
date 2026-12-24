@@ -44,12 +44,12 @@ export const AdvancedSettingsAccordion = ({
 
   return (
     <Accordion.Root className="mbs-4" collapsible>
-      <Accordion.Item className="border-bs border-gray-700" value="item-0">
+      <Accordion.Item className="border-bs border-border" value="item-0">
         <Accordion.ItemTrigger
           className="px-0 py-2"
           data-testid="advanced-settings-toggle"
         >
-          <span className="flex-1 font-mono text-xs font-medium text-gray-400">Advanced</span>
+          <span className="flex-1 font-mono text-xs font-medium text-text-muted">Advanced</span>
           <Accordion.ItemIndicator />
         </Accordion.ItemTrigger>
         <Accordion.ItemContent>

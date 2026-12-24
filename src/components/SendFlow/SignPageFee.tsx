@@ -15,8 +15,8 @@ export const SignPageFee = ({
       </span>
     ) : (
       <>
-        <h2 className="me-1 text-sm font-semibold text-gray-450">Fee:</h2>
-        <p className="text-sm text-gray-400" data-testid="fee">
+        <h2 className="me-1 text-sm font-semibold text-text-subtle">Fee:</h2>
+        <p className="text-sm text-text-muted" data-testid="fee">
           {prettyTezAmount(fee)}
         </p>
       </>

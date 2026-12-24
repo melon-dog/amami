@@ -50,7 +50,7 @@ const IdenticonImage = ({ pkh, identiconSize, customLogo, stretch = false }: Ide
       alt=""
       className={`
         ${ICON_CLASSES}
-        object-cover
+        object-cover 
         ${stretch ? "absolute inset-0 block-full inline-full" : ""}
       `}
       data-testid="identicon"

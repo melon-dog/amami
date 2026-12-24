@@ -16,7 +16,7 @@ export const ParticipantShareAccountStep = ({
   packageJson?: string;
 }) => (
   <>
-    <p className="mbe-4 text-sm text-gray-400">
+    <p className="mbe-4 text-sm text-text-muted">
       This JSON only contains your address, public key and proof of possession. It never
       contains your private key.
     </p>
@@ -46,7 +46,7 @@ export const ParticipantShareAccountStep = ({
       </div>
     )}
 
-    <p className="mbs-4 text-xs text-gray-450">
+    <p className="mbs-4 text-xs text-text-subtle">
       When the coordinator sends you the invite JSON, come back to this wizard.
     </p>
   </>

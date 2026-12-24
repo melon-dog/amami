@@ -28,16 +28,16 @@ export const SpecialRecoveryPhraseNotice = ({
           Only continue if this phrase comes from a wallet you control. Never use a phrase someone
           sent you.
         </p>
-        <p className="mbs-4 text-sm text-gray-400">Account address</p>
+        <p className="mbs-4 text-sm text-text-muted">Account address</p>
         <p className="mbs-2 text-center font-mono text-sm">
           <HashText hash={pkh} />
         </p>
-        <p className="mbs-4 text-center text-sm/4.5 text-gray-400">
+        <p className="mbs-4 text-center text-sm/4.5 text-text-muted">
           Make sure it matches the address shown in the wallet this phrase came from.
         </p>
         <Checkbox.Root
           checked={hasVerifiedAddress}
-          className="mbs-4 items-start text-gray-400 inline-full"
+          className="mbs-4 items-start text-text-muted inline-full"
           onCheckedChange={({ checked }) => setHasVerifiedAddress(checked)}
         >
           <Checkbox.HiddenInput />

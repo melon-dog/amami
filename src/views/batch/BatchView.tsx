@@ -51,7 +51,7 @@ const RightHeader = ({
 
   return (
     <div className="flex items-center gap-4" data-testid="right-header">
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-text-muted">
         {`${operations.length} transaction${operations.length === 1 ? "" : "s"}`}
       </p>
       <Button
@@ -65,7 +65,7 @@ const RightHeader = ({
       </Button>
       <Button
         className="
-          text-sm font-normal! text-gray-400 transition-colors
+          text-sm font-normal! text-text-muted transition-colors
           hover:text-orange
         "
         data-testid="remove-batch"
@@ -223,14 +223,14 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
             account: sender,
             radius: "100px",
             opacity: "40",
-            mainBackgroundColor: "var(--color-gray-800)",
+            mainBackgroundColor: "var(--color-surface-raised)",
           }),
         }}
       >
         <AccountIdentity account={sender}>{actionsBlock}</AccountIdentity>
       </div>
       <div
-        className={cn("flex flex-col bg-gray-900 px-4", !showFooter && `
+        className={cn("flex flex-col bg-surface px-4", !showFooter && `
           rounded-b-lg
         `)}
       >
@@ -242,7 +242,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
             <div
               className={cn(
                 "flex items-center justify-between gap-4 py-4",
-                !isLast && "border-be border-gray-800"
+                !isLast && "border-be border-border"
               )}
               data-testid="operation"
               key={index}
@@ -255,13 +255,13 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
                 <div className="flex items-center min-inline-0">
                   <OperationRecipient operation={operation} />
                 </div>
-                <p className="text-xs text-gray-450">{prettyOperationType(operation)}</p>
+                <p className="text-xs text-text-subtle">{prettyOperationType(operation)}</p>
                 <OperationEstimationStatus estimationResult={estimationResult} />
               </div>
 
               <Button
                 className="
-                  shrink-0 text-xs font-normal! text-gray-450 transition-colors
+                  shrink-0 text-xs font-normal! text-text-subtle transition-colors
                   hover:text-orange
                 "
                 disabled={isLoading}
@@ -276,7 +276,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
       </div>
       {showFooter && (
         <div
-          className="flex justify-end rounded-b-lg bg-gray-800 p-4"
+          className="flex justify-end rounded-b-lg bg-surface-raised p-4"
           data-testid="footer"
         >
           {actionsBlock}

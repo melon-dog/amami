@@ -64,7 +64,7 @@ export const BatchModalBody = ({
 
         {displayOperations?.length ? (
           <div className="mbs-5">
-            <p className="mbe-1 font-mono text-xs text-gray-400">Operations</p>
+            <p className="mbe-1 font-mono text-xs text-text-muted">Operations</p>
             <BatchOperationList operations={displayOperations} />
           </div>
         ) : null}

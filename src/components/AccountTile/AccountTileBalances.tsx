@@ -74,7 +74,7 @@ export const AccountTileBalances = memo(function AccountTileBalances({
         </p>
       )}
       <p
-        className="text-end text-sm font-normal text-gray-450 select-none"
+        className="text-end text-sm font-normal text-text-subtle select-none"
         data-testid={stakedTez ? "staked-balance" : "is-delegated"}
       >
         {stakedTez

@@ -30,11 +30,11 @@ export const HiddenAccountsDrawerBody = () => {
 
   return (
     <div className="flex flex-col block-full">
-      <p className="mbe-4 text-sm text-gray-400 select-none">
+      <p className="mbe-4 text-sm text-text-muted select-none">
         Hidden accounts are not shown anywhere in the wallet. Unhide one to use it again.
       </p>
       {accounts.length === 0 ? (
-        <p className="text-sm text-gray-400 select-none">No hidden accounts.</p>
+        <p className="text-sm text-text-muted select-none">No hidden accounts.</p>
       ) : (
         <div className="flex flex-col gap-2" data-testid="hidden-accounts-list">
           {accounts.map(account => (

@@ -63,8 +63,8 @@ export const FormPage = (props: FormPagePropsWithSender<FormValues> & { nft: NFT
                 <SendNFTRecapTile nft={props.nft} />
               </div>
               <div className="mbs-2 flex items-center gap-2 text-xs">
-                <span className="text-gray-450">Owned</span>
-                <span className="font-mono text-gray-300" data-testid="nft-owned">
+                <span className="text-text-subtle">Owned</span>
+                <span className="font-mono text-text" data-testid="nft-owned">
                   {nft.balance}
                 </span>
               </div>
@@ -96,7 +96,7 @@ export const FormPage = (props: FormPagePropsWithSender<FormValues> & { nft: NFT
                       },
                     })}
                   />
-                  <p className="text-xs text-gray-450" data-testid="out-of-nft">
+                  <p className="text-xs text-text-subtle" data-testid="out-of-nft">
                     out of {nft.balance}
                   </p>
                 </div>
@@ -123,7 +123,7 @@ export const FormPage = (props: FormPagePropsWithSender<FormValues> & { nft: NFT
               </Field.Root>
 
               <div aria-hidden="true" className="flex justify-center py-1">
-                <ArrowDownIcon className="text-gray-450 block-4 inline-4" />
+                <ArrowDownIcon className="text-text-subtle block-4 inline-4" />
               </div>
               <Field.Root className="mbs-2" invalid={!!errors.recipient}>
                 <KnownAccountsAutocomplete

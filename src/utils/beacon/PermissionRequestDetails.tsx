@@ -13,10 +13,10 @@ export const PermissionRequestDetails = memo(function PermissionRequestDetails({
   return (
     <>
       <Accordion.Root className="mbs-6" collapsible={true}>
-        <Accordion.Item className="rounded-lg border-0 bg-gray-800" value="details">
+        <Accordion.Item className="rounded-lg border-0 bg-surface-raised" value="details">
           <Accordion.ItemTrigger className="px-3.75">
             <h2 className="
-              my-2.5 flex-1 text-start text-sm font-semibold text-gray-400
+              my-2.5 flex-1 text-start text-sm font-semibold text-text-muted
             ">
               Details
             </h2>
@@ -30,7 +30,7 @@ export const PermissionRequestDetails = memo(function PermissionRequestDetails({
         </Accordion.Item>
       </Accordion.Root>
 
-      <p className="mbs-4 text-xs text-gray-450">
+      <p className="mbs-4 text-xs text-text-subtle">
         Suspicious dApp?{" "}
         <a
           className="underline"

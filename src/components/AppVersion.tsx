@@ -12,11 +12,11 @@ export const AppVersion = ({
   const versionInfo = short ? packageInfo.version : `v${packageInfo.version}`;
 
   return (
-    <p className={className ?? "text-gray-450"}>
+    <p className={className ?? "text-text-subtle"}>
       <a
         className="
           font-mono transition-colors select-none
-          hover:text-gray-300
+          hover:text-text
         "
         href={RELEASE_URL}
         rel="noopener noreferrer"

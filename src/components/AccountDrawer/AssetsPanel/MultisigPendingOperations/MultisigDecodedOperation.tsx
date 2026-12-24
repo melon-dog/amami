@@ -12,7 +12,7 @@ export const MultisigDecodedOperation = ({ operation }: { operation: Operation }
     case "delegation":
       return (
         <div className="my-6 flex items-center" data-testid="decoded-item-delegate">
-          <p className="me-0.75 text-[14px] text-gray-450">Delegate to:</p>
+          <p className="me-0.75 text-[14px] text-text-subtle">Delegate to:</p>
           <AddressPill address={operation.recipient} />
         </div>
       );
@@ -20,7 +20,7 @@ export const MultisigDecodedOperation = ({ operation }: { operation: Operation }
     case "undelegation":
       return (
         <div className="my-6" data-testid="decoded-item-undelegate">
-          <p className="text-[14px] text-gray-450">End Delegation</p>
+          <p className="text-[14px] text-text-subtle">End Delegation</p>
         </div>
       );
 
@@ -31,7 +31,7 @@ export const MultisigDecodedOperation = ({ operation }: { operation: Operation }
         <div>
           <MultisigOperationAmount operation={operation} />
           <div className="mbs-2 flex items-center">
-            <p className="me-0.75 text-[14px] text-gray-450">Send to:</p>
+            <p className="me-0.75 text-[14px] text-text-subtle">Send to:</p>
             <AddressPill address={operation.recipient} />
           </div>
         </div>
@@ -76,9 +76,9 @@ const MultisigOperationAmount = ({ operation }: { operation: Operation }) => {
               </p>
             </div>
             <div className="mbs-2 flex items-center" data-testid="decoded-fa-token">
-              <p className="me-0.75 text-[14px] text-gray-450">Token:</p>
+              <p className="me-0.75 text-[14px] text-text-subtle">Token:</p>
               <AddressPill address={operation.contract} />
-              <p className="ms-1 text-[14px] text-gray-450">#{operation.tokenId}</p>
+              <p className="ms-1 text-[14px] text-text-subtle">#{operation.tokenId}</p>
             </div>
           </div>
         );
@@ -93,7 +93,7 @@ const MultisigOperationAmount = ({ operation }: { operation: Operation }) => {
             {isNFT ? (
               <>
                 <p className="me-0.75 inline text-[14px] font-semibold">{operation.amount}</p>
-                <p className="inline text-[14px] font-semibold text-white">{name}</p>
+                <p className="inline text-[14px] font-semibold text-text">{name}</p>
               </>
             ) : (
               <p className="text-[14px] font-semibold">

@@ -1,7 +1,7 @@
 import { cn } from "@amami/components";
 
 const TONE_CLASSES = {
-  neutral: "border-gray-500 text-gray-400",
+  neutral: "border-border-strong text-text-muted",
   default: "border-green/60 bg-green/10 text-green-light",
 } as const;
 

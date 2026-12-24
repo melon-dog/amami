@@ -45,7 +45,7 @@ export const AccountTileBase = ({
     data-testid="account-tile-base"
     {...flexProps}
     className={`
-      mbe-4 flex items-center rounded-2xl border border-gray-800 p-4 block-22.5
+      mbe-4 flex items-center rounded-2xl border border-border p-4 block-22.5
       ${className ?? ""}
     `}
   >

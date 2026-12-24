@@ -7,9 +7,9 @@ export const NftSectionTrigger = ({ title }: { title: string }) => (
     focus-visible:outline-2 focus-visible:outline-green
   ">
     <h2 className="
-      flex-1 text-start text-xs font-semibold tracking-[0.08em] text-gray-400
+      flex-1 text-start text-xs font-semibold tracking-[0.08em] text-text-muted
       uppercase transition-colors
-      group-hover:text-white
+      group-hover:text-text
     ">
       {title}
     </h2>

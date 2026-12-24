@@ -36,7 +36,7 @@ export const NoticeModal = ({ account }: { account: Account }) => {
       subTitle="Staking locks your funds and carries risk. Review the details before continuing."
       title="Disclaimer"
     >
-      <div className="mbs-5 flex flex-col gap-3 text-sm/normal text-gray-400">
+      <div className="mbs-5 flex flex-col gap-3 text-sm/normal text-text-muted">
         <p>
           Staked balances are locked in your account until they are manually unstaked and
           finalized. You need to wait {unstakeFinalizationDelay} cycles to finalize after an
@@ -49,7 +49,7 @@ export const NoticeModal = ({ account }: { account: Account }) => {
       </div>
 
       <Checkbox.Root
-        className="mbs-4 rounded-md bg-gray-800/60 px-4 py-3"
+        className="mbs-4 rounded-md bg-surface-raised/60 px-4 py-3"
         onCheckedChange={event => setValue("consent", event.checked === true)}
       >
         <Checkbox.HiddenInput />

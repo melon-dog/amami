@@ -38,7 +38,7 @@ export const PublicInfoRow = ({
               copyAriaLabel={copyLabel}
               copyValue={value}
               displayText={displayValue}
-              textClassName="font-mono break-all text-white!"
+              textClassName="font-mono break-all text-text!"
               title={value}
             />
           ) : (
@@ -47,7 +47,7 @@ export const PublicInfoRow = ({
             </span>
           )
         ) : (
-          <span className="text-gray-450">{emptyText}</span>
+          <span className="text-text-subtle">{emptyText}</span>
         )
       }
     />

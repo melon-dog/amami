@@ -132,7 +132,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
         {state === "selected_tile" && (
           <div
             className="
-              rounded-sm border border-gray-500 bg-gray-800 py-0 block-12
+              rounded-sm border border-border-strong bg-surface-raised py-0 block-12
             "
             data-testid={`selected-address-tile-${currentRealValue}`}
             onClick={clearInput}

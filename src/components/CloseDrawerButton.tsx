@@ -12,8 +12,8 @@ export const CloseDrawerButton = ({
   <IconButton
     aria-label={ariaLabel}
     className="
-      rounded-md bg-transparent p-0 text-gray-400 block-8 inline-8
-      hover:bg-gray-800/70 hover:text-white
+      rounded-md bg-transparent p-0 text-text-muted block-8 inline-8
+      hover:bg-surface-raised/70 hover:text-text
     "
     data-testid="close-drawer-button"
     onClick={onClose}

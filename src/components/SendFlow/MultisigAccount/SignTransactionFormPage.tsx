@@ -91,7 +91,7 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
               flex-1 overflow-x-hidden overflow-y-auto pe-2 min-block-0
             ">
               <p
-                className="mbe-6 rounded-md bg-gray-800 p-3.5 text-gray-50"
+                className="mbe-6 rounded-md bg-surface-raised p-3.5 text-text"
                 data-testid="contract-name"
               >
                 {name}

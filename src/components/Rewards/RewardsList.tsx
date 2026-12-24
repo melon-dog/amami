@@ -15,11 +15,11 @@ export const RewardsList = ({
 
   return (
     <div className="flex flex-col" data-testid={testId}>
-      {header && <div className="text-xs text-gray-450">{header}</div>}
+      {header && <div className="text-xs text-text-subtle">{header}</div>}
       {hasItems ? (
         <div className="flex flex-col">{children}</div>
       ) : (
-        <p className="pbs-2 pbe-4 text-sm text-gray-450 select-none">{emptyMessage}</p>
+        <p className="pbs-2 pbe-4 text-sm text-text-subtle select-none">{emptyMessage}</p>
       )}
     </div>
   );

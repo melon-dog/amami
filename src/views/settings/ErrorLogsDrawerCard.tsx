@@ -52,7 +52,7 @@ const ErrorLogRow = ({ errorLog }: { errorLog: ErrorContext }) => (
         <OutlineExclamationCircleIcon className="me-2 mbs-px" />
         <div className="flex flex-col">
           <h2 className="text-sm font-semibold break-all">{errorLog.description}</h2>
-          <p className="text-sm text-gray-400">
+          <p className="text-sm text-text-muted">
             {formatDateTime(new Date(errorLog.timestamp))}
           </p>
         </div>

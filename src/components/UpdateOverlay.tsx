@@ -14,7 +14,7 @@ type UpdateState = "confirm" | "installing" | "error";
 
 const IconShell = ({ children }: { children: React.ReactNode }) => (
   <div className="
-    flex shrink-0 items-center justify-center rounded-lg bg-gray-800 block-11
+    flex shrink-0 items-center justify-center rounded-lg bg-surface-raised block-11
     inline-11
   ">
     {children}
@@ -110,18 +110,18 @@ export const UpdateOverlay = ({
                 <Dialog.Header className="flex items-start gap-3 text-start">
                   <IconShell>
                     <FlipForwardEnergy
-                      className="text-gray-450 block-5 inline-5"
+                      className="text-text-subtle block-5 inline-5"
                       stroke="currentColor"
                     />
                   </IconShell>
                   <div className="flex-1 pe-8 min-inline-0">
                     <h2 className="font-semibold">Update Amami</h2>
-                    <p className="mbs-2 text-sm/normal text-gray-400">
+                    <p className="mbs-2 text-sm/normal text-text-muted">
                       A new version is ready. Amami will close and restart to finish
                       the update.
                     </p>
                     {displayedVersion && (
-                      <p className="mbs-2 font-mono text-xs text-gray-450">
+                      <p className="mbs-2 font-mono text-xs text-text-subtle">
                         v{packageInfo.version} → v{displayedVersion}
                       </p>
                     )}
@@ -131,7 +131,7 @@ export const UpdateOverlay = ({
                   <Button className="inline-full" onClick={install} size="lg">
                     Restart & update
                   </Button>
-                  <p className="mbs-2 text-center text-xs text-gray-450">
+                  <p className="mbs-2 text-center text-xs text-text-subtle">
                     Amami will restart automatically.
                   </p>
                 </Dialog.Footer>
@@ -146,14 +146,14 @@ export const UpdateOverlay = ({
                   </IconShell>
                   <div className="flex-1 min-inline-0">
                     <h2 className="font-semibold">Updating Amami…</h2>
-                    <p className="mbs-2 text-sm/normal text-gray-400">
+                    <p className="mbs-2 text-sm/normal text-text-muted">
                       Please wait. This can take a moment.
                     </p>
                   </div>
                 </Dialog.Header>
                 <Dialog.Body className="mbs-4">
                   <div className="
-                    relative overflow-hidden rounded-full bg-gray-800 block-0.5
+                    relative overflow-hidden rounded-full bg-surface-raised block-0.5
                     inline-full
                   ">
                     <div className="
@@ -176,7 +176,7 @@ export const UpdateOverlay = ({
                   </div>
                   <div className="flex-1 pe-8 min-inline-0">
                     <h2 className="font-semibold">Update failed</h2>
-                    <p className="mbs-2 text-sm/normal text-gray-400">{errorMessage}</p>
+                    <p className="mbs-2 text-sm/normal text-text-muted">{errorMessage}</p>
                   </div>
                 </Dialog.Header>
                 <Dialog.Footer className="flex gap-3">

@@ -86,20 +86,20 @@ export const WelcomeScreen = (
           md:grid-cols-2
         ">
           <div className="
-            flex items-center justify-center rounded-s-[30px] bg-gray-800
+            flex items-center justify-center rounded-s-[30px] bg-surface-raised
             inline-full max-inline-165
           ">
             <div className="flex flex-col items-center p-8 max-inline-100">
               <MakiLogo className="mbe-6 block-12 inline-12" />
               <h1 className="mbe-4 text-3xl font-semibold">Welcome to Amami</h1>
               <Separator className="mbe-4 max-inline-100" />
-              <p className="mbe-8 text-gray-450">A powerful Tezos wallet</p>
+              <p className="mbe-8 text-text-subtle">A powerful Tezos wallet</p>
               <Button onClick={openModal} size="lg" className="
                 mbe-6 inline-full
               ">
                 Get started
               </Button>
-              <AppVersion className="text-[13px] text-gray-450" />
+              <AppVersion className="text-[13px] text-text-subtle" />
             </div>
           </div>
 

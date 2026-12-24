@@ -12,8 +12,8 @@ export const ApproversTab = ({
 }) => (
   <div>
     <div className="mbe-4 flex items-center gap-2">
-      <p className="text-sm text-gray-400">Threshold</p>
-      <Capsule className="rounded-md bg-gray-800 px-2 py-0.5 text-gray-300">
+      <p className="text-sm text-text-muted">Threshold</p>
+      <Capsule className="rounded-md bg-surface-raised px-2 py-0.5 text-text">
         {threshold} of {signers.length}
       </Capsule>
     </div>

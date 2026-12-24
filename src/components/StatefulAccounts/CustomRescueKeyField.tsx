@@ -108,7 +108,7 @@ export const CustomRescueKeyField = ({
             <FormErrorMessage>{error}</FormErrorMessage>
           ) : (
             showHint && (
-              <p className="mbs-1 text-xs text-gray-450">
+              <p className="mbs-1 text-xs text-text-subtle">
                 Paste an SLH-DSA-SHA2-128s secret key. Reusing one key across
                 accounts links them publicly.
               </p>

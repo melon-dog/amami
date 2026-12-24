@@ -24,7 +24,7 @@ export const NativeMultisigInfo = ({ account }: { account: NativeMultisigAccount
       testId="multisig-threshold"
       value={`${account.threshold} of ${account.signers.length}`}
     />
-    <p className="mbs-5 mbe-1 font-mono text-xs text-gray-400">Participants</p>
+    <p className="mbs-5 mbe-1 font-mono text-xs text-text-muted">Participants</p>
     {account.signers.map((participant, index) => (
       <NativeMultisigParticipantInfo
         index={index}

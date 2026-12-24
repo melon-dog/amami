@@ -3,7 +3,7 @@ import { type IconProps } from "./types";
 
 export const FetchingIcon = (props: IconProps) => (
   <IconBase
-    stroke="var(--color-gray-400)"
+    stroke="var(--color-text-muted)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.4"

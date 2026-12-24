@@ -52,7 +52,7 @@ export const OperationProgress = ({ state }: { state: OperationProgressState }) 
       aria-valuetext={operationProgressMessages[state]}
       className="
         absolute inset-x-2 inset-bs-1.75 overflow-hidden rounded-full
-        bg-gray-700 block-0.5
+        bg-surface-raised block-0.5
       "
       role="progressbar"
     >
@@ -84,18 +84,18 @@ export const OperationProgress = ({ state }: { state: OperationProgressState }) 
               flex flex-1 flex-col gap-1 text-xs
               ${alignment}
               ${complete ? "text-green" : failed ? "text-orange" : active ? `
-                text-gray-200
-              ` : `text-gray-450`}
+                text-text
+              ` : `text-text-subtle`}
             `}
             key={label}
           >
             <span
               aria-hidden="true"
               className={`
-                relative z-10 rounded-full border-2 bg-gray-900 block-4 inline-4
+                relative z-10 rounded-full border-2 bg-surface block-4 inline-4
                 ${complete ? "border-green bg-green" : failed ? "border-orange" : active ? `
                   border-green
-                ` : `border-gray-600`}
+                ` : `border-border-strong`}
               `}
             />
             {label}
@@ -103,7 +103,7 @@ export const OperationProgress = ({ state }: { state: OperationProgressState }) 
         );
       })}
     </ol>
-    <p className="mbs-3 text-center text-xs text-gray-450">
+    <p className="mbs-3 text-center text-xs text-text-subtle">
       You can close this window at any time. Closing it won't cancel the operation.
     </p>
   </div>

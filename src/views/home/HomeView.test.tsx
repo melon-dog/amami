@@ -110,10 +110,10 @@ describe("<HomeView />", () => {
       })
     ).not.toHaveFocus();
 
-    // The panel, not the card, paints the gradient so it reaches the top and
-    // the scrollbar gutter without leaving strips behind.
+    // The card itself carries no inline background; the drawer paints the
+    // blurred avatar background behind it.
     expect(accountCard.getAttribute("style")).toBeNull();
-    expect(accountCard.parentElement?.getAttribute("style")).toContain("linear-gradient");
+    expect(screen.getByTestId("account-drawer-background")).toBeInTheDocument();
   });
 
   it("opens the account drawer on its NFTs tab from the tile's more NFTs target", async () => {

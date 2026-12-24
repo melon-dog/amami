@@ -72,18 +72,18 @@ export const DeriveTzaAccount = ({
             data-testid="derive-tza-loading"
           >
             <Spinner className="text-green block-5 inline-5" />
-            <p className="text-sm text-gray-400">Deriving your keyring…</p>
+            <p className="text-sm text-text-muted">Deriving your keyring…</p>
           </div>
         )}
         {material !== undefined && (
           <>
             <div>
-              <p className="mbe-1 text-xs text-gray-450">
+              <p className="mbe-1 text-xs text-text-subtle">
                 Counterfactual tza address
               </p>
               <p
                 className="
-                  rounded-md border border-gray-600 bg-gray-800 p-3 font-mono
+                  rounded-md border border-border-strong bg-surface-raised p-3 font-mono
                   text-xs break-all
                 "
                 data-testid="derive-tza-address"
@@ -96,19 +96,19 @@ export const DeriveTzaAccount = ({
                 <div
                   className="
                     flex items-center justify-between gap-3 rounded-md border
-                    border-gray-800 px-3 py-2
+                    border-border px-3 py-2
                   "
                   data-testid={`derive-tza-key-${key.name}`}
                   key={key.name}
                 >
                   <span className="text-sm font-semibold">{key.name}</span>
-                  <span className="font-mono text-xs text-gray-450">
+                  <span className="font-mono text-xs text-text-subtle">
                     {key.scheme} · {key.publicKey.slice(0, 10)}…
                   </span>
                 </div>
               ))}
             </div>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-text-muted">
               These keys come from your seed phrase, so restoring it recovers
               the account. It stays pending until it is funded and initialized.
             </p>

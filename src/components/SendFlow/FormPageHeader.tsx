@@ -36,7 +36,7 @@ export const FlowPageHeading = ({
   <>
     <div className="flex items-center gap-3 text-start">
       <div className={`
-        flex shrink-0 items-center justify-center rounded-lg bg-gray-800
+        flex shrink-0 items-center justify-center rounded-lg bg-surface-raised
         block-11 inline-11
         ${iconClassName ?? ""}
       `}>
@@ -44,7 +44,7 @@ export const FlowPageHeading = ({
       </div>
       <div className="flex-1 pe-8 min-inline-0">
         <h2 className="text-2xl font-semibold" data-testid={titleTestId}>{title}</h2>
-        {subTitle && <p className="mbs-1 text-sm text-gray-400">{subTitle}</p>}
+        {subTitle && <p className="mbs-1 text-sm text-text-muted">{subTitle}</p>}
       </div>
     </div>
     {network && <NetworkLabel network={network} />}
@@ -53,10 +53,10 @@ export const FlowPageHeading = ({
 
 export const NetworkLabel = ({ network }: { network: Pick<Network, "name"> }) => (
   <div className="
-    mbs-3 flex items-center justify-between rounded-md bg-gray-800 px-3 py-2
+    mbs-3 flex items-center justify-between rounded-md bg-surface-raised px-3 py-2
   ">
-    <span className="font-mono text-xs text-gray-400">Network</span>
-    <span className="text-sm font-medium text-gray-200" data-testid="network">
+    <span className="font-mono text-xs text-text-muted">Network</span>
+    <span className="text-sm font-medium text-text" data-testid="network">
       {capitalize(network.name)}
     </span>
   </div>

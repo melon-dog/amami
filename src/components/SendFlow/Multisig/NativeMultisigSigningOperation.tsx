@@ -18,14 +18,14 @@ const OperationRow = ({
 }) => (
   <div
     className="
-      border-be border-gray-800 py-3
+      border-be border-border py-3
       last:border-transparent
     "
     data-testid={`decoded-signing-operation-${index}`}
   >
-    <p className="mbe-1 font-mono text-xs text-gray-450">Operation {index + 1}</p>
+    <p className="mbe-1 font-mono text-xs text-text-subtle">Operation {index + 1}</p>
     {children}
-    <p className="mbs-2 font-mono text-xs text-gray-450">
+    <p className="mbs-2 font-mono text-xs text-text-subtle">
       Fee {prettyTezAmount(operation.fee)} · Counter {operation.counter}
     </p>
   </div>
@@ -43,15 +43,15 @@ export const NativeMultisigSigningOperation = ({
       return (
         <OperationRow index={index} operation={operation}>
           <p className="text-sm font-semibold">Reveal multisig account</p>
-          <p className="mbs-1 text-xs text-gray-400">Public key</p>
+          <p className="mbs-1 text-xs text-text-muted">Public key</p>
           <p
-            className="font-mono text-xs break-all text-gray-300"
+            className="font-mono text-xs break-all text-text"
             data-testid="decoded-reveal-public-key"
           >
             {operation.public_key}
           </p>
           {operation.proof && (
-            <p className="mbs-1 text-xs text-gray-450">Reveal proof included</p>
+            <p className="mbs-1 text-xs text-text-subtle">Reveal proof included</p>
           )}
         </OperationRow>
       );
@@ -94,25 +94,25 @@ export const NativeMultisigSigningOperation = ({
               {entrypoint === "transfer" ? "Token transfer" : "Contract call"}
             </p>
             <div className="mbs-1 flex flex-wrap items-center gap-1">
-              <p className="text-xs text-gray-400">Contract</p>
+              <p className="text-xs text-text-muted">Contract</p>
               <AddressPill address={parsePkh(operation.destination)} />
             </div>
             {operation.amount !== "0" && (
-              <p className="mbs-1 text-xs text-gray-400">
+              <p className="mbs-1 text-xs text-text-muted">
                 Value:{" "}
-                <span className="font-mono text-gray-200">
+                <span className="font-mono text-text">
                   {prettyTezAmount(operation.amount)}
                 </span>
               </p>
             )}
-            <p className="mbs-1 text-xs text-gray-400">
-              Entrypoint: <span className="font-mono text-gray-200">{entrypoint}</span>
+            <p className="mbs-1 text-xs text-text-muted">
+              Entrypoint: <span className="font-mono text-text">{entrypoint}</span>
             </p>
             <details className="mbs-2">
-              <summary className="cursor-pointer text-xs text-gray-400">Parameters</summary>
-              <JsonFrame className="mbs-1 rounded-sm bg-gray-800 p-2" maxHeight="sm">
+              <summary className="cursor-pointer text-xs text-text-muted">Parameters</summary>
+              <JsonFrame className="mbs-1 rounded-sm bg-surface-raised p-2" maxHeight="sm">
                 <JsonViewer
-                  className="font-mono text-gray-300"
+                  className="font-mono text-text"
                   value={operation.parameters.value}
                 />
               </JsonFrame>
@@ -128,7 +128,7 @@ export const NativeMultisigSigningOperation = ({
             <span className="font-mono font-semibold">
               {prettyTezAmount(operation.amount)}
             </span>
-            <span className="text-gray-400">to</span>
+            <span className="text-text-muted">to</span>
             <AddressPill address={parsePkh(operation.destination)} />
           </div>
         </OperationRow>
@@ -150,15 +150,15 @@ export const NativeMultisigSigningOperation = ({
       return (
         <OperationRow index={index} operation={operation}>
           <p className="text-sm font-semibold">Originate contract</p>
-          <p className="mbs-1 text-xs text-gray-400">
+          <p className="mbs-1 text-xs text-text-muted">
             Balance:{" "}
-            <span className="font-mono text-gray-200">
+            <span className="font-mono text-text">
               {prettyTezAmount(operation.balance)}
             </span>
           </p>
           {operation.delegate && (
             <div className="mbs-1 flex flex-wrap items-center gap-1">
-              <p className="text-xs text-gray-400">Delegate</p>
+              <p className="text-xs text-text-muted">Delegate</p>
               <AddressPill address={parsePkh(operation.delegate)} />
             </div>
           )}

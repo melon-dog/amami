@@ -5,7 +5,7 @@ const ROWS_PER_CARD = 2;
 export const TokensSkeleton = ({ count }: { count: number }) => (
   <div aria-label="Loading tokens" data-testid="tokens-skeleton" role="status">
     {Array.from({ length: count }, (_, card) => (
-      <div className="mbe-4 overflow-hidden rounded-lg bg-gray-900" key={card}>
+      <div className="mbe-4 overflow-hidden rounded-lg bg-surface" key={card}>
         <div className="flex items-center p-4 min-block-20">
           <Skeleton className="rounded-full block-9.5 inline-9.5" />
           <div className="m-4 flex flex-col gap-2">
@@ -18,7 +18,7 @@ export const TokensSkeleton = ({ count }: { count: number }) => (
           <div
             className={cn(
               "flex items-center",
-              "border-be border-gray-700",
+              "border-be border-border",
               "p-4"
             )}
             key={row}

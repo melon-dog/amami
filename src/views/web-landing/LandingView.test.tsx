@@ -54,7 +54,7 @@ describe("LandingView", () => {
       .getByRole("heading", { name: "HD & Hardware Accounts" })
       .closest("article");
 
-    expect(featureCard).toHaveClass("rounded-xl", "border", "border-gray-700", "bg-gray-900");
+    expect(featureCard).toHaveClass("rounded-xl", "border", "border-border", "bg-surface");
     expect(featureCard?.querySelector(".rounded-full")).toBeNull();
 
     expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "/tos");

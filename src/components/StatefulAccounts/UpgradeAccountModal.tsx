@@ -282,11 +282,11 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
             {mode === "secure" && (
               <div
                 className="
-                  mbs-4 rounded-md border border-gray-700 bg-gray-800 p-3
+                  mbs-4 rounded-md border border-border bg-surface-raised p-3
                 "
                 data-testid="upgrade-already-secure"
               >
-                <p className="m-0 text-sm text-gray-300">
+                <p className="m-0 text-sm text-text">
                   This account already signs with a post-quantum key.
                 </p>
               </div>
@@ -299,7 +299,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               statement={isReview ? statement : undefined}
             />
             {mode === "rotate" && (
-              <p className="mbs-4 text-sm text-gray-400" data-testid="upgrade-rotate-only">
+              <p className="mbs-4 text-sm text-text-muted" data-testid="upgrade-rotate-only">
                 This account is already stateful. Only its insecure signing
                 key will be replaced by a post-quantum one; the rescue key is
                 kept.
@@ -307,7 +307,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
             )}
             {mode === "full" && !upgradeMaterial && !materialError && (
               <p
-                className="mbs-4 text-xs text-gray-400"
+                className="mbs-4 text-xs text-text-muted"
                 data-testid="upgrade-material-loading"
               >
                 Preparing your rescue key…
@@ -317,7 +317,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               <div
                 className="
                   mbs-4 flex items-center justify-between gap-2 rounded-md
-                  border border-orange/50 bg-gray-800 p-3
+                  border border-orange/50 bg-surface-raised p-3
                 "
                 data-testid="upgrade-material-error"
               >
@@ -367,7 +367,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                 {!hasSeed && (
                   <Checkbox.Root
                     checked={randomTz5Accepted}
-                    className="mbs-4 items-start text-sm text-gray-300"
+                    className="mbs-4 items-start text-sm text-text"
                     data-testid="random-tz5-checkbox"
                     onCheckedChange={({ checked }) =>
                       setRandomTz5Accepted(checked)
@@ -377,7 +377,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                       <Checkbox.Indicator />
                     </Checkbox.Control>
                     <Checkbox.Label
-                      className="text-gray-300"
+                      className="text-text"
                       data-testid="random-tz5-option"
                     >
                       This account has no seed phrase. Generate a random tz5

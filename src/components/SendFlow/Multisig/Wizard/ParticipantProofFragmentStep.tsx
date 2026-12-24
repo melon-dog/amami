@@ -43,7 +43,7 @@ export const ParticipantProofFragmentStep = ({
 
   return (
     <>
-      <p className="mbe-4 text-sm text-gray-400">
+      <p className="mbe-4 text-sm text-text-muted">
         Generate your proof fragment for the multisig group key and send it to the
         coordinator.
       </p>
@@ -59,7 +59,7 @@ export const ParticipantProofFragmentStep = ({
       )}
 
       <p
-        className="mbs-3 text-xs text-gray-450"
+        className="mbs-3 text-xs text-text-subtle"
         data-testid="participant-fragment-progress"
       >
         {generatedCount} of {localAccounts.length} local participant fragments generated
@@ -75,7 +75,7 @@ export const ParticipantProofFragmentStep = ({
               value={fragmentJson}
             />
           </div>
-          <p className="mbs-3 text-xs text-gray-450">
+          <p className="mbs-3 text-xs text-text-subtle">
             The coordinator will paste this JSON to aggregate the reveal proof. Continue to
             enter the final JSON when you receive it, or complete it later from Pending.
           </p>

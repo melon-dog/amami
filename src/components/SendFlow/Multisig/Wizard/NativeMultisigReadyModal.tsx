@@ -75,14 +75,14 @@ export const NativeMultisigReadyModal = ({
           subTitle="Send this final proof JSON to participants who still need to finish multisig setup."
           title="Final proof"
         />
-        <p className="mbs-4 rounded-md bg-gray-800/40 p-3 text-xs text-gray-400">
+        <p className="mbs-4 rounded-md bg-surface-raised/40 p-3 text-xs text-text-muted">
           This packet contains public keys and the aggregated proof only. It does not contain
           private keys or authorize operations by itself.
         </p>
 
         {state.status === "loading" && (
           <p
-            className="mbs-5 text-sm text-gray-300"
+            className="mbs-5 text-sm text-text"
             data-testid="native-ready-regenerate-loading"
             role="status"
           >

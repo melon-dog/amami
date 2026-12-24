@@ -39,7 +39,7 @@ export const MnemonicWordsGrid = <T extends FieldValues>({
 
       return (
         <MnemonicWordTile
-          className="basis-29.5 bg-gray-800 p-1 text-sm block-9.5"
+          className="basis-29.5 bg-surface-raised p-1 text-sm block-9.5"
           index={index}
           indexClassName="pbs-1"
           key={index}

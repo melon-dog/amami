@@ -48,7 +48,7 @@ export const AccountType = ({
       >
         Post-quantum tza account
       </Button>
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-text-muted">
         A stateful keyring with a rescue key. It must be funded and
         initialized on-chain before it can send.
       </p>
@@ -71,7 +71,7 @@ export const AccountType = ({
       >
         Classic account
       </Button>
-      <p className="text-sm text-gray-400">
+      <p className="text-sm text-text-muted">
         A classic Tezos key (tz1-tz4 or BLS). It works on every network, but it
         should be upgraded to a stateful account later from the account menu.
       </p>

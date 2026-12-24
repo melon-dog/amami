@@ -58,7 +58,7 @@ export const LandingFeatures = () => (
         Built for everyday Tezos operations
       </h2>
       <p className="
-        hidden font-standard text-xs text-gray-450
+        hidden font-standard text-xs text-text-subtle
         sm:block
       ">
         Mainnet · Shadownet · Custom RPC &amp; TzKT

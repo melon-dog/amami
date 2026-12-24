@@ -18,7 +18,7 @@ export const MultisigParticipantRow = ({
 
   return (
     <div className="
-      flex items-center justify-between gap-3 border-bs border-gray-800 py-2.5
+      flex items-center justify-between gap-3 border-bs border-border py-2.5
       first:border-transparent
     ">
       <div className="flex items-center min-inline-0">
@@ -27,7 +27,7 @@ export const MultisigParticipantRow = ({
           {addressKind.label && (
             <h2 className="truncate text-sm font-semibold">{addressKind.label}</h2>
           )}
-          <p className="font-mono text-xs text-gray-450" title={addressKind.pkh}>
+          <p className="font-mono text-xs text-text-subtle" title={addressKind.pkh}>
             {formatPkh(addressKind.pkh, pkhVisibleChars)}
           </p>
         </div>

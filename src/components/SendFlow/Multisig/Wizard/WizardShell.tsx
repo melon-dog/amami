@@ -62,7 +62,7 @@ export const WizardShell = ({
                 {roleLabel}
               </span>
             )}
-            <span className="text-xs text-gray-450">Everything stays in this app</span>
+            <span className="text-xs text-text-subtle">Everything stays in this app</span>
           </div>
           <Stepper className="mbs-4" currentStep={currentStep} steps={steps} />
         </div>

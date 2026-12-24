@@ -26,7 +26,7 @@ export const LegalLink = ({ children, href }: PropsWithChildren<{ href: string }
 
 export const LegalSection = ({ children, title }: PropsWithChildren<{ title: string }>) => (
   <section>
-    <h2 className="mbe-3 text-lg font-semibold text-white">{title}</h2>
+    <h2 className="mbe-3 text-lg font-semibold text-text">{title}</h2>
     <div className="space-y-3">{children}</div>
   </section>
 );
@@ -41,7 +41,7 @@ export const LegalList = ({ items }: { items: ReactNode[] }) => (
 
 export const CodeSample = ({ children }: PropsWithChildren) => (
   <pre className="
-    overflow-x-auto rounded-lg border border-gray-700 bg-gray-900 p-4 font-mono
+    overflow-x-auto rounded-lg border border-border bg-surface p-4 font-mono
     text-xs/5
   ">
     <code>{children}</code>
@@ -73,7 +73,7 @@ export const LegalPage = ({
         </ButtonLink>
 
         <article className="
-          rounded-lg border border-gray-700 bg-gray-900 p-6
+          rounded-lg border border-border bg-surface p-6
           sm:p-10
         ">
           <MakiIcon
@@ -82,16 +82,16 @@ export const LegalPage = ({
             fishColor={MAKI_BRAND_COLOR}
           />
           <h1 className="mbs-6 text-3xl font-semibold">{title}</h1>
-          <p className="mbs-3 text-sm text-gray-400">{subtitle}</p>
+          <p className="mbs-3 text-sm text-text-muted">{subtitle}</p>
           {showLastUpdated && (
-            <p className="mbs-2 text-xs text-gray-450">Last updated: {LEGAL_LAST_UPDATED}</p>
+            <p className="mbs-2 text-xs text-text-subtle">Last updated: {LEGAL_LAST_UPDATED}</p>
           )}
           <Separator className="mbs-6 mbe-8" />
 
-          <div className="space-y-8 text-sm/6 text-gray-300">{children}</div>
+          <div className="space-y-8 text-sm/6 text-text">{children}</div>
 
           <footer className="
-            mbs-10 border-bs border-gray-700 pbs-6 text-xs text-gray-450
+            mbs-10 border-bs border-border pbs-6 text-xs text-text-subtle
           ">
             <p>
               Amami is open source under the{" "}

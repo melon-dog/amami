@@ -70,7 +70,7 @@ describe("<AccountTileIcon />", () => {
     expect(screen.getByTestId("identicon")).toBeVisible();
     expect(screen.getByTestId(testId).parentElement).toHaveClass(
       "rounded-ee-xs",
-      "bg-gray-900"
+      "bg-surface"
     );
   });
 });

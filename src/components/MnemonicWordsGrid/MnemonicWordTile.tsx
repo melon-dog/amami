@@ -16,7 +16,7 @@ export const MnemonicWordTile = ({
 }) => (
   <div
     className={cn(
-      "flex flex-1 rounded-sm border border-gray-500 min-inline-max",
+      "flex flex-1 rounded-sm border border-border-strong min-inline-max",
       className
     )}
   >

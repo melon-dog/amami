@@ -20,7 +20,7 @@ export const AccountIdentity = ({
     ">
       <div className="min-inline-0" data-testid="account-identifier">
         <h2 className="truncate text-sm font-semibold">{account.label}</h2>
-        <p className="font-mono text-xs text-gray-450">
+        <p className="font-mono text-xs text-text-subtle">
           <HashText hash={account.address.pkh} />
         </p>
       </div>
