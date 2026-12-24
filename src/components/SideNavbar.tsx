@@ -46,8 +46,8 @@ export const SideNavbar = () => {
         >
           <MakiLogo className="block-9.5 inline-9.5" />
           <p className="
-            font-sans text-base leading-none font-semibold tracking-tight
-            text-text
+            font-mono text-2xl leading-none font-light tracking-widest
+            text-gray-300 uppercase
           ">
             Amami
           </p>
@@ -92,7 +92,7 @@ export const SideNavbar = () => {
 };
 
 const SELECTED_MENU_ITEM_CLASSES = `
-  rounded-md bg-surface-raised text-text font-medium
+  bg-surface-raised text-text font-medium
   border-s-2 border-green
 `;
 
@@ -104,6 +104,7 @@ const UNSELECTED_MENU_ITEM_CLASSES = `
 const MENU_ITEM_CLASSES = `
   relative mbe-0.5 flex items-center justify-start px-3 py-2 select-none
   motion-safe:transition-colors motion-safe:duration-150
+  focus:outline-none
 `;
 
 const MENU_ITEM_CONTENT_CLASSES = "flex items-center";
