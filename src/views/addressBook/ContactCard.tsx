@@ -2,7 +2,6 @@ import { useDynamicModalActions } from "@amami/components";
 import { type Contact } from "@amami/core";
 import { parsePkh } from "@amami/tezos";
 
-import { contactIconGradient } from "../../components/AccountTile/AccountTile";
 import { CopyableAddress } from "../../components/CopyableText";
 import { DeleteContactModal } from "../../components/DeleteContactModal";
 import { Identicon } from "../../components/Identicon";
@@ -17,49 +16,58 @@ export const ContactCard = ({ contact }: { contact: Contact }) => {
   return (
     <div
       className="
-        flex items-center justify-between rounded-lg border border-solid
-        border-border px-5.25 py-4
+        relative z-2 flex flex-col overflow-hidden rounded-lg
+        bg-gray-900/90 p-4 shadow-xs hover:bg-gray-900/95
+        outline-0 -outline-offset-1 outline-green/50 hover:outline-1
       "
       data-testid="contact-row"
-      style={{
-        background: contactIconGradient({
-          pkh: contact.pkh,
-          left: "-10px",
-          top: "-10px",
-          radius: "100px",
-        }),
-      }}
     >
-      <div className="flex items-center min-inline-0" data-testid="contact-row-name">
-        <Identicon address={parsePkh(contact.pkh)} identiconSize={30} />
-        <div className="ms-3 me-4 shrink-0 inline-37.5">
-          <p className="truncate font-semibold">{contact.name}</p>
-        </div>
-        <div className="
-          min-inline-0
-          [&_p]:truncate
-        " data-testid="contact-row-pkh">
-          <CopyableAddress copyIconSize={16} formatAddress={false} pkh={contact.pkh} />
-        </div>
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-s-0 inset-bs-0 z-0 block-32 inline-32 overflow-hidden rounded-lg"
+        style={{
+          filter: "blur(20px)",
+          maskImage: "radial-gradient(circle at 0% 0%, black 0%, transparent 70%)",
+          opacity: 0.4,
+        }}
+      >
+        <Identicon address={parsePkh(contact.pkh)} identiconSize={96} stretch />
       </div>
-      <div className="flex items-center justify-end gap-4">
-        <SendButton
-          onClick={() =>
-            openWith(
-              <FormPage
-                form={{
-                  sender: "",
-                  recipient: contact.pkh,
-                  prettyAmount: "",
-                }}
+      <div className="relative z-10 flex items-center gap-3 min-inline-0">
+        <Identicon address={parsePkh(contact.pkh)} identiconSize={48} />
+        <div className="flex flex-1 items-center justify-between gap-3 min-inline-0">
+          <div className="min-inline-0" data-testid="contact-row-name">
+            <h2 className="truncate text-sm font-semibold">{contact.name}</h2>
+            <div className="min-inline-0 [&_p]:break-all" data-testid="contact-row-pkh">
+              <CopyableAddress
+                copyIconSize={16}
+                formatAddress={false}
+                pkh={contact.pkh}
+                textClassName="font-mono text-xs text-text-subtle"
+                truncateLength={contact.pkh.length}
               />
-            )
-          }
-        />
-        <RenameRemoveMenu
-          onRemove={() => openWith(<DeleteContactModal contact={contact} />)}
-          onRename={() => openWith(<UpsertContactModal contact={contact} />)}
-        />
+            </div>
+          </div>
+          <div className="flex items-center justify-end gap-4">
+            <SendButton
+              onClick={() =>
+                openWith(
+                  <FormPage
+                    form={{
+                      sender: "",
+                      recipient: contact.pkh,
+                      prettyAmount: "",
+                    }}
+                  />
+                )
+              }
+            />
+            <RenameRemoveMenu
+              onRemove={() => openWith(<DeleteContactModal contact={contact} />)}
+              onRename={() => openWith(<UpsertContactModal contact={contact} />)}
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

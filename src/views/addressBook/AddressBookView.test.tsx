@@ -2,7 +2,6 @@ import { type Contact, mockImplicitContact } from "@amami/core";
 import { type AmamiStore, contactsActions, makeStore, networksActions } from "@amami/state";
 import { GHOSTNET, mockContractAddress, mockImplicitAddress } from "@amami/tezos";
 
-import { truncateHash } from "../../components/HashText";
 import { AddressBookView } from "./AddressBookView";
 import { render, screen, userEvent, waitFor, within } from "../../mocks/testUtils";
 import { ObjktLogosContext } from "../../providers/ObjktLogosProvider";
@@ -50,16 +49,14 @@ describe("AddressBookView", () => {
         [newAddress]: { name: "New contact", pkh: newAddress },
       })
     );
-    const nameCell = screen.getByTestId("contact-row-name");
-    expect(nameCell).toHaveTextContent("New contact");
-    expect(within(nameCell).getByTestId("identicon")).toHaveStyle({
-      width: "30px",
-      height: "30px",
-    });
+    const row = screen.getByTestId("contact-row");
+    expect(within(row).getByTestId("contact-row-name")).toHaveTextContent("New contact");
+    const identicons = within(row).getAllByTestId("identicon");
+    expect(identicons.some(element => element.style.width === "48px")).toBe(true);
     const copyIcon = screen.getByTestId("contact-row-pkh").querySelector("svg");
     expect(copyIcon).toHaveAttribute("width", "16");
     expect(copyIcon).toHaveAttribute("height", "16");
-    expect(screen.getByTestId("contact-row").getAttribute("style")).toContain("radial-gradient");
+    expect(screen.getByTestId("contact-row").querySelector('[style*="radial-gradient"]')).not.toBeNull();
   });
 
   describe("with contacts", () => {
@@ -77,15 +74,15 @@ describe("AddressBookView", () => {
       render(<AddressBookView />, { store });
 
       expect(screen.getAllByTestId("contact-row")).toHaveLength(3);
-      expect(screen.getAllByTestId("identicon")).toHaveLength(3);
+      expect(screen.getAllByTestId("identicon")).toHaveLength(6);
       const names = screen.getAllByTestId("contact-row-name");
       const pkhs = screen.getAllByTestId("contact-row-pkh");
       expect(names[0]).toHaveTextContent(contact1["name"]);
-      expect(pkhs[0]).toHaveTextContent(truncateHash(contact1["pkh"]));
+      expect(pkhs[0]).toHaveTextContent(contact1["pkh"]);
       expect(names[1]).toHaveTextContent(contact2["name"]);
-      expect(pkhs[1]).toHaveTextContent(truncateHash(contact2["pkh"]));
+      expect(pkhs[1]).toHaveTextContent(contact2["pkh"]);
       expect(names[2]).toHaveTextContent(contact3["name"]);
-      expect(pkhs[2]).toHaveTextContent(truncateHash(contact3["pkh"]));
+      expect(pkhs[2]).toHaveTextContent(contact3["pkh"]);
     });
 
     it("uses the objkt profile logo when available", () => {
@@ -99,7 +96,8 @@ describe("AddressBookView", () => {
       );
 
       const row = screen.getAllByTestId("contact-row")[0];
-      expect(within(row).getByTestId("identicon")).toHaveAttribute("src", logo);
+      const identicons = within(row).getAllByTestId("identicon");
+      expect(identicons.some(element => element.getAttribute("src") === logo)).toBe(true);
     });
 
     it("displays sorted contract contacts for every network", () => {
@@ -120,11 +118,11 @@ describe("AddressBookView", () => {
       const pkhs = screen.getAllByTestId("contact-row-pkh");
 
       expect(names[0]).toHaveTextContent("Label 0");
-      expect(pkhs[0]).toHaveTextContent(truncateHash(contractPkh3));
+      expect(pkhs[0]).toHaveTextContent(contractPkh3);
       expect(names[1]).toHaveTextContent("Label 1");
-      expect(pkhs[1]).toHaveTextContent(truncateHash(contractPkh2));
+      expect(pkhs[1]).toHaveTextContent(contractPkh2);
       expect(names[2]).toHaveTextContent("Label 2");
-      expect(pkhs[2]).toHaveTextContent(truncateHash(contractPkh1));
+      expect(pkhs[2]).toHaveTextContent(contractPkh1);
     });
   });
 });
