@@ -47,7 +47,7 @@ export const AccountTokenRow = ({
       @max-3xl:col-start-1 @max-3xl:row-start-1
     ">
       <TokenIcon
-        className="inline-block shrink-0 inline-9.5"
+        className="inline-block shrink-0 inline-6 rounded-full object-cover"
         contract={token.contract}
       />
       <h2 className="ms-4 flex-1 text-sm font-semibold min-inline-0">
