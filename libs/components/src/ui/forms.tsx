@@ -101,7 +101,7 @@ export const Field = {
 };
 
 const inputBaseClasses =
-  "w-full rounded-md border border-border-strong bg-surface text-text placeholder:text-text-subtle transition-colors hover:border-text-subtle focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30 disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-orange";
+  "w-full rounded-md border border-border-strong bg-surface-raised text-text placeholder:text-text-subtle transition-colors hover:border-text-subtle focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30 disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-orange";
 
 const inputSizeClasses: Record<"md" | "sm", string> = {
   md: "h-12 px-4 text-base",
@@ -153,7 +153,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       aria-invalid={field?.invalid || undefined}
       className={cn(
         `
-          rounded-sm border border-border-strong bg-surface px-3 py-2 text-base
+          rounded-sm border border-border-strong bg-surface-raised px-3 py-2 text-base
           text-text transition-colors inline-full min-block-32.5
           placeholder:text-text-subtle
           hover:border-text-subtle
@@ -560,7 +560,7 @@ const NativeSelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTM
       <select
         className={cn(
           `
-            appearance-none rounded-sm border border-border-strong bg-surface px-3
+            appearance-none rounded-sm border border-border-strong bg-surface-raised px-3
             pe-10 text-base text-text transition-colors block-12 inline-full
             hover:border-text-subtle
             focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30

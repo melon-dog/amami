@@ -559,7 +559,7 @@ const DialogContent = forwardRef<HTMLDivElement, DialogContentProps>(
         className={cn(
           `
             relative overflow-y-auto overscroll-contain rounded-xl border
-            border-border bg-surface-raised px-6 pbs-12 pbe-6 shadow-xl inline-full
+            border-border bg-surface px-6 pbs-12 pbe-6 shadow-xl inline-full
             max-block-[calc(100dvh-2rem)]
             sm:px-8 sm:pbs-12 sm:pbe-8
             lg:px-10 lg:pbs-12 lg:pbe-10
