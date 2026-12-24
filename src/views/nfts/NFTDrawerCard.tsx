@@ -14,7 +14,7 @@ export const NFTDrawerCard = ({ nft }: { nft: NFTBalanceWithOwner }) => {
   return (
     <div>
       <Card.Root className="
-        relative aspect-square overflow-hidden rounded-lg bg-surface-raised
+        relative aspect-square overflow-hidden rounded-lg border-0 bg-surface-raised
         inline-full
       ">
         <Card.Body className="relative p-0 block-full">
