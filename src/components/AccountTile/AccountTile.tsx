@@ -15,7 +15,6 @@ import { AccountTileBalances } from "./AccountTileBalances";
 import { AccountTileBase, type IconGradientOptions, gradientFromColor } from "./AccountTileBase";
 import { AccountTileIcon } from "./AccountTileIcon";
 import { AccountTileNFT } from "./AccountTileNFT";
-import { HashText } from "../HashText";
 import { hasInsecureSigningKey } from "../StatefulAccounts/upgradeEligibility";
 import { hasNFTPreviewMedia } from "./nftThumbnail";
 import { Identicon, color as identiconColor } from "../Identicon";
@@ -190,8 +189,8 @@ export const AccountTile = memo(function AccountTile({
                 </Tooltip>
               )}
             </div>
-            <p className="font-mono text-xs text-text-subtle" data-testid="account-address">
-              <HashText hash={pkh} />
+            <p className="font-mono text-xs text-text-subtle break-all" data-testid="account-address">
+              {pkh}
             </p>
           </div>
           <AccountTileBalances pending={isPending} pkh={pkh} />
