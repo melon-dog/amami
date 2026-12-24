@@ -1,4 +1,4 @@
-import { Card, cn, useDynamicModalActions } from "@amami/components";
+import { useDynamicModalActions } from "@amami/components";
 import {
   type Account,
   type FA12TokenBalance,
@@ -7,7 +7,8 @@ import {
 } from "@amami/core";
 import { useAccountTokens } from "@amami/state";
 
-import { AccountTokenHeader } from "./AccountTokenHeader";
+import { AccountBalance } from "../AccountBalance";
+import { AccountGradientCard } from "../AccountCard/AccountGradientCard";
 import { AccountTokenRow } from "./AccountTokenRow";
 import { NoTokens } from "../NoItems";
 import {
@@ -39,16 +40,21 @@ export const AccountTokens = ({
   }
 
   return (
-    <Card.Root
-      className={cn(
-        "@container relative mbe-4 animate-content-in",
-        showAccountHeader ? "rounded-b-lg bg-surface" : `
-          rounded-lg bg-transparent!
-        `
-      )}
-      data-testid="account-tokens"
+    <AccountGradientCard
+      account={account}
+      className="@container"
+      dataTestId="account-tokens"
+      headerTestId="header"
+      headerRight={
+        showAccountHeader ? (
+          <div className="flex flex-col-reverse">
+            <AccountBalance className="align-bottom" address={account.address.pkh} />
+          </div>
+        ) : undefined
+      }
+      showHeader={showAccountHeader}
+      transparent={!showAccountHeader}
     >
-      {showAccountHeader && <AccountTokenHeader account={account} />}
       <div
         aria-label="Tokens"
         className={showAccountHeader ? "px-4" : "px-0"}
@@ -76,6 +82,6 @@ export const AccountTokens = ({
           {NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
         </p>
       )}
-    </Card.Root>
+    </AccountGradientCard>
   );
 };

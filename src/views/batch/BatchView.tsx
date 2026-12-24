@@ -20,8 +20,7 @@ import { TezosOperationError } from "@taquito/taquito";
 import { useEffect, useRef, useState } from "react";
 
 import { OperationEstimationStatus } from "./OperationEstimationStatus";
-import { AccountIdentity } from "../../components/AccountIdentity";
-import { accountIconGradient } from "../../components/AccountTile/AccountTile";
+import { AccountGradientCard } from "../../components/AccountCard/AccountGradientCard";
 import { ConfirmationModal } from "../../components/ConfirmationModal";
 import { OperationRecipient } from "../../components/OperationDetails/OperationRecipient";
 import { OperationView } from "../../components/OperationDetails/OperationView";
@@ -212,76 +211,56 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
   );
 
   return (
-    <div className="mbe-4 inline-full" data-testid={`batch-table-${sender.address.pkh}`}>
-      <div
-        className="flex items-center rounded-t-lg p-4"
-        data-testid="header"
-        style={{
-          background: accountIconGradient({
-            top: "-10px",
-            left: "-10px",
-            account: sender,
-            radius: "100px",
-            opacity: "40",
-            mainBackgroundColor: "var(--color-surface-raised)",
-          }),
-        }}
+    <div className="inline-full" data-testid={`batch-table-${sender.address.pkh}`}>
+      <AccountGradientCard
+        account={sender}
+        footer={showFooter ? actionsBlock : undefined}
+        footerTestId="footer"
+        headerRight={actionsBlock}
+        headerTestId="header"
       >
-        <AccountIdentity account={sender}>{actionsBlock}</AccountIdentity>
-      </div>
-      <div
-        className={cn("flex flex-col bg-surface px-4", !showFooter && `
-          rounded-b-lg
-        `)}
-      >
-        {operations.map((operation, index) => {
-          const estimationResult = operationsEstimationResults.at(index);
-          const isLast = index === operations.length - 1;
+        <div className="flex flex-col">
+          {operations.map((operation, index) => {
+            const estimationResult = operationsEstimationResults.at(index);
+            const isLast = index === operations.length - 1;
 
-          return (
-            <div
-              className={cn(
-                "flex items-center justify-between gap-4 py-4",
-                !isLast && "border-be border-border"
-              )}
-              data-testid="operation"
-              key={index}
-            >
-              <div className="
-                flex flex-1 flex-wrap items-center gap-x-3 gap-y-1.5
-                min-inline-0
-              ">
-                <OperationView operation={operation} />
-                <div className="flex items-center min-inline-0">
-                  <OperationRecipient operation={operation} />
-                </div>
-                <p className="text-xs text-text-subtle">{prettyOperationType(operation)}</p>
-                <OperationEstimationStatus estimationResult={estimationResult} />
-              </div>
-
-              <Button
-                className="
-                  shrink-0 text-xs font-normal! text-text-subtle transition-colors
-                  hover:text-orange
-                "
-                disabled={isLoading}
-                onClick={() => removeItem(sender, index)}
-                variant="plain"
+            return (
+              <div
+                className={cn(
+                  "flex items-center justify-between gap-4 py-4",
+                  !isLast && "border-be border-border"
+                )}
+                data-testid="operation"
+                key={index}
               >
-                Delete
-              </Button>
-            </div>
-          );
-        })}
-      </div>
-      {showFooter && (
-        <div
-          className="flex justify-end rounded-b-lg bg-surface-raised p-4"
-          data-testid="footer"
-        >
-          {actionsBlock}
+                <div className="
+                  flex flex-1 flex-wrap items-center gap-x-3 gap-y-1.5
+                  min-inline-0
+                ">
+                  <OperationView operation={operation} />
+                  <div className="flex items-center min-inline-0">
+                    <OperationRecipient operation={operation} />
+                  </div>
+                  <p className="text-xs text-text-subtle">{prettyOperationType(operation)}</p>
+                  <OperationEstimationStatus estimationResult={estimationResult} />
+                </div>
+
+                <Button
+                  className="
+                    shrink-0 text-xs font-normal! text-text-subtle transition-colors
+                    hover:text-orange
+                  "
+                  disabled={isLoading}
+                  onClick={() => removeItem(sender, index)}
+                  variant="plain"
+                >
+                  Delete
+                </Button>
+              </div>
+            );
+          })}
         </div>
-      )}
+      </AccountGradientCard>
     </div>
   );
 };
