@@ -8,16 +8,16 @@ import { ThemeCard } from "./ThemeCard";
 
 export const PreferencesDrawerBody = () => (
   <div className="flex flex-col block-full">
-    <PreferencesCategory title="Appearance">
-      <ThemeCard />
-      <AnimationsCard />
-      <DollarAmountsCard />
-    </PreferencesCategory>
     <PreferencesCategory
       description="Choose which sections appear in the sidebar."
       title="Navigation"
     >
       <SectionsCategory />
+    </PreferencesCategory>
+    <PreferencesCategory title="Appearance">
+      <AnimationsCard />
+      <DollarAmountsCard />
+      <ThemeCard />
     </PreferencesCategory>
   </div>
 );
