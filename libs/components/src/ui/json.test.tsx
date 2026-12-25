@@ -57,9 +57,9 @@ describe("<JsonHighlight />", () => {
     );
 
     expect(screen.getByText('"name"')).toHaveClass("text-text");
-    expect(screen.getByText('"Tezzardz"')).toHaveClass("text-green");
-    expect(screen.getByText("2")).toHaveClass("text-orange-light");
-    expect(screen.getByText("true")).toHaveClass("text-orange");
+    expect(screen.getByText('"Tezzardz"')).toHaveClass("text-syntax-string");
+    expect(screen.getByText("2")).toHaveClass("text-syntax-number");
+    expect(screen.getByText("true")).toHaveClass("text-syntax-boolean");
     expect(screen.getByText("null")).toHaveClass("text-text-subtle");
   });
 });

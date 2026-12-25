@@ -33,7 +33,7 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
   const { register } = useFormContext<T>();
   const [showPassword, setShowPassword] = useState<boolean>(false);
   const { validatePasswordStrength, PasswordStrengthBar } = usePasswordValidation({
-    color: "var(--color-gray-500)",
+    color: "var(--color-surface-muted)",
     inputName,
     mode: strengthMode,
   });

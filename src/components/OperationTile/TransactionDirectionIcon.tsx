@@ -9,9 +9,9 @@ export const TransactionDirectionIcon = ({
 }: { destination: OperationDestination } & IconProps) => {
   const stroke =
     destination === "outgoing"
-      ? "var(--color-orange)"
+      ? "var(--color-negative)"
       : destination === "incoming"
-        ? "var(--color-green)"
+        ? "var(--color-positive)"
         : undefined;
 
   return destination === "outgoing" ? (

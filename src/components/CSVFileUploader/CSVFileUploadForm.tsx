@@ -130,7 +130,7 @@ export const CSVFileUploadForm = () => {
               </Field.Root>
               {nativeNeedsProof && (
                 <p
-                  className="mbs-4 text-xs text-orange-light"
+                  className="mbs-4 text-xs text-danger-light"
                   data-testid="native-multisig-csv-blocked-hint"
                 >
                   {NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}

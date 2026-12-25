@@ -17,7 +17,6 @@ import {
 } from "@amami/state";
 import { VIENNANET, mockImplicitAddress, mockPk } from "@amami/tezos";
 
-import { truncateHash } from "../../components/HashText";
 
 import { AccountsList } from "./AccountsList";
 import { act, fireEvent, render, screen, userEvent, waitFor, within } from "../../mocks/testUtils";
@@ -205,7 +204,7 @@ describe("<AccountsList />", () => {
       const identifiers = getByTestId("account-identifier");
 
       expect(identifiers).toHaveTextContent(mockAccountLabel(i));
-      expect(identifiers).toHaveTextContent(truncateHash(mockImplicitAddress(i).pkh));
+      expect(identifiers).toHaveTextContent(mockImplicitAddress(i).pkh);
     });
   });
 
@@ -276,13 +275,13 @@ describe("<AccountsList />", () => {
       expect(upgrade).toHaveTextContent(
         "2 of your accounts have insecure signing keys."
       );
-      expect(upgrade).toHaveClass("border-orange/40");
+      expect(upgrade).toHaveClass("border-warning/40");
       expect(screen.getByTestId("upgrade-accounts-button-pulse")).toHaveClass(
         "animate-pulse",
-        "bg-orange/15"
+        "bg-warning/15"
       );
       expect(screen.getByText("Add Account").closest("button")).not.toHaveClass(
-        "bg-orange/15"
+        "bg-warning/15"
       );
     });
 

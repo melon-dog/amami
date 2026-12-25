@@ -127,8 +127,8 @@ export const LandingDownloads = () => {
                 action={
                   isDetected ? (
                     <Capsule className="
-                      shrink-0 rounded-md border border-green/40 bg-green/10
-                      px-2 py-0.5 text-green-light
+                      shrink-0 rounded-md border border-primary/40 bg-primary/10
+                      px-2 py-0.5 text-primary-light
                     ">
                       Your system
                     </Capsule>
@@ -159,8 +159,8 @@ export const LandingDownloads = () => {
       <div className="mbs-4 flex justify-end">
         <a
           className="
-            text-xs text-green underline underline-offset-2
-            hover:text-green-light
+            text-xs text-primary underline underline-offset-2
+            hover:text-primary-light
           "
           href={DOWNLOADS_PATH}
         >

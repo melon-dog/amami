@@ -28,7 +28,7 @@ export const NativeMultisigParticipantCard = ({
     </div>
     <div className="flex shrink-0 items-center gap-2">
       <span
-        className="rounded-md bg-green/10 px-2 py-0.5 text-xs text-green-light"
+        className="rounded-md bg-success/10 px-2 py-0.5 text-xs text-success-light"
         data-testid={`native-participant-verified-${participant.pkh}`}
       >
         Verified data

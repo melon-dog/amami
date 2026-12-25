@@ -110,7 +110,7 @@ export const ImportTzaAccount = ({
           </p>
         )}
         {error !== undefined && (
-          <p className="text-sm text-orange-light" data-testid="import-tza-error">
+          <p className="text-sm text-danger-light" data-testid="import-tza-error">
             {error}
           </p>
         )}

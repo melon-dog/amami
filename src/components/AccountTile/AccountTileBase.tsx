@@ -15,7 +15,7 @@ export const gradientFromColor = (
   color: string,
   options: IconGradientOptions
 ) => {
-  const { mainBackgroundColor = "var(--color-gray-900)", opacity = "60" } = options;
+  const { mainBackgroundColor = "var(--color-card)", opacity = "60" } = options;
   const opacityHex = opacity.padStart(2, "0");
   const colorWithAlpha = color.startsWith("var(")
     ? `color-mix(in srgb, ${color} ${((parseInt(opacityHex, 16) / 255) * 100).toFixed(2)}%, transparent)`

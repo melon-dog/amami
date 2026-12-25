@@ -33,8 +33,8 @@ export const PendingUnstakeRequest = ({
           Ready in cycle{" "}
           <a
             className="
-              text-green
-              hover:text-green-light
+              text-primary
+              hover:text-primary-light
             "
             href={safeExternalHref(`${tzktExplorerUrl}/cycles`)}
             rel="noopener noreferrer"
@@ -43,7 +43,7 @@ export const PendingUnstakeRequest = ({
             {firstFinalizableCycle}
           </a>
         </span>
-        <HourglassIcon className="stroke-orange block-3.5 inline-3.5" />
+        <HourglassIcon className="stroke-warning block-3.5 inline-3.5" />
       </div>
     </div>
   );

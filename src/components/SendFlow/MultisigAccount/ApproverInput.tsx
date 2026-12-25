@@ -73,7 +73,7 @@ export const ApproverInput = ({
             onClick={onRemove}
             variant="unstyled"
           >
-            <TrashIcon className="stroke-gray-300 block-6 inline-6" />
+            <TrashIcon className="stroke-text block-6 inline-6" />
           </IconButton>
         )}
       </div>

@@ -15,8 +15,8 @@ describe("<TokensTab />", () => {
 
     render(<TokensTab account={account} tokens={tokens} />);
 
-    expect(screen.getByTestId("account-tokens")).toHaveClass("bg-transparent!");
-    expect(screen.getByTestId("account-tokens")).not.toHaveClass("bg-gray-900");
+    expect(screen.getByTestId("account-tokens")).toHaveClass("bg-transparent");
+    expect(screen.getByTestId("account-tokens")).not.toHaveClass("bg-card/90");
     expect(screen.getAllByTestId("token-tile")[0]).toHaveClass(
       "@max-3xl:grid-cols-[minmax(0,1fr)_auto]"
     );

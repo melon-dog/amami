@@ -14,8 +14,8 @@ export const CoordinatorReadyStep = ({
   readyJson?: string;
 }) => (
   <>
-    <div className="mbe-4 rounded-md bg-green/10 p-3">
-      <h3 className="text-base font-semibold text-green-light">
+    <div className="mbe-4 rounded-md bg-success/10 p-3">
+      <h3 className="text-base font-semibold text-success-light">
         Multisig ready in your Amami
       </h3>
       <p className="mbs-1 text-sm text-text">

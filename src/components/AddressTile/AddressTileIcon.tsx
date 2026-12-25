@@ -8,9 +8,9 @@ import { ContactIcon, UnknownContactIcon } from "../../assets/icons";
 import { AccountTileIcon } from "../AccountTile/AccountTileIcon";
 
 const baseIconProps = {
-  stroke: "var(--color-gray-400)",
+  stroke: "var(--color-text-muted)",
   borderRadius: "4px",
-  background: "var(--color-gray-500)",
+  background: "var(--color-surface-muted)",
 };
 
 /**

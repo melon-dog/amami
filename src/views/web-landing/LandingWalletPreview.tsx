@@ -57,7 +57,7 @@ const PREVIEW_ACCOUNTS: Array<{
   {
     address: "tz1aSk...9Kp2",
     balance: "528.048211 ꜩ",
-    color: "var(--color-gray-450)",
+    color: "var(--color-text-subtle)",
     icon: (
       <div className="
         grid shrink-0 place-items-center rounded-sm bg-surface-raised block-10
@@ -72,7 +72,7 @@ const PREVIEW_ACCOUNTS: Array<{
   {
     address: "KT19Nr...W7vK",
     balance: "2,122.766103 ꜩ",
-    color: "var(--color-gray-450)",
+    color: "var(--color-text-subtle)",
     icon: (
       <div className="
         grid shrink-0 place-items-center rounded-sm bg-surface-raised block-10
@@ -146,7 +146,7 @@ export const LandingWalletPreview = () => (
                   <span
                     aria-hidden="true"
                     className="
-                      absolute inset-s-0 inset-bs-0 bg-green block-full
+                      absolute inset-s-0 inset-bs-0 bg-primary block-full
                       inline-0.5
                     "
                   />
@@ -171,8 +171,8 @@ export const LandingWalletPreview = () => (
             </span>
             <span className="
               inline-flex items-center justify-center rounded-md border
-              border-green/60 bg-green/10 px-3 text-sm font-semibold
-              text-green-light block-8
+              border-primary/60 bg-primary/10 px-3 text-sm font-semibold
+              text-primary-light block-8
             ">
               Send
             </span>
@@ -191,7 +191,7 @@ export const LandingWalletPreview = () => (
                   top: "-10px",
                 }),
                 borderColor: account.selected
-                  ? "var(--color-orange-light)"
+                  ? "var(--color-selected-light)"
                   : "var(--color-surface)",
               }}
             >

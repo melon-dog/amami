@@ -36,7 +36,7 @@ export const MultisigDecodedOperations = ({
 
   if (parsed.status === "error") {
     return (
-      <div className="rounded-md bg-orange/10 p-3 text-sm text-orange-light">
+      <div className="rounded-md bg-danger/10 p-3 text-sm text-danger-light">
         Invalid michelson code: {parsed.message}
       </div>
     );
@@ -66,7 +66,7 @@ const UnrecognizedOperation = ({ rawMichelson }: { rawMichelson: string }) => (
     <Accordion.Item className="border-be border-border" value="item-0">
       <Accordion.ItemTrigger className="
         group px-0 py-3
-        focus-visible:outline-2 focus-visible:outline-green
+        focus-visible:outline-2 focus-visible:outline-primary
       ">
         <h2 className="
           flex-1 text-start text-xs font-semibold tracking-[0.08em]

@@ -31,7 +31,7 @@ export const JsonCopyButton = ({
           aria-label={label}
           className="
             bg-surface/80 text-text-muted backdrop-blur-xs
-            hover:text-green
+            hover:text-primary
           "
           data-testid={testId}
           onClick={() => void copy(value)}

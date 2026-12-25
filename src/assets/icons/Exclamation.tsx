@@ -3,7 +3,7 @@ import { type IconProps } from "./types";
 
 export const ExclamationIcon = (props: IconProps) => (
   <IconBase
-    stroke="var(--color-orange)"
+    stroke="var(--color-danger)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.2"

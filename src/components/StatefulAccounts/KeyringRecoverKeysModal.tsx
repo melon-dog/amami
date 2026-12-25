@@ -120,7 +120,7 @@ export const KeyringRecoverKeysModal = ({
                 )}
                 {error && (
                   <p
-                    className="mbs-3 text-xs text-orange-light"
+                    className="mbs-3 text-xs text-danger-light"
                     data-testid="keyring-recover-error"
                   >
                     {error}

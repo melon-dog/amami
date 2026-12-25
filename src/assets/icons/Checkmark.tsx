@@ -11,7 +11,7 @@ export const CheckmarkIcon = (props: IconProps) => (
     width="18px"
     {...props}
   >
-    <circle className="stroke-green" cx="9" cy="9" r="6.75" />
-    <path className="stroke-green" d="M6.1 9.15L8.05 11.1L12.1 6.85" />
+    <circle className="stroke-success" cx="9" cy="9" r="6.75" />
+    <path className="stroke-success" d="M6.1 9.15L8.05 11.1L12.1 6.85" />
   </IconBase>
 );

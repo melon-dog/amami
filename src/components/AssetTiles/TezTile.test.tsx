@@ -25,7 +25,7 @@ describe("<SignPage />", () => {
   it("supports a compact unboxed layout", () => {
     render(<TezTile compact={true} mutezAmount="1234567" />);
 
-    expect(screen.getByTestId("tez-icon").parentElement).not.toHaveClass("bg-gray-800");
+    expect(screen.getByTestId("tez-icon").parentElement).not.toHaveClass("bg-surface-raised");
   });
 
   describe("amount", () => {

@@ -32,7 +32,7 @@ export const AccountListActionButton = ({
       <span
         aria-hidden="true"
         className="
-          pointer-events-none absolute inset-0 animate-pulse bg-orange/15
+          pointer-events-none absolute inset-0 animate-pulse bg-warning/15
         "
         data-testid={testId ? `${testId}-pulse` : undefined}
       />
@@ -43,7 +43,7 @@ export const AccountListActionButton = ({
         tone === "default"
           ? "items-center text-text-muted"
           : `
-            items-center text-center text-orange-light
+            items-center text-center text-warning-light
             group-hover:text-text
           `
       )}

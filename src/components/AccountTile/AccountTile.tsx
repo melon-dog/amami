@@ -96,13 +96,13 @@ export const AccountTile = memo(function AccountTile({
     <div
       className="
         relative z-2 flex cursor-pointer flex-col overflow-hidden rounded-lg
-        bg-gray-900/90 p-4  shadow-xs hover:bg-gray-900/95
-        outline-0 -outline-offset-1 outline-green/50 hover:outline-1
+        bg-card/90 p-4  shadow-xs hover:bg-card/95
+        outline-0 -outline-offset-1 outline-primary/50 hover:outline-1
       "
       data-testid="account-tile-container"
       onClick={() => onSelect?.(account)}
       style={{
-        borderColor: isSelected ? "var(--color-orange-light)" : "var(--color-gray-900)",
+        borderColor: isSelected ? "var(--color-selected-light)" : "var(--color-card)",
       }}
     >
       <div
@@ -133,8 +133,8 @@ export const AccountTile = memo(function AccountTile({
                 <Tooltip content="This post-quantum account is not initialized on-chain yet. Fund it and initialize it before it can send operations.">
                   <span
                     className="
-                      shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
-                      text-xs text-orange-light
+                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5 font-mono
+                      text-xs text-warning-light
                     "
                     data-testid="pending-tza-badge"
                     tabIndex={0}
@@ -147,8 +147,8 @@ export const AccountTile = memo(function AccountTile({
                 <Tooltip content="This account signs with a classic key that is not post-quantum. Upgrade it to rotate the signing key.">
                   <span
                     className="
-                      shrink-0 animate-pulse rounded-md bg-orange/15 px-1.5
-                      py-0.5 font-mono text-xs text-orange-light
+                      shrink-0 animate-pulse rounded-md bg-warning/15 px-1.5
+                      py-0.5 font-mono text-xs text-warning-light
                     "
                     data-testid="insecure-signing-key-badge"
                     tabIndex={0}
@@ -161,8 +161,8 @@ export const AccountTile = memo(function AccountTile({
                 <Tooltip content="Multisig operations waiting for approvals before they can be executed.">
                   <span
                     className="
-                      shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
-                      text-xs text-orange-light
+                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5 font-mono
+                      text-xs text-warning-light
                     "
                     data-testid="pending-multisig-badge"
                     tabIndex={0}
@@ -177,8 +177,8 @@ export const AccountTile = memo(function AccountTile({
                 >
                   <span
                     className="
-                      shrink-0 rounded-md bg-orange/15 px-1.5 py-0.5 font-mono
-                      text-xs text-orange-light
+                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5 font-mono
+                      text-xs text-warning-light
                     "
                     data-testid="native-multisig-setup-badge"
                     tabIndex={0}
@@ -219,7 +219,7 @@ export const AccountTile = memo(function AccountTile({
               >
                 <div className="
                   rounded-sm border border-transparent bg-border-strong block-8
-                  hover:border-green/60
+                  hover:border-primary/60
                   motion-safe:transition-opacity motion-safe:duration-150
                 ">
                   <p className="text-center font-bold text-text-subtle inline-8">…</p>

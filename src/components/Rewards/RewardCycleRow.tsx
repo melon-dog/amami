@@ -9,7 +9,7 @@ import { BakerIcon, LockIcon } from "../../assets/icons";
 
 const RewardIcon = ({ section }: { section?: RewardsSection }) => {
   const className = "block-5 inline-5";
-  const stroke = "var(--color-gray-400)";
+  const stroke = "var(--color-text-muted)";
 
   if (section === "staking") {
     return <LockIcon className={className} stroke={stroke} />;
@@ -83,7 +83,7 @@ export const RewardCycleRow = ({
         <p
           className={cn(
             "shrink-0 font-mono text-sm",
-            isNegative ? "text-orange-light" : "text-green-light"
+            isNegative ? "text-negative-light" : "text-positive-light"
           )}
         >
           {isNegative ? "" : "+"}

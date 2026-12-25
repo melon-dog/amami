@@ -29,7 +29,7 @@ export const BackupProgress = ({
         role="progressbar"
       >
         <div
-          className="rounded-full bg-green block-full"
+          className="rounded-full bg-primary block-full"
           style={{ width: `${percent}%` }}
         />
       </div>

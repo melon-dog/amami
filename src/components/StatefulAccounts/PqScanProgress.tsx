@@ -40,7 +40,7 @@ export const PqScanProgress = ({
       data-testid="scan-progress-bar"
     >
       <div
-        className="rounded-full bg-green block-full"
+        className="rounded-full bg-primary block-full"
         style={{
           width: `${progressWidth(progress)}%`,
         }}

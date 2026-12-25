@@ -15,7 +15,7 @@ export const LandingCard = ({
   <Component
     className={cn(
       "rounded-xl border bg-surface p-6",
-      highlighted ? "border-green/50" : "border-border",
+      highlighted ? "border-primary/50" : "border-border",
       className
     )}
   >
@@ -43,7 +43,7 @@ export const LandingCardHeader = ({
           flex shrink-0 items-center justify-center rounded-lg block-11
           inline-11
         `,
-        iconTone === "accent" ? "bg-green/10 text-green-light" : `
+        iconTone === "accent" ? "bg-primary/10 text-primary-light" : `
           bg-surface-raised text-text
         `
       )}

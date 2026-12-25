@@ -54,7 +54,7 @@ const MultisigOperationAmount = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex items-center" data-testid="decoded-tez-amount">
           <OutgoingArrow />
-          <p className="ms-2 text-center text-[14px] font-semibold text-orange">
+          <p className="ms-2 text-center text-[14px] font-semibold text-negative">
             -{prettyTezAmount(operation.amount)}
           </p>
         </div>
@@ -70,7 +70,7 @@ const MultisigOperationAmount = ({ operation }: { operation: Operation }) => {
             <div className="flex items-center" data-testid="decoded-fa-amount">
               <OutgoingArrow />
               <p className="
-                ms-2 text-center text-[14px] font-semibold text-orange
+                ms-2 text-center text-[14px] font-semibold text-negative
               ">
                 -{tokenTitle(undefined, operation.amount)}
               </p>
@@ -89,7 +89,7 @@ const MultisigOperationAmount = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex items-center" data-testid="decoded-fa-amount">
           <OutgoingArrow />
-          <div className="ms-2 text-center text-orange">
+          <div className="ms-2 text-center text-negative">
             {isNFT ? (
               <>
                 <p className="me-0.75 inline text-[14px] font-semibold">{operation.amount}</p>

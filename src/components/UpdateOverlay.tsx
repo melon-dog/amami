@@ -142,7 +142,7 @@ export const UpdateOverlay = ({
               <>
                 <Dialog.Header className="flex items-center gap-3 text-start">
                   <IconShell>
-                    <Spinner className="text-green block-5 inline-5" />
+                    <Spinner className="text-primary block-5 inline-5" />
                   </IconShell>
                   <div className="flex-1 min-inline-0">
                     <h2 className="font-semibold">Updating Amami…</h2>
@@ -157,7 +157,7 @@ export const UpdateOverlay = ({
                     inline-full
                   ">
                     <div className="
-                      origin-left rounded-full bg-green block-full inline-1/2
+                      origin-left rounded-full bg-primary block-full inline-1/2
                       motion-safe:animate-operation-progress
                     " />
                   </div>
@@ -170,7 +170,7 @@ export const UpdateOverlay = ({
                 <Dialog.Header className="flex items-start gap-3 text-start">
                   <div className="
                     flex shrink-0 items-center justify-center rounded-lg
-                    bg-orange/10 block-11 inline-11
+                    bg-danger/10 block-11 inline-11
                   ">
                     <WarningIcon className="block-6 inline-6" />
                   </div>

@@ -6,7 +6,7 @@ export const EyeIcon = ({
   ...props
 }: Omit<IconProps, "color"> & { color?: string }) => (
   <IconBase
-    stroke={color ?? "var(--color-gray-450)"}
+    stroke={color ?? "var(--color-text-subtle)"}
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.4"

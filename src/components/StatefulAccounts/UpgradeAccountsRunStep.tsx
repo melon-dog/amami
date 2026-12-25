@@ -48,9 +48,9 @@ const STATUS_CLASS: Record<UpgradeStepStatus, string> = {
   preparing: "text-text-muted",
   ready: "text-text",
   upgrading: "text-text",
-  done: "text-green-light",
-  failed: "text-orange-light",
-  partial: "text-orange-light",
+  done: "text-success-light",
+  failed: "text-danger-light",
+  partial: "text-warning-light",
 };
 
 type PreparedUpgrade = {
@@ -382,7 +382,7 @@ export const UpgradeAccountsRunStep = ({
                   </span>
                   {shortfall > 0 && (
                     <span
-                      className="text-xs text-orange-light"
+                      className="text-xs text-warning-light"
                       data-testid={`upgrade-account-shortfall-${account.address.pkh}`}
                     >
                       Needs {formatTezAmount(shortfall)} tez more.
@@ -390,7 +390,7 @@ export const UpgradeAccountsRunStep = ({
                   )}
                   {entry.error && (
                     <span
-                      className="text-xs text-orange-light"
+                      className="text-xs text-danger-light"
                       data-testid={`upgrade-account-error-${account.address.pkh}`}
                     >
                       {entry.error}
@@ -414,7 +414,7 @@ export const UpgradeAccountsRunStep = ({
           })}
         </div>
         {prepareError && (
-          <p className="mbs-4 text-xs text-orange-light">
+          <p className="mbs-4 text-xs text-danger-light">
             Could not prepare the upgrades: {prepareError}
           </p>
         )}

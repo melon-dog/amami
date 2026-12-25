@@ -32,7 +32,7 @@ describe("<SuccessStep />", () => {
       screen.getByText("You can close this window at any time. Closing it won't cancel the operation.")
     ).toBeVisible();
     expect(screen.getByRole("heading").parentElement?.previousElementSibling).toHaveClass(
-      "text-green"
+      "text-success"
     );
     expect(screen.getByRole("button", { name: "See all Operations" })).toBeVisible();
     expect(screen.getByRole("link", { name: "View in TzKT" })).toHaveAttribute(
@@ -60,7 +60,7 @@ describe("<SuccessStep />", () => {
 
     const progressbar = screen.getByRole("progressbar", { name: "Operation progress" });
 
-    expect(progressbar.firstElementChild).toHaveClass("w-1/2", "bg-green");
+    expect(progressbar.firstElementChild).toHaveClass("w-1/2", "bg-primary");
     expect(progressbar.lastElementChild).toHaveClass(
       "origin-left",
       "inset-s-1/2",

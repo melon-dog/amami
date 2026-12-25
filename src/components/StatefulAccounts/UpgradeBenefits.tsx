@@ -19,7 +19,7 @@ const BENEFITS: Array<{
     description: "Your address stays the same, so nothing needs to be migrated.",
     icon: (
       <KeyIcon
-        className="text-green-light block-4 inline-4"
+        className="text-primary-light block-4 inline-4"
         stroke="currentColor"
       />
     ),
@@ -30,7 +30,7 @@ const BENEFITS: Array<{
     description: "Add, switch or rotate signing keys whenever you want.",
     icon: (
       <SlidersIcon
-        className="text-green-light block-4 inline-4"
+        className="text-primary-light block-4 inline-4"
         stroke="currentColor"
       />
     ),
@@ -40,7 +40,7 @@ const BENEFITS: Array<{
     title: "Post-quantum rescue key",
     description:
       "A rescue key helps protect your funds if the current signing method becomes unsafe.",
-    icon: <QuantumIcon className="text-green-light block-4 inline-4" />,
+    icon: <QuantumIcon className="text-primary-light block-4 inline-4" />,
   },
 ];
 
@@ -54,15 +54,15 @@ export const UpgradeBenefits = () => (
         <Fragment key={benefit.id}>
           <div
             className="
-              flex flex-1 flex-col rounded-md border border-green/30 bg-green/5
+              flex flex-1 flex-col rounded-md border border-primary/30 bg-primary/5
               p-3 min-inline-0
             "
             data-testid={`upgrade-benefit-${benefit.id}`}
           >
             <div className="flex items-center gap-2">
               <span className="
-                flex shrink-0 items-center justify-center rounded-md bg-green/10
-                text-green-light block-7 inline-7
+                flex shrink-0 items-center justify-center rounded-md bg-primary/10
+                text-primary-light block-7 inline-7
               ">
                 {benefit.icon}
               </span>
@@ -81,7 +81,7 @@ export const UpgradeBenefits = () => (
               data-testid="upgrade-benefit-arrow"
             >
               <ArrowDownIcon className="
-                -rotate-90 text-green-light block-4 inline-4
+                -rotate-90 text-primary-light block-4 inline-4
               " />
             </span>
           )}

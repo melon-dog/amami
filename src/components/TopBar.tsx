@@ -133,7 +133,7 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
           <CheckIcon
             className={cn(
               `
-                col-start-1 row-start-1 text-green transition-opacity
+                col-start-1 row-start-1 text-success transition-opacity
                 duration-200
               `,
               showUpdatedJustNow ? "opacity-100" : "opacity-0"

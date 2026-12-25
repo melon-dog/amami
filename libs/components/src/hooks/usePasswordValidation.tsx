@@ -6,14 +6,14 @@ import zxcvbn from "zxcvbn";
 export const PASSWORD_MIN_LENGTH = 12;
 
 const DEFAULT_SCORE = 0;
-const DEFAULT_COLOR = "var(--color-gray-500)";
+const DEFAULT_COLOR = "var(--color-surface-muted)";
 const DEFAULT_PASSWORD_FIELD_NAME = "password";
 const PASSWORD_REQUIREMENTS_COUNT = 4;
 const STRENGTH_SECTIONS_COUNT = 3;
 
-const WEAK_COLOR = "var(--color-orange)";
-const MEDIUM_COLOR = "var(--color-purple)";
-const STRONG_COLOR = "var(--color-green)";
+const WEAK_COLOR = "var(--color-danger)";
+const MEDIUM_COLOR = "var(--color-info)";
+const STRONG_COLOR = "var(--color-success)";
 
 type PasswordValidationMode = "password" | "passphrase";
 

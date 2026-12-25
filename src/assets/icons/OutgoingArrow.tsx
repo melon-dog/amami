@@ -4,7 +4,7 @@ import { type IconProps } from "./types";
 export const OutgoingArrow = (props: IconProps) => (
   <IconBase
     data-testid="outgoing-arrow-icon"
-    stroke="var(--color-gray-450)"
+    stroke="var(--color-text-subtle)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.5"

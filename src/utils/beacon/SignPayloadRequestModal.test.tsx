@@ -90,7 +90,7 @@ describe("<SignPayloadRequestModal />", () => {
 
     await waitFor(() => expect(screen.getByText('"name"')).toBeVisible());
     expect(screen.getByText('"name"')).toHaveClass("text-text");
-    expect(screen.getByText("2")).toHaveClass("text-orange-light");
+    expect(screen.getByText("2")).toHaveClass("text-syntax-number");
   });
 
   it("doesn't allow signing a payload that failed to decode", async () => {

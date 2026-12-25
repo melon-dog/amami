@@ -15,7 +15,7 @@ export const JsonAccordion = ({
       <Accordion.Item className="border-be border-border" value="item-0">
         <Accordion.ItemTrigger className="
           group px-0 py-3
-          focus-visible:outline-2 focus-visible:outline-green
+          focus-visible:outline-2 focus-visible:outline-primary
         ">
           <div className="
             flex-1 text-start font-mono text-xs font-semibold tracking-[0.08em]

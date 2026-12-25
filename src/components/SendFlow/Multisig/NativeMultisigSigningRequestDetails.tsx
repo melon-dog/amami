@@ -27,7 +27,7 @@ export const NativeMultisigSigningRequestDetails = ({
 
     {isExpired && (
       <p
-        className="mbs-3 rounded-md bg-orange/10 p-3 text-sm text-orange-light"
+        className="mbs-3 rounded-md bg-warning/10 p-3 text-sm text-warning-light"
         data-testid="signing-request-expired"
       >
         This signing request has expired. Ask the coordinator for a new request.
@@ -101,7 +101,7 @@ export const NativeMultisigSigningRequestDetails = ({
             pkhVisibleChars={8}
           >
             {pkh === accountPkh && (
-              <span className="text-xs text-green">This account</span>
+              <span className="text-xs text-primary">This account</span>
             )}
           </MultisigParticipantRow>
         ))}

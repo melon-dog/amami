@@ -162,7 +162,7 @@ export const DerivationPath = ({
             <div className="mbs-2 flex justify-end">
               <ExternalLink href={DERIVATION_PATH_URL}>
                 <span className="
-                  text-sm font-semibold text-green underline
+                  text-sm font-semibold text-primary underline
                   hover:underline
                 ">
                   What's a Derivation Path?
@@ -188,7 +188,7 @@ export const DerivationPath = ({
             <div className="mbs-2 flex justify-end">
               <ExternalLink href={CURVE_URL}>
                 <span className="
-                  text-sm font-semibold text-green underline
+                  text-sm font-semibold text-primary underline
                   hover:underline
                 ">
                   What's a Signing Curve?
@@ -199,7 +199,7 @@ export const DerivationPath = ({
         </div>
         {isCustomPath && (
           <p className="
-            mbs-4 self-center text-center text-xs text-orange inline-85
+            mbs-4 self-center text-center text-xs text-warning inline-85
           ">
             Please write down your derivation path. You may not be able to restore your data if
             you lose it.

@@ -220,7 +220,7 @@ describe("<UpgradeAccountModal />", () => {
       "upgrade-statement-rescue-key"
     );
     expect(highlightedRescueKey).toHaveTextContent(rescuePublicKey);
-    expect(highlightedRescueKey).toHaveClass("text-green-light");
+    expect(highlightedRescueKey).toHaveClass("text-primary-light");
     expect(waitForViennaOperation).toHaveBeenCalledWith(
       expect.anything(),
       "ooUpgrade"

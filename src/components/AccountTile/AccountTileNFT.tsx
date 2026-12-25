@@ -70,7 +70,7 @@ export const AccountTileNFT = ({
           aria-hidden="true"
           className="
             pointer-events-none absolute inset-0 z-2 rounded-sm border
-            border-green/60 opacity-0
+            border-primary/60 opacity-0
             group-hover:opacity-100
             motion-safe:transition-opacity motion-safe:duration-150
           "

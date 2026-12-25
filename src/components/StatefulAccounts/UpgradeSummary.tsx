@@ -15,7 +15,7 @@ const renderStatement = (statement: string, rescuePublicKey?: string) => {
     <>
       {statement.slice(0, index)}
       <span
-        className="font-semibold break-all text-green-light"
+        className="font-semibold break-all text-primary-light"
         data-testid="upgrade-statement-rescue-key"
       >
         {rescuePublicKey}

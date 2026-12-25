@@ -156,7 +156,7 @@ export const InitializeTzaStep = ({
   }
   if (recovery === "mismatch") {
     return (
-      <p className="text-sm text-orange-light">
+      <p className="text-sm text-danger-light">
         This address is already initialized with a different keyring. The saved
         draft does not match the on-chain keys.
       </p>
@@ -187,7 +187,7 @@ export const InitializeTzaStep = ({
           </span>
         </div>
         {!isFunded && (
-          <p className="text-sm text-orange-light" data-testid="tza-not-funded">
+          <p className="text-sm text-warning-light" data-testid="tza-not-funded">
             Add at least {formatTezAmount(minimumMutez)} tez to this address
             before initializing it.
           </p>

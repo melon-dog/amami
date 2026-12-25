@@ -121,7 +121,7 @@ export const AccountTileIcon = memo(
                 badgeSize.badge
               )}
             >
-              <Icon className={cn("stroke-gray-300", badgeSize.glyph)} />
+              <Icon className={cn("stroke-text", badgeSize.glyph)} />
             </div>
           </div>
         );

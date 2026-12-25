@@ -13,7 +13,7 @@ export const DeleteButton = ({ className, ...props }: Props) => (
     aria-label="Delete"
     className={cn(`
       text-text-muted
-      hover:text-orange
+      hover:text-danger
     `, className)}
     variant="ghost"
     {...props}

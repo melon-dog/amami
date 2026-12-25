@@ -24,7 +24,7 @@ export const SpecialRecoveryPhraseNotice = ({
       title="Special Recovery Phrase Detected"
     >
       <div className="flex flex-col items-center inline-full">
-        <p className="text-center text-sm font-semibold text-orange">
+        <p className="text-center text-sm font-semibold text-warning">
           Only continue if this phrase comes from a wallet you control. Never use a phrase someone
           sent you.
         </p>

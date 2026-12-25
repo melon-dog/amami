@@ -28,7 +28,7 @@ const ParticipantSignatureRow = ({
       border-border px-2 py-2.5 transition-colors
       first:border-transparent
       hover:bg-surface-raised/40
-      data-[state=checked]:bg-green/5
+      data-[state=checked]:bg-primary/5
     "
     data-state={isSelected ? "checked" : "unchecked"}
     data-testid={`signature-participant-row-${participant.pkh}`}
@@ -64,7 +64,7 @@ const ParticipantSignatureRow = ({
       </div>
     )}
     {share ? (
-      <span className="text-xs text-green-light">Signed</span>
+      <span className="text-xs text-success-light">Signed</span>
     ) : (
       <span className="text-xs text-text-subtle">Pending</span>
     )}
@@ -128,7 +128,7 @@ export const CoordinatorRequestSignaturesStep = ({
       <>
         <p
           className="
-            mbs-3 rounded-md bg-orange/10 p-3 text-sm text-orange-light
+            mbs-3 rounded-md bg-warning/10 p-3 text-sm text-warning-light
           "
           data-testid="native-request-expired"
         >

@@ -24,7 +24,7 @@ export const Eula = ({ goToStep }: { goToStep: (step: OnboardingStep) => void })
               <a
                 className="
                   underline
-                  hover:text-green
+                  hover:text-primary
                 "
                 href="https://amami.jtez.xyz/tos"
                 rel="noopener noreferrer"
@@ -36,7 +36,7 @@ export const Eula = ({ goToStep }: { goToStep: (step: OnboardingStep) => void })
               <a
                 className="
                   underline
-                  hover:text-green
+                  hover:text-primary
                 "
                 href="https://amami.jtez.xyz/privacypolicy"
                 rel="noopener noreferrer"

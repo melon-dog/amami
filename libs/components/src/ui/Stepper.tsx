@@ -44,9 +44,9 @@ export const Stepper = ({
                   font-mono text-xs block-6 inline-6
                 `,
                 isCurrent
-                  ? "border-green text-green-light"
+                  ? "border-primary text-primary-light"
                   : isCompleted
-                    ? "border-green bg-green text-lg! font-extrabold text-black"
+                    ? "border-success bg-success text-lg! font-extrabold text-black"
                     : "border-border-strong text-text-muted"
               )}
             >
@@ -66,7 +66,7 @@ export const Stepper = ({
               aria-hidden="true"
               className={cn(
                 "mbs-3 flex-1 block-px",
-                isCompleted ? "bg-green" : "bg-surface-raised"
+                isCompleted ? "bg-success" : "bg-surface-raised"
               )}
             />
           )}

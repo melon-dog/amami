@@ -3,7 +3,7 @@ import { type ReactNode } from "react";
 
 const ICON_TONES = {
   neutral: "bg-surface-raised",
-  warning: "bg-orange/10",
+  warning: "bg-warning/10",
 } as const;
 
 export const ModalHeader = ({

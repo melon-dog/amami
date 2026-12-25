@@ -75,6 +75,6 @@ const HelpCard = ({ title, children }: PropsWithChildren<{ title: string }>) => 
     ">
       {title}
     </h2>
-    <div className="overflow-hidden rounded-lg bg-gray-900/90 shadow-xs">{children}</div>
+    <div className="overflow-hidden rounded-lg bg-card/90 shadow-xs">{children}</div>
   </div>
 );

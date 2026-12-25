@@ -47,7 +47,7 @@ export const SideNavbar = () => {
           <MakiLogo className="block-9.5 inline-9.5" />
           <p className="
             font-mono text-2xl leading-none font-light tracking-widest
-            text-gray-300 uppercase
+            text-text uppercase
           ">
             Amami
           </p>
@@ -134,7 +134,7 @@ const MenuItem = memo(function MenuItem({
           <span
             aria-hidden="true"
             className="
-              absolute inset-s-0 inset-bs-0 bg-green block-full inline-0.5
+              absolute inset-s-0 inset-bs-0 bg-primary block-full inline-0.5
             "
           />
         )}

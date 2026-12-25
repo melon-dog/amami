@@ -2,7 +2,7 @@ import { cn } from "@amami/components";
 
 const TONE_CLASSES = {
   neutral: "border-border-strong text-text-muted",
-  default: "border-green/60 bg-green/10 text-green-light",
+  default: "border-success/60 bg-success/10 text-success-light",
 } as const;
 
 export type KeyringBadgeTone = keyof typeof TONE_CLASSES;

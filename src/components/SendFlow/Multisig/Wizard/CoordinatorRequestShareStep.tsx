@@ -76,7 +76,7 @@ export const CoordinatorRequestShareStep = ({
               </p>
             </div>
             {share ? (
-              <span className="text-xs text-green-light">Signed</span>
+              <span className="text-xs text-success-light">Signed</span>
             ) : local ? (
               <Button
                 data-testid={`share-sign-local-${participant.pkh}`}

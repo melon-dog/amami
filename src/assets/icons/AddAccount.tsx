@@ -4,7 +4,7 @@ import { type IconProps } from "./types";
 export const AddAccountIcon = (props: IconProps) => (
   <IconBase
     height="18px"
-    stroke="var(--color-gray-450)"
+    stroke="var(--color-text-subtle)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.35"

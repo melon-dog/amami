@@ -19,8 +19,8 @@ export const LegacyMigrationError = ({ onRetry }: { onRetry: () => void }) => (
       </Button>
       <a
         className="
-          text-sm text-green
-          hover:text-green-light
+          text-sm text-primary
+          hover:text-primary-light
         "
         href="mailto:JackTezos@proton.me?subject=Amami legacy wallet migration"
       >

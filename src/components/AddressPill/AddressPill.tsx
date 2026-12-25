@@ -37,16 +37,16 @@ export const AddressPill = memo(
         <div
           className="
             flex items-center rounded-md border border-border bg-(--pill-bg) px-1
-            transition-colors duration-150 [--pill-bg:var(--color-gray-600)]
-            [--pill-icon:var(--color-gray-450)]
-            [--pill-text:var(--color-gray-300)]
-            hover:[--pill-icon:var(--color-green-light)]
-            hover:[--pill-text:var(--color-green-light)]
+            transition-colors duration-150 [--pill-bg:var(--color-surface-highlight)]
+            [--pill-icon:var(--color-text-subtle)]
+            [--pill-text:var(--color-text)]
+            hover:[--pill-icon:var(--color-primary-light)]
+            hover:[--pill-text:var(--color-primary-light)]
           "
           style={
             isPopoverOpen
               ? ({
-                "--pill-bg": "var(--color-green)",
+                "--pill-bg": "var(--color-primary)",
                 "--pill-icon": "white",
                 "--pill-text": "white",
               } as CSSProperties)
@@ -78,7 +78,7 @@ export const AddressPill = memo(
                   block-6
                   focus:shadow-[none]
                   focus-visible:outline-2 focus-visible:outline-offset-2
-                  focus-visible:outline-green
+                  focus-visible:outline-primary
                 "
                 onClick={e => e.stopPropagation()}
                 unstyled

@@ -22,7 +22,7 @@ export const ParticipantShareAccountStep = ({
     </p>
 
     {ownedTz4Accounts.length === 0 ? (
-      <p className="mbe-4 text-sm text-orange-light" data-testid="no-tz4-for-package">
+      <p className="mbe-4 text-sm text-warning-light" data-testid="no-tz4-for-package">
         Import or generate a tz4 account first.
       </p>
     ) : (

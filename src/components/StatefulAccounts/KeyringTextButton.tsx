@@ -15,17 +15,17 @@ export const KeyringTextButton = ({
         inline-flex items-center justify-center gap-1 rounded-sm px-2 py-1
         text-xs font-semibold transition-colors
         focus-visible:outline-2 focus-visible:outline-offset-2
-        focus-visible:outline-green
+        focus-visible:outline-primary
         disabled:cursor-default disabled:text-text-subtle
       `,
       tone === "positive"
         ? `
-          text-green-light
-          hover:bg-green/10
+          text-success-light
+          hover:bg-success/10
         `
         : `
-          text-orange-light
-          hover:bg-orange/10
+          text-danger-light
+          hover:bg-danger/10
         `,
       className
     )}

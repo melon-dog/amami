@@ -385,11 +385,11 @@ describe("native multisig setup badge", () => {
 
 describe("accountIconGradient", () => {
   it("builds a valid alpha color for CSS variable based colors", () => {
-    const gradient = gradientFromColor("var(--color-gray-450)", { radius: "120px" });
+    const gradient = gradientFromColor("var(--color-text-subtle)", { radius: "120px" });
 
-    expect(gradient).toContain("color-mix(in srgb, var(--color-gray-450) 37.65%, transparent)");
-    expect(gradient).not.toContain("var(--color-gray-450)60");
-    expect(gradient).toContain("var(--color-gray-900)");
+    expect(gradient).toContain("color-mix(in srgb, var(--color-text-subtle) 37.65%, transparent)");
+    expect(gradient).not.toContain("var(--color-text-subtle)60");
+    expect(gradient).toContain("var(--color-card)");
   });
 
   it("colors every account type with its identicon color", () => {
@@ -413,6 +413,6 @@ describe("contactIconGradient", () => {
     const gradient = contactIconGradient({ pkh, radius: "100px" });
 
     expect(gradient).toMatch(/#[0-9a-f]{6}60/);
-    expect(gradient).toContain("var(--color-gray-900)");
+    expect(gradient).toContain("var(--color-card)");
   });
 });

@@ -41,7 +41,7 @@ export const NetworkSelector = () => {
           <span
             className={cn(
               "rounded-full block-1.5 inline-1.5",
-              isMainnet ? "bg-green" : "bg-purple"
+              isMainnet ? "bg-success" : "bg-info"
             )}
           />
           {capitalize(currentNetwork.name)}
@@ -59,7 +59,7 @@ export const NetworkSelector = () => {
               {availableNetworks.map((network, index) => (
                 <PopoverMenuItem
                   className={cn(
-                    network.name === currentNetwork.name && "bg-surface-raised text-green"
+                    network.name === currentNetwork.name && "bg-surface-raised text-primary"
                   )}
                   key={network.name}
                   label={capitalize(network.name)}

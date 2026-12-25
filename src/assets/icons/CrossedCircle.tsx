@@ -11,7 +11,7 @@ export const CrossedCircleIcon = (props: IconProps) => (
     width="18px"
     {...props}
   >
-    <circle className="stroke-orange" cx="9" cy="9" r="6.75" />
-    <path className="stroke-orange" d="M4.23 4.23L13.77 13.77" />
+    <circle className="stroke-danger" cx="9" cy="9" r="6.75" />
+    <path className="stroke-danger" d="M4.23 4.23L13.77 13.77" />
   </IconBase>
 );

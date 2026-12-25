@@ -62,7 +62,7 @@ export const DeriveTzaAccount = ({
     >
       <div className="flex flex-col gap-4 inline-full">
         {error !== undefined && (
-          <p className="text-sm text-orange-light" data-testid="derive-tza-error">
+          <p className="text-sm text-danger-light" data-testid="derive-tza-error">
             {error}
           </p>
         )}
@@ -71,7 +71,7 @@ export const DeriveTzaAccount = ({
             className="flex items-center gap-3"
             data-testid="derive-tza-loading"
           >
-            <Spinner className="text-green block-5 inline-5" />
+            <Spinner className="text-primary block-5 inline-5" />
             <p className="text-sm text-text-muted">Deriving your keyring…</p>
           </div>
         )}

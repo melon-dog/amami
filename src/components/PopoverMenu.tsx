@@ -88,9 +88,9 @@ export const PopoverMenuItem = ({
     <Button
       className={cn(
         `
-          data-[tone=danger]:text-orange-light
-          data-[tone=danger]:hover:bg-orange/10
-          data-[tone=danger]:hover:text-orange-light
+          data-[tone=danger]:text-danger-light
+          data-[tone=danger]:hover:bg-danger/10
+          data-[tone=danger]:hover:text-danger-light
         `,
         className
       )}

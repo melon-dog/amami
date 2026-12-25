@@ -7,7 +7,7 @@ const LINUX_PATH =
 export const LinuxIcon = (props: IconProps) => (
   <IconBase
     fill="none"
-    stroke="var(--color-gray-450)"
+    stroke="var(--color-text-subtle)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="0.96"

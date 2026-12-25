@@ -54,8 +54,8 @@ export const WizardShell = ({
             {roleLabel && (
               <span
                 className="
-                  rounded-md border border-green/40 bg-green/10 px-2 py-1
-                  text-xs font-semibold text-green-light
+                  rounded-md border border-primary/40 bg-primary/10 px-2 py-1
+                  text-xs font-semibold text-primary-light
                 "
                 data-testid="wizard-role-badge"
               >

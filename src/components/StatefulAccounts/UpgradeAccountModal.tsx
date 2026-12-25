@@ -317,11 +317,11 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               <div
                 className="
                   mbs-4 flex items-center justify-between gap-2 rounded-md
-                  border border-orange/50 bg-surface-raised p-3
+                  border border-danger/50 bg-surface-raised p-3
                 "
                 data-testid="upgrade-material-error"
               >
-                <p className="m-0 text-xs text-orange-light">
+                <p className="m-0 text-xs text-danger-light">
                   We couldn't prepare your rescue key. Check your connection
                   and try again.
                 </p>
@@ -393,7 +393,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               minimumMutez !== undefined &&
               balance < minimumMutez && (
                 <p
-                  className="mbs-4 text-sm text-orange-light"
+                  className="mbs-4 text-sm text-warning-light"
                   data-testid="upgrade-balance-shortfall"
                 >
                   This account needs{" "}

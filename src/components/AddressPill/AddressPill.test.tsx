@@ -30,8 +30,8 @@ describe("<AddressPill />", () => {
     render(<AddressPill address={parseImplicitPkh(contact.pkh)} />, { store });
 
     const surface = screen.getByTestId("address-pill").firstElementChild;
-    expect(surface).toHaveClass("rounded-lg", "bg-(--pill-bg)");
-    expect(screen.getByRole("button")).toHaveClass("focus-visible:outline-green");
+    expect(surface).toHaveClass("rounded-md", "bg-(--pill-bg)");
+    expect(screen.getByRole("button")).toHaveClass("focus-visible:outline-primary");
   });
 
   it("displays left icon", () => {

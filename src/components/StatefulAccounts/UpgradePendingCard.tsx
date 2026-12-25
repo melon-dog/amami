@@ -50,7 +50,7 @@ export const UpgradePendingCard = ({
         <h2 className="text-sm font-semibold">{title}</h2>
         <span
           className="
-            rounded-md bg-orange/15 px-2 py-0.5 text-xs text-orange-light
+            rounded-md bg-warning/15 px-2 py-0.5 text-xs text-warning-light
           "
           data-testid="upgrade-pending-status"
         >

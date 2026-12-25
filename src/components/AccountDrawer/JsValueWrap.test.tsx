@@ -8,7 +8,7 @@ describe("<JsValueWrap />", () => {
 
     expect(container.querySelector("pre")?.textContent).toBe(JSON.stringify(value, null, 2));
     expect(screen.getByText('"name"')).toHaveClass("text-text");
-    expect(screen.getByText("2")).toHaveClass("text-orange-light");
+    expect(screen.getByText("2")).toHaveClass("text-syntax-number");
   });
 
   it("respects the space prop", () => {

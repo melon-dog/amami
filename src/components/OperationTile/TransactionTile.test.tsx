@@ -41,7 +41,7 @@ describe("<TransactionTile />", () => {
         expect(screen.getByTestId("incoming-arrow")).toBeInTheDocument();
         expect(screen.getByTestId("incoming-arrow")).toHaveAttribute(
           "stroke",
-          "var(--color-green)"
+          "var(--color-positive)"
         );
         expect(screen.queryByTestId("outgoing-arrow")).not.toBeInTheDocument();
         expect(screen.getByTestId("title")).toHaveTextContent(`+ 0.000001 ${TEZ}`);
@@ -66,7 +66,7 @@ describe("<TransactionTile />", () => {
         expect(screen.getByTestId("outgoing-arrow")).toBeInTheDocument();
         expect(screen.getByTestId("outgoing-arrow")).toHaveAttribute(
           "stroke",
-          "var(--color-orange)"
+          "var(--color-negative)"
         );
         expect(screen.getByTestId("title")).toHaveTextContent(`- 0.000001 ${TEZ}`);
       });

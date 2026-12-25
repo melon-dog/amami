@@ -82,17 +82,17 @@ export const UpgradeSuccessModal = ({
           {showRotation && (
             <div
               className="
-                mbs-4 rounded-md border border-orange/50 bg-surface-raised p-3
+                mbs-4 rounded-md border border-warning/50 bg-surface-raised p-3
               "
               data-testid="upgrade-rotation-error"
             >
-              <p className="m-0 text-sm text-orange-light">
+              <p className="m-0 text-sm text-warning-light">
                 Your account is upgraded, but the post-quantum signing key
                 could not be set as the default.
                 {rotationError ? ` ${rotationError}` : ""}
               </p>
               {retryError && (
-                <p className="mbs-2 text-xs text-orange-light">{retryError}</p>
+                <p className="mbs-2 text-xs text-danger-light">{retryError}</p>
               )}
               <Button
                 className="mbs-3 inline-full"

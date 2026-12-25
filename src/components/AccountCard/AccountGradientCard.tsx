@@ -47,7 +47,7 @@ export const AccountGradientCard = forwardRef<HTMLDivElement, AccountGradientCar
   <div
     className={`
       relative mbe-4 animate-content-in overflow-hidden rounded-lg
-      ${isTransparent ? "bg-transparent" : "bg-gray-900/90 shadow-xs"}
+      ${isTransparent ? "bg-transparent" : "bg-card/90 shadow-xs"}
       ${className ?? ""}
     `}
     data-testid={dataTestId}
@@ -77,7 +77,7 @@ export const AccountGradientCard = forwardRef<HTMLDivElement, AccountGradientCar
     <div className="relative z-10">{children}</div>
     {footer && (
       <div
-        className="relative z-10 rounded-b-lg bg-gray-800/40 p-4"
+        className="relative z-10 rounded-b-lg bg-surface/40 p-4"
         data-testid={footerTestId}
       >
         {footer}

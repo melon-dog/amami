@@ -26,7 +26,7 @@ export const LeftIcon = memo(
               transition-colors duration-150
             "
             data-testid={testId ?? `${type}-icon`}
-            style={{ ...props.style, color: props.stroke ?? "var(--color-gray-450)" }}
+            style={{ ...props.style, color: props.stroke ?? "var(--color-text-subtle)" }}
           >
             {FA_LABELS[type]}
           </span>

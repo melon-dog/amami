@@ -71,8 +71,8 @@ export const BeaconPayloadPreview = ({
       </JsonFrame>
       {parsingError && (
         <div className="
-          mbs-3 flex items-start gap-2 rounded-lg border border-orange
-          bg-orange/10 p-3 text-sm text-orange-light
+          mbs-3 flex items-start gap-2 rounded-lg border border-danger
+          bg-danger/10 p-3 text-sm text-danger-light
         ">
           <WarningIcon aria-hidden="true" className="
             mbs-0.5 shrink-0 block-4 inline-4

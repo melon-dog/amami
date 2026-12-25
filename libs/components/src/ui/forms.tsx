@@ -84,7 +84,7 @@ const FieldErrorText = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElemen
 
     return (
       <span
-        className={cn("mbs-2 text-sm text-orange", className)}
+        className={cn("mbs-2 text-sm text-danger", className)}
         id={field?.errorId}
         ref={ref}
         role="alert"
@@ -101,7 +101,7 @@ export const Field = {
 };
 
 const inputBaseClasses =
-  "w-full rounded-md border border-border-strong bg-surface-raised text-text placeholder:text-text-subtle transition-colors hover:border-text-subtle focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30 disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-orange";
+  "w-full rounded-md border border-border-strong bg-surface-raised text-text placeholder:text-text-subtle transition-colors hover:border-text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 const inputSizeClasses: Record<"md" | "sm", string> = {
   md: "h-12 px-4 text-base",
@@ -157,9 +157,9 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           text-text transition-colors inline-full min-block-32.5
           placeholder:text-text-subtle
           hover:border-text-subtle
-          focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30
+          focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30
           disabled:cursor-default disabled:opacity-60
-          aria-invalid:border-orange
+          aria-invalid:border-danger
         `,
         className
       )}
@@ -287,11 +287,11 @@ const CheckboxControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEleme
         className={cn(
           `
             flex shrink-0 items-center justify-center rounded-sm border
-            border-border-strong bg-surface/60 text-green-light transition-colors
+            border-border-strong bg-surface/60 text-primary-light transition-colors
             block-4 inline-4
             peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2
-            peer-focus-visible:outline-green
-            data-[state=checked]:border-green data-[state=checked]:bg-green/15
+            peer-focus-visible:outline-primary
+            data-[state=checked]:border-primary data-[state=checked]:bg-primary/15
             group-hover:data-[state=unchecked]:border-text-muted
           `,
           context?.disabled && "opacity-60",
@@ -407,7 +407,7 @@ const SwitchControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement
             relative inline-flex shrink-0 rounded-full bg-border-strong p-0.5
             transition-colors block-5 inline-9
           `,
-          context?.checked && "bg-green",
+          context?.checked && "bg-primary",
           context?.disabled && "opacity-60",
           className
         )}
@@ -512,11 +512,11 @@ const RadioGroupItemIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLS
         className={cn(
           `
             flex shrink-0 items-center justify-center rounded-full border
-            border-gray-400 bg-transparent block-4 inline-4
+            border-text-muted bg-transparent block-4 inline-4
           `,
           `
-            peer-checked:border-green peer-checked:bg-green
-            peer-focus-visible:outline-2 peer-focus-visible:outline-green
+            peer-checked:border-primary peer-checked:bg-primary
+            peer-focus-visible:outline-2 peer-focus-visible:outline-primary
           `,
           className
         )}
@@ -563,7 +563,7 @@ const NativeSelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTM
             appearance-none rounded-sm border border-border-strong bg-surface-raised px-3
             pe-10 text-base text-text transition-colors block-12 inline-full
             hover:border-text-subtle
-            focus:border-green focus:outline-none focus:ring-2 focus:ring-green/30
+            focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30
             disabled:cursor-default disabled:opacity-60
           `,
           className

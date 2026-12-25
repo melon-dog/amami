@@ -154,7 +154,7 @@ export const KeyringRestoreKeyModal = ({
                 </Field.Root>
                 {error && (
                   <p
-                    className="mbs-3 text-xs text-orange-light"
+                    className="mbs-3 text-xs text-danger-light"
                     data-testid="keyring-restore-error"
                   >
                     {error}

@@ -4,7 +4,7 @@ import { type IconProps } from "./types";
 export const BakerIcon = (props: IconProps) => (
   <IconBase
     data-testid="baker-icon"
-    stroke="var(--color-gray-450)"
+    stroke="var(--color-text-subtle)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1"

@@ -172,12 +172,12 @@ export const FundTzaStep = ({
         </span>
       </div>
       {balanceError && (
-        <p className="text-xs text-orange-light" data-testid="tza-balance-error">
+        <p className="text-xs text-danger-light" data-testid="tza-balance-error">
           Could not read the balance: {balanceError}
         </p>
       )}
       {isFunded ? (
-        <p className="text-sm text-green-light" data-testid="tza-funded">
+        <p className="text-sm text-success-light" data-testid="tza-funded">
           The address has enough funds to initialize.
         </p>
       ) : (
@@ -206,12 +206,12 @@ export const FundTzaStep = ({
                     />
                   </Field.Root>
                   {estimateError && (
-                    <p className="text-xs text-orange-light">
+                    <p className="text-xs text-danger-light">
                       Could not estimate the transfer: {estimateError}
                     </p>
                   )}
                   {!hasEnoughBalance && (
-                    <p className="text-xs text-orange-light" data-testid="tza-insufficient-funds">
+                    <p className="text-xs text-warning-light" data-testid="tza-insufficient-funds">
                       The selected account does not have enough tez for the
                       transfer and its fee.
                     </p>

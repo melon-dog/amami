@@ -26,17 +26,17 @@ export const OperationEstimationStatus = ({
   switch (status) {
     case "applied":
     case "backtracked":
-      textColor = "var(--color-green)";
+      textColor = "var(--color-primary)";
       description = "Estimated";
       icon = <CheckmarkIcon className="block-[14.5px]" />;
       break;
     case "failed":
-      textColor = "var(--color-orange)";
+      textColor = "var(--color-danger)";
       description = "Failed";
       icon = <WarningIcon className="mx-0.75 block-3.25 inline-3" stroke="currentcolor" />;
       break;
     case "skipped":
-      textColor = "var(--color-orange-light)";
+      textColor = "var(--color-warning-light)";
       description = "Not Estimated";
       icon = <ExclamationIcon className="mx-0.75" stroke="currentcolor" />;
   }

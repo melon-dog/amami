@@ -82,7 +82,7 @@ export const CopyableText = ({
             className="
               ms-1 grid shrink-0 place-items-center rounded-sm text-text
               transition-colors block-4
-              hover:text-green
+              hover:text-primary
             "
             onClick={onClickCopyIcon}
             unstyled

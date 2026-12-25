@@ -16,7 +16,7 @@ describe("NFTCard", () => {
       "https://ipfs.fileship.xyz/zdj7Wk92xWxpzGqT6sE4cx7umUyWaX2Ck8MrSEmPAR31sNWG0"
     );
     expect(image).toHaveClass("aspect-square", "object-cover");
-    expect(screen.getByTestId("nft-preview")).toHaveClass("rounded-sm");
+    expect(screen.getByTestId("nft-preview")).toHaveClass("rounded-lg");
     expect(screen.getAllByRole("img")).toHaveLength(1);
   });
 
@@ -56,7 +56,7 @@ describe("NFTCard", () => {
     );
     const card = screen.getByTestId("nft-card");
     expect(card).not.toHaveClass("border");
-    expect(card).not.toHaveClass("bg-gray-900");
+    expect(card).not.toHaveClass("bg-card");
   });
 
   describe("owned counter", () => {

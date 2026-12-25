@@ -63,7 +63,7 @@ export const StakingPanel = ({ account }: { account: Account }) => {
       </div>
       {nativeNeedsProof && (
         <p
-          className="mbs-2 text-xs text-orange-light"
+          className="mbs-2 text-xs text-warning-light"
           data-testid="native-multisig-staking-blocked-hint"
         >
           {NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}

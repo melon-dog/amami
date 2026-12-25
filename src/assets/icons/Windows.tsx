@@ -7,7 +7,7 @@ const WINDOWS_PANES_PATH =
 export const WindowsIcon = (props: IconProps) => (
   <IconBase
     fill="none"
-    stroke="var(--color-gray-450)"
+    stroke="var(--color-text-subtle)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.44"

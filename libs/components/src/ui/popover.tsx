@@ -486,7 +486,7 @@ const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function MenuItem(
           flex items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-sm
           text-text-muted inline-full
           hover:bg-surface-raised hover:text-text
-          focus-visible:outline-2 focus-visible:outline-green
+          focus-visible:outline-2 focus-visible:outline-primary
           disabled:text-text0
         `,
         className

@@ -78,8 +78,8 @@ export const SecretRow = ({
               >
                 <span
                   className="
-                    shrink-0 rounded-sm border border-green/40 px-1 text-xs
-                    tracking-wide text-green-light uppercase select-none
+                    shrink-0 rounded-sm border border-success/40 px-1 text-xs
+                    tracking-wide text-success-light uppercase select-none
                   "
                   data-testid={`secret-derived-${entry.id}`}
                   tabIndex={0}
@@ -138,7 +138,7 @@ export const SecretRow = ({
         </Popover.Root>
       )}
       {error && (
-        <p className="m-0 text-xs text-orange-light" data-testid={`secret-error-${entry.id}`}>
+        <p className="m-0 text-xs text-danger-light" data-testid={`secret-error-${entry.id}`}>
           {error}
         </p>
       )}

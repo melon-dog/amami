@@ -28,11 +28,11 @@ export const KeyringSyncStatusBanners = ({
       <div
         className="
           flex items-center justify-between gap-2 rounded-md border
-          border-orange/50 bg-surface-raised p-3
+          border-danger/50 bg-surface-raised p-3
         "
         data-testid="keyring-sync-error"
       >
-        <p className="m-0 text-xs text-orange-light">
+        <p className="m-0 text-xs text-danger-light">
           {syncError ?? "Unable to verify the on-chain keyring."}
         </p>
         <Button
@@ -54,14 +54,14 @@ export const KeyringSyncStatusBanners = ({
       </p>
     )}
     {syncStatus === "error" && hasCachedKeyring && (
-      <p className="text-xs text-orange-light">
+      <p className="text-xs text-warning-light">
         Showing the last known cached keyring. It cannot be modified until the
         RPC synchronization succeeds.
       </p>
     )}
     {isReadOnly && (
       <p
-        className="text-xs text-orange-light"
+        className="text-xs text-warning-light"
         data-testid="ledger-keyring-readonly"
       >
         Keyring changes are not available for Ledger accounts.

@@ -203,10 +203,10 @@ describe("<KeyringManagerModal />", () => {
     ).toHaveClass("ps-3");
     const defaultRow = screen.getByTestId("keyring-scheme-ml-dsa-44");
     expect(defaultRow).toHaveTextContent("default");
-    expect(defaultRow).toHaveClass("border-be", "border-gray-800");
-    expect(defaultRow).not.toHaveClass("border-green", "bg-green/5");
+    expect(defaultRow).toHaveClass("border-be", "border-border");
+    expect(defaultRow).not.toHaveClass("border-primary", "bg-primary/5");
     expect(within(defaultRow).getByText("default")).toHaveClass(
-      "text-green-light"
+      "text-success-light"
     );
     expect(
       screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")
@@ -216,10 +216,10 @@ describe("<KeyringManagerModal />", () => {
     );
     expect(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).toHaveClass(
       "border-be",
-      "border-gray-800"
+      "border-border"
     );
     expect(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).not.toHaveClass(
-      "hover:bg-gray-800/40"
+      "hover:bg-surface/40"
     );
     expect(
       within(screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s")).getByText(
@@ -236,7 +236,7 @@ describe("<KeyringManagerModal />", () => {
       "opacity-25"
     );
     const rescueRow = screen.getByTestId("keyring-key-rescue_key");
-    expect(rescueRow).not.toHaveClass("rounded-md", "border", "bg-gray-800/60");
+    expect(rescueRow).not.toHaveClass("rounded-md", "border", "bg-surface/60");
     expect(rescueRow).toHaveTextContent("SLH-DSA-SHA2-128s (tz6)");
     expect(rescueRow).not.toHaveTextContent("rescue_key");
     expect(within(rescueRow).getByTestId("rotate-rescue-key")).toBeInTheDocument();
@@ -264,16 +264,16 @@ describe("<KeyringManagerModal />", () => {
       screen.getByTestId("keyring-scheme-slh-dsa-sha2-128s").querySelector(".opacity-25")
     ).not.toBeInTheDocument();
     expect(screen.getByTestId("remove-keyring-key-slh-dsa-sha2-128s")).toHaveClass(
-      "text-orange-light"
+      "text-danger-light"
     );
     expect(screen.getByTestId("remove-keyring-key-slh-dsa-sha2-128s")).not.toHaveClass(
-      "bg-orange"
+      "bg-warning"
     );
     expect(screen.getByTestId("set-default-keyring-key-slh-dsa-sha2-128s")).toHaveClass(
-      "text-green-light"
+      "text-success-light"
     );
     expect(screen.getByTestId("set-default-keyring-key-slh-dsa-sha2-128s")).not.toHaveClass(
-      "bg-green/10"
+      "bg-success/10"
     );
     expect(secretsOf(store)["slh-dsa-sha2-128s"]).toBeDefined();
     expect(await decrypt(secretsOf(store)["slh-dsa-sha2-128s"]!, PASSWORD)).toMatch(/^SLsk/);

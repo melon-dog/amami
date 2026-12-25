@@ -17,7 +17,7 @@ export const SuccessStep = ({ hash, network }: { hash: string; network: Network 
         <Dialog.Header className="mbe-4">
           <FlowPageHeading
             icon={<CheckmarkIcon aria-hidden="true" />}
-            iconClassName="text-green"
+            iconClassName="text-success"
             subTitle={operationProgressMessages[state]}
             title="Operation Submitted"
           />

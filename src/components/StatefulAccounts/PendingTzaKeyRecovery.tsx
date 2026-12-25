@@ -138,7 +138,7 @@ export const PendingTzaKeyRecovery = ({
           )}
         </Field.Root>
         {error && (
-          <p className="text-xs text-orange-light" data-testid="pending-recovery-error">
+          <p className="text-xs text-danger-light" data-testid="pending-recovery-error">
             {error}
           </p>
         )}

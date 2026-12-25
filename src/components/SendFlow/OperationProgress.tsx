@@ -25,13 +25,13 @@ const getProgressWidth = (state: OperationProgressState) => {
   switch (state) {
     case "waiting":
     case "unavailable":
-      return "w-0 bg-green";
+      return "w-0 bg-primary";
     case "included":
-      return "w-1/2 bg-green";
+      return "w-1/2 bg-primary";
     case "failed":
-      return "w-1/2 bg-orange";
+      return "w-1/2 bg-danger";
     case "confirmed":
-      return "w-full bg-green";
+      return "w-full bg-primary";
   }
 };
 
@@ -64,7 +64,7 @@ export const OperationProgress = ({ state }: { state: OperationProgressState }) 
       />
       {(state === "waiting" || state === "included" || state === "unavailable") && (
         <div className={`
-          absolute inset-y-0 origin-left rounded-full bg-green inline-1/4
+          absolute inset-y-0 origin-left rounded-full bg-primary inline-1/4
           motion-safe:animate-operation-progress
           ${state === "included" ? "inset-s-1/2" : "inset-s-0"}
         `} />
@@ -83,7 +83,7 @@ export const OperationProgress = ({ state }: { state: OperationProgressState }) 
             className={`
               flex flex-1 flex-col gap-1 text-xs
               ${alignment}
-              ${complete ? "text-green" : failed ? "text-orange" : active ? `
+              ${complete ? "text-success" : failed ? "text-danger" : active ? `
                 text-text
               ` : `text-text-subtle`}
             `}
@@ -93,8 +93,8 @@ export const OperationProgress = ({ state }: { state: OperationProgressState }) 
               aria-hidden="true"
               className={`
                 relative z-10 rounded-full border-2 bg-surface block-4 inline-4
-                ${complete ? "border-green bg-green" : failed ? "border-orange" : active ? `
-                  border-green
+                ${complete ? "border-success bg-success" : failed ? "border-danger" : active ? `
+                  border-primary
                 ` : `border-border-strong`}
               `}
             />

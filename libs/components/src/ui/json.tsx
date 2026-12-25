@@ -22,9 +22,9 @@ const TOKEN_PATTERN =
 
 const TOKEN_CLASS_NAMES: Partial<Record<JsonTokenType, string>> = {
   key: "text-text",
-  string: "text-green",
-  number: "text-orange-light",
-  boolean: "text-orange",
+  string: "text-syntax-string",
+  number: "text-syntax-number",
+  boolean: "text-syntax-boolean",
   null: "text-text-subtle",
 };
 

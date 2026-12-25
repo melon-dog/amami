@@ -78,7 +78,7 @@ export const AccountTokens = ({
         ))}
       </div>
       {nativeNeedsProof && (
-        <p className="px-4 pbe-4 text-xs text-orange-light" data-testid="native-multisig-tokens-blocked-hint">
+        <p className="px-4 pbe-4 text-xs text-warning-light" data-testid="native-multisig-tokens-blocked-hint">
           {NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}
         </p>
       )}

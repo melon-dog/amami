@@ -67,7 +67,7 @@ export const FinalizableUnstakeRequest = ({
         <span className="font-mono text-sm text-text">
           {prettyTezAmount(totalFinalizableAmount)}
         </span>
-        <span className="text-xs text-green">Ready to be finalized</span>
+        <span className="text-xs text-success">Ready to be finalized</span>
       </div>
       <Button
         disabled={nativeNeedsProof}

@@ -91,7 +91,7 @@ export const AssetsPanel = ({
         <div className="flex flex-1 justify-between">
           {showActionsTab && (
             <SmallTab data-testid="account-card-actions-tab" value="actions">
-              <RoundStatusDot className="bg-orange-light" />
+              <RoundStatusDot className="bg-warning-light" />
               <p>Actions</p>
             </SmallTab>
           )}

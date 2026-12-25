@@ -123,7 +123,7 @@ const TabsTrigger = forwardRef<HTMLButtonElement, TabsTriggerProps>(function Tab
           -mbe-0.5 border-be-2 border-transparent px-3 pbe-2 text-sm
           text-text-muted transition-colors
           hover:text-text
-          aria-selected:border-orange
+          aria-selected:border-selected
         `,
         isActive && "font-semibold text-text",
         className

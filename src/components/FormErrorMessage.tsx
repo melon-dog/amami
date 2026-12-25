@@ -9,7 +9,7 @@ export const FormErrorMessage = ({ children, id, ...props }: ComponentProps<"spa
   return (
     <span
       {...props}
-      className="mbs-2 flex items-center text-[14px] text-orange"
+      className="mbs-2 flex items-center text-[14px] text-danger"
       id={id ?? field?.errorId}
       role="alert"
     >

@@ -9,7 +9,7 @@ const MACOS_BODY_PATH =
 export const AppleIcon = (props: IconProps) => (
   <IconBase
     fill="none"
-    stroke="var(--color-gray-450)"
+    stroke="var(--color-text-subtle)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.54"

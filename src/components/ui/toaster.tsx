@@ -235,7 +235,7 @@ const renderStatusIcon = (type: ToastStatus) => {
           aria-hidden="true"
           className="
             mbs-0.5 shrink-0 animate-spin rounded-full border-2 border-current
-            border-bs-transparent text-green-light block-4 inline-4
+            border-bs-transparent text-primary-light block-4 inline-4
           "
         />
       );

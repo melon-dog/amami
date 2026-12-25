@@ -65,7 +65,7 @@ const RightHeader = ({
       <Button
         className="
           text-sm font-normal! text-text-muted transition-colors
-          hover:text-orange
+          hover:text-danger
         "
         data-testid="remove-batch"
         disabled={isLoading}
@@ -248,7 +248,7 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
                 <Button
                   className="
                     shrink-0 text-xs font-normal! text-text-subtle transition-colors
-                    hover:text-orange
+                    hover:text-danger
                   "
                   disabled={isLoading}
                   onClick={() => removeItem(sender, index)}
