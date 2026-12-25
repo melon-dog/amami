@@ -36,7 +36,7 @@ export const WalletSecretsList = ({
       {groups.map(({ group, items }) => (
         <section key={group}>
           <h3 className="
-            mbe-2 text-xs font-semibold tracking-[0.08em] text-text-subtle
+            mbe-2 text-xs font-semibold tracking-widest text-text-subtle
             uppercase
           ">
             {group}

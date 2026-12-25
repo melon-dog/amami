@@ -90,8 +90,7 @@ export const LandingWalletPreview = () => (
   <div
     aria-label="Amami wallet interface preview"
     className="
-      overflow-hidden rounded-2xl border border-border bg-black
-      shadow-[0px_0px_30px_rgba(0,0,0,0.30)]
+      overflow-hidden rounded-2xl border border-border bg-black shadow-xl
     "
     data-testid="wallet-preview"
   >

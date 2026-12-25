@@ -11,7 +11,7 @@ import {
 import { MAINNET, SHADOWNET, mockImplicitAddress } from "@amami/tezos";
 
 import { NFTsView } from "./NftsView";
-import { PageSubtitleProvider, PageTopBar } from "../../components/TopBar";
+import { PageTopBar } from "../../components/TopBar";
 import { act, fireEvent, render, screen, userEvent } from "../../mocks/testUtils";
 
 const { updateTokenBalance } = assetsSlice.actions;
@@ -103,10 +103,10 @@ describe("NFTsView", () => {
 
     it("displays total amount of nfts", () => {
       render(
-        <PageSubtitleProvider>
+        <>
           <PageTopBar />
           <NFTsView />
-        </PageSubtitleProvider>,
+        </>,
         { store }
       );
 

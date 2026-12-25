@@ -56,9 +56,7 @@ const NFTGalleryContent = ({
   return (
     <div
       {...containerProps}
-      className="
-        mbe-6 flex-1 animate-content-in overflow-y-auto pe-6 min-block-0
-      "
+      className="mbe-6 flex-1 overflow-y-auto pe-6 min-block-0"
       data-testid="nft-gallery"
     >
       <div className="

@@ -4,6 +4,7 @@ import { useSortedContacts } from "@amami/state";
 import { ContactList } from "./ContactList";
 import { AddContactIcon } from "../../assets/icons";
 import { NoItems } from "../../components/NoItems";
+import { PageContent } from "../../components/PageContent";
 import { UpsertContactModal } from "../../components/UpsertContactModal";
 
 const AddContact = () => {
@@ -22,13 +23,15 @@ const AddContact = () => {
 
 export const AddressBookView = () => {
   const contacts = useSortedContacts();
+
   return (
-    <div className="flex flex-col block-full">
-
-      <div className="flex flex-row-reverse">
-        <AddContact />
-      </div>
-
+    <PageContent
+      header={
+        <div className="flex flex-row-reverse">
+          <AddContact />
+        </div>
+      }
+    >
       {contacts.length > 0 ? (
         <ContactList contacts={contacts} />
       ) : (
@@ -38,6 +41,6 @@ export const AddressBookView = () => {
           title="Your address book is empty"
         />
       )}
-    </div>
+    </PageContent>
   );
 };

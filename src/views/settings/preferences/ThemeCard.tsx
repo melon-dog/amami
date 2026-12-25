@@ -34,7 +34,7 @@ export const ThemeCard = () => {
         >
           <span className="flex items-center gap-3">
             <ThemeSwatches theme={id} />
-            <span className="text-sm leading-[1.2] font-semibold">{label}</span>
+            <span className="text-sm/tight font-semibold">{label}</span>
           </span>
           {theme === id && <CheckmarkIcon className="block-4 inline-4" />}
         </SettingsButtonRow>

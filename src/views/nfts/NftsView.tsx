@@ -5,6 +5,7 @@ import { every, sumBy } from "@amami/utils";
 import { NFTGalleryWithDrawer } from "./NFTGalleryWithDrawer";
 import { NftsSkeleton } from "./NftsSkeleton";
 import { NoNFTs } from "../../components/NoItems";
+import { PageContent } from "../../components/PageContent";
 import { usePageSubtitle } from "../../components/TopBar";
 import { useAccountsFilter } from "../../components/useAccountsFilter";
 
@@ -21,9 +22,7 @@ export const NFTsView = () => {
   usePageSubtitle(`(${totalNFTs})`);
 
   return (
-    <div className="flex flex-col block-full min-block-0">
-      {accountsFilter}
-
+    <PageContent header={accountsFilter} scrollable={false}>
       {isInitialized && noNFTs ? (
         <NoNFTs size="lg" />
       ) : isInitialized ? (
@@ -31,6 +30,6 @@ export const NFTsView = () => {
       ) : (
         <NftsSkeleton />
       )}
-    </div>
+    </PageContent>
   );
 };

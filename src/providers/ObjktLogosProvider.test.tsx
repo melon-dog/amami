@@ -175,12 +175,20 @@ describe("<ObjktLogosProvider />", () => {
     expect(readCachedLogo(account.address.pkh)).toBeUndefined();
   });
 
-  it("ignores ledger accounts", () => {
+  it("fetches the logos of ledger accounts too", async () => {
     const ledger = mockLedgerAccount(0);
     addTestAccount(store, ledger);
+    mockHolders([{ address: ledger.address.pkh, logo: "https://cdn.example/ledger.png" }]);
 
-    renderProvider([]);
+    renderProvider([ledger.address.pkh]);
 
-    expect(fetch).not.toHaveBeenCalled();
+    await waitFor(() => {
+      expect(screen.getByTestId(`logo-${ledger.address.pkh}`)).toHaveTextContent(
+        "https://cdn.example/ledger.png"
+      );
+    });
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+    expect(readRequestBody().variables.addresses).toEqual([ledger.address.pkh]);
   });
 });

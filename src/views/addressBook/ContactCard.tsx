@@ -2,6 +2,7 @@ import { useDynamicModalActions } from "@amami/components";
 import { type Contact } from "@amami/core";
 import { parsePkh } from "@amami/tezos";
 
+import { BlurredIdenticon } from "../../components/BlurredIdenticon";
 import { CopyableAddress } from "../../components/CopyableText";
 import { DeleteContactModal } from "../../components/DeleteContactModal";
 import { Identicon } from "../../components/Identicon";
@@ -22,20 +23,7 @@ export const ContactCard = ({ contact }: { contact: Contact }) => {
       "
       data-testid="contact-row"
     >
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none absolute inset-s-0 inset-bs-0 z-0 overflow-hidden
-          rounded-lg block-32 inline-32
-        "
-        style={{
-          filter: "blur(20px)",
-          maskImage: "radial-gradient(circle at 0% 0%, black 0%, transparent 70%)",
-          opacity: 0.4,
-        }}
-      >
-        <Identicon address={parsePkh(contact.pkh)} identiconSize={96} stretch />
-      </div>
+      <BlurredIdenticon address={parsePkh(contact.pkh)} className="rounded-lg" />
       <div className="relative z-10 flex items-center gap-3 min-inline-0">
         <Identicon address={parsePkh(contact.pkh)} identiconSize={48} />
         <div className="

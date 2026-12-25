@@ -1,3 +1,4 @@
+import { errorMessage } from "@amami/utils";
 import { Button, Popover, useToggleMnemonic } from "@amami/components";
 import { decrypt } from "@amami/crypto";
 import { useEffect, useState } from "react";
@@ -9,9 +10,6 @@ import { useCopyToClipboard } from "../../../hooks/useCopyToClipboard";
 import { type WalletSecretEntry } from "./useWalletSecrets";
 
 const COPIED_DELAY_MS = 1_000;
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 export const SecretRow = ({
   entry,
@@ -47,7 +45,7 @@ export const SecretRow = ({
       setRevealed(value);
       toggleMnemonic();
     } catch (revealError) {
-      setError(messageOf(revealError));
+      setError(errorMessage(revealError));
     } finally {
       setIsRevealing(false);
     }
@@ -58,7 +56,7 @@ export const SecretRow = ({
       return;
     }
     const copyError = await copy(revealed);
-    setError(copyError ? messageOf(copyError) : undefined);
+    setError(copyError ? errorMessage(copyError) : undefined);
   };
 
   return (
@@ -80,6 +78,7 @@ export const SecretRow = ({
                     tracking-wide text-success-light uppercase select-none
                   "
                   data-testid={`secret-derived-${entry.id}`}
+                  role="note"
                   tabIndex={0}
                 >
                   Derived

@@ -70,7 +70,7 @@ const OperationsListContent = ({
   return (
     <div
       {...containerProps}
-      className="flex-1 animate-content-in overflow-y-scroll pe-6 min-block-0"
+      className="flex-1 overflow-y-auto pe-6 min-block-0"
       data-testid="operations-list"
     >
       <SurfaceListCard>

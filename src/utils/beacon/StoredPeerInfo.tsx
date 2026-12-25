@@ -24,7 +24,7 @@ export const StoredPeerInfo = ({ peerInfo }: { peerInfo: ExtendedPeerInfo }) => 
     <div className="flex">
       <AddressPill className="me-2.5" address={parsePkh(connectionInfo.accountPkh)} />
       <Separator className="me-2.5" orientation="vertical" />
-      <p className="me-1 mbs-0.5 text-sm text-text-subtle" style={{ fontWeight: 650 }}>
+      <p className="me-1 mbs-0.5 text-sm font-semibold text-text-subtle">
         Network:
       </p>
       <p className="mbs-0.5 text-sm text-text" data-testid="dapp-connection-network">

@@ -29,7 +29,7 @@ const PreferencesCategory = ({
 }: PropsWithChildren<{ title: string; description?: string }>) => (
   <div className="mbe-6">
     <h3 className="
-      mbe-2 text-xs font-semibold tracking-[0.08em] text-text-subtle uppercase
+      mbe-2 text-xs font-semibold tracking-widest text-text-subtle uppercase
     ">
       {title}
     </h3>

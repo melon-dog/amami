@@ -1,6 +1,6 @@
 import { type PropsWithChildren, type ReactNode } from "react";
 
-import { cn } from "../web-ui";
+import { Card, IconTile, cn } from "../web-ui";
 
 export const LandingCard = ({
   as: Component = "div",
@@ -12,15 +12,19 @@ export const LandingCard = ({
   className?: string;
   highlighted?: boolean;
 }>) => (
-  <Component
+  <Card.Root
+    as={Component}
     className={cn(
-      "rounded-xl border bg-surface p-6",
+      "rounded-xl border bg-surface",
       highlighted ? "border-primary/50" : "border-border",
       className
     )}
+    unstyled
   >
-    {children}
-  </Component>
+    <Card.Body className="p-6" unstyled>
+      {children}
+    </Card.Body>
+  </Card.Root>
 );
 
 export const LandingCardHeader = ({
@@ -37,19 +41,15 @@ export const LandingCardHeader = ({
   title: string;
 }) => (
   <div className="flex items-start gap-3 text-start">
-    <div
-      className={cn(
-        `
-          flex shrink-0 items-center justify-center rounded-lg block-11
-          inline-11
-        `,
+    <IconTile
+      className={
         iconTone === "accent" ? "bg-primary/10 text-primary-light" : `
           bg-surface-raised text-text
         `
-      )}
+      }
     >
       {icon}
-    </div>
+    </IconTile>
     <div className="flex-1 min-inline-0">
       <div className="flex items-start justify-between gap-3">
         <h3 className="text-base font-semibold text-text">{title}</h3>

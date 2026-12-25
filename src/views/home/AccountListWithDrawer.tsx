@@ -17,7 +17,7 @@ export const AccountListWithDrawer = () => {
   const requestedTab = searchParams.get("tab");
   const getOwnedAccount = useGetOwnedAccountSafe();
   const selectedAccount = ownerPkh ? getOwnedAccount(ownerPkh) : undefined;
-  const ownerNfts = useAccountNfts(ownerPkh ?? "");
+  const ownerNfts = useAccountNfts(ownerPkh);
   const drawerNFT = ownerPkh
     ? ownerNfts.find(nft => fullId(nft) === nftId)
     : undefined;

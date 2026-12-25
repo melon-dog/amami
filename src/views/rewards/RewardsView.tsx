@@ -1,4 +1,5 @@
 import { NoItems } from "../../components/NoItems";
+import { PageContent } from "../../components/PageContent";
 import { useAccountsFilter } from "../../components/useAccountsFilter";
 import { AccountRewardsCard } from "./AccountRewardsCard";
 
@@ -7,26 +8,23 @@ export const RewardsView = () => {
     useAccountsFilter({ exclusive: true });
 
   return (
-    <div className="flex flex-col block-full">
-      {accountsFilter}
-      <div className="overflow-y-auto pe-6">
-        {selectedAccounts.length === 0 ? (
-          <NoItems
-            description="Unhide an account to see its rewards..."
-            size="lg"
-            title="No rewards to show"
+    <PageContent header={accountsFilter}>
+      {selectedAccounts.length === 0 ? (
+        <NoItems
+          description="Unhide an account to see its rewards..."
+          size="lg"
+          title="No rewards to show"
+        />
+      ) : (
+        selectedAccounts.map(account => (
+          <AccountRewardsCard
+            account={account}
+            isFiltered={isFiltered}
+            key={account.address.pkh}
+            onViewAll={filterByAccount}
           />
-        ) : (
-          selectedAccounts.map(account => (
-            <AccountRewardsCard
-              account={account}
-              isFiltered={isFiltered}
-              key={account.address.pkh}
-              onViewAll={filterByAccount}
-            />
-          ))
-        )}
-      </div>
-    </div>
+        ))
+      )}
+    </PageContent>
   );
 };

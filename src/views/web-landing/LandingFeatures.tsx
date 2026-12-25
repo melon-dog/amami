@@ -16,7 +16,7 @@ const FEATURES: Array<{
     {
       description:
         "Derive multiple accounts from a single seed phrase, import secret keys, or sign transactions with a Ledger device over USB.",
-      icon: <SlidersIcon aria-hidden="true" />,
+      icon: <SlidersIcon aria-hidden="true" className="block-6 inline-6" />,
       title: "HD & Hardware Accounts",
     },
     {

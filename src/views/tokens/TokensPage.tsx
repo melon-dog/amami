@@ -2,6 +2,7 @@ import { useHasTokens, useIsAssetsInitialized } from "@amami/state";
 
 import { TokensSkeleton } from "./TokensSkeleton";
 import { NoTokens } from "../../components/NoItems";
+import { PageContent } from "../../components/PageContent";
 import { AccountTokens } from "../../components/Tokens/AccountTokens";
 import { useAccountsFilter } from "../../components/useAccountsFilter";
 
@@ -11,21 +12,16 @@ export const TokensPage = () => {
   const hasTokens = useHasTokens(selectedAccounts.map(account => account.address.pkh));
 
   return (
-    <div className="flex flex-col block-full">
-      {accountsFilter}
+    <PageContent header={accountsFilter}>
       {isInitialized && !hasTokens ? (
         <NoTokens size="lg" />
+      ) : isInitialized ? (
+        selectedAccounts.map(account => (
+          <AccountTokens key={account.address.pkh} account={account} />
+        ))
       ) : (
-        <div className="overflow-y-auto pe-6">
-          {isInitialized ? (
-            selectedAccounts.map(account => (
-              <AccountTokens key={account.address.pkh} account={account} />
-            ))
-          ) : (
-            <TokensSkeleton count={selectedAccounts.length} />
-          )}
-        </div>
+        <TokensSkeleton count={selectedAccounts.length} />
       )}
-    </div>
+    </PageContent>
   );
 };

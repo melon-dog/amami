@@ -28,7 +28,7 @@ export const OperationEstimationStatus = ({
     case "backtracked":
       textColor = "var(--color-primary)";
       description = "Estimated";
-      icon = <CheckmarkIcon className="block-[14.5px]" />;
+      icon = <CheckmarkIcon className="block-3.5 inline-3.5" />;
       break;
     case "failed":
       textColor = "var(--color-danger)";

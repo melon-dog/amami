@@ -1,13 +1,13 @@
 import { OperationsList } from "./OperationsList";
+import { PageContent } from "../../components/PageContent";
 import { useAccountsFilter } from "../../components/useAccountsFilter";
 
 export const OperationsView = () => {
   const { accountsFilter, selectedAccounts } = useAccountsFilter();
 
   return (
-    <div className="flex flex-col block-full">
-      {accountsFilter}
+    <PageContent header={accountsFilter} scrollable={false}>
       <OperationsList accounts={selectedAccounts} />
-    </div>
+    </PageContent>
   );
 };

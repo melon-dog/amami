@@ -81,12 +81,11 @@ export const WelcomeScreen = (
       )}
       {showSlider && (
         <div className="
-          grid grid-cols-1 overflow-hidden rounded-[30px]
-          shadow-[0px_0px_30px_rgba(0,0,0,0.30)]
+          grid grid-cols-1 overflow-hidden rounded-2xl shadow-xl
           md:grid-cols-2
         ">
           <div className="
-            flex items-center justify-center rounded-s-[30px] bg-surface-raised
+            flex items-center justify-center rounded-s-2xl bg-surface-raised
             inline-full max-inline-165
           ">
             <div className="flex flex-col items-center p-8 max-inline-100">
@@ -99,7 +98,7 @@ export const WelcomeScreen = (
               ">
                 Get started
               </Button>
-              <AppVersion className="text-[13px] text-text-subtle" />
+              <AppVersion className="text-sm text-text-subtle" />
             </div>
           </div>
 

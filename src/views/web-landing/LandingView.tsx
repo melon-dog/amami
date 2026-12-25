@@ -4,13 +4,11 @@ import { usePageTitle } from "../../hooks/usePageTitle";
 import { MIT_LICENSE_URL } from "../legal/constants";
 import { LegalLink } from "../legal/legal-components";
 import { AppVersion, ButtonLink, MAINNET_GRADIENT, Separator } from "../web-ui";
+import { DISCORD_URL, ISSUES_URL } from "../urls";
 import { GITHUB_REPOSITORY_URL } from "./downloads";
 import { LandingDownloads } from "./LandingDownloads";
 import { LandingFeatures } from "./LandingFeatures";
 import { LandingWalletPreview } from "./LandingWalletPreview";
-
-const ISSUES_URL = `${GITHUB_REPOSITORY_URL}/issues`;
-const DISCORD_URL = "https://discord.gg/FUQtJzRcNR";
 
 export const LandingView = () => {
   usePageTitle("Amami — A feature-rich Tezos desktop wallet");
@@ -39,7 +37,7 @@ export const LandingView = () => {
 
             <ButtonLink
               href="#download"
-              leftIcon={<DownloadIcon className="block-3.5 inline-3.5" stroke="currentColor" />}
+              leftIcon={<DownloadIcon className="block-4 inline-4" stroke="currentColor" />}
               size="sm"
               variant="primary"
             >

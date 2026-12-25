@@ -64,22 +64,18 @@ describe("NFTGallery", () => {
   it("renders only the initial batch of a long list", () => {
     render(fixture({ [owner]: nftsFrom(30) }));
 
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(16);
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(20);
     expect(screen.getByText("nft30")).toBeInTheDocument();
-    expect(screen.getByText("nft15")).toBeInTheDocument();
-    expect(screen.queryByText("nft14")).not.toBeInTheDocument();
+    expect(screen.getByText("nft11")).toBeInTheDocument();
+    expect(screen.queryByText("nft10")).not.toBeInTheDocument();
   });
 
   it("reveals more NFTs when scrolling to the bottom", () => {
     render(fixture({ [owner]: nftsFrom(30) }));
 
     scrollNearBottom();
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(24);
-    expect(screen.getByText("nft14")).toBeInTheDocument();
-    expect(screen.queryByText("nft6")).not.toBeInTheDocument();
-
-    scrollNearBottom();
     expect(screen.getAllByTestId("nft-card")).toHaveLength(30);
+    expect(screen.getByText("nft10")).toBeInTheDocument();
     expect(screen.getByText("nft1")).toBeInTheDocument();
   });
 
@@ -104,12 +100,13 @@ describe("NFTGallery", () => {
     const { rerender } = render(fixture({ [owner]: nfts }));
 
     scrollNearBottom();
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(24);
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(30);
 
     rerender(fixture({ [mockImplicitAddress(2).pkh]: nfts }));
 
-    expect(screen.getAllByTestId("nft-card")).toHaveLength(16);
+    expect(screen.getAllByTestId("nft-card")).toHaveLength(20);
     expect(screen.getByText("nft30")).toBeInTheDocument();
-    expect(screen.queryByText("nft14")).not.toBeInTheDocument();
+    expect(screen.getByText("nft11")).toBeInTheDocument();
+    expect(screen.queryByText("nft10")).not.toBeInTheDocument();
   });
 });

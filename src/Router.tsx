@@ -11,6 +11,7 @@ import { HashRouter, Navigate, Route, Routes } from "react-router";
 
 import { DataPolling } from "./components/DataPolling/DataPolling";
 import { Loader } from "./components/Loader/Loader";
+import { NAV_PATHS } from "./components/navigation";
 import { WindowDragRegion } from "./components/WindowDragRegion";
 import { ObjktLogosProvider } from "./providers/ObjktLogosProvider";
 import { BeaconProvider } from "./utils/beacon/BeaconProvider";
@@ -33,15 +34,15 @@ import { WelcomeScreen } from "./WelcomeScreen";
 
 const APP_ROUTES = (
   <Route element={<AppLayout />}>
-    <Route element={<HomeView />} path="/home/:ownerPkh?/:nftId?" />
-    <Route element={<NFTsView />} path="/nfts" />
-    <Route element={<OperationsView />} path="/operations" />
-    <Route element={<RewardsView />} path="/rewards" />
-    <Route element={<TokensPage />} path="/tokens" />
-    <Route element={<AddressBookView />} path="/address-book" />
-    <Route element={<SettingsView />} path="/settings" />
-    <Route element={<HelpView />} path="/help" />
-    <Route element={<BatchPage />} path="/batch" />
+    <Route element={<HomeView />} path={`${NAV_PATHS.home}/:ownerPkh?/:nftId?`} />
+    <Route element={<NFTsView />} path={NAV_PATHS.nfts} />
+    <Route element={<OperationsView />} path={NAV_PATHS.operations} />
+    <Route element={<RewardsView />} path={NAV_PATHS.rewards} />
+    <Route element={<TokensPage />} path={NAV_PATHS.tokens} />
+    <Route element={<AddressBookView />} path={NAV_PATHS.addressBook} />
+    <Route element={<SettingsView />} path={NAV_PATHS.settings} />
+    <Route element={<HelpView />} path={NAV_PATHS.help} />
+    <Route element={<BatchPage />} path={NAV_PATHS.batch} />
   </Route>
 );
 
@@ -74,7 +75,7 @@ const LoggedInContent = () => (
   <BeaconProvider>
     <Routes>
       {APP_ROUTES}
-      <Route element={<Navigate to="/home" />} path="/*" />
+      <Route element={<Navigate to={NAV_PATHS.home} />} path="/*" />
     </Routes>
   </BeaconProvider>
 );

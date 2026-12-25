@@ -4,7 +4,7 @@ import { Outlet } from "react-router";
 
 import { BackupNotice } from "../components/BackupNotice";
 import { SideNavbar } from "../components/SideNavbar";
-import { PageSubtitleProvider, PageTopBar } from "../components/TopBar";
+import { PageTopBar } from "../components/TopBar";
 import { LocationSync } from "../components/useIsActiveNavItem";
 
 export const AppLayout = ({ children }: PropsWithChildren) => {
@@ -27,11 +27,9 @@ export const AppLayout = ({ children }: PropsWithChildren) => {
             : "radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--color-network-glow) 9%, transparent), transparent 70%)",
         }}
       >
-        <PageSubtitleProvider>
-          <PageTopBar />
-          <div className="flex flex-1 flex-col min-block-0">{children ?? <Outlet />}</div>
-          <BackupNotice />
-        </PageSubtitleProvider>
+        <PageTopBar />
+        <div className="flex flex-1 flex-col min-block-0">{children ?? <Outlet />}</div>
+        <BackupNotice />
       </div>
     </div>
   );
