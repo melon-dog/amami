@@ -91,7 +91,7 @@
   --color-separator: rgb(255 255 255 / 0.06);
 
   /* Semantic surface / border / text tokens. */
-  --color-base: var(--palette-gray-900);
+  --color-canvas: var(--palette-gray-900);
   --color-card: var(--palette-gray-900);
   --color-surface: #121316;
   --color-surface-raised: #1a1b1f;
@@ -323,7 +323,7 @@
 
   body {
     margin: 0;
-    background-color: var(--color-base);
+    background-color: var(--color-canvas);
     color: var(--color-text);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;

@@ -37,7 +37,7 @@ export const Slider = ({ children }: Props) => {
       className="relative overflow-hidden rounded-e-[30px] bg-surface-raised"
       style={{
         backgroundImage:
-          "linear-gradient(180deg, transparent 36.43%, color-mix(in srgb, var(--color-base) 50%, transparent) 53.65%, var(--color-base) 76.24%)",
+          "linear-gradient(180deg, transparent 36.43%, color-mix(in srgb, var(--color-canvas) 50%, transparent) 53.65%, var(--color-canvas) 76.24%)",
       }}
     >
       <div
