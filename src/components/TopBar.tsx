@@ -30,7 +30,7 @@ export const TopBar = ({ title, subtitle }: { title: string; subtitle?: string }
   <AppHeaderStrip topOffset={20}>
     <div className="flex items-center justify-between block-22">
       <div className="flex items-end">
-        <h2 className="me-1.5 text-xl font-semibold">{title}</h2>
+        <h2 className="me-1.5 text-xl font-light">{title}</h2>
         <p className="text-xs text-text-muted" data-testid="nft-total-amount">
           {subtitle}
         </p>

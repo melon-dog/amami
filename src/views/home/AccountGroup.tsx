@@ -90,7 +90,7 @@ export const AccountGroup = ({
         <div className="flex items-center gap-2">
           <h2
             aria-label={label}
-            className="text-sm font-medium"
+            className="text-sm"
             data-testid="group-title"
           >
             {displayLabel}
