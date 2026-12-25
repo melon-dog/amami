@@ -32,7 +32,7 @@ export const DeleteContactModal: FC<{
         <ModalHeader
           className="mbe-6"
           icon={<WarningIcon />}
-          iconTone="warning"
+          iconTone="danger"
           subtitle="Are you sure you want to delete this contact?"
           title="Delete Contact"
         />
@@ -47,7 +47,7 @@ export const DeleteContactModal: FC<{
           <Button className="flex-1" onClick={onClose} size="lg" variant="secondary">
             Cancel
           </Button>
-          <Button className="flex-1" onClick={onDeleteContact} size="lg" variant="warning">
+          <Button className="flex-1" onClick={onDeleteContact} size="lg" variant="danger">
             Delete Contact
           </Button>
         </Dialog.Footer>

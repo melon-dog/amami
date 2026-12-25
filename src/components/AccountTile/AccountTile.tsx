@@ -108,8 +108,8 @@ export const AccountTile = memo(function AccountTile({
       aria-pressed={isInteractive ? Boolean(isSelected) : undefined}
       className="
         relative z-2 flex cursor-pointer flex-col overflow-hidden rounded-lg
-        bg-card/90 p-4 shadow-xs outline-0 -outline-offset-1 outline-primary/50
-        hover:bg-card/95 hover:outline-1
+        bg-card p-4 shadow-xs outline-0 -outline-offset-1 outline-primary/50
+        hover:outline-1
       "
       data-testid="account-tile-container"
       onClick={selectAccount}
@@ -147,8 +147,8 @@ export const AccountTile = memo(function AccountTile({
                 <Tooltip content="This post-quantum account is not initialized on-chain yet. Fund it and initialize it before it can send operations.">
                   <Capsule
                     className="
-                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5
-                      text-warning-light
+                      shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5
+                      text-danger-light
                     "
                     data-testid="pending-tza-badge"
                     role="note"
@@ -162,8 +162,8 @@ export const AccountTile = memo(function AccountTile({
                 <Tooltip content="This account signs with a classic key that is not post-quantum. Upgrade it to rotate the signing key.">
                   <Capsule
                     className="
-                      shrink-0 animate-pulse rounded-md bg-warning/15 px-1.5
-                      py-0.5 text-warning-light
+                      shrink-0 animate-pulse rounded-md bg-danger/15 px-1.5
+                      py-0.5 text-danger-light
                     "
                     data-testid="insecure-signing-key-badge"
                     role="note"
@@ -177,8 +177,8 @@ export const AccountTile = memo(function AccountTile({
                 <Tooltip content="Multisig operations waiting for approvals before they can be executed.">
                   <Capsule
                     className="
-                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5
-                      text-warning-light
+                      shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5
+                      text-danger-light
                     "
                     data-testid="pending-multisig-badge"
                     role="note"
@@ -194,8 +194,8 @@ export const AccountTile = memo(function AccountTile({
                 >
                   <Capsule
                     className="
-                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5
-                      text-warning-light
+                      shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5
+                      text-danger-light
                     "
                     data-testid="native-multisig-setup-badge"
                     role="note"

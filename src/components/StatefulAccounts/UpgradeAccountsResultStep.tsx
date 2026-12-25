@@ -46,7 +46,7 @@ export const UpgradeAccountsResultStep = ({
             {partial.map(account => (
               <div
                 className="
-                  rounded-md border border-warning/50 bg-surface-raised p-3
+                  rounded-md border border-danger/50 bg-surface-raised p-3
                 "
                 key={account.address.pkh}
               >
@@ -56,7 +56,7 @@ export const UpgradeAccountsResultStep = ({
                     {truncateMiddle(account.address.pkh, 13)}
                   </span>
                 </p>
-                <p className="mbs-1 text-xs text-warning-light">
+                <p className="mbs-1 text-xs text-danger-light">
                   Upgraded, but the tz5 key is not the default:{" "}
                   {results[account.address.pkh]?.error} Open Manage keyring to
                   finish the rotation.
@@ -103,7 +103,7 @@ export const UpgradeAccountsResultStep = ({
             {partial.map(account => (
               <div
                 className="
-                  rounded-md border border-warning/50 bg-surface-raised p-3
+                  rounded-md border border-danger/50 bg-surface-raised p-3
                 "
                 key={account.address.pkh}
               >
@@ -113,7 +113,7 @@ export const UpgradeAccountsResultStep = ({
                     {truncateMiddle(account.address.pkh, 13)}
                   </span>
                 </p>
-                <p className="mbs-1 text-xs text-warning-light">
+                <p className="mbs-1 text-xs text-danger-light">
                   Upgraded, but the tz5 key is not the default:{" "}
                   {results[account.address.pkh]?.error} Open Manage keyring to
                   finish the rotation.

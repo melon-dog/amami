@@ -6,7 +6,7 @@ export type KeyringActionCopy = {
   confirmLabel: string;
   testId: string;
   requiresBackup: boolean;
-  tone: "primary" | "warning";
+  tone: "primary" | "danger";
 };
 
 export const getKeyringActionCopy = (
@@ -34,7 +34,7 @@ export const getKeyringActionCopy = (
         confirmLabel: "Remove key",
         testId: "remove-keyring-key-confirmation",
         requiresBackup: false,
-        tone: "warning",
+        tone: "danger",
       };
     case "setDefault":
       return {
@@ -54,7 +54,7 @@ export const getKeyringActionCopy = (
         confirmLabel: "Rotate rescue key",
         testId: "rotate-rescue-key-confirmation",
         requiresBackup: true,
-        tone: "warning",
+        tone: "danger",
       };
   }
 };

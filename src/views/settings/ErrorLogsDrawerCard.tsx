@@ -42,7 +42,7 @@ const ErrorLogsDrawerBody = () => {
               >
                 Download error logs
               </ButtonLink>
-              <Button onClick={clearErrors} variant="warning">
+              <Button onClick={clearErrors} variant="danger">
                 Clear All
               </Button>
             </div>
@@ -64,7 +64,7 @@ const ErrorLogsDrawerBody = () => {
 const ErrorLogRow = ({ errorLog }: { errorLog: ErrorContext }) => (
   <div className="flex items-start gap-2 py-2">
     <OutlineExclamationCircleIcon className="
-      mbs-px shrink-0 text-warning block-4 inline-4
+      mbs-px shrink-0 text-danger block-4 inline-4
     " />
     <div className="flex flex-1 flex-col min-inline-0">
       <h2 className="text-sm wrap-break-word">{errorLog.description}</h2>

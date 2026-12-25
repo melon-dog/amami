@@ -30,7 +30,7 @@ export const KeyringPasswordModal = ({
   isLoading: boolean;
   onCancel: () => void;
   onConfirm: (password: string) => Promise<void>;
-  tone?: "primary" | "warning";
+  tone?: "primary" | "danger";
   children?: ReactNode;
   isConfirmDisabled?: boolean;
 }) => {

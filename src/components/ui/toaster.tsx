@@ -12,11 +12,10 @@ import {
   CheckmarkIcon,
   CrossedCircleIcon,
   NoticeIcon,
-  WarningIcon,
   XMarkIcon,
 } from "../../assets/icons";
 
-type ToastStatus = "success" | "error" | "warning" | "info" | "loading";
+type ToastStatus = "success" | "error" | "info" | "loading";
 
 type ToastAction = {
   label: string;
@@ -225,8 +224,6 @@ const renderStatusIcon = (type: ToastStatus) => {
       return <CheckmarkIcon className={className} />;
     case "error":
       return <CrossedCircleIcon className={className} />;
-    case "warning":
-      return <WarningIcon className={className} />;
     case "loading":
       return (
         <span

@@ -47,7 +47,7 @@ const STATUS_CLASS: Record<UpgradeStepStatus, string> = {
   upgrading: "text-text",
   done: "text-success-light",
   failed: "text-danger-light",
-  partial: "text-warning-light",
+  partial: "text-danger-light",
 };
 
 type PreparedUpgrade = {
@@ -378,7 +378,7 @@ export const UpgradeAccountsRunStep = ({
                   </span>
                   {shortfall > 0 && (
                     <span
-                      className="text-xs text-warning-light"
+                      className="text-xs text-danger-light"
                       data-testid={`upgrade-account-shortfall-${account.address.pkh}`}
                     >
                       Needs {formatTezAmount(shortfall)} tez more.

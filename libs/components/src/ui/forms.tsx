@@ -425,7 +425,7 @@ const SwitchThumb = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>
       <span
         className={cn(
           "block rounded-full transition-transform block-4 inline-4",
-          context?.checked ? "translate-x-4 bg-black/90" : "bg-white",
+          context?.checked ? "translate-x-4 bg-on-accent" : "bg-white",
           className
         )}
         ref={ref}
@@ -523,7 +523,7 @@ const RadioGroupItemIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLS
         {...props}
       >
         <span className="
-          hidden rounded-full bg-black block-1.5 inline-1.5
+          hidden rounded-full bg-on-accent block-1.5 inline-1.5
           peer-checked:block
         " />
       </span>

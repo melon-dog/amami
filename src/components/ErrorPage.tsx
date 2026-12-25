@@ -78,7 +78,7 @@ export const ErrorPage = () => {
                 className="rounded-sm inline-full"
                 onClick={onOpenOffboardingModal}
                 size="lg"
-                variant="warning"
+                variant="danger"
               >
                 Off-board Wallet
               </Button>

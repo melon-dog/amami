@@ -63,7 +63,7 @@ describe("LandingDownloads", () => {
     render(<LandingDownloads />);
 
     expect(screen.getByRole("link", { name: /download for windows/i })).toHaveClass(
-      "text-primary"
+      "text-primary-light"
     );
     expect(screen.getByText("Your system")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /download for macos/i })).not.toHaveClass(

@@ -93,7 +93,7 @@ const UpdateButtonContent = ({ lastTimeUpdated }: { lastTimeUpdated: string }) =
           `
             ms-2 me-8 rounded-md text-text-muted transition-colors block-8
             inline-8
-             hover:text-text
+            hover:text-text
           `,
           (showUpdatedJustNow || isManualRefetching) && "pointer-events-none"
         )}

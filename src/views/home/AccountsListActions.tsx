@@ -25,7 +25,7 @@ export const AccountsListActions = ({
         label="Batch Upgrade"
         onClick={onOpenUpgrade}
         testId="upgrade-accounts-button"
-        tone="warning"
+        tone="danger"
       />
     )}
     <AccountListActionButton

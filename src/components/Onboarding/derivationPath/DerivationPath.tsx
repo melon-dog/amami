@@ -199,7 +199,7 @@ export const DerivationPath = ({
         </div>
         {isCustomPath && (
           <p className="
-            mbs-4 self-center text-center text-xs text-warning inline-85
+            mbs-4 self-center text-center text-xs text-danger inline-85
           ">
             Please write down your derivation path. You may not be able to restore your data if
             you lose it.

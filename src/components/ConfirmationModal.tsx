@@ -38,7 +38,7 @@ export const ConfirmationModal = ({
         <Dialog.CloseTrigger aria-label="Close" />
         <ModalHeader
           icon={<WarningIcon />}
-          iconTone="warning"
+          iconTone="danger"
           subtitle={description}
           subtitleTestId="description"
           title={title}
@@ -53,7 +53,7 @@ export const ConfirmationModal = ({
             loading={isLoading}
             onClick={onClick}
             size="lg"
-            variant="warning"
+            variant="danger"
           >
             {buttonLabel}
           </Button>

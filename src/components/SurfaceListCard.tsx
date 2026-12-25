@@ -7,7 +7,7 @@ import { type ReactNode } from "react";
  * list view shares the same visual language as the account cards.
  */
 export const SurfaceListCard = ({ children }: { children: ReactNode }) => (
-  <div className="mbe-5 rounded-lg bg-card/90 p-4 shadow-xs">
+  <div className="mbe-5 rounded-lg bg-card p-4 shadow-xs">
     {children}
   </div>
 );

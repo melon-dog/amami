@@ -1,6 +1,6 @@
 import { toaster } from "../components/ui/toaster";
 
-type ToastStatus = "success" | "error" | "warning" | "info" | "loading";
+type ToastStatus = "success" | "error" | "info" | "loading";
 
 export type ToastOptions = {
   id?: string;
@@ -21,7 +21,7 @@ type ToastFunction = ((options: ToastOptions) => string) & {
 };
 
 const getToastType = (status?: ToastStatus) =>
-  status === "success" || status === "error" || status === "warning" || status === "loading"
+  status === "success" || status === "error" || status === "loading"
     ? status
     : "info";
 

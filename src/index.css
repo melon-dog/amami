@@ -33,31 +33,31 @@
 }
 
 /* Private palette: raw themeable color values. Never exposed as Tailwind
-   utilities (no `bg-green`, `text-orange`, ...); consumer code uses the
-   semantic tokens below. Themes override these variables. */
+   utilities (no `bg-primary`, `text-danger`, ...); consumer code uses the
+   semantic tokens below. Themes override these variables using role names. */
 /* Classic is the base palette. Scoping it to `[data-theme="classic"]` too lets
    nested theme previews resolve classic colors while another theme is active. */
 :root,
 [data-theme="classic"] {
   --palette-black: #08090a;
   --palette-white: #ffffff;
-  --palette-orange: #d63e35;
-  --palette-orange-light: #e85b51;
-  --palette-green: #10b981;
-  --palette-green-light: #34d399;
-  --palette-purple: #8b5cf6;
-  --palette-purple-light: #a78bfa;
-  --palette-gray-50: #f2f3f5;
-  --palette-gray-100: #f0f1f3;
-  --palette-gray-200: #e2e4e8;
-  --palette-gray-300: #c4c8ce;
-  --palette-gray-400: #9aa0a8;
-  --palette-gray-450: #8a919b;
-  --palette-gray-500: #3a3d44;
-  --palette-gray-600: #23252a;
-  --palette-gray-700: #1a1b1f;
-  --palette-gray-800: #121316;
-  --palette-gray-900: #0b0c0e;
+  --palette-gray-50: #f2f4f6;
+  --palette-gray-400: #bcc4cd;
+  --palette-gray-450: #a3aebb;
+  --palette-gray-500: #555f6c;
+  --palette-gray-600: #363c44;
+  --palette-gray-700: #272b31;
+  --palette-gray-800: #1b1e22;
+  --palette-gray-850: #121417;
+  --palette-gray-900: #0a0b0d;
+  --palette-primary: #1fcf9c;
+  --palette-primary-light: #34d399;
+  --palette-positive: #1fcf9c;
+  --palette-positive-light: #34d399;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #b79cff;
+  --palette-info-light: #d3c2ff;
 }
 
 @theme {
@@ -68,43 +68,43 @@
   --color-black: var(--palette-black);
   --color-white: var(--palette-white);
 
-  /* Semantic accent tokens. Each role aliases the palette so themes can
-     diverge roles independently without touching component code. */
-  --color-primary: var(--palette-green);
-  --color-primary-light: var(--palette-green-light);
-  --color-positive: var(--palette-green);
-  --color-positive-light: var(--palette-green-light);
-  --color-negative: var(--palette-orange);
-  --color-negative-light: var(--palette-orange-light);
-  --color-success: var(--palette-green);
-  --color-success-light: var(--palette-green-light);
-  --color-warning: var(--palette-orange);
-  --color-warning-light: var(--palette-orange-light);
-  --color-danger: var(--palette-orange);
-  --color-danger-light: var(--palette-orange-light);
-  --color-info: var(--palette-purple);
-  --color-info-light: var(--palette-purple-light);
-  --color-selected: var(--palette-orange);
-  --color-selected-light: var(--palette-orange-light);
-  --color-syntax-string: var(--palette-green);
-  --color-syntax-number: var(--palette-orange-light);
-  --color-syntax-boolean: var(--palette-orange);
-  --color-content-glow: var(--palette-green);
-  --color-network-glow: var(--palette-purple);
-  --color-brand-tez: #5961ff;
-  --color-separator: rgb(255 255 255 / 0.06);
+  /* Semantic accent tokens. Each role aliases its own palette variable so
+     themes can diverge primary, positive, danger and info freely. */
+  --color-primary: var(--palette-primary);
+  --color-primary-light: var(--palette-primary-light);
+  --color-positive: var(--palette-positive);
+  --color-positive-light: var(--palette-positive-light);
+  --color-negative: var(--palette-danger);
+  --color-negative-light: var(--palette-danger-light);
+  --color-success: var(--palette-positive);
+  --color-success-light: var(--palette-positive-light);
+  --color-danger: var(--palette-danger);
+  --color-danger-light: var(--palette-danger-light);
+  --color-info: var(--palette-info);
+  --color-info-light: var(--palette-info-light);
+  --color-selected: var(--palette-primary);
+  --color-selected-light: var(--palette-primary-light);
+  --color-syntax-string: var(--palette-positive);
+  --color-syntax-number: var(--palette-danger-light);
+  --color-syntax-boolean: var(--palette-info);
+  --color-content-glow: var(--palette-primary);
+  --color-network-glow: var(--palette-info);
+  --color-brand-tez: #7d88ff;
+  --color-on-accent: var(--palette-black);
+  --color-scrollbar-thumb: var(--palette-gray-500);
+  --color-separator: rgb(255 255 255 / 0.1);
 
   /* Semantic surface / border / text tokens alias the private palette so
      themes only need to override the palette values. */
   --color-canvas: var(--palette-gray-900);
-  --color-card: var(--palette-gray-900);
+  --color-card: var(--palette-gray-850);
   --color-surface: var(--palette-gray-800);
   --color-surface-raised: var(--palette-gray-700);
   --color-surface-overlay: var(--palette-gray-900);
   --color-surface-highlight: var(--palette-gray-600);
   --color-surface-muted: var(--palette-gray-500);
   --color-border: var(--color-separator);
-  --color-border-strong: rgb(255 255 255 / 0.12);
+  --color-border-strong: rgb(255 255 255 / 0.38);
   --color-text: var(--palette-gray-50);
   --color-text-muted: var(--palette-gray-400);
   --color-text-subtle: var(--palette-gray-450);
@@ -251,86 +251,87 @@
 [data-theme] {
   --color-black: var(--palette-black);
   --color-white: var(--palette-white);
-  --color-primary: var(--palette-green);
-  --color-primary-light: var(--palette-green-light);
-  --color-positive: var(--palette-green);
-  --color-positive-light: var(--palette-green-light);
-  --color-negative: var(--palette-orange);
-  --color-negative-light: var(--palette-orange-light);
-  --color-success: var(--palette-green);
-  --color-success-light: var(--palette-green-light);
-  --color-warning: var(--palette-orange);
-  --color-warning-light: var(--palette-orange-light);
-  --color-danger: var(--palette-orange);
-  --color-danger-light: var(--palette-orange-light);
-  --color-info: var(--palette-purple);
-  --color-info-light: var(--palette-purple-light);
-  --color-selected: var(--palette-orange);
-  --color-selected-light: var(--palette-orange-light);
-  --color-syntax-string: var(--palette-green);
-  --color-syntax-number: var(--palette-orange-light);
-  --color-syntax-boolean: var(--palette-orange);
-  --color-content-glow: var(--palette-green);
-  --color-network-glow: var(--palette-purple);
-  --color-separator: rgb(255 255 255 / 0.06);
+  --color-primary: var(--palette-primary);
+  --color-primary-light: var(--palette-primary-light);
+  --color-positive: var(--palette-positive);
+  --color-positive-light: var(--palette-positive-light);
+  --color-negative: var(--palette-danger);
+  --color-negative-light: var(--palette-danger-light);
+  --color-success: var(--palette-positive);
+  --color-success-light: var(--palette-positive-light);
+  --color-danger: var(--palette-danger);
+  --color-danger-light: var(--palette-danger-light);
+  --color-info: var(--palette-info);
+  --color-info-light: var(--palette-info-light);
+  --color-selected: var(--palette-primary);
+  --color-selected-light: var(--palette-primary-light);
+  --color-syntax-string: var(--palette-positive);
+  --color-syntax-number: var(--palette-danger-light);
+  --color-syntax-boolean: var(--palette-info);
+  --color-content-glow: var(--palette-primary);
+  --color-network-glow: var(--palette-info);
+  --color-brand-tez: #7d88ff;
+  --color-on-accent: var(--palette-black);
+  --color-scrollbar-thumb: var(--palette-gray-500);
+  --color-separator: rgb(255 255 255 / 0.1);
   --color-canvas: var(--palette-gray-900);
-  --color-card: var(--palette-gray-900);
+  --color-card: var(--palette-gray-850);
   --color-surface: var(--palette-gray-800);
   --color-surface-raised: var(--palette-gray-700);
   --color-surface-overlay: var(--palette-gray-900);
   --color-surface-highlight: var(--palette-gray-600);
   --color-surface-muted: var(--palette-gray-500);
   --color-border: var(--color-separator);
-  --color-border-strong: rgb(255 255 255 / 0.12);
+  --color-border-strong: rgb(255 255 255 / 0.38);
   --color-text: var(--palette-gray-50);
   --color-text-muted: var(--palette-gray-400);
   --color-text-subtle: var(--palette-gray-450);
 }
 
-/* Color themes override the private palette (accent ramps and neutrals) plus
-   the semantic surface/border/text tokens when needed. `[data-theme]` (not
-   only `:root`) lets theme previews scope themselves. Classic is the base. */
+/* Color themes only override the private palette; every semantic token is
+   re-bound in the `[data-theme]` block above so nested previews resolve their
+   own palette. Classic is the base. */
 [data-theme="sushi"] {
   --palette-black: #040506;
-  --palette-gray-900: #0e1114;
-  --palette-gray-800: #15191d;
-  --palette-gray-700: #21262b;
-  --palette-gray-600: #2b3137;
-  --palette-gray-500: #404851;
-  --palette-gray-450: #939eaa;
+  --palette-gray-900: #0b0e11;
+  --palette-gray-850: #13181d;
+  --palette-gray-800: #1c232a;
+  --palette-gray-700: #28313a;
+  --palette-gray-600: #37424e;
+  --palette-gray-500: #52606f;
+  --palette-gray-450: #a8b4c1;
   --palette-gray-400: #c1cad2;
-  --palette-gray-300: #d4dbe1;
-  --palette-gray-200: #e6eaee;
-  --palette-gray-100: #f0f3f5;
   --palette-gray-50: #f0f3f5;
-  --palette-orange: #ff6b6b;
-  --palette-orange-light: #ff9090;
-  --palette-green: #2f8f7a;
-  --palette-green-light: #3da891;
-  --palette-purple: #c084fc;
-  --palette-purple-light: #d4a8fd;
+  --palette-primary: #4fc3a8;
+  --palette-primary-light: #7be0c6;
+  --palette-positive: #4fc3a8;
+  --palette-positive-light: #7be0c6;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #d19bff;
+  --palette-info-light: #e6c2ff;
 }
 
-/* Classic with deeper surfaces; the accent stays the classic green. */
+/* Neutral charcoal ramp with deeper blacks and the classic green accent. */
 [data-theme="nori"] {
   --palette-black: #000000;
-  --palette-gray-900: #141414;
-  --palette-gray-800: #0a0a0a;
-  --palette-gray-700: #1a1a1a;
-  --palette-gray-600: #242424;
-  --palette-gray-500: #333333;
-  --palette-gray-450: #a3a3a3;
-  --palette-gray-400: #b5b5b5;
-  --palette-gray-300: #c9c9c9;
-  --palette-gray-200: #dedede;
-  --palette-gray-100: #e8e8e8;
+  --palette-gray-900: #0a0a0a;
+  --palette-gray-850: #131313;
+  --palette-gray-800: #1c1c1c;
+  --palette-gray-700: #292929;
+  --palette-gray-600: #393939;
+  --palette-gray-500: #5e5e5e;
+  --palette-gray-450: #a6a6a6;
+  --palette-gray-400: #bdbdbd;
   --palette-gray-50: #e8e8e8;
-  --palette-green: #00a884;
-  --palette-green-light: #00c39a;
-  --palette-purple: #a78bfa;
-  --palette-purple-light: #c4b5fd;
-  --color-separator: rgb(255 255 255 / 0.05);
-  --color-border-strong: rgb(255 255 255 / 0.1);
+  --palette-primary: #00c39a;
+  --palette-primary-light: #00dfb4;
+  --palette-positive: #00c39a;
+  --palette-positive-light: #00dfb4;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #b9a3ff;
+  --palette-info-light: #d6c9ff;
 }
 
 /* High-contrast variant of Classic: cool slate surfaces with well-separated
@@ -338,159 +339,135 @@
    brighter text. */
 [data-theme="wasabi"] {
   --palette-black: #000000;
-  --palette-white: #ffffff;
   --palette-gray-900: #04070a;
+  --palette-gray-850: #0d1319;
   --palette-gray-800: #16202a;
   --palette-gray-700: #23303c;
   --palette-gray-600: #334350;
   --palette-gray-500: #4f6170;
   --palette-gray-450: #a7b6c3;
   --palette-gray-400: #c6d2dc;
-  --palette-gray-300: #d6e0e8;
-  --palette-gray-200: #e5ecf2;
-  --palette-gray-100: #eff4f8;
   --palette-gray-50: #f5f9fc;
-  --palette-orange: #ff6b6b;
-  --palette-orange-light: #ff8f8f;
-  --palette-green: #38cfe6;
-  --palette-green-light: #6be3f5;
-  --palette-purple: #b39dff;
-  --palette-purple-light: #cbb8ff;
-  --color-card: #0d1319;
-  --color-separator: rgb(255 255 255 / 0.08);
-  --color-border-strong: rgb(255 255 255 / 0.16);
+  --palette-primary: #38cfe6;
+  --palette-primary-light: #6be3f5;
+  --palette-positive: #4fe3a5;
+  --palette-positive-light: #7ff0c0;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #c0adff;
+  --palette-info-light: #d8cbff;
 }
 
 /* Same contrast structure as Wasabi with a barely rose-tinted neutral ramp
    and rose accent. */
 [data-theme="sake"] {
   --palette-black: #000000;
-  --palette-white: #ffffff;
   --palette-gray-900: #060507;
+  --palette-gray-850: #141216;
   --palette-gray-800: #211e24;
   --palette-gray-700: #302c34;
   --palette-gray-600: #453f4a;
   --palette-gray-500: #635d69;
   --palette-gray-450: #bdb6be;
   --palette-gray-400: #dad3da;
-  --palette-gray-300: #e8e3e9;
-  --palette-gray-200: #f1edf3;
-  --palette-gray-100: #f7f4f8;
   --palette-gray-50: #fbf8fa;
-  --palette-orange: #ff6f61;
-  --palette-orange-light: #ff9387;
-  --palette-green: #ff8cbf;
-  --palette-green-light: #ffb0d3;
-  --palette-purple: #b8a4ff;
-  --palette-purple-light: #cfc1ff;
-  --color-card: #141216;
-  --color-separator: rgb(255 255 255 / 0.08);
-  --color-border-strong: rgb(255 255 255 / 0.16);
+  --palette-primary: #ff96c5;
+  --palette-primary-light: #ffb0d3;
+  --palette-positive: #4fe3a5;
+  --palette-positive-light: #7ff0c0;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #c0adff;
+  --palette-info-light: #d8cbff;
 }
 
 /* Indigo-tinted surface ramp with a blue accent. */
 [data-theme="fuji"] {
   --palette-black: #000000;
-  --palette-white: #ffffff;
   --palette-gray-900: #040609;
+  --palette-gray-850: #0c121c;
   --palette-gray-800: #141f2f;
   --palette-gray-700: #1f2f46;
   --palette-gray-600: #2d425f;
   --palette-gray-500: #47607f;
   --palette-gray-450: #a6b8d0;
   --palette-gray-400: #c5d3e6;
-  --palette-gray-300: #d5e0ee;
-  --palette-gray-200: #e4ebf5;
-  --palette-gray-100: #eef3fa;
   --palette-gray-50: #f5f9ff;
-  --palette-orange: #ff6b6b;
-  --palette-orange-light: #ff8f8f;
-  --palette-green: #6aa9ff;
-  --palette-green-light: #94c1ff;
-  --palette-purple: #b8a4ff;
-  --palette-purple-light: #cfc1ff;
-  --color-card: #0c121c;
-  --color-separator: rgb(255 255 255 / 0.08);
-  --color-border-strong: rgb(255 255 255 / 0.16);
+  --palette-primary: #7db8ff;
+  --palette-primary-light: #a4ceff;
+  --palette-positive: #4fe3a5;
+  --palette-positive-light: #7ff0c0;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #c0adff;
+  --palette-info-light: #d8cbff;
 }
 
 /* Barely warm-tinted neutral ramp with a peach accent. */
 [data-theme="miso"] {
   --palette-black: #000000;
-  --palette-white: #ffffff;
   --palette-gray-900: #060504;
+  --palette-gray-850: #141210;
   --palette-gray-800: #221e1a;
   --palette-gray-700: #322c26;
   --palette-gray-600: #474038;
   --palette-gray-500: #675e52;
   --palette-gray-450: #c0b9ae;
   --palette-gray-400: #ddd7cf;
-  --palette-gray-300: #e9e2d9;
-  --palette-gray-200: #f2ede6;
-  --palette-gray-100: #f8f5f1;
   --palette-gray-50: #faf8f5;
-  --palette-orange: #ff667a;
-  --palette-orange-light: #ff8b9a;
-  --palette-green: #ff9d5c;
-  --palette-green-light: #ffb884;
-  --palette-purple: #9ab8ff;
-  --palette-purple-light: #b8ccff;
-  --color-card: #141210;
-  --color-separator: rgb(255 255 255 / 0.08);
-  --color-border-strong: rgb(255 255 255 / 0.16);
+  --palette-primary: #ff9d5c;
+  --palette-primary-light: #ffb884;
+  --palette-positive: #4fe0a0;
+  --palette-positive-light: #7ff0c0;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #a8c2ff;
+  --palette-info-light: #c4d6ff;
 }
 
 /* Barely violet-tinted neutral ramp with an orchid accent. */
 [data-theme="ume"] {
   --palette-black: #000000;
-  --palette-white: #ffffff;
   --palette-gray-900: #050507;
+  --palette-gray-850: #121117;
   --palette-gray-800: #1f1d26;
   --palette-gray-700: #2e2b37;
   --palette-gray-600: #433f4e;
   --palette-gray-500: #615c6d;
   --palette-gray-450: #b8b3c1;
   --palette-gray-400: #d5d1db;
-  --palette-gray-300: #e6e2ec;
-  --palette-gray-200: #f0edf4;
-  --palette-gray-100: #f7f5fa;
   --palette-gray-50: #faf9fc;
-  --palette-orange: #ff6b7d;
-  --palette-orange-light: #ff8f9d;
-  --palette-green: #c79bff;
-  --palette-green-light: #dcbcff;
-  --palette-purple: #7cc4fa;
-  --palette-purple-light: #a3d6fc;
-  --color-card: #121117;
-  --color-separator: rgb(255 255 255 / 0.08);
-  --color-border-strong: rgb(255 255 255 / 0.16);
+  --palette-primary: #cfa8ff;
+  --palette-primary-light: #e0c6ff;
+  --palette-positive: #4fe0a0;
+  --palette-positive-light: #7ff0c0;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #8fd0ff;
+  --palette-info-light: #b0dfff;
 }
 
 /* Matcha theme: whisper-green charcoal surfaces, warm cream text and a fresh
    matcha green accent. */
 [data-theme="matcha"] {
   --palette-black: #000000;
-  --palette-white: #ffffff;
   --palette-gray-900: #050605;
+  --palette-gray-850: #101310;
   --palette-gray-800: #1a1f19;
   --palette-gray-700: #282f26;
   --palette-gray-600: #394336;
   --palette-gray-500: #56634f;
   --palette-gray-450: #b8bfae;
   --palette-gray-400: #d6d9cc;
-  --palette-gray-300: #dde1d3;
-  --palette-gray-200: #e9ecdf;
-  --palette-gray-100: #f4f5eb;
   --palette-gray-50: #faf9f2;
-  --palette-orange: #ff7a66;
-  --palette-orange-light: #ff9c8a;
-  --palette-green: #7ad46a;
-  --palette-green-light: #9ee58f;
-  --palette-purple: #9fb8ff;
-  --palette-purple-light: #bccdff;
-  --color-card: #101310;
-  --color-separator: rgb(255 255 255 / 0.08);
-  --color-border-strong: rgb(255 255 255 / 0.16);
+  --palette-primary: #7ad46a;
+  --palette-primary-light: #9ee58f;
+  --palette-positive: #7ad46a;
+  --palette-positive-light: #9ee58f;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #b0c4ff;
+  --palette-info-light: #cddaff;
 }
 
 @theme static {
@@ -506,6 +483,10 @@
   ::before,
   ::after {
     box-sizing: border-box;
+  }
+
+  html {
+    color-scheme: dark;
   }
 
   html,
@@ -608,7 +589,7 @@
   *::-webkit-scrollbar-thumb {
     border: 2px solid transparent;
     border-radius: 9999px;
-    background-color: var(--color-surface-muted);
+    background-color: var(--color-scrollbar-thumb);
     background-clip: content-box;
   }
 

@@ -105,7 +105,7 @@ export const AccountDrawerHeader = ({
 
     {nativeNeedsProof && (
       <p
-        className="mbs-2 text-xs text-warning-light"
+        className="mbs-2 text-xs text-danger-light"
         data-testid="native-multisig-setup-blocked-hint"
       >
         {NATIVE_MULTISIG_OPERATIONS_BLOCKED_HINT}

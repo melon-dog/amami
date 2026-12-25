@@ -32,14 +32,14 @@ export const BackupNotice = () => {
         >
           <div
             className="
-              flex items-start gap-3 rounded-lg border border-warning/50
+              flex items-start gap-3 rounded-lg border border-danger/50
               bg-surface/95 px-4 py-3 shadow-lg backdrop-blur-xs
             "
             role="alert"
           >
             <WarningIcon className="mbs-0.5 shrink-0 block-4 inline-4" />
             <div className="flex-1 min-inline-0">
-              <p className="m-0 text-sm font-semibold text-warning-light">
+              <p className="m-0 text-sm font-semibold text-danger-light">
                 {hasBackup ? "Your backup is out of date" : "No backup yet"}
               </p>
               <p className="mbs-1 text-xs text-text-muted">

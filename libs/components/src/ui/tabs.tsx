@@ -57,7 +57,7 @@ const TabsList = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(func
 ) {
   return (
     <div
-      className={cn("flex items-center border-be-2 border-white/15", className)}
+      className={cn("flex items-center border-be-2 border-border", className)}
       ref={ref}
       role="tablist"
       {...props}

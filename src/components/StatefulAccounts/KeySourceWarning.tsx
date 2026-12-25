@@ -9,7 +9,7 @@ export const KEY_SOURCE_WARNINGS: Record<UnrecoverableKeyKind, string> = {
 };
 
 export const KeySourceWarning = ({ kind }: { kind: UnrecoverableKeyKind }) => (
-  <p className="m-0 text-xs text-warning-light" data-testid="key-source-warning">
+  <p className="m-0 text-xs text-danger-light" data-testid="key-source-warning">
     {KEY_SOURCE_WARNINGS[kind]}
   </p>
 );

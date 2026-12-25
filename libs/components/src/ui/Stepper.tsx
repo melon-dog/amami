@@ -46,7 +46,9 @@ export const Stepper = ({
                 isCurrent
                   ? "border-primary text-primary-light"
                   : isCompleted
-                    ? `border-success bg-success text-sm font-bold text-black`
+                    ? `
+                      border-success bg-success text-sm font-bold text-on-accent
+                    `
                     : "border-border-strong text-text-muted"
               )}
             >

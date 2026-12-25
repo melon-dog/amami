@@ -3,7 +3,7 @@ import { type IconProps } from "./types";
 
 export const WarningIcon = (props: IconProps) => (
   <IconBase
-    stroke="var(--color-warning)"
+    stroke="var(--color-danger)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="2"

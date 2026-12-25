@@ -128,7 +128,7 @@ export const CoordinatorRequestSignaturesStep = ({
       <>
         <p
           className="
-            mbs-3 rounded-md bg-warning/10 p-3 text-sm text-warning-light
+            mbs-3 rounded-md bg-danger/10 p-3 text-sm text-danger-light
           "
           data-testid="native-request-expired"
         >

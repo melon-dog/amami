@@ -45,7 +45,7 @@ export const PendingUnstakeRequest = ({
             {firstFinalizableCycle}
           </a>
         </span>
-        <HourglassIcon className="stroke-warning block-3.5 inline-3.5" />
+        <HourglassIcon className="stroke-danger block-3.5 inline-3.5" />
       </div>
     </div>
   );

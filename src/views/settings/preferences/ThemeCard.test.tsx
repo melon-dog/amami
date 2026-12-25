@@ -6,9 +6,12 @@ describe("<ThemeCard />", () => {
     const { store } = render(<ThemeCard />);
 
     expect(store.getState().settings.theme).toBe("classic");
+    expect(screen.getByRole("heading", { name: "Standard contrast" })).toBeVisible();
+    expect(screen.getByRole("heading", { name: "High contrast" })).toBeVisible();
   });
 
   it.each([
+    { id: "nori", label: "Nori" },
     { id: "sushi", label: "Sushi" },
     { id: "wasabi", label: "Wasabi" },
     { id: "sake", label: "Sake" },

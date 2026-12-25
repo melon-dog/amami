@@ -47,7 +47,7 @@ export const AccountGradientCard = forwardRef<HTMLDivElement, AccountGradientCar
   <div
     className={`
       relative mbe-4 animate-content-in overflow-hidden rounded-lg
-      ${isTransparent ? "bg-transparent" : "bg-card/90 shadow-xs"}
+      ${isTransparent ? "bg-transparent" : "bg-card shadow-xs"}
       ${className ?? ""}
     `}
     data-testid={dataTestId}

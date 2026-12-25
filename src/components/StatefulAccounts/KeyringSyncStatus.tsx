@@ -54,14 +54,14 @@ export const KeyringSyncStatusBanners = ({
       </p>
     )}
     {syncStatus === "error" && hasCachedKeyring && (
-      <p className="text-xs text-warning-light">
+      <p className="text-xs text-danger-light">
         Showing the last known cached keyring. It cannot be modified until the
         RPC synchronization succeeds.
       </p>
     )}
     {isReadOnly && (
       <p
-        className="text-xs text-warning-light"
+        className="text-xs text-danger-light"
         data-testid="ledger-keyring-readonly"
       >
         Keyring changes are not available for Ledger accounts.

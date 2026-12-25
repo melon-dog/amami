@@ -52,7 +52,7 @@ export const PendingTzaInitialization = ({ account }: { account: Account }) => {
         <h2 className="text-sm font-semibold">Account needs initialization</h2>
         <span
           className="
-            rounded-md bg-warning/15 px-2 py-0.5 text-xs text-warning-light
+            rounded-md bg-danger/15 px-2 py-0.5 text-xs text-danger-light
           "
           data-testid="pending-tza-status"
         >

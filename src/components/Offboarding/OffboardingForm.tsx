@@ -51,7 +51,7 @@ export const OffboardingForm = ({ onClose }: { onClose: () => void }) => {
         <ModalHeader
           className="mbe-6 shrink-0"
           icon={<WarningIcon />}
-          iconTone="warning"
+          iconTone="danger"
           subtitle="This will permanently remove any data from this computer."
           title="Off-board Wallet"
         />
@@ -100,7 +100,7 @@ export const OffboardingForm = ({ onClose }: { onClose: () => void }) => {
             loading={isLoading}
             size="lg"
             type="submit"
-            variant="warning"
+            variant="danger"
           >
             Confirm
           </Button>

@@ -94,7 +94,7 @@ export const ShowTz4Backup = ({
         <div className="
           mbs-4 flex flex-wrap items-baseline justify-center gap-x-1.5
         ">
-          <p className="text-center text-xs text-warning">
+          <p className="text-center text-xs text-danger">
             Anyone with this key controls the tz4 address.
           </p>
           <Tz4LearnMoreLink className="text-xs" />

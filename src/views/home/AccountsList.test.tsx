@@ -283,13 +283,13 @@ describe("<AccountsList />", () => {
       expect(upgrade).toHaveTextContent(
         "2 of your accounts have insecure signing keys."
       );
-      expect(upgrade).toHaveClass("border-warning/50");
+      expect(upgrade).toHaveClass("border-danger/50");
       expect(screen.getByTestId("upgrade-accounts-button-pulse")).toHaveClass(
         "animate-pulse",
-        "bg-warning/15"
+        "bg-danger/15"
       );
       expect(screen.getByText("Add Account").closest("button")).not.toHaveClass(
-        "bg-warning/15"
+        "bg-danger/15"
       );
     });
 

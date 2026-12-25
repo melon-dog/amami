@@ -204,7 +204,7 @@ export const FundTzaStep = ({
                     </p>
                   )}
                   {!hasEnoughBalance && (
-                    <p className="text-xs text-warning-light" data-testid="tza-insufficient-funds">
+                    <p className="text-xs text-danger-light" data-testid="tza-insufficient-funds">
                       The selected account does not have enough tez for the
                       transfer and its fee.
                     </p>

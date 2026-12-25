@@ -48,7 +48,7 @@ export const DelegationPanel = ({ account }: { account: Account }) => {
             </div>
           ) : (
             <div className="flex items-center justify-center">
-              <RoundStatusDot className="bg-warning-light" />
+              <RoundStatusDot className="bg-danger-light" />
               <p className="text-sm">Inactive</p>
             </div>
           )
@@ -118,7 +118,7 @@ export const DelegationPanel = ({ account }: { account: Account }) => {
       </div>
       {operationsDisabled && disabledHint && (
         <p
-          className="mbs-2 text-xs text-warning-light"
+          className="mbs-2 text-xs text-danger-light"
           data-testid={
             isTzaAccount
               ? "tza-delegation-blocked-hint"

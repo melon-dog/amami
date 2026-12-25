@@ -36,7 +36,7 @@ export const OperationEstimationStatus = ({
       icon = <WarningIcon className="mx-0.75 block-3.25 inline-3" stroke="currentcolor" />;
       break;
     case "skipped":
-      textColor = "var(--color-warning-light)";
+      textColor = "var(--color-danger-light)";
       description = "Not Estimated";
       icon = <ExclamationIcon className="mx-0.75" stroke="currentcolor" />;
   }

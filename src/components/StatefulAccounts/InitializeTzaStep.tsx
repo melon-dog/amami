@@ -187,7 +187,7 @@ export const InitializeTzaStep = ({
           </span>
         </div>
         {!isFunded && (
-          <p className="text-sm text-warning-light" data-testid="tza-not-funded">
+          <p className="text-sm text-danger-light" data-testid="tza-not-funded">
             Add at least {formatTezAmount(minimumMutez)} tez to this address
             before initializing it.
           </p>

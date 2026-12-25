@@ -267,7 +267,7 @@ describe("<KeyringManagerModal />", () => {
       "text-danger-light"
     );
     expect(screen.getByTestId("remove-keyring-key-slh-dsa-sha2-128s")).not.toHaveClass(
-      "bg-warning"
+      "bg-danger"
     );
     expect(screen.getByTestId("set-default-keyring-key-slh-dsa-sha2-128s")).toHaveClass(
       "text-success-light"

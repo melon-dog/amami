@@ -17,9 +17,9 @@ export const ContactCard = ({ contact }: { contact: Contact }) => {
   return (
     <div
       className="
-        relative z-2 flex flex-col overflow-hidden rounded-lg bg-card/90 p-4
+        relative z-2 flex flex-col overflow-hidden rounded-lg bg-card p-4
         shadow-xs outline-0 -outline-offset-1 outline-primary/50
-        hover:bg-card/95 hover:outline-1
+        hover:outline-1
       "
       data-testid="contact-row"
     >

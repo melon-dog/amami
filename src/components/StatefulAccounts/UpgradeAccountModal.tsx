@@ -392,7 +392,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
               minimumMutez !== undefined &&
               balance < minimumMutez && (
                 <p
-                  className="mbs-4 text-sm text-warning-light"
+                  className="mbs-4 text-sm text-danger-light"
                   data-testid="upgrade-balance-shortfall"
                 >
                   This account needs{" "}

@@ -14,6 +14,6 @@ export const SectionCard = ({
     ">
       {title}
     </h2>
-    <div className="overflow-hidden rounded-lg bg-card/90 shadow-xs">{children}</div>
+    <div className="overflow-hidden rounded-lg bg-card shadow-xs">{children}</div>
   </div>
 );

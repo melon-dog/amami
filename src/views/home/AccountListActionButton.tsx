@@ -15,7 +15,7 @@ export const AccountListActionButton = ({
   label: ReactNode;
   onClick: () => void;
   testId?: string;
-  tone?: "default" | "warning";
+  tone?: "default" | "danger";
 }) => (
   <Button
     className={cn(
@@ -26,13 +26,13 @@ export const AccountListActionButton = ({
     )}
     data-testid={testId}
     onClick={onClick}
-    variant={tone === "warning" ? "warning" : "outline"}
+    variant={tone === "danger" ? "danger" : "outline"}
   >
-    {tone === "warning" && (
+    {tone === "danger" && (
       <span
         aria-hidden="true"
         className="
-          pointer-events-none absolute inset-0 animate-pulse bg-warning/15
+          pointer-events-none absolute inset-0 animate-pulse bg-danger/15
         "
         data-testid={testId ? `${testId}-pulse` : undefined}
       />
@@ -43,7 +43,7 @@ export const AccountListActionButton = ({
         tone === "default"
           ? "items-center text-text-muted"
           : `
-            items-center text-center text-warning-light
+            items-center text-center text-danger-light
             group-hover:text-text
           `
       )}
