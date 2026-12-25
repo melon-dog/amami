@@ -12,4 +12,13 @@ describe("<ThemeCard />", () => {
 
     expect(store.getState().settings.theme).toBe("sushi");
   });
+
+  it("changes to the high contrast theme", async () => {
+    const user = userEvent.setup();
+    const { store } = render(<ThemeCard />);
+
+    await act(() => user.click(screen.getByText("Wasabi")));
+
+    expect(store.getState().settings.theme).toBe("wasabi");
+  });
 });

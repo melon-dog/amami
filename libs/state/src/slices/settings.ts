@@ -1,6 +1,6 @@
 import { createSlice } from "@reduxjs/toolkit";
 
-export type ThemeId = "classic" | "sushi" | "nori";
+export type ThemeId = "classic" | "sushi" | "nori" | "wasabi";
 
 export type PqKeyIndexRecord = {
   rescue?: number;

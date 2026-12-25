@@ -333,6 +333,34 @@
   --color-border-strong: rgb(255 255 255 / 0.1);
 }
 
+/* High-contrast variant of Classic: cool slate surfaces with well-separated
+   background steps (contrast comes from fills, not borders), cyan accent and
+   brighter text. */
+[data-theme="wasabi"] {
+  --palette-black: #000000;
+  --palette-white: #ffffff;
+  --palette-gray-900: #04070a;
+  --palette-gray-800: #16202a;
+  --palette-gray-700: #23303c;
+  --palette-gray-600: #334350;
+  --palette-gray-500: #4f6170;
+  --palette-gray-450: #a7b6c3;
+  --palette-gray-400: #c6d2dc;
+  --palette-gray-300: #d6e0e8;
+  --palette-gray-200: #e5ecf2;
+  --palette-gray-100: #eff4f8;
+  --palette-gray-50: #f5f9fc;
+  --palette-orange: #ff6b6b;
+  --palette-orange-light: #ff8f8f;
+  --palette-green: #38cfe6;
+  --palette-green-light: #6be3f5;
+  --palette-purple: #b39dff;
+  --palette-purple-light: #cbb8ff;
+  --color-card: #0d1319;
+  --color-separator: rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.16);
+}
+
 @theme static {
   /* Shared top strip height; the sidebar and page header dividers sit on this line. */
   --app-header-height: 108px;

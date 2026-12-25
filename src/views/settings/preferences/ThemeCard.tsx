@@ -8,6 +8,7 @@ const THEMES: { id: ThemeId; label: string }[] = [
   { id: "classic", label: "Classic" },
   { id: "nori", label: "Nori" },
   { id: "sushi", label: "Sushi" },
+  { id: "wasabi", label: "Wasabi" },
 ];
 
 const SWATCH_CLASSES = "rounded-full block-3 inline-3";
