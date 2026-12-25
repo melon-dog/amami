@@ -312,26 +312,27 @@
   --palette-info-light: #e6c2ff;
 }
 
-/* Neutral charcoal ramp with deeper blacks and the classic green accent. */
+/* Darker, higher-contrast sibling of Classic: same cool slate hue and
+   emerald accent, with deeper surfaces and brighter text. */
 [data-theme="nori"] {
   --palette-black: #000000;
-  --palette-gray-900: #0a0a0a;
-  --palette-gray-850: #131313;
-  --palette-gray-800: #1c1c1c;
-  --palette-gray-700: #292929;
-  --palette-gray-600: #393939;
-  --palette-gray-500: #5e5e5e;
-  --palette-gray-450: #a6a6a6;
-  --palette-gray-400: #bdbdbd;
-  --palette-gray-50: #e8e8e8;
-  --palette-primary: #00c39a;
-  --palette-primary-light: #00dfb4;
-  --palette-positive: #00c39a;
-  --palette-positive-light: #00dfb4;
+  --palette-gray-900: #030507;
+  --palette-gray-850: #0d1218;
+  --palette-gray-800: #171e27;
+  --palette-gray-700: #232d39;
+  --palette-gray-600: #34414f;
+  --palette-gray-500: #5c6a7c;
+  --palette-gray-450: #b2c0cf;
+  --palette-gray-400: #ced8e3;
+  --palette-gray-50: #f7fafc;
+  --palette-primary: #27d6a4;
+  --palette-primary-light: #45e3b8;
+  --palette-positive: #27d6a4;
+  --palette-positive-light: #45e3b8;
   --palette-danger: #ff6363;
   --palette-danger-light: #ff9f98;
-  --palette-info: #b9a3ff;
-  --palette-info-light: #d6c9ff;
+  --palette-info: #b79cff;
+  --palette-info-light: #d3c2ff;
 }
 
 /* High-contrast variant of Classic: cool slate surfaces with well-separated
