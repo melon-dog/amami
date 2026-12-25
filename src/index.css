@@ -249,10 +249,10 @@
 /* Classic with deeper surfaces; the accent stays the classic green. */
 [data-theme="nori"] {
   --color-black: #000000;
-  --color-gray-900: #0a0a0a;
+  --color-gray-900: #141414;
   --color-gray-800: #0f0f0f;
   --color-gray-700: #1a1a1a;
-  --color-gray-600: #222222;
+  --color-gray-600: #1a1a1a;
   --color-gray-500: #333333;
   --color-gray-450: #666666;
   --color-gray-400: #b5b5b5;
@@ -260,11 +260,11 @@
   --color-gray-200: #dedede;
   --color-gray-100: #e8e8e8;
   --color-gray-50: #f0f0f0;
-  --color-green: #00614e;
-  --color-green-light: #008066;
+  --color-green: #00a884;
+  --color-green-light: #00c39a;
   --color-purple: #52288a;
   --color-purple-light: #6b3aa8;
-  --color-content-glow: #00614e;
+  --color-content-glow: #00a884;
   --color-network-glow: #52288a;
   --color-separator: rgb(255 255 255 / 0.05);
   --color-surface: #0a0a0a;
