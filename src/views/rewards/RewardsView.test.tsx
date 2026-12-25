@@ -75,6 +75,7 @@ describe("<RewardsView />", () => {
 
     expect(screen.getByTestId("account-filter")).toBeVisible();
     expect(screen.getAllByTestId("account-rewards-card")).toHaveLength(2);
+    expect(screen.getAllByTestId("account-rewards-card")[0]).toHaveClass("shrink-0");
     expect(screen.getAllByTestId("header")).toHaveLength(2);
     expect(screen.getAllByTestId("account-identifier")).toHaveLength(2);
     expect(screen.getAllByTestId("cycle-rewards-delegation")).toHaveLength(2);

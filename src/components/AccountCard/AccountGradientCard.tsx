@@ -46,7 +46,7 @@ export const AccountGradientCard = forwardRef<HTMLDivElement, AccountGradientCar
     return (
   <div
     className={`
-      relative mbe-4 animate-content-in overflow-hidden rounded-lg
+      relative mbe-4 shrink-0 animate-content-in overflow-hidden rounded-lg
       ${isTransparent ? "bg-transparent" : "bg-card shadow-xs"}
       ${className ?? ""}
     `}
