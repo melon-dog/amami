@@ -35,7 +35,10 @@
 /* Private palette: raw themeable color values. Never exposed as Tailwind
    utilities (no `bg-green`, `text-orange`, ...); consumer code uses the
    semantic tokens below. Themes override these variables. */
-:root {
+/* Classic is the base palette. Scoping it to `[data-theme="classic"]` too lets
+   nested theme previews resolve classic colors while another theme is active. */
+:root,
+[data-theme="classic"] {
   --palette-black: #08090a;
   --palette-white: #ffffff;
   --palette-orange: #d63e35;
@@ -239,6 +242,49 @@
       transform: translateY(var(--popover-shift, 0)) scale(0.98);
     }
   }
+}
+
+/* Re-bind semantic tokens on every `data-theme` scope. A custom property that
+   aliases another variable is resolved where it is declared, so without this
+   nested scopes (like ThemeCard swatches) would inherit values already
+   resolved on `:root` instead of using their own palette. */
+[data-theme] {
+  --color-black: var(--palette-black);
+  --color-white: var(--palette-white);
+  --color-primary: var(--palette-green);
+  --color-primary-light: var(--palette-green-light);
+  --color-positive: var(--palette-green);
+  --color-positive-light: var(--palette-green-light);
+  --color-negative: var(--palette-orange);
+  --color-negative-light: var(--palette-orange-light);
+  --color-success: var(--palette-green);
+  --color-success-light: var(--palette-green-light);
+  --color-warning: var(--palette-orange);
+  --color-warning-light: var(--palette-orange-light);
+  --color-danger: var(--palette-orange);
+  --color-danger-light: var(--palette-orange-light);
+  --color-info: var(--palette-purple);
+  --color-info-light: var(--palette-purple-light);
+  --color-selected: var(--palette-orange);
+  --color-selected-light: var(--palette-orange-light);
+  --color-syntax-string: var(--palette-green);
+  --color-syntax-number: var(--palette-orange-light);
+  --color-syntax-boolean: var(--palette-orange);
+  --color-content-glow: var(--palette-green);
+  --color-network-glow: var(--palette-purple);
+  --color-separator: rgb(255 255 255 / 0.06);
+  --color-canvas: var(--palette-gray-900);
+  --color-card: var(--palette-gray-900);
+  --color-surface: var(--palette-gray-800);
+  --color-surface-raised: var(--palette-gray-700);
+  --color-surface-overlay: var(--palette-gray-900);
+  --color-surface-highlight: var(--palette-gray-600);
+  --color-surface-muted: var(--palette-gray-500);
+  --color-border: var(--color-separator);
+  --color-border-strong: rgb(255 255 255 / 0.12);
+  --color-text: var(--palette-gray-50);
+  --color-text-muted: var(--palette-gray-400);
+  --color-text-subtle: var(--palette-gray-450);
 }
 
 /* Color themes override the private palette (accent ramps and neutrals) plus
