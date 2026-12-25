@@ -152,7 +152,7 @@ const TopBarActions = memo(function TopBarActions() {
 
   return (
     <>
-      <Button onClick={openBuyTez} variant="tertiary">
+      <Button onClick={openBuyTez} variant="secondary">
         Buy Tez
       </Button>
       <Button className="ms-4" onClick={() => openWith(<SendTezForm />)}>
@@ -163,21 +163,21 @@ const TopBarActions = memo(function TopBarActions() {
 });
 
 export const TopBar = ({ title, subtitle }: { title: string; subtitle?: string }) => (
-    <AppHeaderStrip topOffset={20}>
-      <div className="flex items-center justify-between block-22">
-        <div className="flex items-end">
-          <h2 className="me-1.5 text-xl font-semibold">{title}</h2>
-          <p className="text-xs text-text-muted" data-testid="nft-total-amount">
-            {subtitle}
-          </p>
-        </div>
-        <div className="flex items-center">
-          <UpdateButton />
-          <TopBarActions />
-        </div>
+  <AppHeaderStrip topOffset={20}>
+    <div className="flex items-center justify-between block-22">
+      <div className="flex items-end">
+        <h2 className="me-1.5 text-xl font-semibold">{title}</h2>
+        <p className="text-xs text-text-muted" data-testid="nft-total-amount">
+          {subtitle}
+        </p>
       </div>
-    </AppHeaderStrip>
-  );
+      <div className="flex items-center">
+        <UpdateButton />
+        <TopBarActions />
+      </div>
+    </div>
+  </AppHeaderStrip>
+);
 
 const PAGE_TITLES = [
   { path: "/home", title: "Accounts" },
