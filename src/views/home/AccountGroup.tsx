@@ -1,5 +1,9 @@
 import { useDynamicModalActions } from "@amami/components";
-import { type Account, type ImplicitAccount, getAccountGroupDisplayLabel } from "@amami/core";
+import {
+  type Account,
+  type ImplicitAccount,
+  getAccountGroupDisplayLabel,
+} from "@amami/core";
 import { useImplicitAccounts, useRemoveMnemonic, useRemoveNonMnemonic } from "@amami/state";
 import { CustomError } from "@amami/utils";
 
@@ -16,11 +20,13 @@ const isImplicitAccount = (account: Account): account is ImplicitAccount =>
 export const AccountGroup = ({
   groupLabel,
   accounts,
+  pendingKeyringChecks,
   selectedAccountPkh,
   onSelectAccount,
 }: {
   accounts: Account[];
   groupLabel: string;
+  pendingKeyringChecks?: ReadonlySet<string>;
   selectedAccountPkh?: string | null;
   onSelectAccount?: (account: Account) => void;
 }) => {
@@ -100,6 +106,7 @@ export const AccountGroup = ({
         <div className="mbe-2" key={account.address.pkh}>
           <AccountTile
             account={account}
+            isKeyringCheckPending={pendingKeyringChecks?.has(account.address.pkh)}
             isSelected={selectedAccountPkh === account.address.pkh}
             onSelect={onSelectAccount}
           />

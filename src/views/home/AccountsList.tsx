@@ -3,11 +3,13 @@ import { type Account, getAccountGroupLabel } from "@amami/core";
 import {
   usePendingTzaAccounts,
   useSelectedNetwork,
+  useSyncAccountKeyringsOnMount,
   useVisibleAccounts,
   useVisibleImplicitAccounts,
 } from "@amami/state";
 
 import { compact, groupBy } from "@amami/utils";
+import { useMemo } from "react";
 
 import { AccountGroup } from "./AccountGroup";
 import { AccountListActionButton } from "./AccountListActionButton";
@@ -29,7 +31,17 @@ export const AccountsList = ({
   const implicitAccounts = useVisibleImplicitAccounts();
   const pendingAccounts = usePendingTzaAccounts().map(entry => entry.account);
   const network = useSelectedNetwork();
-  const upgradableCount = getUpgradableAccounts(implicitAccounts, network).length;
+  const upgradableAccounts = useMemo(
+    () => getUpgradableAccounts(implicitAccounts, network),
+    [implicitAccounts, network]
+  );
+  const pendingKeyringChecks = useSyncAccountKeyringsOnMount(
+    upgradableAccounts,
+    network
+  );
+  const upgradableCount = upgradableAccounts.filter(
+    account => !pendingKeyringChecks.has(account.address.pkh)
+  ).length;
   // Pending tza accounts stay out of the visible account hooks (they cannot
   // sign yet) but are listed inside their seedphrase group like any account.
   const accountsByKind = groupBy(
@@ -61,6 +73,7 @@ export const AccountsList = ({
         accounts={accountsByType}
         groupLabel={accountGroupLabel}
         onSelectAccount={onSelectAccount}
+        pendingKeyringChecks={pendingKeyringChecks}
         selectedAccountPkh={groupSelectedAccountPkh}
       />
     );

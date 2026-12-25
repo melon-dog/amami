@@ -47,10 +47,12 @@ export const contactIconGradient = ({
 
 export const AccountTile = memo(function AccountTile({
   account,
+  isKeyringCheckPending = false,
   isSelected,
   onSelect,
 }: {
   account: Account;
+  isKeyringCheckPending?: boolean;
   isSelected?: boolean;
   onSelect?: (account: Account) => void;
 }) {
@@ -72,6 +74,10 @@ export const AccountTile = memo(function AccountTile({
     .slice(0, MAX_PREVIEW_NFTS)
     .filter(nft => !hiddenNFTs.includes(fullId(nft)));
   const hasMoreNFTs = nfts.length > MAX_PREVIEW_NFTS;
+  const showInsecureSigningKeyBadge =
+    account.type !== "multisig" &&
+    !isKeyringCheckPending &&
+    hasInsecureSigningKey(account);
 
   // While the NFTs load, keep the row height with the last known count.
   const cachedPreviewCount = useMemo(
@@ -146,7 +152,7 @@ export const AccountTile = memo(function AccountTile({
                   </span>
                 </Tooltip>
               )}
-              {account.type !== "multisig" && hasInsecureSigningKey(account) && (
+              {showInsecureSigningKeyBadge && (
                 <Tooltip content="This account signs with a classic key that is not post-quantum. Upgrade it to rotate the signing key.">
                   <span
                     className="

@@ -29,10 +29,18 @@ vi.mock("../../utils/offboard", () => ({
 const MOCK_FINGERPRINT1 = "mockFin1";
 const MOCK_FINGERPRINT2 = "mockFin2";
 
+const keyringChecksMock = vi.hoisted(() => vi.fn<() => ReadonlySet<string>>());
+vi.mock("@amami/state", async () => ({
+  ...(await vi.importActual("@amami/state")),
+  useSyncAccountKeyringsOnMount: () => keyringChecksMock(),
+}));
+
 let store: AmamiStore;
 
 beforeEach(() => {
   store = makeStore();
+  keyringChecksMock.mockReset();
+  keyringChecksMock.mockReturnValue(new Set());
   vi.spyOn(WalletClient, "getPeers").mockResolvedValue([]);
 });
 
@@ -275,7 +283,7 @@ describe("<AccountsList />", () => {
       expect(upgrade).toHaveTextContent(
         "2 of your accounts have insecure signing keys."
       );
-      expect(upgrade).toHaveClass("border-warning/40");
+      expect(upgrade).toHaveClass("border-warning/50");
       expect(screen.getByTestId("upgrade-accounts-button-pulse")).toHaveClass(
         "animate-pulse",
         "bg-warning/15"
@@ -333,6 +341,24 @@ describe("<AccountsList />", () => {
 
       expect(
         screen.queryByTestId("upgrade-accounts-button")
+      ).not.toBeInTheDocument();
+    });
+
+    it("hides the insecure warning while the keyring check is pending", () => {
+      store.dispatch(networksActions.setCurrent(VIENNANET));
+      const accounts = [mockSecretKeyAccount(0), mockSecretKeyAccount(1)];
+      accounts.forEach(account => addTestAccount(store, account));
+      keyringChecksMock.mockReturnValue(
+        new Set(accounts.map(account => account.address.pkh))
+      );
+
+      render(<AccountsList />, { store });
+
+      expect(
+        screen.queryByTestId("upgrade-accounts-button")
+      ).not.toBeInTheDocument();
+      expect(
+        screen.queryByTestId("insecure-signing-key-badge")
       ).not.toBeInTheDocument();
     });
 

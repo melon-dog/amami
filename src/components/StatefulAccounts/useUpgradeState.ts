@@ -10,13 +10,20 @@ export type UpgradeState = "available" | "submitted" | "rotate";
  * a stateful account whose default key is still classic, or a classic account
  * which can be upgraded.
  */
-export const useUpgradeState = (account: Account): UpgradeState | undefined => {
+export const useUpgradeState = (
+  account: Account,
+  isKeyringCheckPending = false
+): UpgradeState | undefined => {
   const network = useSelectedNetwork();
   const pendingKeyNames = usePendingKeyringSecretNames(account.address.pkh);
   if (pendingKeyNames.includes("rescue_key")) {
     return "submitted";
   }
-  if (account.type === "multisig" || !hasInsecureSigningKey(account)) {
+  if (
+    isKeyringCheckPending ||
+    account.type === "multisig" ||
+    !hasInsecureSigningKey(account)
+  ) {
     return undefined;
   }
   if (!canUpgradeAccount(account, network)) {

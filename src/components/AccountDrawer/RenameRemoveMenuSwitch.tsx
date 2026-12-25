@@ -7,7 +7,6 @@ import {
   useRemoveAccount,
   useRemoveNativeMultisigAccount,
   useSelectedNetwork,
-  useSyncAccountKeyringOnMount,
   useVisibleAccounts,
 } from "@amami/state";
 import {
@@ -37,10 +36,12 @@ import { canUpgradeAccount } from "../StatefulAccounts/upgradeEligibility";
 
 export const RenameRemoveMenuSwitch = ({
   account,
+  isKeyringCheckPending = false,
   isPending = false,
   onCloseDrawer,
 }: {
   account: Account;
+  isKeyringCheckPending?: boolean;
   /** Pending tza account: its keyring is managed by the initialization flow. */
   isPending?: boolean;
   onCloseDrawer?: () => void;
@@ -62,7 +63,6 @@ export const RenameRemoveMenuSwitch = ({
     openExternalUrl(`${network.tzktExplorerUrl}/${account.address.pkh}`);
   const implicitAccount =
     account.type === "multisig" ? undefined : account;
-  useSyncAccountKeyringOnMount(implicitAccount, network);
   const onManageKeyring =
     !isPending && implicitAccount?.keyring
       ? () =>
@@ -71,7 +71,10 @@ export const RenameRemoveMenuSwitch = ({
           })
       : undefined;
   const canUpgradeToStateful =
-    !isPending && !!implicitAccount && canUpgradeAccount(implicitAccount, network);
+    !isPending &&
+    !isKeyringCheckPending &&
+    !!implicitAccount &&
+    canUpgradeAccount(implicitAccount, network);
   const onUpgradeToStateful = canUpgradeToStateful
     ? () =>
         openWith(<UpgradeAccountModal account={implicitAccount} />, {

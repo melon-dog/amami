@@ -10,6 +10,7 @@ import {
   usePendingTzaPkhSet,
   useSelectedNetwork,
   useShowDollarAmounts,
+  useSyncAccountKeyringOnMount,
   useTezToDollar,
 } from "@amami/state";
 import { mutezToTez } from "@amami/tezos";
@@ -104,6 +105,11 @@ export const AccountDrawerDisplay = ({
   const balance = useAccountBalance(pkh);
   const isInitialized = useIsAssetsInitialized();
   const network = useSelectedNetwork();
+  const implicitAccount = account.type === "multisig" ? undefined : account;
+  const isKeyringCheckPending = useSyncAccountKeyringOnMount(
+    implicitAccount,
+    network
+  );
   // Pending tza accounts are not polled with the regular assets.
   const pendingBalance = useTzaBalance(isPending ? pkh : undefined, network);
   const tezToDollar = useTezToDollar();
@@ -153,6 +159,7 @@ export const AccountDrawerDisplay = ({
             </h2>
             <RenameRemoveMenuSwitch
               account={account}
+              isKeyringCheckPending={isKeyringCheckPending}
               isPending={isPending}
               onCloseDrawer={onCloseDrawer}
             />
@@ -210,6 +217,7 @@ export const AccountDrawerDisplay = ({
       <AssetsPanel
         account={account}
         initialTab={initialAssetsTab}
+        isKeyringCheckPending={isKeyringCheckPending}
         nfts={nfts}
         tokens={tokens}
       />

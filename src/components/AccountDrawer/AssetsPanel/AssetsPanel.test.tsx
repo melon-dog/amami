@@ -202,6 +202,25 @@ describe("<AssetsPanel />", () => {
       );
     });
 
+    it("does not offer the upgrade while the keyring check is pending", async () => {
+      store.dispatch(networksActions.setCurrent(VIENNANET));
+      const account = mockMnemonicAccount(0);
+      addTestAccount(store, account);
+
+      render(
+        <AssetsPanel
+          account={account}
+          isKeyringCheckPending
+          nfts={[]}
+          tokens={[]}
+        />,
+        { store }
+      );
+
+      expect(await screen.findByTestId("account-card-operations-tab")).toBeVisible();
+      expect(screen.queryByTestId("upgrade-pending-card")).not.toBeInTheDocument();
+    });
+
     it("hides the upgrade action on non-experimental networks", async () => {
       const account = mockMnemonicAccount(0);
       addTestAccount(store, account);

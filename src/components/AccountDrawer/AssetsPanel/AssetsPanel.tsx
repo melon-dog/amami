@@ -53,15 +53,17 @@ export const AssetsPanel = ({
   nfts,
   account,
   initialTab,
+  isKeyringCheckPending = false,
 }: {
   tokens?: Array<FA12TokenBalance | FA2TokenBalance>;
   nfts?: NFTBalance[];
   account: Account;
   initialTab?: AssetsPanelTab;
+  isKeyringCheckPending?: boolean;
 }) => {
   const pendingTzaPkhs = usePendingTzaPkhSet();
   const isPendingTza = pendingTzaPkhs.has(account.address.pkh);
-  const upgradeState = useUpgradeState(account);
+  const upgradeState = useUpgradeState(account, isKeyringCheckPending);
   const hasPendingMultisigOperations = useHasPendingMultisigOperations(account);
   const hasPendingUnstakeRequests = useHasUnstakeRequests(account.address.pkh);
   const nativeNeedsProof = useNativeMultisigNeedsProof(account);
