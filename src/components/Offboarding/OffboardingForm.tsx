@@ -16,7 +16,7 @@ import { offboardWallet } from "../../utils/offboard";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 
-const CONFIRMATION_CODE = "wasabi";
+const CONFIRMATION_CODE = "sayonara";
 
 export const OffboardingForm = ({ onClose }: { onClose: () => void }) => {
   const form = useForm<{ check: boolean; confirmationCode: string }>({
