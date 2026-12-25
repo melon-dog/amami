@@ -13,6 +13,7 @@ const THEMES: { id: ThemeId; label: string }[] = [
   { id: "fuji", label: "Fuji" },
   { id: "miso", label: "Miso" },
   { id: "ume", label: "Ume" },
+  { id: "matcha", label: "Matcha" },
 ];
 
 const SWATCH_CLASSES = "rounded-full block-3 inline-3";

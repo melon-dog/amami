@@ -15,6 +15,7 @@ describe("<ThemeCard />", () => {
     { id: "fuji", label: "Fuji" },
     { id: "miso", label: "Miso" },
     { id: "ume", label: "Ume" },
+    { id: "matcha", label: "Matcha" },
   ])("changes the color theme to $label", async ({ id, label }) => {
     const user = userEvent.setup();
     const { store } = render(<ThemeCard />);

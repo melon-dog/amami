@@ -466,6 +466,33 @@
   --color-border-strong: rgb(255 255 255 / 0.16);
 }
 
+/* Matcha theme: whisper-green charcoal surfaces, warm cream text and a fresh
+   matcha green accent. */
+[data-theme="matcha"] {
+  --palette-black: #000000;
+  --palette-white: #ffffff;
+  --palette-gray-900: #050605;
+  --palette-gray-800: #1a1f19;
+  --palette-gray-700: #282f26;
+  --palette-gray-600: #394336;
+  --palette-gray-500: #56634f;
+  --palette-gray-450: #b8bfae;
+  --palette-gray-400: #d6d9cc;
+  --palette-gray-300: #dde1d3;
+  --palette-gray-200: #e9ecdf;
+  --palette-gray-100: #f4f5eb;
+  --palette-gray-50: #faf9f2;
+  --palette-orange: #ff7a66;
+  --palette-orange-light: #ff9c8a;
+  --palette-green: #7ad46a;
+  --palette-green-light: #9ee58f;
+  --palette-purple: #9fb8ff;
+  --palette-purple-light: #bccdff;
+  --color-card: #101310;
+  --color-separator: rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.16);
+}
+
 @theme static {
   /* Shared top strip height; the sidebar and page header dividers sit on this line. */
   --app-header-height: 108px;
