@@ -152,7 +152,7 @@ const TopBarActions = memo(function TopBarActions() {
 
   return (
     <>
-      <Button onClick={openBuyTez} variant="secondary">
+      <Button className="opacity-90" onClick={openBuyTez} variant="secondary">
         Buy Tez
       </Button>
       <Button className="ms-4" onClick={() => openWith(<SendTezForm />)}>
