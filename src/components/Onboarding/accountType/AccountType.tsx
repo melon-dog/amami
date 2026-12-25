@@ -18,7 +18,7 @@ export const AccountType = ({
   <ModalContentWrapper
     icon={<WalletPlusIcon />}
     subtitle="Choose how the new account signs. Both options are backed up by the seed phrase you just saved."
-    title="Create Account"
+    title="Choose Account Type"
   >
     <div className="flex flex-col gap-4 inline-full">
       <Button

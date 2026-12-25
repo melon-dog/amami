@@ -15,6 +15,13 @@ beforeEach(() => {
 });
 
 describe("<AccountType />", () => {
+  test("asks for the account type instead of repeating Create Account", () => {
+    render(fixture());
+
+    expect(screen.getByRole("heading", { name: "Choose Account Type" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Create Account" })).not.toBeInTheDocument();
+  });
+
   test("renders the post-quantum option first with the quantum icon", () => {
     render(fixture());
 
