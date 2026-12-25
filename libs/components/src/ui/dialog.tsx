@@ -739,10 +739,7 @@ const DrawerContent = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div">
     return (
       <div
         className={cn(
-          `
-            flex flex-col border-s border-border bg-surface block-full
-            inline-full max-inline-148.5
-          `,
+          `flex flex-col bg-surface block-full inline-full max-inline-148.5`,
           isClosing ? "motion-safe:animate-drawer-out" : `animate-drawer-in`,
           className
         )}
