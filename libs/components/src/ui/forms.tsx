@@ -425,7 +425,7 @@ const SwitchThumb = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>
       <span
         className={cn(
           "block rounded-full transition-transform block-4 inline-4",
-          context?.checked ? "translate-x-4 bg-black" : "bg-white",
+          context?.checked ? "translate-x-4 bg-black/90" : "bg-white",
           className
         )}
         ref={ref}
