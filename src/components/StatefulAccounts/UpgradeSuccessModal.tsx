@@ -110,8 +110,8 @@ export const UpgradeSuccessModal = ({
           {requiresBackup && (
             <p
               className="
-                mbs-4 mbe-0 rounded-md border border-border bg-surface-raised/60 p-3
-                text-sm text-text
+                mbs-4 mbe-0 rounded-md border border-border bg-surface-raised/60
+                p-3 text-sm text-text
               "
               data-testid="upgrade-success-backup-reminder"
             >

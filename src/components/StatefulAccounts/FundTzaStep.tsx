@@ -141,7 +141,9 @@ export const FundTzaStep = ({
       <div>
         <p className="mbe-1 text-xs text-text-subtle">Counterfactual tza address</p>
         <div
-          className="rounded-md border border-border-strong bg-surface-raised p-3"
+          className="
+            rounded-md border border-border-strong bg-surface-raised p-3
+          "
           data-testid="tza-address"
         >
           <CopyableText

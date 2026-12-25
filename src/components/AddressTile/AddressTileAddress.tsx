@@ -69,8 +69,7 @@ export const AddressTileAddress = ({ address }: { address: string }) => {
   return (
     <span
       className="
-        relative block flex-1 truncate font-mono text-xs text-text
-        min-inline-0
+        relative block flex-1 truncate font-mono text-xs text-text min-inline-0
       "
       data-testid="address-tile-full-address"
       ref={containerRef}

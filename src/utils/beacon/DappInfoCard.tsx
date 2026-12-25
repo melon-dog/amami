@@ -19,7 +19,8 @@ export const DappInfoCard = memo(function DappInfoCard({
       <AspectRatio className="shrink-0 rounded-lg inline-15" ratio={1}>
         {showFallback ? (
           <div className="
-            flex items-center justify-center bg-surface-raised block-full inline-full
+            flex items-center justify-center bg-surface-raised block-full
+            inline-full
           ">
             <WindowLinkIcon className="block-6 inline-6" />
           </div>

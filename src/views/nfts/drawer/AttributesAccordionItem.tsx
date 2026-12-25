@@ -26,7 +26,9 @@ export const AttributesAccordionItem = ({
           <div className="flex flex-wrap gap-2">
             {attributes.map(attribute => (
               <Capsule
-                className="rounded-md bg-surface-raised px-2.5 py-1.5 min-inline-0"
+                className="
+                  rounded-md bg-surface-raised px-2.5 py-1.5 min-inline-0
+                "
                 data-testid="nft-attribute"
                 key={attribute.name}
               >

@@ -73,7 +73,10 @@ export const AccountListWithDrawer = () => {
                   >
                     <div
                       aria-hidden="true"
-                      className="h-64 pointer-events-none absolute inset-0 z-0 overflow-hidden blur-xl opacity-20"
+                      className="
+                        pointer-events-none absolute inset-0 z-0 overflow-hidden
+                        opacity-20 blur-xl block-64
+                      "
                       data-testid="account-drawer-background"
                       style={{
                         maskImage: "linear-gradient(to bottom, black 0%, transparent 256px)",
@@ -86,7 +89,10 @@ export const AccountListWithDrawer = () => {
                       />
                     </div>
                     <Drawer.Body
-                      className="relative z-10 overflow-hidden overflow-y-scroll pe-0! bg-transparent"
+                      className="
+                        relative z-10 overflow-hidden overflow-y-scroll
+                        bg-transparent pe-0!
+                      "
                     >
                       <AccountCard
                         accountPkh={selectedAccount.address.pkh}

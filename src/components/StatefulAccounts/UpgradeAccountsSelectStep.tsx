@@ -142,8 +142,8 @@ export const UpgradeAccountsSelectStep = ({
           <Checkbox.Root
             checked={selected.has(account.address.pkh)}
             className="
-              items-center gap-3 rounded-lg border border-border
-              bg-surface/40 px-3 py-2.5 transition-colors inline-full
+              items-center gap-3 rounded-lg border border-border bg-surface/40
+              px-3 py-2.5 transition-colors inline-full
               hover:border-border
               data-[state=checked]:border-primary/40
               data-[state=checked]:bg-primary/5

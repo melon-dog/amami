@@ -20,8 +20,8 @@ export const DownloadsList = ({ links }: { links: LatestReleaseDownloads }) => (
       <section className="rounded-xl border border-border bg-black/40 p-5" key={group.id}>
         <div className="flex items-center gap-3">
           <div className="
-            flex shrink-0 items-center justify-center rounded-lg bg-surface-raised
-            text-text block-10 inline-10
+            flex shrink-0 items-center justify-center rounded-lg
+            bg-surface-raised text-text block-10 inline-10
           ">
             {PLATFORM_ICONS[group.id]}
           </div>
@@ -43,7 +43,9 @@ export const DownloadsList = ({ links }: { links: LatestReleaseDownloads }) => (
               <div className="min-inline-0">
                 <p className="text-sm font-medium text-text">{download.label}</p>
                 <p className="mbs-1 text-xs text-text-muted">{download.description}</p>
-                <p className="mbs-1 font-mono text-xs break-all text-text-subtle">
+                <p className="
+                  mbs-1 font-mono text-xs break-all text-text-subtle
+                ">
                   {download.fileName}
                 </p>
               </div>

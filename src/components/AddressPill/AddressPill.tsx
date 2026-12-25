@@ -36,8 +36,9 @@ export const AddressPill = memo(
       <div data-testid="address-pill" {...props} className={cn("max-inline-max", className)}>
         <div
           className="
-            flex items-center rounded-md border border-border bg-(--pill-bg) px-1
-            transition-colors duration-150 [--pill-bg:var(--color-surface-highlight)]
+            flex items-center rounded-md border border-border bg-(--pill-bg)
+            px-1 transition-colors duration-150
+            [--pill-bg:var(--color-surface-highlight)]
             [--pill-icon:var(--color-text-subtle)]
             [--pill-text:var(--color-text)]
             hover:[--pill-icon:var(--color-primary-light)]
@@ -55,7 +56,7 @@ export const AddressPill = memo(
         >
           {showIcons && (
             <LeftIcon
-              className="ms-1 block-4 inline-4 transition-colors duration-150"
+              className="ms-1 transition-colors duration-150 block-4 inline-4"
               stroke="var(--pill-icon)"
               addressKind={addressKind}
               data-testid="address-pill-left-icon"

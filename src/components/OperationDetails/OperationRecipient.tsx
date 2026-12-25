@@ -40,7 +40,7 @@ export const OperationRecipient = ({
   }
   if (!address) {
     return (
-      <p className="text-text0" data-testid="recipient">
+      <p className="text-text" data-testid="recipient">
         N/A
       </p>
     );

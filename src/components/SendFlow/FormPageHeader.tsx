@@ -53,7 +53,8 @@ export const FlowPageHeading = ({
 
 export const NetworkLabel = ({ network }: { network: Pick<Network, "name"> }) => (
   <div className="
-    mbs-3 flex items-center justify-between rounded-md bg-surface-raised px-3 py-2
+    mbs-3 flex items-center justify-between rounded-md bg-surface-raised px-3
+    py-2
   ">
     <span className="font-mono text-xs text-text-muted">Network</span>
     <span className="text-sm font-medium text-text" data-testid="network">

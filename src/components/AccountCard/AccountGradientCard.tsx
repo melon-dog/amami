@@ -60,7 +60,10 @@ export const AccountGradientCard = forwardRef<HTMLDivElement, AccountGradientCar
       >
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-s-0 inset-bs-0 z-0 block-32 inline-32 overflow-hidden"
+          className="
+            pointer-events-none absolute inset-s-0 inset-bs-0 z-0
+            overflow-hidden block-32 inline-32
+          "
           style={{
             filter: "blur(20px)",
             maskImage: "radial-gradient(circle at 0% 0%, black 0%, transparent 70%)",
@@ -69,7 +72,7 @@ export const AccountGradientCard = forwardRef<HTMLDivElement, AccountGradientCar
         >
           <Identicon address={account.address} identiconSize={96} stretch />
         </div>
-        <div className="relative z-10 flex w-full items-center">
+        <div className="relative z-10 flex items-center inline-full">
           <AccountIdentity account={account}>{headerRight}</AccountIdentity>
         </div>
       </div>

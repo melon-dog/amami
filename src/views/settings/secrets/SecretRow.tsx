@@ -68,9 +68,7 @@ export const SecretRow = ({
     >
       <div className="flex items-center justify-between gap-2">
         <div className="min-inline-0">
-          <p className="
-            m-0 flex items-center gap-2 truncate text-sm text-text
-          ">
+          <p className="m-0 flex items-center gap-2 truncate text-sm text-text">
             {entry.label}
             {entry.derivedFromSeed && (
               <Tooltip

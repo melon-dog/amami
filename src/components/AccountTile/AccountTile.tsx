@@ -96,8 +96,8 @@ export const AccountTile = memo(function AccountTile({
     <div
       className="
         relative z-2 flex cursor-pointer flex-col overflow-hidden rounded-lg
-        bg-card/90 p-4  shadow-xs hover:bg-card/95
-        outline-0 -outline-offset-1 outline-primary/50 hover:outline-1
+        bg-card/90 p-4 shadow-xs outline-0 -outline-offset-1 outline-primary/50
+        hover:bg-card/95 hover:outline-1
       "
       data-testid="account-tile-container"
       onClick={() => onSelect?.(account)}
@@ -107,7 +107,10 @@ export const AccountTile = memo(function AccountTile({
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-s-0 inset-bs-0 z-0 block-32 inline-32 overflow-hidden rounded-lg"
+        className="
+          pointer-events-none absolute inset-s-0 inset-bs-0 z-0 overflow-hidden
+          rounded-lg block-32 inline-32
+        "
         style={{
           filter: "blur(20px)",
           maskImage: "radial-gradient(circle at 0% 0%, black 0%, transparent 70%)",
@@ -188,7 +191,7 @@ export const AccountTile = memo(function AccountTile({
                 </Tooltip>
               )}
             </div>
-            <p className="font-mono text-xs text-text-subtle break-all" data-testid="account-address">
+            <p className="font-mono text-xs break-all text-text-subtle" data-testid="account-address">
               {pkh}
             </p>
           </div>

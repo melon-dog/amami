@@ -13,8 +13,8 @@ export const NoticeSteps = ({
       <div className="contents" key={step}>
         <div className="flex items-center gap-2">
           <span className="
-            flex items-center justify-center rounded-full bg-surface-raised font-mono
-            text-xs text-text block-6 inline-6
+            flex items-center justify-center rounded-full bg-surface-raised
+            font-mono text-xs text-text block-6 inline-6
           ">
             {index + 1}
           </span>

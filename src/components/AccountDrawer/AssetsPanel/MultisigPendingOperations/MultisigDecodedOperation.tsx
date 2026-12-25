@@ -54,7 +54,9 @@ const MultisigOperationAmount = ({ operation }: { operation: Operation }) => {
       return (
         <div className="flex items-center" data-testid="decoded-tez-amount">
           <OutgoingArrow />
-          <p className="ms-2 text-center text-[14px] font-semibold text-negative">
+          <p className="
+            ms-2 text-center text-[14px] font-semibold text-negative
+          ">
             -{prettyTezAmount(operation.amount)}
           </p>
         </div>

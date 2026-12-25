@@ -21,42 +21,55 @@ const ErrorLogsDrawerBody = () => {
 
   return (
     <div className="flex flex-col block-full">
-      <div className="mbe-4 flex items-center justify-end gap-2">
-        <div className="flex items-center gap-2">
-          <ButtonLink
-            download="AmamiErrorLogs.json"
-            href={`data:application/json;charset=utf-8,${encodeURIComponent(
-              JSON.stringify(errors)
-            )}`}
-            variant="tertiary"
-          >
-            Download error logs
-          </ButtonLink>
-          <Button onClick={clearErrors} variant="warning">
-            Clear All
-          </Button>
-        </div>
-      </div>
-      {errors.map((error, index) => (
-        <ErrorLogRow key={`${error.timestamp}-${index}`} errorLog={error} />
-      ))}
+      {errors.length === 0 ? (
+        <p className="py-8 text-center text-sm text-text-muted select-none">
+          No error logs recorded.
+        </p>
+      ) : (
+        <>
+          <div className="mbe-3 flex items-center justify-between gap-2">
+            <p className="text-xs text-text-muted select-none">
+              {errors.length} {errors.length === 1 ? "error" : "errors"} recorded
+            </p>
+            <div className="flex items-center gap-2">
+              <ButtonLink
+                download="AmamiErrorLogs.json"
+                href={`data:application/json;charset=utf-8,${encodeURIComponent(
+                  JSON.stringify(errors)
+                )}`}
+                variant="tertiary"
+              >
+                Download error logs
+              </ButtonLink>
+              <Button onClick={clearErrors} variant="warning">
+                Clear All
+              </Button>
+            </div>
+          </div>
+          <ul className="flex flex-col">
+            {errors.map((error, index) => (
+              <li key={`${error.timestamp}-${index}`}>
+                {index > 0 && <Separator className="border-border" />}
+                <ErrorLogRow errorLog={error} />
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </div>
   );
 };
 
 const ErrorLogRow = ({ errorLog }: { errorLog: ErrorContext }) => (
-  <>
-    <Separator className="my-1" />
-    <div className="flex justify-between py-3">
-      <div className="flex">
-        <OutlineExclamationCircleIcon className="me-2 mbs-px" />
-        <div className="flex flex-col">
-          <h2 className="text-sm font-semibold break-all">{errorLog.description}</h2>
-          <p className="text-sm text-text-muted">
-            {formatDateTime(new Date(errorLog.timestamp))}
-          </p>
-        </div>
-      </div>
+  <div className="flex items-start gap-2 py-2">
+    <OutlineExclamationCircleIcon className="
+      mbs-px shrink-0 text-warning block-4 inline-4
+    " />
+    <div className="flex flex-1 flex-col min-inline-0">
+      <h2 className="text-sm wrap-break-word">{errorLog.description}</h2>
+      <p className="font-mono text-xs text-text-muted">
+        {formatDateTime(new Date(errorLog.timestamp))}
+      </p>
     </div>
-  </>
+  </div>
 );

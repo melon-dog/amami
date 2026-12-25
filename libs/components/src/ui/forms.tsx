@@ -153,11 +153,12 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
       aria-invalid={field?.invalid || undefined}
       className={cn(
         `
-          rounded-sm border border-border-strong bg-surface-raised px-3 py-2 text-base
-          text-text transition-colors inline-full min-block-32.5
+          rounded-sm border border-border-strong bg-surface-raised px-3 py-2
+          text-base text-text transition-colors inline-full min-block-32.5
           placeholder:text-text-subtle
           hover:border-text-subtle
-          focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30
+          focus:border-primary focus:ring-2 focus:ring-primary/30
+          focus:outline-none
           disabled:cursor-default disabled:opacity-60
           aria-invalid:border-danger
         `,
@@ -287,11 +288,12 @@ const CheckboxControl = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanEleme
         className={cn(
           `
             flex shrink-0 items-center justify-center rounded-sm border
-            border-border-strong bg-surface/60 text-primary-light transition-colors
-            block-4 inline-4
+            border-border-strong bg-surface/60 text-primary-light
+            transition-colors block-4 inline-4
             peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2
             peer-focus-visible:outline-primary
-            data-[state=checked]:border-primary data-[state=checked]:bg-primary/15
+            data-[state=checked]:border-primary
+            data-[state=checked]:bg-primary/15
             group-hover:data-[state=unchecked]:border-text-muted
           `,
           context?.disabled && "opacity-60",
@@ -560,10 +562,12 @@ const NativeSelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTM
       <select
         className={cn(
           `
-            appearance-none rounded-sm border border-border-strong bg-surface-raised px-3
-            pe-10 text-base text-text transition-colors block-12 inline-full
+            appearance-none rounded-sm border border-border-strong
+            bg-surface-raised px-3 pe-10 text-base text-text transition-colors
+            block-12 inline-full
             hover:border-text-subtle
-            focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30
+            focus:border-primary focus:ring-2 focus:ring-primary/30
+            focus:outline-none
             disabled:cursor-default disabled:opacity-60
           `,
           className

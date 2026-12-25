@@ -45,7 +45,9 @@ export const UpgradeAccountsResultStep = ({
           >
             {partial.map(account => (
               <div
-                className="rounded-md border border-warning/50 bg-surface-raised p-3"
+                className="
+                  rounded-md border border-warning/50 bg-surface-raised p-3
+                "
                 key={account.address.pkh}
               >
                 <p className="m-0 text-xs text-text">
@@ -100,7 +102,9 @@ export const UpgradeAccountsResultStep = ({
           >
             {partial.map(account => (
               <div
-                className="rounded-md border border-warning/50 bg-surface-raised p-3"
+                className="
+                  rounded-md border border-warning/50 bg-surface-raised p-3
+                "
                 key={account.address.pkh}
               >
                 <p className="m-0 text-xs text-text">
@@ -125,7 +129,9 @@ export const UpgradeAccountsResultStep = ({
           >
             {failed.map(account => (
               <div
-                className="rounded-md border border-danger/50 bg-surface-raised p-3"
+                className="
+                  rounded-md border border-danger/50 bg-surface-raised p-3
+                "
                 key={account.address.pkh}
               >
                 <p className="m-0 text-xs text-text">
@@ -163,8 +169,8 @@ export const UpgradeAccountsResultStep = ({
             {requiresBackup && (
               <p
                 className="
-                  m-0 rounded-md border border-border bg-surface-raised p-3 text-xs
-                  text-text-muted
+                  m-0 rounded-md border border-border bg-surface-raised p-3
+                  text-xs text-text-muted
                 "
                 data-testid="upgrade-accounts-backup"
               >

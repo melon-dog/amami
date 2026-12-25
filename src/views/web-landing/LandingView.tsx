@@ -65,7 +65,9 @@ export const LandingView = () => {
                 Self-custodial Tezos wallet for the desktop
               </p>
               <Separator className="mbs-5 mbe-5 max-inline-100" />
-              <p className="text-sm/6 text-pretty text-text-muted max-inline-130">
+              <p className="
+                text-sm/6 text-pretty text-text-muted max-inline-130
+              ">
                 A feature-rich, self-custodial Tezos wallet for the desktop. Manage HD accounts,
                 multi-signature contracts, Ledger devices, staking, NFTs, and batch operations
                 locally. Your keys stay encrypted on your machine, with no telemetry or tracking.

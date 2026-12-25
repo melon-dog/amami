@@ -49,9 +49,7 @@ export const MultisigDecodedOperations = ({
       {operations.map((operation, i) => (
         // it is safe to use index here because the array is static
         <div
-          className={i < operations.length - 1 ? `
-            border-be border-border pbe-3
-          ` : undefined}
+          className={i < operations.length - 1 ? `border-be border-border pbe-3` : undefined}
           key={i}
         >
           <MultisigDecodedOperation operation={operation} />

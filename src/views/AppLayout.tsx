@@ -17,8 +17,8 @@ export const AppLayout = ({ children }: PropsWithChildren) => {
       <SideNavbar />
       <div
         className="
-          relative flex flex-1 flex-col overflow-x-hidden px-6 block-full
-          bg-surface
+          relative flex flex-1 flex-col overflow-x-hidden bg-surface px-6
+          block-full
         "
         data-testid="side-menu-content"
         style={{

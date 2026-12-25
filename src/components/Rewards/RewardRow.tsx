@@ -17,7 +17,8 @@ export const RewardRow = ({
     data-testid={testId}
   >
     <div className="
-      grid shrink-0 place-items-center rounded-lg bg-surface-raised block-9 inline-9
+      grid shrink-0 place-items-center rounded-lg bg-surface-raised block-9
+      inline-9
     ">
       {icon}
     </div>

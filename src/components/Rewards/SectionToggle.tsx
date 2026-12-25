@@ -15,7 +15,10 @@ export const SectionToggle = ({
 }) => (
   <div
     aria-label="Rewards section"
-    className="flex rounded-md border border-border bg-surface-raised p-1 inline-full gap-2"
+    className="
+      flex gap-2 rounded-md border border-border bg-surface-raised p-1
+      inline-full
+    "
     role="group"
   >
     {SECTIONS.map(({ value: option, label }) => {
@@ -29,9 +32,9 @@ export const SectionToggle = ({
             ${isActive
               ? "bg-surface-muted text-text shadow-xs"
               : `
-                  text-text-muted
-                  hover:bg-surface-highlight hover:text-text
-                `
+                text-text-muted
+                hover:bg-surface-highlight hover:text-text
+              `
             }
           `}
           data-testid={`rewards-section-${option}`}

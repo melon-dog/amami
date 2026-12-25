@@ -83,8 +83,8 @@ export const DeriveTzaAccount = ({
               </p>
               <p
                 className="
-                  rounded-md border border-border-strong bg-surface-raised p-3 font-mono
-                  text-xs break-all
+                  rounded-md border border-border-strong bg-surface-raised p-3
+                  font-mono text-xs break-all
                 "
                 data-testid="derive-tza-address"
               >

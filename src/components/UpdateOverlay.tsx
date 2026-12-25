@@ -14,8 +14,8 @@ type UpdateState = "confirm" | "installing" | "error";
 
 const IconShell = ({ children }: { children: React.ReactNode }) => (
   <div className="
-    flex shrink-0 items-center justify-center rounded-lg bg-surface-raised block-11
-    inline-11
+    flex shrink-0 items-center justify-center rounded-lg bg-surface-raised
+    block-11 inline-11
   ">
     {children}
   </div>
@@ -153,8 +153,8 @@ export const UpdateOverlay = ({
                 </Dialog.Header>
                 <Dialog.Body className="mbs-4">
                   <div className="
-                    relative overflow-hidden rounded-full bg-surface-raised block-0.5
-                    inline-full
+                    relative overflow-hidden rounded-full bg-surface-raised
+                    block-0.5 inline-full
                   ">
                     <div className="
                       origin-left rounded-full bg-primary block-full inline-1/2

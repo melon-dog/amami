@@ -23,7 +23,8 @@ export const BackupProgress = ({
         aria-valuemin={0}
         aria-valuenow={done}
         className="
-          relative overflow-hidden rounded-full bg-surface-raised block-1 inline-full
+          relative overflow-hidden rounded-full bg-surface-raised block-1
+          inline-full
         "
         data-testid="backup-progress-bar"
         role="progressbar"

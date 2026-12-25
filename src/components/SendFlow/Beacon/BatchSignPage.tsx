@@ -31,7 +31,9 @@ export const BatchSignPage = ({ operation, message }: BeaconSignPageProps) => {
               flex-1 overflow-x-hidden overflow-y-auto pe-2 min-block-0
             ">
               <Accordion.Root collapsible>
-                <Accordion.Item className="rounded-lg border-0 bg-surface-raised" value="item-0">
+                <Accordion.Item className="
+                  rounded-lg border-0 bg-surface-raised
+                " value="item-0">
                   <Accordion.ItemTrigger className="px-3.75">
                     <h2 className="
                       flex-1 py-1.5 text-start text-sm font-semibold

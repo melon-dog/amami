@@ -93,9 +93,9 @@ export const OperationProgress = ({ state }: { state: OperationProgressState }) 
               aria-hidden="true"
               className={`
                 relative z-10 rounded-full border-2 bg-surface block-4 inline-4
-                ${complete ? "border-success bg-success" : failed ? "border-danger" : active ? `
-                  border-primary
-                ` : `border-border-strong`}
+                ${complete ? "border-success bg-success" : failed ? `
+                  border-danger
+                ` : active ? `border-primary` : `border-border-strong`}
               `}
             />
             {label}

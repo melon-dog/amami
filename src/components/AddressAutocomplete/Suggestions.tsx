@@ -85,8 +85,8 @@ export const Suggestions = ({
     <Portal>
       <List.Root
         className="
-          fixed z-50 list-none overflow-y-auto rounded-lg border border-border-strong
-          bg-surface-raised p-1
+          fixed z-50 list-none overflow-y-auto rounded-lg border
+          border-border-strong bg-surface-raised p-1
         "
         data-placement={position?.placement ?? placement}
         data-testid="suggestions-list"

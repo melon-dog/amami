@@ -73,8 +73,8 @@ export const KeyringPasswordModal = ({
                 {requiresBackup && (
                   <p
                     className="
-                      mbs-0 mbe-4 rounded-md border border-border bg-surface-raised
-                      p-3 text-xs text-text-muted
+                      mbs-0 mbe-4 rounded-md border border-border
+                      bg-surface-raised p-3 text-xs text-text-muted
                     "
                     data-testid="keyring-backup-reminder"
                   >

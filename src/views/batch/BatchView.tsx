@@ -247,7 +247,8 @@ export const BatchView = ({ operations: accountOperations }: { operations: Accou
 
                 <Button
                   className="
-                    shrink-0 text-xs font-normal! text-text-subtle transition-colors
+                    shrink-0 text-xs font-normal! text-text-subtle
+                    transition-colors
                     hover:text-danger
                   "
                   disabled={isLoading}

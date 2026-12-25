@@ -54,15 +54,15 @@ export const UpgradeBenefits = () => (
         <Fragment key={benefit.id}>
           <div
             className="
-              flex flex-1 flex-col rounded-md border border-primary/30 bg-primary/5
-              p-3 min-inline-0
+              flex flex-1 flex-col rounded-md border border-primary/30
+              bg-primary/5 p-3 min-inline-0
             "
             data-testid={`upgrade-benefit-${benefit.id}`}
           >
             <div className="flex items-center gap-2">
               <span className="
-                flex shrink-0 items-center justify-center rounded-md bg-primary/10
-                text-primary-light block-7 inline-7
+                flex shrink-0 items-center justify-center rounded-md
+                bg-primary/10 text-primary-light block-7 inline-7
               ">
                 {benefit.icon}
               </span>

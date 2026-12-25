@@ -28,7 +28,9 @@ export const PendingUnstakeRequest = ({
         </span>
         <span className="text-xs text-text-subtle">cycle {request.cycle}</span>
       </div>
-      <div className="flex shrink-0 items-center gap-1.5 text-xs text-text-subtle">
+      <div className="
+        flex shrink-0 items-center gap-1.5 text-xs text-text-subtle
+      ">
         <span>
           Ready in cycle{" "}
           <a

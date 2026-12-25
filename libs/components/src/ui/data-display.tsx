@@ -13,7 +13,7 @@ const CardRoot = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(func
   { className, ...props },
   ref
 ) {
-  return <div className={cn("rounded-lg bg-surface-raised border border-border", className)} ref={ref} {...props} />;
+  return <div className={cn("rounded-lg border border-border bg-surface-raised", className)} ref={ref} {...props} />;
 });
 
 const CardBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function CardBody(
@@ -42,7 +42,7 @@ const ListRoot = forwardRef<HTMLUListElement | HTMLOListElement, ListRootProps>(
     variant === "suggestions" &&
     `
       absolute z-20 ms-0 overflow-x-hidden rounded-lg border border-border
-      bg-surface-raised p-2.5 inline-full max-block-32.5 shadow-lg
+      bg-surface-raised p-2.5 shadow-lg inline-full max-block-32.5
     `,
     variant === "onboardingNotice" && "[&>li::marker]:text-text-muted",
     className

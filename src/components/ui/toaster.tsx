@@ -341,9 +341,8 @@ export const Toaster = () => {
                 role={toast.type === "error" ? "alert" : "status"}
                 className={cn(
                   `
-                    mbs-2 flex items-start gap-3 rounded-lg border
-                    border-border bg-surface/95 px-4 py-3 shadow-lg
-                    backdrop-blur-xs
+                    mbs-2 flex items-start gap-3 rounded-lg border border-border
+                    bg-surface/95 px-4 py-3 shadow-lg backdrop-blur-xs
                   `,
                   getToastAnimationClass(toast)
                 )}

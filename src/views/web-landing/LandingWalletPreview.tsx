@@ -120,14 +120,16 @@ export const LandingWalletPreview = () => (
           <Separator className="mbs-4 mbe-4" />
           <div className="mbe-4">
             <Capsule className="
-              inline-flex items-center rounded-md border border-border-strong px-2.5
-              py-1
+              inline-flex items-center rounded-md border border-border-strong
+              px-2.5 py-1
             ">
               mainnet
             </Capsule>
           </div>
           <div className="mbe-5">
-            <p className="mbe-1 text-xs tracking-wide text-text-subtle uppercase">Balance</p>
+            <p className="
+              mbe-1 text-xs tracking-wide text-text-subtle uppercase
+            ">Balance</p>
             <p className="text-sm font-semibold">1,473.174635 ꜩ</p>
             <p className="mbs-0.5 text-xs text-text-subtle">$1,296.39</p>
           </div>

@@ -101,7 +101,9 @@ export const NetworkSettingsDrawerBody = () => {
         onClick={() => openWith(<UpsertNetworkModal />)}
         variant="outline"
       >
-        <p className="flex items-center gap-1 text-sm font-normal text-text-muted">
+        <p className="
+          flex items-center gap-1 text-sm font-normal text-text-muted
+        ">
           <PlusIcon className="shrink-0 block-3.5 inline-3.5" stroke="currentcolor" />
           Add Network
         </p>

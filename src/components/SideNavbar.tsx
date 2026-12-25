@@ -32,7 +32,7 @@ export const SideNavbar = () => {
 
   return (
     <div
-      className="flex flex-col bg-surface border-e border-border"
+      className="flex flex-col border-e border-border bg-surface"
       data-testid="side-navbar"
       style={{ padding: "0 20px 20px", width: "236px" }}
     >
@@ -46,8 +46,8 @@ export const SideNavbar = () => {
         >
           <MakiLogo className="block-9.5 inline-9.5" />
           <p className="
-            font-mono text-2xl leading-none font-light tracking-widest
-            text-text uppercase
+            font-mono text-2xl leading-none font-light tracking-widest text-text
+            uppercase
           ">
             Amami
           </p>

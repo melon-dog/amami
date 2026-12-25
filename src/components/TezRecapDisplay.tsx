@@ -16,7 +16,9 @@ export const TezRecapDisplay = (props: {
     return (
       <div className="flex items-baseline gap-2 min-inline-0">
         <p className="truncate font-mono text-sm font-semibold">{tezAmount}</p>
-        {dollarAmount && <p className="truncate font-mono text-xs text-text-muted">{dollarAmount}</p>}
+        {dollarAmount && <p className="
+          truncate font-mono text-xs text-text-muted
+        ">{dollarAmount}</p>}
       </div>
     );
   }

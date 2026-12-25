@@ -27,7 +27,9 @@ export const NativeMultisigSigningRequestDetails = ({
 
     {isExpired && (
       <p
-        className="mbs-3 rounded-md bg-warning/10 p-3 text-sm text-warning-light"
+        className="
+          mbs-3 rounded-md bg-warning/10 p-3 text-sm text-warning-light
+        "
         data-testid="signing-request-expired"
       >
         This signing request has expired. Ask the coordinator for a new request.

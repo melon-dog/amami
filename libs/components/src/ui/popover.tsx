@@ -292,7 +292,7 @@ const PopoverContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>
       <div
         className={cn(
           `
-            rounded-xl border border-border bg-surface-raised/95 shadow-xl backdrop-blur
+            rounded-xl border border-border bg-surface-raised/95 shadow-xl
             backdrop-blur-xs inline-max max-inline-[calc(100vw-2rem)]
             min-inline-24
           `,
@@ -454,7 +454,7 @@ const MenuContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(f
     <div
       className={cn(
         `
-          rounded-xl border border-border bg-surface-raised/95 p-1 shadow-xl backdrop-blur
+          rounded-xl border border-border bg-surface-raised/95 p-1 shadow-xl
           backdrop-blur-xs
         `,
         getPopoverAnimationClass(context),
@@ -484,10 +484,10 @@ const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function MenuItem(
       className={cn(
         `
           flex items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-sm
-          text-text-muted inline-full
+          inline-full
           hover:bg-surface-raised hover:text-text
           focus-visible:outline-2 focus-visible:outline-primary
-          disabled:text-text0
+          disabled:text-text-muted
         `,
         className
       )}
@@ -559,10 +559,10 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
     : undefined;
   const trigger = isValidElement(children)
     ? cloneElement(children as ReactElement<{ "aria-describedby"?: string }>, {
-        "aria-describedby": isMounted
-          ? [describedBy, tooltipId].filter(Boolean).join(" ")
-          : describedBy,
-      })
+      "aria-describedby": isMounted
+        ? [describedBy, tooltipId].filter(Boolean).join(" ")
+        : describedBy,
+    })
     : children;
 
   // Keep the tooltip mounted while its exit animation runs.
@@ -638,9 +638,8 @@ export const Tooltip = forwardRef<HTMLDivElement, TooltipProps>(function Tooltip
               className={cn(
                 `
                   rounded-md border border-border bg-surface-raised/95 px-2 py-1
-                  text-xs wrap-break-word text-text shadow-lg
-                  backdrop-blur-xs select-none
-                  max-inline-[min(20rem,calc(100vw-2rem))]
+                  text-xs wrap-break-word text-text shadow-lg backdrop-blur-xs
+                  select-none max-inline-[min(20rem,calc(100vw-2rem))]
                 `,
                 getTooltipAnimationClass(isClosing),
                 contentClassName

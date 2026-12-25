@@ -35,7 +35,8 @@ export const PqScanProgress = ({
   <div data-testid="pq-scan-progress">
     <div
       className="
-        relative overflow-hidden rounded-full bg-surface-raised block-1 inline-full
+        relative overflow-hidden rounded-full bg-surface-raised block-1
+        inline-full
       "
       data-testid="scan-progress-bar"
     >
