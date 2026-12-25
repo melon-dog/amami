@@ -361,6 +361,111 @@
   --color-border-strong: rgb(255 255 255 / 0.16);
 }
 
+/* Same contrast structure as Wasabi with a barely rose-tinted neutral ramp
+   and rose accent. */
+[data-theme="sake"] {
+  --palette-black: #000000;
+  --palette-white: #ffffff;
+  --palette-gray-900: #060507;
+  --palette-gray-800: #211e24;
+  --palette-gray-700: #302c34;
+  --palette-gray-600: #453f4a;
+  --palette-gray-500: #635d69;
+  --palette-gray-450: #bdb6be;
+  --palette-gray-400: #dad3da;
+  --palette-gray-300: #e8e3e9;
+  --palette-gray-200: #f1edf3;
+  --palette-gray-100: #f7f4f8;
+  --palette-gray-50: #fbf8fa;
+  --palette-orange: #ff6f61;
+  --palette-orange-light: #ff9387;
+  --palette-green: #ff8cbf;
+  --palette-green-light: #ffb0d3;
+  --palette-purple: #b8a4ff;
+  --palette-purple-light: #cfc1ff;
+  --color-card: #141216;
+  --color-separator: rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.16);
+}
+
+/* Indigo-tinted surface ramp with a blue accent. */
+[data-theme="fuji"] {
+  --palette-black: #000000;
+  --palette-white: #ffffff;
+  --palette-gray-900: #040609;
+  --palette-gray-800: #141f2f;
+  --palette-gray-700: #1f2f46;
+  --palette-gray-600: #2d425f;
+  --palette-gray-500: #47607f;
+  --palette-gray-450: #a6b8d0;
+  --palette-gray-400: #c5d3e6;
+  --palette-gray-300: #d5e0ee;
+  --palette-gray-200: #e4ebf5;
+  --palette-gray-100: #eef3fa;
+  --palette-gray-50: #f5f9ff;
+  --palette-orange: #ff6b6b;
+  --palette-orange-light: #ff8f8f;
+  --palette-green: #6aa9ff;
+  --palette-green-light: #94c1ff;
+  --palette-purple: #b8a4ff;
+  --palette-purple-light: #cfc1ff;
+  --color-card: #0c121c;
+  --color-separator: rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.16);
+}
+
+/* Barely warm-tinted neutral ramp with a peach accent. */
+[data-theme="miso"] {
+  --palette-black: #000000;
+  --palette-white: #ffffff;
+  --palette-gray-900: #060504;
+  --palette-gray-800: #221e1a;
+  --palette-gray-700: #322c26;
+  --palette-gray-600: #474038;
+  --palette-gray-500: #675e52;
+  --palette-gray-450: #c0b9ae;
+  --palette-gray-400: #ddd7cf;
+  --palette-gray-300: #e9e2d9;
+  --palette-gray-200: #f2ede6;
+  --palette-gray-100: #f8f5f1;
+  --palette-gray-50: #faf8f5;
+  --palette-orange: #ff667a;
+  --palette-orange-light: #ff8b9a;
+  --palette-green: #ff9d5c;
+  --palette-green-light: #ffb884;
+  --palette-purple: #9ab8ff;
+  --palette-purple-light: #b8ccff;
+  --color-card: #141210;
+  --color-separator: rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.16);
+}
+
+/* Barely violet-tinted neutral ramp with an orchid accent. */
+[data-theme="ume"] {
+  --palette-black: #000000;
+  --palette-white: #ffffff;
+  --palette-gray-900: #050507;
+  --palette-gray-800: #1f1d26;
+  --palette-gray-700: #2e2b37;
+  --palette-gray-600: #433f4e;
+  --palette-gray-500: #615c6d;
+  --palette-gray-450: #b8b3c1;
+  --palette-gray-400: #d5d1db;
+  --palette-gray-300: #e6e2ec;
+  --palette-gray-200: #f0edf4;
+  --palette-gray-100: #f7f5fa;
+  --palette-gray-50: #faf9fc;
+  --palette-orange: #ff6b7d;
+  --palette-orange-light: #ff8f9d;
+  --palette-green: #c79bff;
+  --palette-green-light: #dcbcff;
+  --palette-purple: #7cc4fa;
+  --palette-purple-light: #a3d6fc;
+  --color-card: #121117;
+  --color-separator: rgb(255 255 255 / 0.08);
+  --color-border-strong: rgb(255 255 255 / 0.16);
+}
+
 @theme static {
   /* Shared top strip height; the sidebar and page header dividers sit on this line. */
   --app-header-height: 108px;

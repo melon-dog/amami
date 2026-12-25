@@ -2,23 +2,25 @@ import { ThemeCard } from "./ThemeCard";
 import { act, render, screen, userEvent } from "../../../mocks/testUtils";
 
 describe("<ThemeCard />", () => {
-  it("changes the color theme", async () => {
-    const user = userEvent.setup();
+  it("defaults to the classic theme", () => {
     const { store } = render(<ThemeCard />);
 
     expect(store.getState().settings.theme).toBe("classic");
-
-    await act(() => user.click(screen.getByText("Sushi")));
-
-    expect(store.getState().settings.theme).toBe("sushi");
   });
 
-  it("changes to the high contrast theme", async () => {
+  it.each([
+    { id: "sushi", label: "Sushi" },
+    { id: "wasabi", label: "Wasabi" },
+    { id: "sake", label: "Sake" },
+    { id: "fuji", label: "Fuji" },
+    { id: "miso", label: "Miso" },
+    { id: "ume", label: "Ume" },
+  ])("changes the color theme to $label", async ({ id, label }) => {
     const user = userEvent.setup();
     const { store } = render(<ThemeCard />);
 
-    await act(() => user.click(screen.getByText("Wasabi")));
+    await act(() => user.click(screen.getByText(label)));
 
-    expect(store.getState().settings.theme).toBe("wasabi");
+    expect(store.getState().settings.theme).toBe(id);
   });
 });
