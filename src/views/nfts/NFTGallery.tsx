@@ -9,8 +9,8 @@ import { type RawPkh } from "@amami/tezos";
 import { NFTCard } from "./NFTCard";
 import { useProgressiveReveal } from "../../utils/useProgressiveReveal";
 
-const INITIAL_VISIBLE_NFTS = 16;
-const NFTS_BATCH = 8;
+const INITIAL_VISIBLE_NFTS = 20;
+const NFTS_BATCH = 10;
 
 export const NFTGallery = ({
   nftsByOwner,
@@ -63,7 +63,7 @@ const NFTGalleryContent = ({
     >
       <div className="
         grid grid-cols-2 content-start gap-4
-        lg:grid-cols-4
+        lg:grid-cols-5
       ">
         {sortedNFTs.slice(0, visibleCount).map(nft => (
           <NFTCard
