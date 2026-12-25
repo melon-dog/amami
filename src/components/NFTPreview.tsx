@@ -120,7 +120,7 @@ export const NFTPreview = ({
 
   return (
     <div
-      className={cn("relative overflow-hidden rounded-sm", className)}
+      className={cn("relative overflow-hidden rounded-lg", className)}
       data-testid="nft-preview"
     >
       <Image
