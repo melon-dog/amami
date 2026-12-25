@@ -75,7 +75,12 @@ export const AccountsList = ({
             {upgradableCount > 1 && (
               <AccountListActionButton
                 description={`${upgradableCount} of your accounts have insecure signing keys.`}
-                icon={<WarningIcon className="shrink-0 block-4 inline-4" />}
+                icon={
+                  <WarningIcon
+                    className="shrink-0 block-4 inline-4"
+                    stroke="currentcolor"
+                  />
+                }
                 label="Batch Upgrade"
                 onClick={() =>
                   openWith(<UpgradeAccountsModal />, { size: "lg" })
