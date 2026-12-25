@@ -1,4 +1,4 @@
-import { useAllContacts, useImplicitAccounts } from "@amami/state";
+import { useAllAccounts, useAllContacts } from "@amami/state";
 import { uniq } from "@amami/utils";
 import { useQuery } from "@tanstack/react-query";
 import { type PropsWithChildren, createContext, useContext, useEffect, useMemo } from "react";
@@ -22,14 +22,13 @@ export const useObjktLogo = (pkh: string) => useContext(ObjktLogosContext)[pkh];
  * avatar is used for addresses without a profile logo.
  */
 export const ObjktLogosProvider = ({ children }: PropsWithChildren) => {
-  const accounts = useImplicitAccounts();
+  const accounts = useAllAccounts();
   const contacts = useAllContacts();
 
   const pkhs = useMemo(
     () =>
       uniq([
         ...accounts
-          .filter(account => account.type === "mnemonic" || account.type === "secret_key")
           .map(account => account.address.pkh),
         ...Object.keys(contacts),
       ]).sort(),
