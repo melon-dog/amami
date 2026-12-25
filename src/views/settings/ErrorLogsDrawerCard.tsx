@@ -6,6 +6,7 @@ import { useDispatch } from "react-redux";
 
 import { SettingsDrawerCard } from "./SettingsDrawer";
 import { OutlineExclamationCircleIcon } from "../../assets/icons";
+import { JsonCopyButton } from "../../components/Json/JsonCopyButton";
 
 export const ErrorLogsDrawerCard = () => (
   <SettingsDrawerCard left="Error Logs" title="Error Logs">
@@ -33,7 +34,7 @@ const ErrorLogsDrawerBody = () => {
             </p>
             <div className="flex items-center gap-2">
               <ButtonLink
-                download="AmamiErrorLogs.json"
+                download={`amami-logs-${new Date().toISOString().slice(0, 10)}.json`}
                 href={`data:application/json;charset=utf-8,${encodeURIComponent(
                   JSON.stringify(errors)
                 )}`}
@@ -71,5 +72,6 @@ const ErrorLogRow = ({ errorLog }: { errorLog: ErrorContext }) => (
         {formatDateTime(new Date(errorLog.timestamp))}
       </p>
     </div>
+    <JsonCopyButton value={JSON.stringify(errorLog, null, 2)} />
   </div>
 );
