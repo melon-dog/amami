@@ -1,8 +1,8 @@
 import { useAvailableNetworks, useSelectNetwork, useSelectedNetwork } from "@amami/state";
-import { Button, Popover, Separator, cn, useDisclosure } from "@amami/components";
+import { Popover, cn, useDisclosure } from "@amami/components";
+import { PopoverMenuItem } from "./PopoverMenu";
 
 import { capitalize } from "@amami/utils";
-import { Fragment } from "react";
 
 import { ChevronDownIcon, ChevronUpIcon } from "../assets/icons";
 
@@ -53,43 +53,23 @@ export const NetworkSelector = () => {
         </button>
       </Popover.Trigger>
       <Popover.Positioner>
-        <Popover.Content className="-mbs-2.5">
-          <Popover.Body className="p-[4px_12px]">
+        <Popover.Content className="">
+          <Popover.Body className="p-1 min-inline-48">
             <div className="flex flex-col">
               {availableNetworks.map((network, index) => (
-                <Fragment key={network.name}>
-                  <Button
-                    className="
-                      text-end text-[14px] font-normal block-8.5
-                      hover:text-green-light
-                    "
-                    onClick={() => {
-                      selectNetwork(network.name);
-                      onClose();
-                    }}
-                    style={{
-                      color:
-                        network.name === currentNetwork.name
-                          ? "var(--color-green)"
-                          : "var(--color-gray-300)",
-                    }}
-                    unstyled
-                  >
-                    {capitalize(network.name)}
-                    {network.experimental && (
-                      <span
-                        className="
-                          ms-2 rounded-sm border border-purple px-1 font-mono
-                          text-xs text-purple uppercase
-                        "
-                        data-testid="experimental-network-badge"
-                      >
-                        Experimental
-                      </span>
-                    )}
-                  </Button>
-                  {index < availableNetworks.length - 1 && <Separator />}
-                </Fragment>
+                <PopoverMenuItem
+                  className={cn(
+                    network.name === currentNetwork.name && "bg-surface-raised text-green"
+                  )}
+                  key={network.name}
+                  label={capitalize(network.name)}
+                  onClick={() => {
+                    selectNetwork(network.name);
+                    onClose();
+                  }}
+                  separated={index > 0}
+                  testId={`network-option-${network.name}`}
+                />
               ))}
             </div>
           </Popover.Body>

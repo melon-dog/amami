@@ -1,4 +1,4 @@
-import { Button, Popover, Separator, useDisclosure } from "@amami/components";
+import { Button, Popover, Separator, cn, useDisclosure } from "@amami/components";
 import { type PropsWithChildren, type ReactElement, type ReactNode } from "react";
 
 import { ThreeDotsIcon } from "../assets/icons";
@@ -61,6 +61,7 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
 };
 
 type PopoverMenuItemProps = {
+  className?: string;
   disabled?: boolean;
   icon?: ReactElement;
   label: ReactNode;
@@ -72,6 +73,7 @@ type PopoverMenuItemProps = {
 };
 
 export const PopoverMenuItem = ({
+  className,
   disabled = false,
   icon,
   label,
@@ -84,11 +86,14 @@ export const PopoverMenuItem = ({
   <>
     {separated && <Separator className="mbs-1 mbe-1" />}
     <Button
-      className="
-        data-[tone=danger]:text-orange-light
-        data-[tone=danger]:hover:bg-orange/10
-        data-[tone=danger]:hover:text-orange-light
-      "
+      className={cn(
+        `
+          data-[tone=danger]:text-orange-light
+          data-[tone=danger]:hover:bg-orange/10
+          data-[tone=danger]:hover:text-orange-light
+        `,
+        className
+      )}
       data-testid={testId}
       data-tone={tone}
       disabled={disabled}
