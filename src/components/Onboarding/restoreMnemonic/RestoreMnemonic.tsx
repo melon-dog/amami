@@ -108,7 +108,7 @@ export const RestoreMnemonic = ({ goToStep }: { goToStep: (step: OnboardingStep)
     >
       <div className="overflow-x-hidden">
         <FormProvider {...form}>
-          <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
+          <form className="inline-full" onSubmit={handleSubmit(onSubmit)}>
             <div className="flex flex-col gap-4 inline-full">
               <NativeSelect.Root>
                 <NativeSelect.Field

@@ -63,6 +63,24 @@ export const Capsule = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"div"
   }
 );
 
+/** Shared 44px tile used behind leading icons in dialogs, cards and headers. */
+export const IconTile = ({
+  children,
+  className,
+}: {
+  children: ReactNode;
+  className?: string;
+}) => (
+  <div
+    className={cn(
+      "flex shrink-0 items-center justify-center rounded-lg block-11 inline-11",
+      className
+    )}
+  >
+    {children}
+  </div>
+);
+
 export const AspectRatio = ({
   children,
   className,

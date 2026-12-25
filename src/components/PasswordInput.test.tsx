@@ -81,6 +81,12 @@ describe("<PasswordInput/>", () => {
     expect(input).toHaveAttribute("type", "text");
 
     await act(() => user.tab());
+    // The first Tab reaches the visibility toggle; focus stays in the group.
+    expect(input).toHaveAttribute("type", "text");
+    expect(screen.getByTestId("eye-slash-icon")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Hide password" })).toHaveFocus();
+
+    await act(() => user.tab());
 
     expect(input).toHaveAttribute("type", "password");
     expect(screen.getByTestId("eye-icon")).toBeInTheDocument();

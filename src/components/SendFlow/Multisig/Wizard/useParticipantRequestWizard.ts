@@ -10,7 +10,7 @@ import {
   nativeMultisigAccountFromReady,
   parseNativeMultisigSigningRequest,
 } from "@amami/core";
-import { type RawPkh, getNetworkChainId, signBlsMessage } from "@amami/tezos";
+import { type RawPkh, signBlsMessage } from "@amami/tezos";
 import { useDynamicModalActions } from "@amami/components";
 import {
   multisigsActions,
@@ -28,6 +28,11 @@ import { useState } from "react";
 
 import { useIsExpired } from "../../../../hooks/useIsExpired";
 import { verifyNativeMultisigDefinitionParticipants } from "./nativeMultisigSetup";
+import {
+  assertRequestChainId,
+  assertRequestNetwork,
+  assertRequestNotExpired,
+} from "./verifyRequestNetwork";
 import { useJsonPacketInput } from "./useJsonPacketInput";
 
 const getErrorMessage = (error: unknown) =>
@@ -105,21 +110,15 @@ export const useParticipantRequestWizard = (preferredPkh?: RawPkh) => {
     setRequestError(undefined);
     setIsChecking(true);
     try {
-      if (parsed.networkName.toLowerCase() !== network.name.toLowerCase()) {
-        throw new CustomError(
-          `This signing request is for ${parsed.networkName}. Switch to that network first.`
-        );
-      }
-      const currentChainId = await getNetworkChainId(network).catch(() => {
-        throw new CustomError("Could not verify the network chain ID");
+      assertRequestNetwork(parsed.networkName, network.name, "signing request");
+      await assertRequestChainId({
+        expectedChainId: parsed.chainId,
+        mismatchMessage: "This signing request is for a different network chain.",
+        missingChainIdMessage: "The signing request is missing the network chain ID.",
+        network,
       });
-      if (currentChainId !== parsed.chainId) {
-        throw new CustomError("This signing request is for a different network chain.");
-      }
       const decoded = await decodeNativeMultisigSigningRequest(parsed);
-      if (decoded.expiresAt <= Date.now()) {
-        throw new CustomError("This signing request has expired");
-      }
+      assertRequestNotExpired(decoded.expiresAt);
       if (parsed.ready) {
         await verifyNativeMultisigDefinitionParticipants(parsed.ready, network);
       }
@@ -211,9 +210,7 @@ export const useParticipantRequestWizard = (preferredPkh?: RawPkh) => {
       if (!decodedRequest || !activeSigner) {
         return;
       }
-      if (Date.now() > decodedRequest.expiresAt) {
-        throw new CustomError("This signing request has expired");
-      }
+      assertRequestNotExpired(decodedRequest.expiresAt);
       const secretKey = await getSecretKey(activeSigner, password);
       const signature = await signBlsMessage(secretKey, decodedRequest.watermarkedBytes);
       const packet = createNativeMultisigSignatureShare(

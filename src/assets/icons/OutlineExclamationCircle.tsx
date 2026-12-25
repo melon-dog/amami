@@ -3,13 +3,12 @@ import { type IconProps } from "./types";
 
 export const OutlineExclamationCircleIcon = (props: IconProps) => (
   <IconBase
-    height="16px"
+    defaultSize="sm"
     stroke="var(--color-text-subtle)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.3"
     viewBox="0 0 16 16"
-    width="16px"
     {...props}
   >
     <circle cx="8" cy="8" r="6.5" />

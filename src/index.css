@@ -44,12 +44,12 @@
   --palette-green-light: #34d399;
   --palette-purple: #8b5cf6;
   --palette-purple-light: #a78bfa;
-  --palette-gray-50: #f7f8f9;
+  --palette-gray-50: #f2f3f5;
   --palette-gray-100: #f0f1f3;
   --palette-gray-200: #e2e4e8;
   --palette-gray-300: #c4c8ce;
   --palette-gray-400: #9aa0a8;
-  --palette-gray-450: #6b7078;
+  --palette-gray-450: #8a919b;
   --palette-gray-500: #3a3d44;
   --palette-gray-600: #23252a;
   --palette-gray-700: #1a1b1f;
@@ -88,21 +88,23 @@
   --color-syntax-boolean: var(--palette-orange);
   --color-content-glow: var(--palette-green);
   --color-network-glow: var(--palette-purple);
+  --color-brand-tez: #5961ff;
   --color-separator: rgb(255 255 255 / 0.06);
 
-  /* Semantic surface / border / text tokens. */
+  /* Semantic surface / border / text tokens alias the private palette so
+     themes only need to override the palette values. */
   --color-canvas: var(--palette-gray-900);
   --color-card: var(--palette-gray-900);
-  --color-surface: #121316;
-  --color-surface-raised: #1a1b1f;
-  --color-surface-overlay: #0b0c0e;
+  --color-surface: var(--palette-gray-800);
+  --color-surface-raised: var(--palette-gray-700);
+  --color-surface-overlay: var(--palette-gray-900);
   --color-surface-highlight: var(--palette-gray-600);
   --color-surface-muted: var(--palette-gray-500);
-  --color-border: rgb(255 255 255 / 0.06);
+  --color-border: var(--color-separator);
   --color-border-strong: rgb(255 255 255 / 0.12);
-  --color-text: #f2f3f5;
-  --color-text-muted: #9aa0a8;
-  --color-text-subtle: #6b7078;
+  --color-text: var(--palette-gray-50);
+  --color-text-muted: var(--palette-gray-400);
+  --color-text-subtle: var(--palette-gray-450);
 
   /* Fonts are self-hosted from npm in src/fonts.ts: the first family must
      always be a bundled face. System families are last-resort fallbacks. */
@@ -249,55 +251,40 @@
   --palette-gray-700: #21262b;
   --palette-gray-600: #2b3137;
   --palette-gray-500: #404851;
-  --palette-gray-450: #6f7a84;
+  --palette-gray-450: #939eaa;
   --palette-gray-400: #c1cad2;
   --palette-gray-300: #d4dbe1;
   --palette-gray-200: #e6eaee;
   --palette-gray-100: #f0f3f5;
-  --palette-gray-50: #f6f8f9;
+  --palette-gray-50: #f0f3f5;
   --palette-orange: #ff6b6b;
   --palette-orange-light: #ff9090;
   --palette-green: #2f8f7a;
   --palette-green-light: #3da891;
   --palette-purple: #c084fc;
   --palette-purple-light: #d4a8fd;
-  --color-surface: #15191d;
-  --color-surface-raised: #21262b;
-  --color-surface-overlay: #0e1114;
-  --color-border: rgb(255 255 255 / 0.06);
-  --color-border-strong: rgb(255 255 255 / 0.12);
-  --color-text: #f0f3f5;
-  --color-text-muted: #c1cad2;
-  --color-text-subtle: #6f7a84;
 }
 
 /* Classic with deeper surfaces; the accent stays the classic green. */
 [data-theme="nori"] {
   --palette-black: #000000;
   --palette-gray-900: #141414;
-  --palette-gray-800: #0f0f0f;
+  --palette-gray-800: #0a0a0a;
   --palette-gray-700: #1a1a1a;
-  --palette-gray-600: #1a1a1a;
+  --palette-gray-600: #242424;
   --palette-gray-500: #333333;
-  --palette-gray-450: #666666;
+  --palette-gray-450: #a3a3a3;
   --palette-gray-400: #b5b5b5;
   --palette-gray-300: #c9c9c9;
   --palette-gray-200: #dedede;
   --palette-gray-100: #e8e8e8;
-  --palette-gray-50: #f0f0f0;
+  --palette-gray-50: #e8e8e8;
   --palette-green: #00a884;
   --palette-green-light: #00c39a;
-  --palette-purple: #52288a;
-  --palette-purple-light: #6b3aa8;
+  --palette-purple: #a78bfa;
+  --palette-purple-light: #c4b5fd;
   --color-separator: rgb(255 255 255 / 0.05);
-  --color-surface: #0a0a0a;
-  --color-surface-raised: #1a1a1a;
-  --color-surface-overlay: #0a0a0a;
-  --color-border: rgb(255 255 255 / 0.05);
   --color-border-strong: rgb(255 255 255 / 0.1);
-  --color-text: #e8e8e8;
-  --color-text-muted: #b5b5b5;
-  --color-text-subtle: #666666;
 }
 
 @theme static {
@@ -344,8 +331,8 @@
   }
 
   ::selection {
-    background-color: var(--color-primary);
-    color: var(--color-black);
+    background-color: color-mix(in srgb, var(--color-primary) 35%, transparent);
+    color: var(--color-text);
   }
 
   /* Interactive chrome is not selectable; content stays selectable by default. */
@@ -487,6 +474,29 @@
 :root[data-motion="reduced"] .animate-popover-in,
 :root[data-motion="reduced"] dialog[data-state="open"]::backdrop {
   animation-duration: 0.01ms;
+}
+
+/* Collapse every animation and transition in reduced motion without removing
+   the animation-name: JS handlers waiting on `animationend` still fire and
+   toggling the setting never replays a mounted entrance. */
+@media (prefers-reduced-motion: reduce) {
+  :root:not([data-motion]) *,
+  :root:not([data-motion]) *::before,
+  :root:not([data-motion]) *::after,
+  :root:not([data-motion]) *::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+:root[data-motion="reduced"] *,
+:root[data-motion="reduced"] *::before,
+:root[data-motion="reduced"] *::after,
+:root[data-motion="reduced"] *::backdrop {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
 }
 
 /* The native ::backdrop cannot use the `motion-safe:` variant. Its entrance is

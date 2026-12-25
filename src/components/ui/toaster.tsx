@@ -79,6 +79,15 @@ const scheduleDismiss = (toast: ToastItem) => {
   timers.set(toast.id, timer);
 };
 
+const clearExitTimer = (id: string) => {
+  const timer = exitTimers.get(id);
+
+  if (timer) {
+    clearTimeout(timer);
+    exitTimers.delete(id);
+  }
+};
+
 const clearEnterTimer = (id: string) => {
   const timer = enterTimers.get(id);
 
@@ -152,13 +161,7 @@ export const toaster = {
     };
 
     // Re-creating a toast that is leaving brings it back instead of duplicating it.
-    const exitTimer = exitTimers.get(toast.id);
-
-    if (exitTimer) {
-      clearTimeout(exitTimer);
-      exitTimers.delete(toast.id);
-    }
-
+    clearExitTimer(toast.id);
     clearEnterTimer(toast.id);
 
     toasts = [...toasts.filter(item => item.id !== toast.id), toast];
@@ -176,12 +179,7 @@ export const toaster = {
       return this.create({ ...options, id });
     }
 
-    const exitTimer = exitTimers.get(id);
-
-    if (exitTimer) {
-      clearTimeout(exitTimer);
-      exitTimers.delete(id);
-    }
+    clearExitTimer(id);
 
     const toast: ToastItem = {
       ...existing,

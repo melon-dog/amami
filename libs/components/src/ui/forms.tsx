@@ -101,7 +101,7 @@ export const Field = {
 };
 
 const inputBaseClasses =
-  "w-full rounded-md border border-border-strong bg-surface-raised text-text placeholder:text-text-subtle transition-colors hover:border-text-subtle focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/30 disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-danger";
+  "w-full rounded-md border border-border-strong bg-surface-raised text-text placeholder:text-text-subtle transition-colors hover:border-text-subtle focus:border-primary disabled:cursor-default disabled:opacity-60 aria-[invalid=true]:border-danger";
 
 const inputSizeClasses: Record<"md" | "sm", string> = {
   md: "h-12 px-4 text-base",
@@ -126,10 +126,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       className={cn(
         variant === "filled"
           ? cn(inputBaseClasses, inputSizeClasses[size])
-          : `
-            border-0 bg-transparent p-0 text-inherit block-auto inline-full
-            focus:outline-none
-          `,
+          : `border-0 bg-transparent p-0 text-inherit block-auto inline-full`,
         className
       )}
       id={id ?? field?.controlId}
@@ -157,8 +154,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(function 
           text-base text-text transition-colors inline-full min-block-32.5
           placeholder:text-text-subtle
           hover:border-text-subtle
-          focus:border-primary focus:ring-2 focus:ring-primary/30
-          focus:outline-none
+          focus:border-primary
           disabled:cursor-default disabled:opacity-60
           aria-invalid:border-danger
         `,
@@ -368,6 +364,7 @@ const SwitchRoot = forwardRef<HTMLButtonElement, SwitchRootProps>(function Switc
     defaultChecked = false,
     disabled = false,
     onCheckedChange,
+    variant: _variant,
     ...props
   },
   ref
@@ -427,8 +424,8 @@ const SwitchThumb = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLSpanElement>>
     return (
       <span
         className={cn(
-          "block rounded-full bg-white transition-transform block-4 inline-4",
-          context?.checked && "translate-x-4",
+          "block rounded-full transition-transform block-4 inline-4",
+          context?.checked ? "translate-x-4 bg-black" : "bg-white",
           className
         )}
         ref={ref}
@@ -463,7 +460,7 @@ type RadioGroupRootProps = HTMLAttributes<HTMLDivElement> & {
 };
 
 const RadioGroupRoot = forwardRef<HTMLDivElement, RadioGroupRootProps>(function RadioGroupRoot(
-  { className, disabled = false, name, onValueChange, value, ...props },
+  { className, disabled = false, name, onValueChange, value, variant: _variant, ...props },
   ref
 ) {
   return (
@@ -526,7 +523,7 @@ const RadioGroupItemIndicator = forwardRef<HTMLSpanElement, HTMLAttributes<HTMLS
         {...props}
       >
         <span className="
-          hidden rounded-full bg-white block-1.5 inline-1.5
+          hidden rounded-full bg-black block-1.5 inline-1.5
           peer-checked:block
         " />
       </span>
@@ -566,8 +563,7 @@ const NativeSelectField = forwardRef<HTMLSelectElement, SelectHTMLAttributes<HTM
             bg-surface-raised px-3 pe-10 text-base text-text transition-colors
             block-12 inline-full
             hover:border-text-subtle
-            focus:border-primary focus:ring-2 focus:ring-primary/30
-            focus:outline-none
+            focus:border-primary
             disabled:cursor-default disabled:opacity-60
           `,
           className

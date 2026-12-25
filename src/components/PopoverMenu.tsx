@@ -1,4 +1,4 @@
-import { Button, Popover, Separator, cn, useDisclosure } from "@amami/components";
+import { Menu, Separator, cn, useDisclosure } from "@amami/components";
 import { type PropsWithChildren, type ReactElement, type ReactNode } from "react";
 
 import { ThreeDotsIcon } from "../assets/icons";
@@ -13,7 +13,7 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
   const { onOpen, onClose, open } = useDisclosure();
 
   return (
-    <Popover.Root
+    <Menu.Root
       onOpenChange={e => {
         if (e.open) {
           onOpen();
@@ -24,10 +24,8 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
       open={open}
       positioning={{ placement }}
     >
-      <Popover.Trigger asChild>
-        <Button
-          aria-expanded={open}
-          aria-haspopup="menu"
+      <Menu.Trigger asChild>
+        <button
           aria-label="More options"
           className="
             grid shrink-0 place-items-center rounded-md text-text-muted
@@ -37,26 +35,15 @@ export const PopoverMenu = ({ children, placement = "bottom-start" }: PopoverMen
           "
           data-testid="popover-cta"
           data-open={open}
-          unstyled
+          type="button"
         >
           <ThreeDotsIcon className="block-5 inline-5" fill="currentColor" stroke="currentColor" />
-        </Button>
-      </Popover.Trigger>
-      <Popover.Positioner>
-        <Popover.Content role="menu">
-          <Popover.Body
-            className="min-inline-52"
-            onClick={event => {
-              if ((event.target as HTMLElement).closest("button")) {
-                onClose();
-              }
-            }}
-          >
-            {children}
-          </Popover.Body>
-        </Popover.Content>
-      </Popover.Positioner>
-    </Popover.Root>
+        </button>
+      </Menu.Trigger>
+      <Menu.Positioner>
+        <Menu.Content className="min-inline-52">{children}</Menu.Content>
+      </Menu.Positioner>
+    </Menu.Root>
   );
 };
 
@@ -85,9 +72,10 @@ export const PopoverMenuItem = ({
 }: PopoverMenuItemProps) => (
   <>
     {separated && <Separator className="mbs-1 mbe-1" />}
-    <Button
+    <Menu.Item
       className={cn(
         `
+          justify-start stroke-text-subtle min-block-8
           data-[tone=danger]:text-danger-light
           data-[tone=danger]:hover:bg-danger/10
           data-[tone=danger]:hover:text-danger-light
@@ -98,12 +86,10 @@ export const PopoverMenuItem = ({
       data-tone={tone}
       disabled={disabled}
       onClick={onClick}
-      role="menuitem"
       title={title}
-      variant="popover"
     >
       {icon}
       <span className="flex-1 truncate text-start">{label}</span>
-    </Button>
+    </Menu.Item>
   </>
 );

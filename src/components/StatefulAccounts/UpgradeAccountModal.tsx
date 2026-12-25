@@ -21,7 +21,7 @@ import {
   getRpcChainId,
   upgradeAcknowledgmentStatement,
 } from "@amami/tezos";
-import { CustomError } from "@amami/utils";
+import { CustomError, errorMessage } from "@amami/utils";
 import { useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
@@ -137,7 +137,7 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
       .catch(error => {
         if (!cancelled) {
           setMaterialError(
-            error instanceof Error ? error.message : String(error)
+            errorMessage(error)
           );
         }
       });
@@ -356,7 +356,6 @@ export const UpgradeAccountModal = ({ account }: { account: ImplicitAccount }) =
                   <PasswordInput
                     data-testid="password"
                     inputName="password"
-                    placeholder="Enter your password"
                   />
                   {errors.password && (
                     <FormErrorMessage>

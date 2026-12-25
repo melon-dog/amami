@@ -26,7 +26,7 @@ export const NameAccountDisplay = ({
   }>({ mode: "onChange" });
   return (
     <ModalContentWrapper icon={<EditAccountIcon />} subtitle={subtitle} title={title}>
-      <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
+      <form className="inline-full" onSubmit={handleSubmit(onSubmit)}>
         <Field.Root>
           <FormLabel>Account name</FormLabel>
           <Input

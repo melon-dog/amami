@@ -26,7 +26,7 @@ export const AccountListActionButton = ({
     )}
     data-testid={testId}
     onClick={onClick}
-    variant={tone === "warning" ? "warningOutline" : "outline"}
+    variant={tone === "warning" ? "warning" : "outline"}
   >
     {tone === "warning" && (
       <span

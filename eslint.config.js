@@ -2,6 +2,7 @@ const js = require("@eslint/js");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
 const tsParser = require("@typescript-eslint/parser");
 const reactHooks = require("eslint-plugin-react-hooks");
+const jsxA11y = require("eslint-plugin-jsx-a11y");
 const unusedImports = require("eslint-plugin-unused-imports");
 
 const testFiles = [
@@ -27,12 +28,33 @@ module.exports = [
     },
     plugins: {
       "@typescript-eslint": tsPlugin,
+      "jsx-a11y": jsxA11y,
       "react-hooks": reactHooks,
       "unused-imports": unusedImports,
     },
     rules: {
       ...tsPlugin.configs.recommended.rules,
       ...reactHooks.configs.flat.recommended.rules,
+      ...jsxA11y.flatConfigs.recommended.rules,
+
+      // `role` is a modal-component prop in some flows, not a DOM attribute.
+      "jsx-a11y/aria-role": ["error", { ignoreNonDOM: true }],
+      // Autofocus is intentional in single-purpose password/secret dialogs.
+      "jsx-a11y/no-autofocus": "off",
+      // `dialog` natively handles Escape; the keydown listener is part of the
+      // same disclosure behavior as the backdrop click.
+      "jsx-a11y/no-noninteractive-element-interactions": [
+        "error",
+        {
+          dialog: ["onClick", "onKeyDown", "onCancel", "onClose"],
+          img: ["onError"],
+        },
+      ],
+      // Focusable badges reveal a tooltip on focus via `Tooltip`.
+      "jsx-a11y/no-noninteractive-tabindex": [
+        "error",
+        { allowExpressionValues: true, roles: ["note"] },
+      ],
 
       // TypeScript already handles global resolution.
       "no-undef": "off",

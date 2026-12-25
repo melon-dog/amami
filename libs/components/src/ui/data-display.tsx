@@ -3,24 +3,39 @@ import {
   type ReactElement,
   type ReactNode,
   cloneElement,
+  createElement,
   forwardRef,
   isValidElement,
 } from "react";
 
 import { cn } from "./utils";
 
-const CardRoot = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function CardRoot(
-  { className, ...props },
+type CardRootProps = HTMLAttributes<HTMLDivElement> & {
+  as?: "article" | "div" | "section";
+  unstyled?: boolean;
+};
+
+const CardRoot = forwardRef<HTMLDivElement, CardRootProps>(function CardRoot(
+  { as: Component = "div", className, unstyled = false, ...props },
   ref
 ) {
-  return <div className={cn("rounded-lg border border-border bg-surface-raised", className)} ref={ref} {...props} />;
+  return createElement(Component, {
+    ...props,
+    className: cn(
+      !unstyled && "rounded-lg border border-border bg-surface-raised",
+      className
+    ),
+    ref,
+  });
 });
 
-const CardBody = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(function CardBody(
-  { className, ...props },
-  ref
-) {
-  return <div className={cn("p-4", className)} ref={ref} {...props} />;
+const CardBody = forwardRef<
+  HTMLDivElement,
+  HTMLAttributes<HTMLDivElement> & { unstyled?: boolean }
+>(function CardBody({ className, unstyled = false, ...props }, ref) {
+  return (
+    <div className={cn(!unstyled && "p-4", className)} ref={ref} {...props} />
+  );
 });
 
 export const Card = {

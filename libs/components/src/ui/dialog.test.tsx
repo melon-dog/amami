@@ -170,6 +170,84 @@ describe("Dialog", () => {
     expect(screen.getByTestId("top-layer")).toHaveTextContent("DIALOG");
   });
 
+  it("names the dialog from its heading when no label is provided", () => {
+    render(
+      <Dialog.Root open>
+        <Portal>
+          <Dialog.Positioner>
+            <Dialog.Content>
+              <h2>Edit account</h2>
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+    );
+
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+    const heading = screen.getByRole("heading", { name: "Edit account" });
+
+    expect(dialog).toHaveAttribute("aria-labelledby", heading.id);
+  });
+
+  it("keeps an explicit aria-label instead of deriving a name", () => {
+    render(
+      <Dialog.Root aria-label="Custom name" open>
+        <Portal>
+          <Dialog.Positioner>
+            <Dialog.Content>
+              <h2>Edit account</h2>
+            </Dialog.Content>
+          </Dialog.Positioner>
+        </Portal>
+      </Dialog.Root>
+    );
+
+    const dialog = document.querySelector("dialog") as HTMLDialogElement;
+
+    expect(dialog).toHaveAttribute("aria-label", "Custom name");
+    expect(dialog).not.toHaveAttribute("aria-labelledby");
+  });
+
+  it("restores focus to the previously focused element when it closes", () => {
+    document.documentElement.dataset.motion = "reduced";
+    const trigger = document.createElement("button");
+    document.body.append(trigger);
+    trigger.focus();
+
+    try {
+      const { rerender } = render(
+        <Dialog.Root open>
+          <Portal>
+            <Dialog.Positioner>
+              <Dialog.Content>
+                <h2>Focused dialog</h2>
+              </Dialog.Content>
+            </Dialog.Positioner>
+          </Portal>
+        </Dialog.Root>
+      );
+
+      expect(document.querySelector("dialog")).toHaveFocus();
+
+      rerender(
+        <Dialog.Root open={false}>
+          <Portal>
+            <Dialog.Positioner>
+              <Dialog.Content>
+                <h2>Focused dialog</h2>
+              </Dialog.Content>
+            </Dialog.Positioner>
+          </Portal>
+        </Dialog.Root>
+      );
+
+      expect(trigger).toHaveFocus();
+    } finally {
+      trigger.remove();
+      delete document.documentElement.dataset.motion;
+    }
+  });
+
   it("closes on Escape even when focus is outside the dialog", () => {
     const onOpenChange = vi.fn();
     renderDialog(onOpenChange);

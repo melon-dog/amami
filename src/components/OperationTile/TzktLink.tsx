@@ -50,8 +50,8 @@ export const TzktLink = ({
   return (
     <a
       data-testid="tzkt-link"
-      href={safeExternalHref(url)}
       {...props}
+      href={safeExternalHref(url)}
       rel="noopener noreferrer"
       target="_blank"
     >

@@ -13,7 +13,7 @@ import {
   getRpcAccountStates,
   truncateMiddle,
 } from "@amami/tezos";
-import { CustomError } from "@amami/utils";
+import { CustomError, errorMessage } from "@amami/utils";
 import { useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 
@@ -29,9 +29,6 @@ import type {
 } from "./upgradeAccountsTypes";
 import { usePqKeyDerivation } from "./usePqKeyDerivation";
 import { type RescueKeyMaterial, useUpgradeAccount } from "./useUpgradeAccount";
-
-const errorMessage = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 const STATUS_TEXT: Record<UpgradeStepStatus, string> = {
   waiting: "Waiting",
@@ -309,7 +306,6 @@ export const UpgradeAccountsRunStep = ({
                 data-testid="password"
                 disabled={isRunning}
                 inputName="password"
-                placeholder="Enter your password"
               />
               {passwordError && (
                 <FormErrorMessage>{passwordError}</FormErrorMessage>

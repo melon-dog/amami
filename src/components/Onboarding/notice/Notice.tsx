@@ -30,7 +30,7 @@ export const Notice = ({ goToStep }: { goToStep: (step: OnboardingStep) => void 
       <div>
         <List.Root className="gap-4" variant="onboardingNotice">
           {noticeItems.map((item, index) => (
-            <List.Item className="text-[16px] font-semibold" key={index}>
+            <List.Item className="text-base font-semibold" key={index}>
               {item.content}
             </List.Item>
           ))}

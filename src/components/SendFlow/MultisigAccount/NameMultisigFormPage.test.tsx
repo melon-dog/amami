@@ -38,7 +38,7 @@ const renderMultisigForm = async (name?: string) => {
   render(fixture(name), { store });
   if (name) {
     await waitFor(() => {
-      expect(screen.getByLabelText("Account Name")).toHaveValue(name);
+      expect(screen.getByRole("textbox", { name: "Account Name" })).toHaveValue(name);
     });
   }
 };
@@ -80,7 +80,7 @@ describe("NameMultisigFormPage", () => {
       addTestAccount(store, mockMnemonicAccount(1, { label: "Used Name" }));
       await renderMultisigForm(name);
 
-      const input = screen.getByLabelText("Account Name");
+      const input = screen.getByRole("textbox", { name: "Account Name" });
       fireEvent.change(input, { target: { value: "Used Name" } });
       fireEvent.blur(input);
 
@@ -95,7 +95,7 @@ describe("NameMultisigFormPage", () => {
       addTestAccount(store, mockMnemonicAccount(1, { label: "Used Name" }));
       await renderMultisigForm(name);
 
-      const input = screen.getByLabelText("Account Name");
+      const input = screen.getByRole("textbox", { name: "Account Name" });
       fireEvent.change(input, { target: { value: "\tUsed Name  " } });
       fireEvent.blur(input);
 
@@ -130,7 +130,7 @@ describe("NameMultisigFormPage", () => {
       render(component, { store });
 
       if (!withName) {
-        const input = screen.getByLabelText("Account Name");
+        const input = screen.getByRole("textbox", { name: "Account Name" });
         fireEvent.change(input, { target: { value: MULTISIG_NAME } });
         fireEvent.blur(input);
       }
@@ -155,7 +155,7 @@ describe("NameMultisigFormPage", () => {
     it("opens Select Approvers form on submit - with trimmed name", async () => {
       render(component, { store });
 
-      const input = screen.getByLabelText("Account Name");
+      const input = screen.getByRole("textbox", { name: "Account Name" });
       fireEvent.change(input, {
         target: { value: "\tUpdated Multisig Name  " },
       });
@@ -183,13 +183,13 @@ describe("NameMultisigFormPage", () => {
     it("has empty name field", async () => {
       await renderMultisigForm();
 
-      expect(screen.getByLabelText("Account Name")).toHaveValue("");
+      expect(screen.getByRole("textbox", { name: "Account Name" })).toHaveValue("");
     });
 
     it("has required name field", async () => {
       await renderMultisigForm();
 
-      fireEvent.blur(screen.getByLabelText("Account Name"));
+      fireEvent.blur(screen.getByRole("textbox", { name: "Account Name" }));
 
       await waitFor(() => {
         expect(screen.getByTestId("name-error")).toHaveTextContent("Name should not be empty");
@@ -199,7 +199,7 @@ describe("NameMultisigFormPage", () => {
     it("requires non-empty name field", async () => {
       await renderMultisigForm();
 
-      const input = screen.getByLabelText("Account Name");
+      const input = screen.getByRole("textbox", { name: "Account Name" });
       fireEvent.change(input, { target: { value: "\t  " } });
       fireEvent.blur(input);
 
@@ -213,14 +213,14 @@ describe("NameMultisigFormPage", () => {
     it("has pre-set name in the name field", async () => {
       await renderMultisigForm(MULTISIG_NAME);
 
-      expect(screen.getByLabelText("Account Name")).toHaveValue(MULTISIG_NAME);
+      expect(screen.getByRole("textbox", { name: "Account Name" })).toHaveValue(MULTISIG_NAME);
     });
 
     it("checks that pre-set name is unique", async () => {
       addTestAccount(store, mockMnemonicAccount(1, { label: MULTISIG_NAME }));
       await renderMultisigForm(MULTISIG_NAME);
 
-      fireEvent.blur(screen.getByLabelText("Account Name"));
+      fireEvent.blur(screen.getByRole("textbox", { name: "Account Name" }));
 
       await waitFor(() => {
         expect(screen.getByTestId("name-error")).toHaveTextContent(
@@ -233,7 +233,7 @@ describe("NameMultisigFormPage", () => {
       addTestAccount(store, mockMnemonicAccount(1, { label: MULTISIG_NAME }));
       await renderMultisigForm(`\t${MULTISIG_NAME}  `);
 
-      fireEvent.blur(screen.getByLabelText("Account Name"));
+      fireEvent.blur(screen.getByRole("textbox", { name: "Account Name" }));
 
       await waitFor(() => {
         expect(screen.getByTestId("name-error")).toHaveTextContent(
@@ -245,7 +245,7 @@ describe("NameMultisigFormPage", () => {
     it("requires non-empty pre-set name", async () => {
       await renderMultisigForm("\t  ");
 
-      fireEvent.blur(screen.getByLabelText("Account Name"));
+      fireEvent.blur(screen.getByRole("textbox", { name: "Account Name" }));
 
       await waitFor(() => {
         expect(screen.getByTestId("name-error")).toHaveTextContent("Name should not be empty");

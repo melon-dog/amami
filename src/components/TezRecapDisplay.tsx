@@ -24,7 +24,7 @@ export const TezRecapDisplay = (props: {
   }
 
   return (
-    <div style={{ textAlign: props.center ? "center" : "initial" }}>
+    <div className={props.center ? "text-center" : "text-start"}>
       <p className="font-mono text-base font-semibold">{tezAmount}</p>
       {dollarAmount && <p className="mbs-1.5 font-mono text-sm text-text-muted">{dollarAmount}</p>}
     </div>

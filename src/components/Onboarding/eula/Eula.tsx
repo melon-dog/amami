@@ -2,6 +2,7 @@ import { Button, Checkbox } from "@amami/components";
 import { useState } from "react";
 
 import { DocumentIcon } from "../../../assets/icons";
+import { PRIVACY_POLICY_URL, TERMS_OF_SERVICE_URL } from "../../../views/urls";
 import { ModalContentWrapper } from "../ModalContentWrapper";
 import { type OnboardingStep } from "../OnboardingStep";
 
@@ -26,7 +27,7 @@ export const Eula = ({ goToStep }: { goToStep: (step: OnboardingStep) => void })
                   underline
                   hover:text-primary
                 "
-                href="https://amami.jtez.xyz/tos"
+                href={TERMS_OF_SERVICE_URL}
                 rel="noopener noreferrer"
                 target="_blank"
               >
@@ -38,7 +39,7 @@ export const Eula = ({ goToStep }: { goToStep: (step: OnboardingStep) => void })
                   underline
                   hover:text-primary
                 "
-                href="https://amami.jtez.xyz/privacypolicy"
+                href={PRIVACY_POLICY_URL}
                 rel="noopener noreferrer"
                 target="_blank"
               >

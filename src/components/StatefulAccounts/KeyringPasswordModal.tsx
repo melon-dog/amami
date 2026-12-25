@@ -87,7 +87,6 @@ export const KeyringPasswordModal = ({
                     autoFocus
                     data-testid="keyring-confirm-password"
                     inputName="password"
-                    placeholder="Enter your password"
                   />
                   {errors.password && (
                     <FormErrorMessage>{errors.password.message}</FormErrorMessage>

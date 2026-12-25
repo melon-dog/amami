@@ -131,12 +131,21 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
         )}
         {state === "selected_tile" && (
           <div
+            aria-label="Clear selected address"
             className="
               rounded-sm border border-border-strong bg-surface-raised py-0
               block-12
             "
             data-testid={`selected-address-tile-${currentRealValue}`}
             onClick={clearInput}
+            onKeyDown={event => {
+              if (event.key === "Enter" || event.key === " ") {
+                event.preventDefault();
+                clearInput();
+              }
+            }}
+            role="button"
+            tabIndex={0}
           >
             <div
               className="

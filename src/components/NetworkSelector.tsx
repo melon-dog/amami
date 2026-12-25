@@ -1,9 +1,9 @@
 import { useAvailableNetworks, useSelectNetwork, useSelectedNetwork } from "@amami/state";
-import { Popover, cn, useDisclosure } from "@amami/components";
-import { PopoverMenuItem } from "./PopoverMenu";
+import { Menu, cn, useDisclosure } from "@amami/components";
 
 import { capitalize } from "@amami/utils";
 
+import { PopoverMenuItem } from "./PopoverMenu";
 import { ChevronDownIcon, ChevronUpIcon } from "../assets/icons";
 
 export const NetworkSelector = () => {
@@ -14,7 +14,7 @@ export const NetworkSelector = () => {
   const isMainnet = currentNetwork.name === "mainnet";
 
   return (
-    <Popover.Root
+    <Menu.Root
       className="inline-full"
       onOpenChange={e => {
         if (e.open) {
@@ -28,7 +28,7 @@ export const NetworkSelector = () => {
         placement: "bottom-end",
       }}
     >
-      <Popover.Trigger asChild>
+      <Menu.Trigger asChild>
         <button
           className="
             flex items-center gap-1.5 rounded-md bg-surface-raised px-2 py-1
@@ -51,32 +51,25 @@ export const NetworkSelector = () => {
             <ChevronDownIcon className="ms-auto block-3.5 inline-3.5" stroke="currentcolor" />
           )}
         </button>
-      </Popover.Trigger>
-      <Popover.Positioner>
-        <Popover.Content className="">
-          <Popover.Body className="p-1 min-inline-48">
-            <div className="flex flex-col">
-              {availableNetworks.map((network, index) => (
-                <PopoverMenuItem
-                  className={cn(
-                    network.name === currentNetwork.name && `
-                      bg-surface-raised text-primary
-                    `
-                  )}
-                  key={network.name}
-                  label={capitalize(network.name)}
-                  onClick={() => {
-                    selectNetwork(network.name);
-                    onClose();
-                  }}
-                  separated={index > 0}
-                  testId={`network-option-${network.name}`}
-                />
-              ))}
-            </div>
-          </Popover.Body>
-        </Popover.Content>
-      </Popover.Positioner>
-    </Popover.Root>
+      </Menu.Trigger>
+      <Menu.Positioner>
+        <Menu.Content className="min-inline-48">
+          {availableNetworks.map((network, index) => (
+            <PopoverMenuItem
+              className={cn(
+                network.name === currentNetwork.name && `
+                  bg-surface-raised text-primary
+                `
+              )}
+              key={network.name}
+              label={capitalize(network.name)}
+              onClick={() => selectNetwork(network.name)}
+              separated={index > 0}
+              testId={`network-option-${network.name}`}
+            />
+          ))}
+        </Menu.Content>
+      </Menu.Positioner>
+    </Menu.Root>
   );
 };

@@ -59,7 +59,6 @@ export const ApproverInput = ({
             label={getOrdinalLabel(index)}
             labelSize="sm"
             suggestionsPlacement="auto"
-            style={{ width: "100%" }}
             validate={(signer: RawPkh) =>
               isAccountSourcePkh(signer) ? undefined : "Signer must be valid TZ address"
             }

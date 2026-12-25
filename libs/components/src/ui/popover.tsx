@@ -7,6 +7,7 @@ import {
   useFloating,
 } from "@floating-ui/react";
 import {
+  type ButtonHTMLAttributes,
   type CSSProperties,
   type HTMLAttributes,
   type ReactElement,
@@ -149,13 +150,16 @@ const PopoverRoot = forwardRef<HTMLDivElement, PopoverRootProps>(function Popove
     [ref, refs]
   );
 
-  const setOpen = (nextOpen: boolean) => {
-    if (openProp === undefined) {
-      setInternalOpen(nextOpen);
-    }
+  const setOpen = useCallback(
+    (nextOpen: boolean) => {
+      if (openProp === undefined) {
+        setInternalOpen(nextOpen);
+      }
 
-    onOpenChange?.({ open: nextOpen });
-  };
+      onOpenChange?.({ open: nextOpen });
+    },
+    [onOpenChange, openProp]
+  );
 
   useEffect(() => {
     if (!open) {
@@ -185,7 +189,7 @@ const PopoverRoot = forwardRef<HTMLDivElement, PopoverRootProps>(function Popove
       document.removeEventListener("mousedown", onPointerDown);
       document.removeEventListener("keydown", onKeyDown);
     };
-  });
+  }, [closeOnInteractOutside, open, refs.floating, setOpen]);
 
   return (
     <PopoverContext.Provider
@@ -463,12 +467,13 @@ const MenuContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(f
       onKeyDown={handleKeyDown}
       ref={setRefs}
       role="menu"
+      tabIndex={-1}
       {...props}
     />
   );
 });
 
-type MenuItemProps = HTMLAttributes<HTMLButtonElement> & {
+type MenuItemProps = ButtonHTMLAttributes<HTMLButtonElement> & {
   value?: string;
 };
 
@@ -484,10 +489,10 @@ const MenuItem = forwardRef<HTMLButtonElement, MenuItemProps>(function MenuItem(
       className={cn(
         `
           flex items-center gap-2 rounded-md px-2.5 py-1.5 text-start text-sm
-          inline-full
-          hover:bg-surface-raised hover:text-text
+          text-text-muted inline-full
+          hover:bg-surface-highlight hover:text-text
           focus-visible:outline-2 focus-visible:outline-primary
-          disabled:text-text-muted
+          disabled:text-text-subtle
         `,
         className
       )}

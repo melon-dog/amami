@@ -1,3 +1,4 @@
+import { errorMessage } from "@amami/utils";
 import { Button, Dialog, Field } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import { type Keyring } from "@amami/pq-crypto";
@@ -16,9 +17,6 @@ import { PqScanProgress } from "./PqScanProgress";
 import { usePqKeyDiscovery } from "./usePqKeyDiscovery";
 import { useSeedKeyRecovery } from "./useSeedKeyRecovery";
 import { useToast } from "../../hooks/useToast";
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 /**
  * Re-derives the missing keyring secrets (rescue included) from the account
@@ -82,7 +80,7 @@ export const KeyringRecoverKeysModal = ({
       });
       onClose();
     } catch (caught) {
-      setError(messageOf(caught));
+      setError(errorMessage(caught));
     } finally {
       setIsLoading(false);
     }
@@ -109,7 +107,6 @@ export const KeyringRecoverKeysModal = ({
                     <PasswordInput
                       data-testid="keyring-recover-password"
                       inputName="password"
-                      placeholder="Enter your password"
                     />
                     {errors.password && (
                       <FormErrorMessage>

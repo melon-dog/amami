@@ -58,7 +58,7 @@ export const RestoreSecretKey = ({ goToStep }: { goToStep: (step: OnboardingStep
       title="Insert Secret Key"
     >
       <FormProvider {...form}>
-        <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
+        <form className="inline-full" onSubmit={handleSubmit(onSubmit)}>
           <Field.Root invalid={!!errors.secretKey}>
             <FormLabel>Secret Key</FormLabel>
             <Textarea

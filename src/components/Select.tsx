@@ -36,7 +36,7 @@ export const Select = ({
             transition-colors inline-full
             hover:border-text-subtle
             ${size === "sm" ? "px-3 block-10" : `
-              p-[12px_15px_15px_15px] block-12
+              px-3.75 pbs-3 pbe-3.75 block-12
             `}
           `}
           data-testid={`${testId}-input`}

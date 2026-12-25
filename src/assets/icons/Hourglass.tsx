@@ -3,12 +3,11 @@ import { type IconProps } from "./types";
 
 export const HourglassIcon = (props: IconProps) => (
   <IconBase
-    height="18px"
+    defaultSize="md"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.4"
     viewBox="0 0 18 18"
-    width="18px"
     {...props}
   >
     <path

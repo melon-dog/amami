@@ -1,3 +1,4 @@
+import { errorMessage } from "@amami/utils";
 import { type ImplicitAccount } from "@amami/core";
 import { type Keyring } from "@amami/pq-crypto";
 import {
@@ -55,7 +56,7 @@ export const useKeyringSync = ({
       } catch (error) {
         if (requestId === requestRef.current) {
           setSyncStatus("error");
-          setSyncError(error instanceof Error ? error.message : String(error));
+          setSyncError(errorMessage(error));
         }
         throw error;
       }

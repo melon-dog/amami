@@ -1,3 +1,4 @@
+import { errorMessage } from "@amami/utils";
 import { Button, Dialog, Field, Input } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import {
@@ -22,9 +23,6 @@ import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
 import { PasswordInput } from "../PasswordInput";
 import { useToast } from "../../hooks/useToast";
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 const pqSchemeOf = (secretKey: string): SchemeId | undefined => {
   if (secretKey.startsWith("mdsk")) {
@@ -109,7 +107,7 @@ export const KeyringRestoreKeyModal = ({
       });
       onClose();
     } catch (caught) {
-      setError(messageOf(caught));
+      setError(errorMessage(caught));
     } finally {
       setIsLoading(false);
     }
@@ -146,7 +144,6 @@ export const KeyringRestoreKeyModal = ({
                   <PasswordInput
                     data-testid="keyring-restore-password"
                     inputName="password"
-                    placeholder="Enter your password"
                   />
                   {errors.password && (
                     <FormErrorMessage>{errors.password.message}</FormErrorMessage>

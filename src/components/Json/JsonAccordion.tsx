@@ -18,7 +18,7 @@ export const JsonAccordion = ({
           focus-visible:outline-2 focus-visible:outline-primary
         ">
           <div className="
-            flex-1 text-start font-mono text-xs font-semibold tracking-[0.08em]
+            flex-1 text-start font-mono text-xs font-semibold tracking-widest
             text-text-muted uppercase transition-colors
             group-hover:text-text
           ">

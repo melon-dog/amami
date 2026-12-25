@@ -20,7 +20,7 @@ export const JsValueWrap = memo(function JsValueWrap({
   maxHeight?: JsonMaxHeight;
 } & ComponentProps<typeof Card.Root>) {
   return (
-    <Card.Root {...props} className={cn("rounded-[5px] bg-surface-raised", className)}>
+    <Card.Root {...props} className={cn("rounded-sm bg-surface-raised", className)}>
       <Card.Body>
         <JsonFrame maxHeight={maxHeight}>
           <JsonViewer space={space} value={value} />

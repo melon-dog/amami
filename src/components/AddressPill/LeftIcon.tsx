@@ -22,7 +22,7 @@ export const LeftIcon = memo(
           <span
             className="
               ms-1 inline-flex shrink-0 items-center font-standard
-              text-xs/normal font-semibold tracking-[0.04em] uppercase
+              text-xs/normal font-semibold tracking-wider uppercase
               transition-colors duration-150
             "
             data-testid={testId ?? `${type}-icon`}

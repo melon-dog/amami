@@ -103,7 +103,7 @@ export const RestoreBackupFile = ({
       title="Restore from Backup"
     >
       <FormProvider {...form}>
-        <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
+        <form className="inline-full" onSubmit={handleSubmit(onSubmit)}>
           <Dialog.Body>
             <Field.Root invalid={!!errors.file}>
               <FormLabel>Upload File</FormLabel>

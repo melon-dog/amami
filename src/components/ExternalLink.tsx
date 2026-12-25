@@ -12,7 +12,6 @@ export const ExternalLink = ({
   <a
     href={safeExternalHref(href)}
     rel="noopener noreferrer"
-    role="link"
     target="_blank"
     {...props}
     className={cn(`

@@ -37,13 +37,12 @@ export const EnterAndConfirmPassword = ({
       title="Amami Password"
     >
       <FormProvider {...form}>
-        <form onSubmit={handleSubmit(onSubmit)} style={{ width: "100%" }}>
+        <form className="inline-full" onSubmit={handleSubmit(onSubmit)}>
           <Field.Root invalid={!!errors.password}>
             <PasswordInput
               data-testid="password"
               inputName="password"
               isStrengthCheckEnabled
-              placeholder="Enter your password"
             />
             {errors.password && <FormErrorMessage>{errors.password.message}</FormErrorMessage>}
           </Field.Root>

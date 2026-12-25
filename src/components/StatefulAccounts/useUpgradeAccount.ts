@@ -18,7 +18,7 @@ import {
   waitForViennaOperation,
 } from "@amami/tezos";
 import { TezosToolkit } from "@taquito/taquito";
-import { CustomError } from "@amami/utils";
+import { CustomError, errorMessage } from "@amami/utils";
 
 import { persistor } from "../../utils/persistor";
 import { type RescueKeyMaterial } from "./rescueKeyInput";
@@ -147,7 +147,7 @@ export const useUpgradeAccount = () => {
       return {
         account: upgradedAccount,
         rotation: "failed",
-        error: error instanceof Error ? error.message : String(error),
+        error: errorMessage(error),
       };
     }
   };

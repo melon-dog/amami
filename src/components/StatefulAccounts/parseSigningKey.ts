@@ -9,10 +9,7 @@ import {
   getPublicKeyPairFromSk,
   getSchemeFromPublicKey,
 } from "@amami/tezos";
-import { CustomError } from "@amami/utils";
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
+import { CustomError, errorMessage } from "@amami/utils";
 
 export const isPqScheme = (
   scheme: AccountKeyScheme
@@ -44,6 +41,6 @@ export const parseSigningKey = async (
     }
     return { name: scheme, scheme, publicKey: pk, secretKey };
   } catch (error) {
-    throw new CustomError(`Invalid ${scheme} key: ${messageOf(error)}`);
+    throw new CustomError(`Invalid ${scheme} key: ${errorMessage(error)}`);
   }
 };

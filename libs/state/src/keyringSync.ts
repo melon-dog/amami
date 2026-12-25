@@ -13,7 +13,7 @@ import {
   keyringAuthenticatorHash,
   publicKeyScheme,
 } from "@amami/tezos";
-import { CustomError } from "@amami/utils";
+import { CustomError, errorMessage } from "@amami/utils";
 
 import { accountsActions } from "./slices";
 import { type AppDispatch, type RootState } from "./store";
@@ -86,7 +86,7 @@ const syncAccountKeyringUncached = async (
     ]);
   } catch (error) {
     if (knownKeyring) {
-      const message = error instanceof Error ? error.message : String(error);
+      const message = errorMessage(error);
       throw new CustomError(
         `Unable to verify the on-chain keyring: ${message}`
       );

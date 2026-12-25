@@ -1,3 +1,4 @@
+import { errorMessage } from "@amami/utils";
 import { Button, Field, Input } from "@amami/components";
 import { type AccountKeyScheme } from "@amami/pq-crypto";
 import { type KeyringSecretEntry } from "@amami/tezos";
@@ -83,7 +84,7 @@ export const SigningKeySourceSelector = ({
     } catch (error) {
       if (requestId === requestRef.current) {
         onSpecificKeyChange({
-          error: error instanceof Error ? error.message : String(error),
+          error: errorMessage(error),
         });
       }
     }

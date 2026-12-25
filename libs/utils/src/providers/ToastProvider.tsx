@@ -1,4 +1,4 @@
-import { type PropsWithChildren, createContext, useContext } from "react";
+import { type PropsWithChildren, createContext, useContext, useMemo } from "react";
 
 // TODO: fix this type when we have a better toast implementation
 export type ToastOptions = any;
@@ -26,6 +26,8 @@ export const useCustomToast = () => {
   return toastContext.toast;
 };
 
-export const ToastProvider = ({ children, toast }: PropsWithChildren<{ toast: Toast }>) => (
-  <ToastContext.Provider value={{ toast }}>{children}</ToastContext.Provider>
-);
+export const ToastProvider = ({ children, toast }: PropsWithChildren<{ toast: Toast }>) => {
+  const value = useMemo(() => ({ toast }), [toast]);
+
+  return <ToastContext.Provider value={value}>{children}</ToastContext.Provider>;
+};

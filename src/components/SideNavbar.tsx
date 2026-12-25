@@ -1,29 +1,16 @@
-import {
-  useHiddenSections,
-  useIsAssetsInitialized,
-  useSelectedNetwork,
-  useShowDollarAmounts,
-  useSpendableBalanceOfAllAccounts,
-  useStakedBalanceOfAllAccounts,
-  useTezToDollar,
-} from "@amami/state";
-import { Separator, Skeleton, cn } from "@amami/components";
-import { formatUsdAmount, mutezToTez, prettyTezAmount } from "@amami/tezos";
+import { Separator } from "@amami/components";
+import { useHiddenSections, useSelectedNetwork } from "@amami/state";
 
-import { BigNumber } from "bignumber.js";
-import { type ReactElement, memo, useEffect, useMemo } from "react";
 import { Link } from "react-router";
 
 import { AppHeaderStrip } from "./AppHeaderStrip";
 import { AppVersion } from "./AppVersion";
 import { MakiLogo } from "./MakiLogo";
-import { MAIN_NAV_ITEMS, SECONDARY_NAV_ITEMS } from "./navigation";
+import { MAIN_NAV_ITEMS, NAV_PATHS, SECONDARY_NAV_ITEMS } from "./navigation";
 import { NetworkSelector } from "./NetworkSelector";
-import { TezRecapDisplay } from "./TezRecapDisplay";
+import { SidebarMenuItem } from "./SidebarMenuItem";
+import { StakedTotal, TotalBalance } from "./SidebarBalances";
 import { UpdateAppButton } from "./UpdateAppButton";
-import { useIsActiveNavItem } from "./useIsActiveNavItem";
-import { usePendingTzaBalances } from "./StatefulAccounts/usePendingTzaBalances";
-import { readCachedSection, writeCachedAmount } from "../utils/cached-sidebar-balances";
 
 export const SideNavbar = () => {
   const hiddenSections = useHiddenSections();
@@ -32,9 +19,10 @@ export const SideNavbar = () => {
 
   return (
     <div
-      className="flex flex-col border-e border-border bg-surface"
+      className="
+        flex flex-col border-e border-border bg-surface px-5 pbe-5 inline-59
+      "
       data-testid="side-navbar"
-      style={{ padding: "0 20px 20px", width: "236px" }}
     >
       <AppHeaderStrip topOffset={42}>
         <Link
@@ -42,7 +30,7 @@ export const SideNavbar = () => {
             flex items-end gap-2.5 transition-opacity select-none block-9.5
             hover:opacity-80
           "
-          to="/home"
+          to={NAV_PATHS.home}
         >
           <MakiLogo className="block-9.5 inline-9.5" />
           <p className="
@@ -63,7 +51,7 @@ export const SideNavbar = () => {
           <StakedTotal network={network.name} />
           <div className="mbs-4">
             {MAIN_NAV_ITEMS.filter(item => isVisible(item.to)).map(item => (
-              <MenuItem
+              <SidebarMenuItem
                 className={item.className}
                 icon={item.icon}
                 key={item.to}
@@ -76,7 +64,7 @@ export const SideNavbar = () => {
         <div>
           <Separator />
           {SECONDARY_NAV_ITEMS.filter(item => isVisible(item.to)).map(item => (
-            <MenuItem
+            <SidebarMenuItem
               className={item.className}
               icon={item.icon}
               key={item.to}
@@ -86,181 +74,6 @@ export const SideNavbar = () => {
           ))}
           <AppVersion className="mbs-6 text-start text-sm text-text-subtle" />
         </div>
-      </div>
-    </div>
-  );
-};
-
-const SELECTED_MENU_ITEM_CLASSES = `
-  rounded-e-md bg-surface-raised text-text font-medium
-`;
-
-const UNSELECTED_MENU_ITEM_CLASSES = `
-  rounded-md bg-transparent text-text-muted
-  hover:bg-surface-raised hover:text-text
-`;
-
-const MENU_ITEM_CLASSES = `
-  relative mbe-0.5 flex items-center justify-start px-3 py-2 select-none
-  motion-safe:transition-colors motion-safe:duration-150
-  focus:outline-none
-`;
-
-const MENU_ITEM_CONTENT_CLASSES = "flex items-center";
-
-const MenuItem = memo(function MenuItem({
-  icon,
-  label,
-  to,
-  className,
-}: {
-  label: string;
-  icon: ReactElement;
-  to: string;
-  className?: string;
-}) {
-  const isSelected = useIsActiveNavItem(to);
-
-  return (
-    <a aria-current={isSelected ? "page" : undefined} href={`#${to}`}>
-      <div
-        className={cn(
-          MENU_ITEM_CLASSES,
-          isSelected ? SELECTED_MENU_ITEM_CLASSES : UNSELECTED_MENU_ITEM_CLASSES,
-          className
-        )}
-      >
-        {isSelected && (
-          <span
-            aria-hidden="true"
-            className="
-              absolute inset-s-0 inset-bs-0 bg-primary block-full inline-0.5
-            "
-          />
-        )}
-        <span className={MENU_ITEM_CONTENT_CLASSES}>
-          {icon}
-          <p className="ms-2.5 text-sm">{label}</p>
-        </span>
-      </div>
-    </a>
-  );
-});
-
-const TotalBalance = ({ network }: { network: string }) => {
-  const balance = useSpendableBalanceOfAllAccounts();
-  const pendingMutez = usePendingTzaBalances();
-  const tezToDollar = useTezToDollar();
-  const showDollarAmounts = useShowDollarAmounts();
-  const isInitialized = useIsAssetsInitialized();
-  const cached = useMemo(() => readCachedSection(network).balance, [network]);
-
-  // With no fetched balances the selector returns null: show the last known
-  // value (or 0 once the assets are loaded) instead of keeping the skeleton.
-  const mutez = balance?.mutez ?? cached?.mutez ?? (isInitialized ? "0" : undefined);
-  // Pending tza balances are read separately from RPC and are not cached.
-  const totalMutez = useMemo(
-    () =>
-      pendingMutez === 0
-        ? mutez
-        : mutez === undefined
-          ? String(pendingMutez)
-          : BigNumber(mutez).plus(pendingMutez).toFixed(),
-    [mutez, pendingMutez]
-  );
-  const usd = showDollarAmounts
-    ? pendingMutez === 0
-      ? balance?.usd ?? (cached?.usd ? BigNumber(cached.usd) : undefined)
-      : totalMutez !== undefined
-        ? tezToDollar(mutezToTez(totalMutez).toFixed())
-        : undefined
-    : undefined;
-
-  useEffect(() => {
-    if (balance) {
-      writeCachedAmount(network, "balance", {
-        mutez: balance.mutez,
-        usd: balance.usd?.toString(),
-      });
-    }
-  }, [balance, network]);
-
-  return (
-    <div className="mbs-4" data-testid="total-balance">
-      <p className="
-        mbe-1 text-xs tracking-wide text-text-subtle uppercase select-none
-      ">Balance</p>
-      <div className={showDollarAmounts ? "min-block-12.5" : "min-block-6"}>
-        {totalMutez !== undefined ? (
-          <TezRecapDisplay balance={totalMutez} dollarBalance={usd} />
-        ) : (
-          <div
-            aria-label="Loading total balance"
-            data-testid="total-balance-skeleton"
-            role="status"
-          >
-            <div className="flex items-center block-6">
-              <Skeleton className="rounded-sm block-4 inline-24" />
-            </div>
-            {showDollarAmounts && (
-              <div className="mbs-1.5 flex items-center block-5">
-                <Skeleton className="rounded-sm block-3 inline-16" />
-              </div>
-            )}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-};
-
-const StakedTotal = ({ network }: { network: string }) => {
-  const staked = useStakedBalanceOfAllAccounts();
-  const showDollarAmounts = useShowDollarAmounts();
-  const isInitialized = useIsAssetsInitialized();
-  const cached = useMemo(() => readCachedSection(network).staked, [network]);
-
-  // With no staked balances the selector returns null: show the last known
-  // value (or 0 once the assets are loaded) instead of keeping the skeleton.
-  const mutez = staked?.mutez ?? cached?.mutez ?? (isInitialized ? "0" : undefined);
-  const usd = showDollarAmounts ? staked?.usd ?? cached?.usd : undefined;
-
-  useEffect(() => {
-    if (staked) {
-      writeCachedAmount(network, "staked", {
-        mutez: staked.mutez,
-        usd: staked.usd?.toString(),
-      });
-    }
-  }, [staked, network]);
-
-  if (mutez !== undefined && Number(mutez) === 0) {
-    return null;
-  }
-
-  return (
-    <div className="mbs-4 mbe-9.25" data-testid="total-staked">
-      <p className="
-        mbe-1 text-xs tracking-wide text-text-subtle uppercase select-none
-      ">Staked</p>
-      <div className={showDollarAmounts ? "min-block-10" : "min-block-5"}>
-        {mutez !== undefined ? (
-          <>
-            <p className="truncate font-mono text-sm text-text">{prettyTezAmount(mutez)}</p>
-            {usd && (
-              <p className="mbs-0.5 truncate font-mono text-xs text-text-subtle">
-                {formatUsdAmount(usd)}
-              </p>
-            )}
-          </>
-        ) : (
-          <>
-            <Skeleton className="rounded-sm block-5 inline-16" />
-            {showDollarAmounts && <Skeleton className="
-              mbs-0.5 rounded-sm block-4.5 inline-12
-            " />}
-          </>
-        )}
       </div>
     </div>
   );

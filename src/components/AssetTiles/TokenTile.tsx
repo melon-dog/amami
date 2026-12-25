@@ -35,7 +35,7 @@ export const TokenTile = ({
     >
       <div className="flex items-center">
         <AspectRatio className="me-3 block-7.5 inline-7.5" ratio={1}>
-          <TokenIcon className="rounded-sm bg-surface-raised p-[6.25px]" contract={contract} />
+          <TokenIcon className="rounded-sm bg-surface-raised p-1.5" contract={contract} />
         </AspectRatio>
       </div>
       <PrettyNumber number={prettyAmount} />

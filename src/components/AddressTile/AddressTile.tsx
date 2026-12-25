@@ -47,8 +47,8 @@ export const AddressTile = ({
       {...flexProps}
       className={cn(
         `
-          flex items-center justify-between rounded-sm bg-surface-raised
-          p-[9px_10px] inline-full
+          flex items-center justify-between rounded-sm bg-surface-raised px-2.5
+          py-2.25 inline-full
         `,
         expand ? "gap-4" : "gap-2.5",
         className

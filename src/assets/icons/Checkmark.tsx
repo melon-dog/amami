@@ -3,12 +3,11 @@ import { type IconProps } from "./types";
 
 export const CheckmarkIcon = (props: IconProps) => (
   <IconBase
-    height="18px"
+    defaultSize="md"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.4"
     viewBox="0 0 18 18"
-    width="18px"
     {...props}
   >
     <circle className="stroke-success" cx="9" cy="9" r="6.75" />

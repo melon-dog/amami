@@ -47,9 +47,10 @@ export const AddressPill = memo(
           style={
             isPopoverOpen
               ? ({
-                "--pill-bg": "var(--color-primary)",
-                "--pill-icon": "white",
-                "--pill-text": "white",
+                "--pill-bg":
+                  "color-mix(in srgb, var(--color-primary) 18%, var(--color-canvas))",
+                "--pill-icon": "var(--color-primary-light)",
+                "--pill-text": "var(--color-primary-light)",
               } as CSSProperties)
               : undefined
           }
@@ -77,7 +78,6 @@ export const AddressPill = memo(
               <Button
                 className="
                   block-6
-                  focus:shadow-[none]
                   focus-visible:outline-2 focus-visible:outline-offset-2
                   focus-visible:outline-primary
                 "

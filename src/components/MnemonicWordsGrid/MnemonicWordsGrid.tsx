@@ -11,7 +11,7 @@ const DEFAULT_INPUT_CLASSNAME = `
   block-full flex-auto border-0 text-sm field-sizing-content inline-auto
   ps-0.5 pe-1 min-inline-0
 `;
-const DEFAULT_LIST_CLASSNAME = "w-[126px] mt-[38px] -ml-[5px]";
+const DEFAULT_LIST_CLASSNAME = "w-31.5 mt-9.5 -ml-1.25";
 
 export const MnemonicWordsGrid = <T extends FieldValues>({
   wordCount,

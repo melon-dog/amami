@@ -27,8 +27,7 @@ export const ErrorPage = () => {
     >
       {saveBackupModal}
       <div className="
-        rounded-lg border border-border bg-surface p-10
-        shadow-[0px_0px_30px_rgba(0,0,0,0.30)] inline-120
+        rounded-lg border border-border bg-surface p-10 shadow-xl inline-120
       ">
         <ModalContentWrapper
           icon={<NoticeIcon />}
@@ -41,7 +40,11 @@ export const ErrorPage = () => {
                 mbs-3.5 block fill-primary text-primary
                 hover:fill-primary-light hover:text-primary-light
               "
-              onClick={refresh}
+              href="/"
+              onClick={event => {
+                event.preventDefault();
+                refresh();
+              }}
             >
               <div className="flex items-center justify-center">
                 <ReloadIcon className="me-1.75" />

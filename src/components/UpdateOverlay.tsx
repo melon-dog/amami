@@ -1,5 +1,5 @@
-import { Button, Dialog, Portal, Spinner } from "@amami/components";
-import { useCallback, useEffect, useState } from "react";
+import { Button, Dialog, IconTile, Portal, Spinner, cn } from "@amami/components";
+import { type ReactNode, useCallback, useEffect, useState } from "react";
 
 import packageInfo from "../../package.json";
 import { FlipForwardEnergy, WarningIcon } from "../assets/icons";
@@ -12,13 +12,8 @@ const INSTALL_TIMEOUT_MS = IS_DEV ? 3000 : 20000;
 
 type UpdateState = "confirm" | "installing" | "error";
 
-const IconShell = ({ children }: { children: React.ReactNode }) => (
-  <div className="
-    flex shrink-0 items-center justify-center rounded-lg bg-surface-raised
-    block-11 inline-11
-  ">
-    {children}
-  </div>
+const IconShell = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <IconTile className={cn("bg-surface-raised", className)}>{children}</IconTile>
 );
 
 /**
@@ -168,12 +163,9 @@ export const UpdateOverlay = ({
             {state === "error" && (
               <>
                 <Dialog.Header className="flex items-start gap-3 text-start">
-                  <div className="
-                    flex shrink-0 items-center justify-center rounded-lg
-                    bg-danger/10 block-11 inline-11
-                  ">
+                  <IconTile className="bg-danger/10">
                     <WarningIcon className="block-6 inline-6" />
-                  </div>
+                  </IconTile>
                   <div className="flex-1 pe-8 min-inline-0">
                     <h2 className="font-semibold">Update failed</h2>
                     <p className="mbs-2 text-sm/normal text-text-muted">{errorMessage}</p>

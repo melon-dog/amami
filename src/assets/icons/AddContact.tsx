@@ -3,12 +3,11 @@ import { type IconProps } from "./types";
 
 export const AddContactIcon = (props: IconProps) => (
   <IconBase
-    height="18px"
+    defaultSize="md"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.35"
     viewBox="0 0 18 18"
-    width="18px"
     {...props}
   >
     <circle cx="7" cy="5.5" r="2.75" />

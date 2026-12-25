@@ -11,7 +11,7 @@ export const KeyringSectionHeader = ({
     <div className="flex items-center gap-3">
       <h3
         className="
-          m-0 text-xs font-semibold tracking-[0.08em] text-text-subtle uppercase
+          m-0 text-xs font-semibold tracking-widest text-text-subtle uppercase
         "
         id={id}
       >

@@ -1,4 +1,4 @@
-import { Dialog, cn } from "@amami/components";
+import { Dialog, IconTile, cn } from "@amami/components";
 import { type ReactNode } from "react";
 
 const ICON_TONES = {
@@ -24,13 +24,7 @@ export const ModalHeader = ({
   title: string;
 }) => (
   <Dialog.Header className={cn("flex items-start gap-3 text-start", className)}>
-    <div
-      className={cn(`
-        flex shrink-0 items-center justify-center rounded-lg block-11 inline-11
-      `, ICON_TONES[iconTone])}
-    >
-      {icon}
-    </div>
+    <IconTile className={ICON_TONES[iconTone]}>{icon}</IconTile>
     <div className="flex-1 pe-8 min-inline-0">
       <h2 className="font-semibold">{title}</h2>
       {subtitle && (

@@ -1,3 +1,4 @@
+import { errorMessage } from "@amami/utils";
 import { Button, Field } from "@amami/components";
 import {
   type EstimatedAccountOperations,
@@ -101,7 +102,7 @@ export const FundTzaStep = ({
       .catch(error => {
         if (!cancelled) {
           setEstimateError(
-            error instanceof Error ? error.message : String(error)
+            errorMessage(error)
           );
         }
       });

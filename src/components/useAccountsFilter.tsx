@@ -62,10 +62,15 @@ export const useAccountsFilter = ({ exclusive = false }: { exclusive?: boolean }
   }, [selectedAccounts.length]);
 
   useEffect(() => {
-    setSearchParams(searchParams => ({
-      ...searchParams,
-      accounts: selectedAccounts.map(acc => acc.address.pkh),
-    }));
+    setSearchParams(
+      previous => {
+        const next = new URLSearchParams();
+        selectedAccounts.forEach(account => next.append("accounts", account.address.pkh));
+
+        return next.toString() === previous.toString() ? previous : next;
+      },
+      { replace: true }
+    );
   }, [selectedAccounts, setSearchParams]);
 
   const selectAccounts = useCallback(

@@ -14,7 +14,6 @@ export type ButtonVariant =
   | "plain"
   | "tertiary"
   | "warning"
-  | "warningOutline"
   | "ghost"
   | "outline"
   | "specialCTA"
@@ -30,7 +29,7 @@ const baseClasses =
 const sizeClasses: Record<ButtonSize, string> = {
   xs: "h-6 min-w-6 px-2 text-xs",
   sm: "h-8 min-w-8 px-3 text-sm",
-  md: "h-[38px] min-w-[38px] px-4 text-sm",
+  md: "h-9.5 min-w-9.5 px-4 text-sm",
   lg: "h-12 min-w-12 px-4 text-base",
 };
 
@@ -44,14 +43,12 @@ const variantClasses: Record<ButtonVariant, string> = {
   plain: "bg-transparent p-0 text-text-muted hover:text-text",
   warning:
     "rounded-md border border-warning/50 bg-warning/12 text-warning hover:border-warning hover:bg-warning/20 disabled:border-border disabled:bg-transparent disabled:text-text-subtle",
-  warningOutline:
-    "rounded-md border border-warning/50 bg-warning/12 text-warning hover:border-warning hover:bg-warning/20 disabled:border-border disabled:bg-transparent disabled:text-text-subtle",
   ghost: "rounded-md bg-transparent text-text-muted hover:bg-surface-raised hover:text-text disabled:text-text-subtle",
   outline:
     "rounded-md border border-border-strong bg-transparent text-text hover:border-text-muted hover:bg-surface-raised disabled:text-text-subtle",
   specialCTA: "bg-transparent p-0 text-primary hover:text-primary-light disabled:text-text-subtle",
   CTAWithIcon:
-    "gap-0! font-normal! bg-transparent px-[7px] py-2 text-text-muted stroke-text-subtle hover:text-primary hover:stroke-primary disabled:text-text-subtle",
+    "gap-0! font-normal! bg-transparent px-1.75 py-2 text-text-muted stroke-text-subtle hover:text-primary hover:stroke-primary disabled:text-text-subtle",
   popover:
     "h-8 w-full justify-start gap-2 rounded-md bg-transparent px-2.5 text-sm text-text-muted stroke-text-subtle hover:bg-surface-highlight hover:text-text hover:stroke-text disabled:text-text-subtle",
   unstyled: "border-0 bg-transparent p-0",

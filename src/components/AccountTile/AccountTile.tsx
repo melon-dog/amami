@@ -1,4 +1,4 @@
-import { Separator, Skeleton, Tooltip, useAddressKind } from "@amami/components";
+import { Capsule, Separator, Skeleton, Tooltip, useAddressKind } from "@amami/components";
 import {
   type Account,
   type NFTBalance,
@@ -17,7 +17,8 @@ import { AccountTileIcon } from "./AccountTileIcon";
 import { AccountTileNFT } from "./AccountTileNFT";
 import { hasInsecureSigningKey } from "../StatefulAccounts/upgradeEligibility";
 import { hasNFTPreviewMedia } from "./nftThumbnail";
-import { Identicon, color as identiconColor } from "../Identicon";
+import { BlurredIdenticon } from "../BlurredIdenticon";
+import { color as identiconColor } from "../Identicon";
 import {
   getNativeMultisigSetupStatus,
   getNativeMultisigSetupStatusDescription,
@@ -60,7 +61,7 @@ export const AccountTile = memo(function AccountTile({
   const isPending = usePendingTzaPkhSet().has(pkh);
   const addressKind = useAddressKind(account.address);
   // Counterfactual addresses are not polled for NFTs.
-  const nfts = sortedByLastUpdate(useAccountNfts(isPending ? "" : pkh));
+  const nfts = sortedByLastUpdate(useAccountNfts(isPending ? undefined : pkh));
   const network = useSelectedNetwork();
   const isInitialized = useIsAssetsInitialized();
   const pendingMultisigOperations = usePendingMultisigOperationCount(account);
@@ -98,33 +99,37 @@ export const AccountTile = memo(function AccountTile({
     setHiddenNFTs(hidden => (hidden.includes(nftId) ? hidden : [...hidden, nftId]));
   };
 
+  const isInteractive = Boolean(onSelect);
+
+  const selectAccount = () => onSelect?.(account);
+
   return (
     <div
+      aria-pressed={isInteractive ? Boolean(isSelected) : undefined}
       className="
         relative z-2 flex cursor-pointer flex-col overflow-hidden rounded-lg
         bg-card/90 p-4 shadow-xs outline-0 -outline-offset-1 outline-primary/50
         hover:bg-card/95 hover:outline-1
       "
       data-testid="account-tile-container"
-      onClick={() => onSelect?.(account)}
+      onClick={selectAccount}
+      onKeyDown={
+        isInteractive
+          ? event => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              selectAccount();
+            }
+          }
+          : undefined
+      }
+      role={isInteractive ? "button" : undefined}
       style={{
         borderColor: isSelected ? "var(--color-selected-light)" : "var(--color-card)",
       }}
+      tabIndex={isInteractive ? 0 : undefined}
     >
-      <div
-        aria-hidden="true"
-        className="
-          pointer-events-none absolute inset-s-0 inset-bs-0 z-0 overflow-hidden
-          rounded-lg block-32 inline-32
-        "
-        style={{
-          filter: "blur(20px)",
-          maskImage: "radial-gradient(circle at 0% 0%, black 0%, transparent 70%)",
-          opacity: 0.4,
-        }}
-      >
-        <Identicon address={account.address} identiconSize={96} stretch />
-      </div>
+      <BlurredIdenticon address={account.address} className="rounded-lg" />
       <div className="relative z-10 flex items-center gap-3 min-inline-0">
         <AccountTileIcon account={account} size="lg" />
         <div
@@ -140,60 +145,64 @@ export const AccountTile = memo(function AccountTile({
               )}
               {isPending && (
                 <Tooltip content="This post-quantum account is not initialized on-chain yet. Fund it and initialize it before it can send operations.">
-                  <span
+                  <Capsule
                     className="
-                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5 font-mono
-                      text-xs text-warning-light
+                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5
+                      text-warning-light
                     "
                     data-testid="pending-tza-badge"
+                    role="note"
                     tabIndex={0}
                   >
                     Needs initialization
-                  </span>
+                  </Capsule>
                 </Tooltip>
               )}
               {showInsecureSigningKeyBadge && (
                 <Tooltip content="This account signs with a classic key that is not post-quantum. Upgrade it to rotate the signing key.">
-                  <span
+                  <Capsule
                     className="
                       shrink-0 animate-pulse rounded-md bg-warning/15 px-1.5
-                      py-0.5 font-mono text-xs text-warning-light
+                      py-0.5 text-warning-light
                     "
                     data-testid="insecure-signing-key-badge"
+                    role="note"
                     tabIndex={0}
                   >
                     Insecure signing key
-                  </span>
+                  </Capsule>
                 </Tooltip>
               )}
               {pendingMultisigOperations > 0 && (
                 <Tooltip content="Multisig operations waiting for approvals before they can be executed.">
-                  <span
+                  <Capsule
                     className="
-                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5 font-mono
-                      text-xs text-warning-light
+                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5
+                      text-warning-light
                     "
                     data-testid="pending-multisig-badge"
+                    role="note"
                     tabIndex={0}
                   >
                     {pendingMultisigOperations} awaiting approval
-                  </span>
+                  </Capsule>
                 </Tooltip>
               )}
               {nativeSetupStatus && (
                 <Tooltip
                   content={getNativeMultisigSetupStatusDescription(nativeSetupStatus)}
                 >
-                  <span
+                  <Capsule
                     className="
-                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5 font-mono
-                      text-xs text-warning-light
+                      shrink-0 rounded-md bg-warning/15 px-1.5 py-0.5
+                      text-warning-light
                     "
                     data-testid="native-multisig-setup-badge"
+                    role="note"
                     tabIndex={0}
                   >
                     {getNativeMultisigSetupStatusLabel(nativeSetupStatus)}
-                  </span>
+                  </Capsule>
                 </Tooltip>
               )}
             </div>

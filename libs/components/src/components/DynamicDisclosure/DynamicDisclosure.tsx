@@ -105,6 +105,10 @@ const INITIAL_DISCLOSURE_STATE: DisclosureState = {
   currentIndex: -1,
 };
 
+const noop = () => { };
+const EMPTY_PROPS = {} as DisclosureStackItem["props"];
+const EMPTY_FORM_VALUES: Record<string, any> = {};
+
 export const useDynamicDisclosure = () => {
   const [disclosure, setDisclosure] = useState<DisclosureState>(INITIAL_DISCLOSURE_STATE);
   const { stack, currentIndex } = disclosure;
@@ -155,39 +159,71 @@ export const useDynamicDisclosure = () => {
 
   // Note: be careful not to use the same form input names
   // otherwise, the values will be overwritten with the ones from the latest form
-  const allFormValues = stack
-    .map(item => item.formValues)
-    .reduce((acc, curr) => merge(acc, cloneDeep(curr)), {});
+  const allFormValues = useMemo(
+    () =>
+      stack
+        .map(item => item.formValues)
+        .reduce((acc, curr) => merge(acc, cloneDeep(curr)), {}),
+    [stack]
+  );
 
-  return {
-    isOpen: !!currentItem,
-    onClose: currentItem?.props.onClose || (() => { }),
-    close,
-    openWith,
-    goBack,
-    goToIndex,
-    content: currentItem?.content,
-    props: (currentItem?.props || {}) as DisclosureStackItem["props"],
-    formValues: currentItem?.formValues || {},
-    hasPrevious: stack.length > 1,
-    allFormValues,
-    canBeOverridden: !!currentItem?.props.canBeOverridden,
-    closeOnOverlayClick: !!currentItem?.props.closeOnOverlayClick,
-  };
+  const onClose = currentItem?.props.onClose ?? noop;
+  const props = currentItem?.props ?? EMPTY_PROPS;
+  const formValues = currentItem?.formValues ?? EMPTY_FORM_VALUES;
+
+  return useMemo(
+    () => ({
+      isOpen: !!currentItem,
+      onClose,
+      close,
+      openWith,
+      goBack,
+      goToIndex,
+      content: currentItem?.content,
+      props,
+      formValues,
+      hasPrevious: stack.length > 1,
+      allFormValues,
+      canBeOverridden: !!currentItem?.props.canBeOverridden,
+      closeOnOverlayClick: !!currentItem?.props.closeOnOverlayClick,
+    }),
+    [
+      allFormValues,
+      close,
+      currentItem,
+      formValues,
+      goBack,
+      goToIndex,
+      onClose,
+      openWith,
+      props,
+      stack.length,
+    ]
+  );
 };
 
 export const useDynamicModal = () => {
   const disclosure = useDynamicDisclosure();
 
-  const { isOpen, props, content, onClose, closeOnOverlayClick } = disclosure;
-  const [lastContent, setLastContent] = useState<ReactElement | null>(null);
   const {
-    onClose: _onClose,
-    closeOnEsc,
-    closeOnOverlayClick: closeOnOverlayClickProp,
-    canBeOverridden: _canBeOverridden,
-    ...rootProps
-  } = props;
+  isOpen,
+  props,
+  content,
+  onClose,
+  closeOnOverlayClick: defaultCloseOnOverlayClick,
+} = disclosure;
+  const [lastContent, setLastContent] = useState<ReactElement | null>(null);
+  const { closeOnEsc, closeOnOverlayClick, rootProps } = useMemo(() => {
+    const {
+      onClose: _onClose,
+      closeOnEsc,
+      closeOnOverlayClick,
+      canBeOverridden: _canBeOverridden,
+      ...rootProps
+    } = props;
+
+    return { closeOnEsc, closeOnOverlayClick, rootProps };
+  }, [props]);
 
   useLayoutEffect(() => {
     if (content) {
@@ -201,29 +237,49 @@ export const useDynamicModal = () => {
 
   const shouldRender = isOpen || lastContent !== null;
 
-  return {
-    ...disclosure,
-    content: shouldRender ? (
-      <Dialog.Root
-        {...rootProps}
-        closeOnEscape={closeOnEsc}
-        closeOnInteractOutside={closeOnOverlayClickProp ?? closeOnOverlayClick}
-        onExitComplete={handleExitComplete}
-        onOpenChange={e => {
-          if (!e.open) {
-            void onClose();
-          }
-        }}
-        open={isOpen}
-        preventScroll={false}
-      >
-        <Portal>
-          <Dialog.Backdrop />
-          {content ?? lastContent}
-        </Portal>
-      </Dialog.Root>
-    ) : null,
-  };
+  const modalContent = useMemo(
+    () =>
+      shouldRender ? (
+        <Dialog.Root
+          {...rootProps}
+          closeOnEscape={closeOnEsc}
+          closeOnInteractOutside={closeOnOverlayClick ?? defaultCloseOnOverlayClick}
+          onExitComplete={handleExitComplete}
+          onOpenChange={e => {
+            if (!e.open) {
+              void onClose();
+            }
+          }}
+          open={isOpen}
+          preventScroll={false}
+        >
+          <Portal>
+            <Dialog.Backdrop />
+            {content ?? lastContent}
+          </Portal>
+        </Dialog.Root>
+      ) : null,
+    [
+      closeOnEsc,
+      closeOnOverlayClick,
+      content,
+      defaultCloseOnOverlayClick,
+      handleExitComplete,
+      isOpen,
+      lastContent,
+      onClose,
+      rootProps,
+      shouldRender,
+    ]
+  );
+
+  return useMemo(
+    () => ({
+      ...disclosure,
+      content: modalContent,
+    }),
+    [disclosure, modalContent]
+  );
 };
 
 export const useDynamicDrawer = () => {
@@ -231,14 +287,18 @@ export const useDynamicDrawer = () => {
 
   const { isOpen, content, props, onClose } = disclosure;
   const [lastContent, setLastContent] = useState<ReactElement | null>(null);
-  const {
-    onClose: _onClose,
-    closeOnEsc,
-    closeOnOverlayClick,
-    canBeOverridden: _canBeOverridden,
-    size: _size,
-    ...rootProps
-  } = props;
+  const { closeOnEsc, closeOnOverlayClick, rootProps } = useMemo(() => {
+    const {
+      onClose: _onClose,
+      closeOnEsc,
+      closeOnOverlayClick,
+      canBeOverridden: _canBeOverridden,
+      size: _size,
+      ...rootProps
+    } = props;
+
+    return { closeOnEsc, closeOnOverlayClick, rootProps };
+  }, [props]);
 
   useLayoutEffect(() => {
     if (content) {
@@ -252,30 +312,49 @@ export const useDynamicDrawer = () => {
 
   const shouldRender = isOpen || lastContent !== null;
 
-  return {
-    ...disclosure,
-    content: shouldRender ? (
-      <Drawer.Root
-        {...rootProps}
-        closeOnEscape={closeOnEsc}
-        closeOnInteractOutside={closeOnOverlayClick}
-        onExitComplete={handleExitComplete}
-        onOpenChange={e => {
-          if (!e.open) {
-            void onClose();
-          }
-        }}
-        open={isOpen}
-      >
-        <Portal>
-          <Drawer.Backdrop />
-          <Drawer.Positioner>
-            <Drawer.Content>{content ?? lastContent}</Drawer.Content>
-          </Drawer.Positioner>
-        </Portal>
-      </Drawer.Root>
-    ) : null,
-  };
+  const drawerContent = useMemo(
+    () =>
+      shouldRender ? (
+        <Drawer.Root
+          {...rootProps}
+          closeOnEscape={closeOnEsc}
+          closeOnInteractOutside={closeOnOverlayClick}
+          onExitComplete={handleExitComplete}
+          onOpenChange={e => {
+            if (!e.open) {
+              void onClose();
+            }
+          }}
+          open={isOpen}
+        >
+          <Portal>
+            <Drawer.Backdrop />
+            <Drawer.Positioner>
+              <Drawer.Content>{content ?? lastContent}</Drawer.Content>
+            </Drawer.Positioner>
+          </Portal>
+        </Drawer.Root>
+      ) : null,
+    [
+      closeOnEsc,
+      closeOnOverlayClick,
+      content,
+      handleExitComplete,
+      isOpen,
+      lastContent,
+      onClose,
+      rootProps,
+      shouldRender,
+    ]
+  );
+
+  return useMemo(
+    () => ({
+      ...disclosure,
+      content: drawerContent,
+    }),
+    [disclosure, drawerContent]
+  );
 };
 
 const useModalActions = (modal: DynamicModalActions) =>

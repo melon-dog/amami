@@ -3,13 +3,12 @@ import { type IconProps } from "./types";
 
 export const AddAccountIcon = (props: IconProps) => (
   <IconBase
-    height="18px"
+    defaultSize="md"
     stroke="var(--color-text-subtle)"
     strokeLinecap="round"
     strokeLinejoin="round"
     strokeWidth="1.35"
     viewBox="0 0 18 18"
-    width="18px"
     {...props}
   >
     <path d="M8.5 13.75H4.25C3.14543 13.75 2.25 12.8546 2.25 11.75V5.25C2.25 4.14543 3.14543 3.25 4.25 3.25H13.75C14.8546 3.25 15.75 4.14543 15.75 5.25V8.25" />

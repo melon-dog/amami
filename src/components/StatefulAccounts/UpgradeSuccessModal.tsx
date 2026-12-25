@@ -1,3 +1,4 @@
+import { errorMessage } from "@amami/utils";
 import { Button, Dialog, useDynamicModalContext } from "@amami/components";
 import { type ImplicitAccount } from "@amami/core";
 import { useState } from "react";
@@ -46,7 +47,7 @@ export const UpgradeSuccessModal = ({
       await onRetryRotation();
       setRotated(true);
     } catch (error) {
-      setRetryError(error instanceof Error ? error.message : String(error));
+      setRetryError(errorMessage(error));
     } finally {
       setRetrying(false);
     }

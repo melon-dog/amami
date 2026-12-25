@@ -1,6 +1,7 @@
 import {
   type ComponentPropsWithoutRef,
   type MouseEvent,
+  type KeyboardEvent as ReactKeyboardEvent,
   type ReactNode,
   type SyntheticEvent,
   createContext,
@@ -8,6 +9,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
@@ -38,6 +40,9 @@ const DIALOG_SIZE_CLASSES: Record<DialogSize, string> = {
 };
 
 export type DialogRootProps = {
+  "aria-describedby"?: string;
+  "aria-label"?: string;
+  "aria-labelledby"?: string;
   children?: ReactNode;
   className?: string;
   closeOnEscape?: boolean;
@@ -92,6 +97,9 @@ export const useDialogCloseBlocked = () => useDialogContext().closeBlocked;
 
 export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(function DialogRoot(
   {
+    "aria-describedby": ariaDescribedBy,
+    "aria-label": ariaLabel,
+    "aria-labelledby": ariaLabelledBy,
     children,
     className,
     closeOnEscape = true,
@@ -110,6 +118,8 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
   const closeTimeoutRef = useRef<number | undefined>(undefined);
   const closeRequestedRef = useRef(false);
   const onExitCompleteRef = useRef(onExitComplete);
+  const previouslyFocusedRef = useRef<HTMLElement | null>(null);
+  const titleId = useId();
   const [portalContainer, setPortalContainer] = useState<HTMLDivElement | null>(null);
   const [isMounted, setIsMounted] = useState(open);
   const [closeBlocked, setCloseBlocked] = useState(false);
@@ -154,13 +164,21 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
       setIsMounted(true);
 
       if (!dialog.open) {
+        previouslyFocusedRef.current =
+          document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
         if (modal === false) {
           dialog.show();
         } else {
           dialog.showModal();
         }
 
-        if (variant === "drawer") {
+        // Native showModal focuses the dialog (or its autofocus descendant) in
+        // real browsers; polyfilled environments may leave focus outside.
+        if (!dialog.contains(document.activeElement)) {
+          const autofocus = dialog.querySelector<HTMLElement>("[autofocus]");
+          (autofocus ?? dialog).focus();
+        } else if (variant === "drawer") {
           dialog.focus();
         }
       }
@@ -184,6 +202,15 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
         : DIALOG_EXIT_DURATION
       : 0;
 
+    const restoreFocus = () => {
+      const previous = previouslyFocusedRef.current;
+      previouslyFocusedRef.current = null;
+
+      if (previous?.isConnected && !dialog.contains(previous)) {
+        previous.focus();
+      }
+    };
+
     const finishClose = () => {
       closeTimeoutRef.current = undefined;
 
@@ -192,6 +219,7 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
       }
 
       setIsMounted(false);
+      restoreFocus();
       onExitCompleteRef.current?.();
     };
 
@@ -263,6 +291,13 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
   const handleClose = () => {
     setIsMounted(false);
 
+    const previous = previouslyFocusedRef.current;
+    previouslyFocusedRef.current = null;
+
+    if (previous?.isConnected && !dialogRef.current?.contains(previous)) {
+      previous.focus();
+    }
+
     if (open) {
       onOpenChange?.({ open: false });
     }
@@ -276,8 +311,16 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     }
   };
 
+  // Backdrop clicks fall on the dialog element itself or on its positioner.
   const handleClick = (event: MouseEvent<HTMLDialogElement>) => {
     if (event.target === event.currentTarget && closeOnInteractOutside) {
+      requestClose();
+    }
+  };
+
+  const handleDialogKeyDown = (event: ReactKeyboardEvent<HTMLDialogElement>) => {
+    if (event.key === "Escape" && closeOnEscape && !event.defaultPrevented) {
+      event.preventDefault();
       requestClose();
     }
   };
@@ -311,6 +354,44 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
     return () => document.removeEventListener("keydown", handleKeyDown);
   }, [closeOnEscape, modal, open, requestClose]);
 
+  // Give the native dialog an accessible name from its heading when the caller
+  // does not provide one. The observer keeps it in sync across wizard steps.
+  useLayoutEffect(() => {
+    if (!open || ariaLabel || ariaLabelledBy) {
+      return;
+    }
+
+    const dialog = dialogRef.current;
+
+    if (!dialog) {
+      return;
+    }
+
+    const syncTitle = () => {
+      const heading = dialog.querySelector<HTMLElement>("h1, h2, h3, [role='heading']");
+
+      if (!heading) {
+        dialog.removeAttribute("aria-labelledby");
+        return;
+      }
+
+      if (!heading.id) {
+        heading.id = `${titleId}-title`;
+      }
+
+      if (dialog.getAttribute("aria-labelledby") !== heading.id) {
+        dialog.setAttribute("aria-labelledby", heading.id);
+      }
+    };
+
+    syncTitle();
+
+    const observer = new MutationObserver(syncTitle);
+    observer.observe(dialog, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, [ariaLabel, ariaLabelledBy, open, portalContainer, titleId]);
+
   return (
     <dialog
       className={cn(
@@ -329,12 +410,16 @@ export const DialogRoot = forwardRef<HTMLDialogElement, DialogRootProps>(functio
           `,
         className
       )}
+      aria-describedby={ariaDescribedBy}
+      aria-label={ariaLabel}
+      aria-labelledby={ariaLabelledBy}
       aria-modal={modal || undefined}
       data-state={isClosing ? "closing" : open ? "open" : "closed"}
       data-variant={variant}
       onCancel={handleCancel}
       onClick={handleClick}
       onClose={handleClose}
+      onKeyDown={handleDialogKeyDown}
       ref={setRefs}
       tabIndex={-1}
     >
@@ -381,6 +466,7 @@ const DialogPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"di
           }
         }}
         ref={ref}
+        role="presentation"
         {...props}
       />
     );
@@ -638,6 +724,7 @@ const DrawerPositioner = forwardRef<HTMLDivElement, ComponentPropsWithoutRef<"di
             close();
           }
         }}
+        role="presentation"
         {...props}
       />
     );

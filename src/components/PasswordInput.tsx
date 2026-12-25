@@ -75,9 +75,10 @@ export const PasswordInput = <T extends FieldValues, U extends Path<T>>({
         endElement={
           isVisibilityLocked ? undefined : (
             <Button
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
               onClick={() => setShowPassword(val => !val)}
               onMouseDown={event => event.preventDefault()}
-              tabIndex={-1}
               unstyled
             >
               {showPassword ? (

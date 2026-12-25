@@ -12,6 +12,18 @@ import {
   RefreshClockIcon,
 } from "../assets/icons";
 
+export const NAV_PATHS = {
+  home: "/home",
+  nfts: "/nfts",
+  operations: "/operations",
+  rewards: "/rewards",
+  tokens: "/tokens",
+  batch: "/batch",
+  addressBook: "/address-book",
+  settings: "/settings",
+  help: "/help",
+} as const;
+
 export type NavItem = {
   label: string;
   to: string;
@@ -26,37 +38,37 @@ export const MAIN_NAV_ITEMS: NavItem[] = [
   {
     icon: <AccountsIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     label: "Accounts",
-    to: "/home",
+    to: NAV_PATHS.home,
   },
   {
     icon: <DiamondIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "NFTs",
-    to: "/nfts",
+    to: NAV_PATHS.nfts,
   },
   {
     icon: <RefreshClockIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Operations",
-    to: "/operations",
+    to: NAV_PATHS.operations,
   },
   {
     icon: <BakerIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Rewards",
-    to: "/rewards",
+    to: NAV_PATHS.rewards,
   },
   {
     icon: <CoinIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Tokens",
-    to: "/tokens",
+    to: NAV_PATHS.tokens,
   },
   {
     icon: <BatchIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Batch",
-    to: "/batch",
+    to: NAV_PATHS.batch,
   },
 ];
 
@@ -66,18 +78,18 @@ export const SECONDARY_NAV_ITEMS: NavItem[] = [
     icon: <AddressBookIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Address Book",
-    to: "/address-book",
+    to: NAV_PATHS.addressBook,
   },
   {
     icon: <GearIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     label: "Settings",
-    to: "/settings",
+    to: NAV_PATHS.settings,
   },
   {
     icon: <HelpIcon className={NAV_ICON_CLASSES} stroke="currentColor" strokeWidth={1.25} />,
     isHideable: true,
     label: "Help",
-    to: "/help",
+    to: NAV_PATHS.help,
   },
 ];
 
@@ -85,5 +97,10 @@ export const ALL_NAV_ITEMS = [...MAIN_NAV_ITEMS, ...SECONDARY_NAV_ITEMS];
 
 export const HIDEABLE_NAV_ITEMS = ALL_NAV_ITEMS.filter(item => item.isHideable);
 
-export const getNavSection = (pathname: string) =>
-  ALL_NAV_ITEMS.find(({ to }) => pathname === to || pathname.startsWith(`${to}/`))?.to;
+const findNavItem = (pathname: string) =>
+  ALL_NAV_ITEMS.find(({ to }) => pathname === to || pathname.startsWith(`${to}/`));
+
+export const getNavSection = (pathname: string) => findNavItem(pathname)?.to;
+
+export const getNavItemLabel = (pathname: string) =>
+  findNavItem(pathname)?.label ?? MAIN_NAV_ITEMS[0].label;

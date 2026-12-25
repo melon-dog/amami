@@ -3,7 +3,7 @@ import {
   decodeSecretKey,
   encodePublicKey,
 } from "@amami/pq-crypto";
-import { CustomError } from "@amami/utils";
+import { CustomError, errorMessage } from "@amami/utils";
 
 export type RescueKeyMaterial = {
   name: string;
@@ -13,9 +13,6 @@ export type RescueKeyMaterial = {
 };
 
 const RESCUE_SCHEME = "slh-dsa-sha2-128s" as const;
-
-const messageOf = (error: unknown): string =>
-  error instanceof Error ? error.message : String(error);
 
 /** Parses a pasted SLH-DSA rescue secret key and derives its public key. */
 export const parseRescueSecretKey = (value: string): RescueKeyMaterial => {
@@ -34,6 +31,6 @@ export const parseRescueSecretKey = (value: string): RescueKeyMaterial => {
       secretKey,
     };
   } catch (error) {
-    throw new CustomError(`Invalid rescue key: ${messageOf(error)}`);
+    throw new CustomError(`Invalid rescue key: ${errorMessage(error)}`);
   }
 };

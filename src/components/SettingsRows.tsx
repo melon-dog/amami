@@ -44,7 +44,7 @@ export const SettingsSwitchCard = ({
   ...props
 }: Omit<ComponentProps<typeof Switch.Root>, "children"> & { label: string }) => (
   <Switch.Root className={SETTINGS_SWITCH_CLASSES} {...props}>
-    <span className="text-sm leading-[1.2] font-semibold">{label}</span>
+    <span className="text-sm/tight font-semibold">{label}</span>
     <Switch.Control>
       <Switch.Thumb />
     </Switch.Control>
@@ -63,7 +63,7 @@ export const SettingsCardWithDrawerIcon = ({
   className?: string;
 }) => (
   <SettingsButtonRow className={className} isSelected={isSelected} onClick={onClick}>
-    <h2 className="text-sm leading-[1.2] font-semibold">{left}</h2>
+    <h2 className="text-sm/tight font-semibold">{left}</h2>
     <ChevronRightIcon className="block-4 inline-4" />
   </SettingsButtonRow>
 );

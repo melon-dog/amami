@@ -122,15 +122,15 @@ export const useGetAccountNFTs = () => {
     getAssets(pkh).filter((asset): asset is NFTBalance => asset.type === "nft");
 };
 
-export const useAccountRawTokens = (pkh: string) =>
-  useAppSelector(s => s.assets.accountStates[pkh]?.tokens);
+export const useAccountRawTokens = (pkh?: string) =>
+  useAppSelector(s => (pkh ? s.assets.accountStates[pkh]?.tokens : undefined));
 
 export const useHasTokens = (pkhs: string[]) =>
   useAppSelector(state =>
     pkhs.some(pkh => (state.assets.accountStates[pkh]?.tokens?.length ?? 0) > 0)
   );
 
-const useAccountAssets = (pkh: string): TokenBalanceWithToken[] => {
+const useAccountAssets = (pkh?: string): TokenBalanceWithToken[] => {
   const getToken = useGetToken();
   const tokenBalances = useAccountRawTokens(pkh);
 
@@ -146,7 +146,7 @@ const useAccountAssets = (pkh: string): TokenBalanceWithToken[] => {
   );
 };
 
-export const useAccountTokens = (pkh: string): (FA12TokenBalance | FA2TokenBalance)[] => {
+export const useAccountTokens = (pkh?: string): (FA12TokenBalance | FA2TokenBalance)[] => {
   const assets = useAccountAssets(pkh);
 
   return useMemo(
@@ -158,7 +158,7 @@ export const useAccountTokens = (pkh: string): (FA12TokenBalance | FA2TokenBalan
   );
 };
 
-export const useAccountNfts = (pkh: string): NFTBalance[] => {
+export const useAccountNfts = (pkh?: string): NFTBalance[] => {
   const assets = useAccountAssets(pkh);
 
   return useMemo(() => assets.filter((asset): asset is NFTBalance => asset.type === "nft"), [

@@ -45,6 +45,7 @@ import { useEffect, useState } from "react";
 
 import { useToast } from "../../../../hooks/useToast";
 import { useJsonPacketInput } from "./useJsonPacketInput";
+import { assertRequestChainId, assertRequestNetwork } from "./verifyRequestNetwork";
 import {
   COORDINATOR_STEPS,
   PARTICIPANT_STEPS,
@@ -602,17 +603,13 @@ export const useNativeMultisigSetupWizard = (initialAccount?: NativeMultisigAcco
     setInviteError(undefined);
     setIsCheckingInvite(true);
     try {
-      if (parsed.networkName.toLowerCase() !== network.name.toLowerCase()) {
-        throw new CustomError(
-          `This invite is for ${parsed.networkName}. Switch to that network first.`
-        );
-      }
-      const currentChainId = await getNetworkChainId(network).catch(() => {
-        throw new CustomError("Could not verify the network chain ID");
+      assertRequestNetwork(parsed.networkName, network.name, "invite");
+      await assertRequestChainId({
+        expectedChainId: parsed.chainId,
+        mismatchMessage: "This invite is for a different network chain.",
+        missingChainIdMessage: "The invite is missing the network chain ID.",
+        network,
       });
-      if (currentChainId !== parsed.chainId) {
-        throw new CustomError("This invite is for a different network chain.");
-      }
       await verifyNativeMultisigDefinitionParticipants(parsed, network);
       const existing = multisigAccounts.find(
         (multisig): multisig is NativeMultisigAccount =>
@@ -691,17 +688,13 @@ export const useNativeMultisigSetupWizard = (initialAccount?: NativeMultisigAcco
     }
     setReadyError(undefined);
     try {
-      if (ready.networkName.toLowerCase() !== network.name.toLowerCase()) {
-        throw new CustomError(
-          `This ready package is for ${ready.networkName}. Switch to that network first.`
-        );
-      }
-      const currentChainId = await getNetworkChainId(network).catch(() => {
-        throw new CustomError("Could not verify the network chain ID");
+      assertRequestNetwork(ready.networkName, network.name, "ready package");
+      await assertRequestChainId({
+        expectedChainId: ready.chainId,
+        mismatchMessage: "This ready package is for a different network chain.",
+        missingChainIdMessage: "The ready package is missing the network chain ID.",
+        network,
       });
-      if (currentChainId !== ready.chainId) {
-        throw new CustomError("This ready package is for a different network chain.");
-      }
       await verifyNativeMultisigDefinitionParticipants(ready, network);
       if (
         ready.address !== account.address.pkh ||

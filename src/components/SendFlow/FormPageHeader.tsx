@@ -1,4 +1,4 @@
-import { Dialog } from "@amami/components";
+import { Dialog, IconTile } from "@amami/components";
 import { useSelectedNetwork } from "@amami/state";
 import { type Network } from "@amami/tezos";
 import { type PropsWithChildren, type ReactNode } from "react";
@@ -35,13 +35,10 @@ export const FlowPageHeading = ({
 }) => (
   <>
     <div className="flex items-center gap-3 text-start">
-      <div className={`
-        flex shrink-0 items-center justify-center rounded-lg bg-surface-raised
-        block-11 inline-11
+      <IconTile className={`
+        bg-surface-raised
         ${iconClassName ?? ""}
-      `}>
-        {icon}
-      </div>
+      `}>{icon}</IconTile>
       <div className="flex-1 pe-8 min-inline-0">
         <h2 className="text-2xl font-semibold" data-testid={titleTestId}>{title}</h2>
         {subTitle && <p className="mbs-1 text-sm text-text-muted">{subTitle}</p>}

@@ -2,8 +2,8 @@ import { type Account } from "@amami/core";
 
 import { type ReactNode, forwardRef } from "react";
 
+import { BlurredIdenticon } from "../BlurredIdenticon";
 import { AccountIdentity } from "../AccountIdentity";
-import { Identicon } from "../Identicon";
 
 export type AccountGradientCardProps = {
   account: Account;
@@ -58,20 +58,7 @@ export const AccountGradientCard = forwardRef<HTMLDivElement, AccountGradientCar
         className="relative flex items-center overflow-hidden rounded-t-lg p-4"
         data-testid={headerTestId}
       >
-        <div
-          aria-hidden="true"
-          className="
-            pointer-events-none absolute inset-s-0 inset-bs-0 z-0
-            overflow-hidden block-32 inline-32
-          "
-          style={{
-            filter: "blur(20px)",
-            maskImage: "radial-gradient(circle at 0% 0%, black 0%, transparent 70%)",
-            opacity: 0.4,
-          }}
-        >
-          <Identicon address={account.address} identiconSize={96} stretch />
-        </div>
+        <BlurredIdenticon address={account.address} />
         <div className="relative z-10 flex items-center inline-full">
           <AccountIdentity account={account}>{headerRight}</AccountIdentity>
         </div>
