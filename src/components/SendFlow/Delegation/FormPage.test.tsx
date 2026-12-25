@@ -53,14 +53,14 @@ describe("<Form />", () => {
     it("renders an empty form by default", () => {
       render(fixture({}), { store });
 
-      expect(screen.getByLabelText("From")).toHaveValue("");
+      expect(screen.getByLabelText("From")).toHaveTextContent("Select an account");
       expect(screen.getByLabelText("From")).toBeEnabled();
     });
 
     it("renders a form with a prefilled sender", () => {
       render(fixture({ sender: mockImplicitAccount(0) }), { store });
 
-      expect(screen.getByTestId("address-tile")).toHaveTextContent(
+      expect(screen.getByTestId("account-selector-sender")).toHaveTextContent(
         truncateHash(mockImplicitAccount(0).address.pkh)
       );
     });
@@ -77,7 +77,7 @@ describe("<Form />", () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByTestId("real-address-input-sender")).toHaveValue(
+        expect(screen.getByTestId("account-selector-input-sender")).toHaveValue(
           mockImplicitAccount(0).address.pkh
         );
       });
@@ -101,7 +101,7 @@ describe("<Form />", () => {
         );
       });
 
-      expect(screen.getByTestId("real-address-input-sender")).toHaveValue(
+      expect(screen.getByTestId("account-selector-input-sender")).toHaveValue(
         mockImplicitAccount(0).address.pkh
       );
     });

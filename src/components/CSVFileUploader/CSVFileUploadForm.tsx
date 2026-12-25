@@ -23,7 +23,7 @@ import {
   useNativeMultisigRevealGuard,
 } from "../SendFlow/Multisig/useNativeMultisigRevealGuard";
 import { parseOperation } from "./utils";
-import { OwnedAccountsAutocomplete } from "../AddressAutocomplete";
+import { OwnedAccountsSelector } from "../AccountSelector";
 import { FileInput } from "../FileInput";
 import { FormErrorMessage } from "../FormErrorMessage";
 import { ModalHeader } from "../ModalHeader";
@@ -111,7 +111,7 @@ export const CSVFileUploadForm = () => {
             />
             <Dialog.Body>
               <Field.Root invalid={!!errors.sender}>
-                <OwnedAccountsAutocomplete allowUnknown={false} inputName="sender" label="From" />
+                <OwnedAccountsSelector inputName="sender" label="From" />
                 {errors.sender && <FormErrorMessage>{errors.sender.message}</FormErrorMessage>}
               </Field.Root>
 

@@ -11,12 +11,7 @@ import {
 
 import { useState } from "react";
 
-import {
-  fireEvent,
-  render,
-  screen,
-  within,
-} from "../../../../mocks/testUtils";
+import { act, render, screen, userEvent, within } from "../../../../mocks/testUtils";
 
 import { WizardAccountSelect } from "./WizardAccountSelect";
 
@@ -62,28 +57,28 @@ describe("<WizardAccountSelect />", () => {
 
     const select = screen.getByTestId("account-select");
     expect(
-      within(select).getByTestId(`selected-address-tile-${accountA.address.pkh}`)
-    ).toBeInTheDocument();
-    expect(within(select).getByText("BLS One")).toBeInTheDocument();
+      within(select).getByTestId(`account-select-trigger`)
+    ).toHaveTextContent("BLS One");
     expect(within(select).getByTestId("chevron-icon")).toBeInTheDocument();
     expect(screen.queryByLabelText("account")).not.toBeInTheDocument();
   });
 
-  it("lets the user choose another account from the suggestions", () => {
+  it("lets the user choose another account from the menu", async () => {
     const onChange = vi.fn();
+    const user = userEvent.setup();
     render(<Harness onChange={onChange} />, { store });
 
-    fireEvent.click(screen.getByTestId(`selected-address-tile-${accountA.address.pkh}`));
-    const suggestions = screen.getByTestId("suggestions-list");
-    expect(within(suggestions).getAllByRole("listitem")).toHaveLength(2);
+    await act(() => user.click(screen.getByTestId("account-select-trigger")));
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    expect(screen.getAllByRole("menuitem")).toHaveLength(2);
 
-    fireEvent.mouseDown(screen.getByTestId(`suggestion-${accountB.address.pkh}`));
+    await act(() => user.click(screen.getByTestId(`account-option-${accountB.address.pkh}`)));
 
     expect(onChange).toHaveBeenCalledWith(accountB.address.pkh);
     const select = screen.getByTestId("account-select");
     expect(
-      within(select).getByTestId(`selected-address-tile-${accountB.address.pkh}`)
-    ).toBeInTheDocument();
-    expect(within(select).getByText("BLS Two")).toBeInTheDocument();
+      within(select).getByTestId(`account-select-trigger`)
+    ).toHaveTextContent("BLS Two");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
   });
 });

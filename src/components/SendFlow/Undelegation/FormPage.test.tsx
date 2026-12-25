@@ -60,7 +60,7 @@ describe("<Form />", () => {
     it("renders a form with a prefilled sender", () => {
       render(fixture({ sender: mockImplicitAccount(0) }), { store });
 
-      expect(screen.getAllByTestId("address-tile")[0]).toHaveTextContent(
+      expect(screen.getByTestId("account-selector-sender")).toHaveTextContent(
         truncateHash(mockImplicitAccount(0).address.pkh)
       );
     });
@@ -85,7 +85,7 @@ describe("<Form />", () => {
         { store }
       );
 
-      expect(screen.getAllByTestId("address-tile")[1]).toHaveTextContent("baker1");
+      expect(screen.getAllByTestId("address-tile")[0]).toHaveTextContent("baker1");
     });
   });
 

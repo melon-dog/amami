@@ -1,15 +1,6 @@
-import { type Account, type Contact } from "@amami/core";
-import {
-  useBakerList,
-  useGetOwnedSignersForAccount,
-  useVisibleAccounts,
-  useVisibleImplicitAccounts,
-} from "@amami/state";
-import {
-  isAddressValid,
-  isValidDelegatePkh,
-  parsePkh,
-} from "@amami/tezos";
+import { type Contact } from "@amami/core";
+import { useBakerList, useVisibleImplicitAccounts } from "@amami/state";
+import { isAddressValid, isValidDelegatePkh, parsePkh } from "@amami/tezos";
 import { ACCOUNT_NAME_MAX_LENGTH, Input, InputGroup } from "@amami/components";
 
 import { get } from "@amami/utils";
@@ -37,7 +28,6 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   label,
   placeholder = "Enter address or contact name",
   suggestionsPlacement = "bottom",
-  keepValid,
   style,
   labelSize,
   hideBalance = false,
@@ -62,7 +52,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
   const inputId = useId();
 
   const [rawValue, setRawValue] = useState(() => {
-    if (keepValid || !defaultValues) {
+    if (!defaultValues) {
       return "";
     }
     const defaultAddress = get(defaultValues, inputName);
@@ -88,8 +78,6 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
       setHideSuggestions(true);
     } else if (allowUnknown && isValidNewAddress(newValue)) {
       newRealValue = newValue;
-    } else if (keepValid) {
-      return;
     } else {
       newRealValue = "";
     }
@@ -133,7 +121,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
           <div
             aria-label="Clear selected address"
             className="
-              rounded-sm border border-border-strong bg-surface-raised py-0
+              rounded-md border border-border-strong bg-surface-raised py-0
               block-12
             "
             data-testid={`selected-address-tile-${currentRealValue}`}
@@ -165,11 +153,7 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
                   showFullAddress
                 />
               </div>
-              {keepValid ? (
-                <ChevronDownIcon className="me-3" data-testid="chevron-icon" />
-              ) : (
-                <CrossButton className="me-3.5" />
-              )}
+              <CrossButton className="me-3.5" />
             </div>
           </div>
         )}
@@ -190,10 +174,6 @@ export const AddressAutocomplete = <T extends FieldValues, U extends Path<T>>({
               onBlur={e => {
                 e.preventDefault();
                 setHideSuggestions(true);
-                if (keepValid && currentRealValue !== e.target.value) {
-                  // if the user types something invalid and then blurs, we want to keep the last valid value
-                  return handleChange(currentRealValue);
-                }
                 handleChange(e.target.value);
               }}
               onChange={e => handleChange(e.target.value)}
@@ -247,17 +227,6 @@ export const OwnedImplicitAccountsAutocomplete = <T extends FieldValues, U exten
   return <AddressAutocomplete {...props} contacts={accounts} />;
 };
 
-export const OwnedAccountsAutocomplete = <T extends FieldValues, U extends Path<T>>(
-  props: BaseProps<T, U>
-) => {
-  const accounts = useVisibleAccounts().map(account => ({
-    name: account.label,
-    pkh: account.address.pkh,
-  }));
-
-  return <AddressAutocomplete {...props} contacts={accounts} />;
-};
-
 export const BakersAutocomplete = <T extends FieldValues, U extends Path<T>>(
   props: BaseProps<T, U>
 ) => {
@@ -272,25 +241,6 @@ export const BakersAutocomplete = <T extends FieldValues, U extends Path<T>>(
       contacts={bakers}
       hideBalance
       isValidNewAddress={isValidDelegatePkh}
-    />
-  );
-};
-
-export const AvailableSignersAutocomplete = <T extends FieldValues, U extends Path<T>>(
-  props: Omit<BaseProps<T, U>, "allowUnknown"> & { account: Account }
-) => {
-  const getSigners = useGetOwnedSignersForAccount();
-  const signers = getSigners(props.account).map(signer => ({
-    name: signer.label,
-    pkh: signer.address.pkh,
-  }));
-
-  return (
-    <AddressAutocomplete
-      allowUnknown={false}
-      contacts={signers}
-      isDisabled={signers.length === 1}
-      {...props}
     />
   );
 };

@@ -1,8 +1,9 @@
 import { type Account, type AccountOperations } from "@amami/core";
 import { type RawPkh } from "@amami/tezos";
 import { Field } from "@amami/components";
+import { useGetOwnedSignersForAccount } from "@amami/state";
 
-import { AvailableSignersAutocomplete } from "../AddressAutocomplete";
+import { AccountSelectorField } from "../AccountSelector";
 
 export const OperationSignerSelector = ({
   sender,
@@ -15,20 +16,26 @@ export const OperationSignerSelector = ({
   isLoading: boolean;
   reEstimate: (newSigner: RawPkh) => Promise<void>;
 }) => {
+  const getSigners = useGetOwnedSignersForAccount();
+
   switch (operationType) {
-    case "proposal":
+    case "proposal": {
+      const signers = getSigners(sender);
+
       return (
         <Field.Root className="mbs-6" data-testid="signer-selector">
-          <AvailableSignersAutocomplete
-            account={sender}
+          <AccountSelectorField
+            accounts={signers}
+            disabled={signers.length === 1}
             inputName="signer"
-            isLoading={isLoading}
-            keepValid
             label="Select Proposer"
+            labelSize="sm"
+            loading={isLoading}
             onUpdate={reEstimate}
           />
         </Field.Root>
       );
+    }
 
     case "implicit":
     case "native_multisig":

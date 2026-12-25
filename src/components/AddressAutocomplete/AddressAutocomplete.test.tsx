@@ -24,14 +24,12 @@ const TestComponent = ({
   allowUnknown = true,
   contacts = [mockImplicitContact(0), mockImplicitContact(1), mockImplicitContact(2)],
   label = "",
-  keepValid,
   suggestionsPlacement,
 }: {
   defaultDestination?: string;
   contacts?: Contact[];
   allowUnknown?: boolean;
   label?: string;
-  keepValid?: boolean;
   suggestionsPlacement?: "bottom" | "top" | "auto";
 }) => {
   const form = useForm<FormFields>({ defaultValues: { destination: defaultDestination } });
@@ -42,7 +40,6 @@ const TestComponent = ({
         allowUnknown={allowUnknown}
         contacts={contacts}
         inputName="destination"
-        keepValid={keepValid}
         label={label}
         suggestionsPlacement={suggestionsPlacement}
       />
@@ -60,26 +57,6 @@ describe("<AddressAutocomplete />", () => {
 
     expect(rawInput).toHaveValue(mockImplicitAddress(7).pkh);
     expect(realInput).toHaveValue(mockImplicitAddress(7).pkh);
-  });
-
-  test("the input is never shown when keepValid is set to true, but suggestions are available", () => {
-    render(<TestComponent defaultDestination={mockImplicitContact(0).pkh} keepValid />, { store });
-
-    const realInput = screen.getByTestId("real-address-input-destination");
-    expect(realInput).toHaveValue(mockImplicitContact(0).pkh);
-    expect(screen.queryByLabelText("destination")).not.toBeInTheDocument();
-    expect(screen.queryByTestId("suggestions-list")).not.toBeInTheDocument();
-
-    // right icon
-    expect(screen.queryByTestId("clear-input-button")).not.toBeInTheDocument();
-    expect(screen.getByTestId("chevron-icon")).toBeVisible();
-
-    fireEvent.click(screen.getByTestId(/selected-address-tile-/));
-    expect(realInput).toHaveValue(mockImplicitContact(0).pkh);
-    expect(screen.queryByLabelText("destination")).not.toBeInTheDocument();
-    expect(within(screen.getByTestId("suggestions-list")).queryAllByRole("listitem")).toHaveLength(
-      3
-    );
   });
 
   it("hides suggestions by default", () => {

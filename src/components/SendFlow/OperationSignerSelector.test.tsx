@@ -9,7 +9,7 @@ import { type RawPkh, mockImplicitAddress } from "@amami/tezos";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { OperationSignerSelector } from "./OperationSignerSelector";
-import { render, renderHook, screen } from "../../mocks/testUtils";
+import { act, render, renderHook, screen, userEvent } from "../../mocks/testUtils";
 
 let store: AmamiStore;
 
@@ -32,10 +32,10 @@ describe("OperationSignerSelector", () => {
   });
 
   describe("proposal operations", () => {
-    it("allows only owned multisig signers to be chosen", () => {
-      [mockMnemonicAccount(0), mockMnemonicAccount(1)].forEach(account =>
-        addTestAccount(store, account)
-      );
+    it("allows only owned multisig signers to be chosen", async () => {
+      const user = userEvent.setup();
+      const [account0, account1] = [mockMnemonicAccount(0), mockMnemonicAccount(1)];
+      [account0, account1].forEach(account => addTestAccount(store, account));
       const multisigAccount: MultisigAccount = {
         ...mockMultisigAccount(0),
         signers: [
@@ -71,20 +71,21 @@ describe("OperationSignerSelector", () => {
         { store }
       );
 
-      // there is no input, just a select box
       expect(screen.getByTestId("signer-selector")).toBeInTheDocument();
       expect(screen.queryByLabelText("signer")).not.toBeInTheDocument();
-      const realSignerValue = screen.getByTestId("real-address-input-signer");
+      expect(screen.getByTestId("account-selector-input-signer")).toHaveValue(
+        mockImplicitAddress(0).pkh
+      );
 
-      expect(realSignerValue).toHaveValue(mockImplicitAddress(0).pkh);
+      const trigger = screen.getByLabelText("Select Proposer");
+      expect(trigger).toHaveTextContent(account0.label);
 
-      // fireEvent.click(screen.getByTestId(/selected-address-tile-/));
+      await act(() => user.click(trigger));
+      expect(screen.queryByTestId(`account-option-${mockImplicitAddress(2).pkh}`)).not.toBeInTheDocument();
+      await act(() => user.click(screen.getByTestId(`account-option-${account1.address.pkh}`)));
 
-      // expect(screen.getByTestId("suggestions-list")).toBeInTheDocument();
-
-      // fireEvent.change(accountSelector, { target: { value: mockImplicitAddress(0).pkh } });
-      // fireEvent.blur(accountSelector);
-      // expect(reEstimateSpy).toHaveBeenCalledWith(mockImplicitAddress(0).pkh);
+      expect(reEstimateSpy).toHaveBeenCalledWith(account1.address.pkh);
+      expect(trigger).toHaveTextContent(account1.label);
     });
   });
 });

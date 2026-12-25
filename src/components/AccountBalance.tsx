@@ -15,7 +15,7 @@ export const AccountBalance = ({
 }: {
   address: RawPkh;
   balanceDecimals?: number;
-  size?: "md" | "lg";
+  size?: "sm" | "md" | "lg";
   numberProps?: ComponentProps<"div">;
 } & ComponentProps<"div">) => {
   const balance = useAccountBalance(address);

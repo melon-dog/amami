@@ -103,12 +103,9 @@ const pasteJson = (testId: string, value: unknown) => {
   });
 };
 
-const selectWizardAccount = (testId: string, fromPkh: string, toPkh: string) => {
-  const select = screen.getByTestId(testId);
-  fireEvent.click(
-    within(select).getByTestId(`selected-address-tile-${fromPkh}`)
-  );
-  fireEvent.mouseDown(screen.getByTestId(`suggestion-${toPkh}`));
+const selectWizardAccount = (testId: string, toPkh: string) => {
+  fireEvent.click(screen.getByTestId(`${testId}-trigger`));
+  fireEvent.click(screen.getByTestId(`account-option-${toPkh}`));
 };
 
 const submitPassword = async (user: ReturnType<typeof userEvent.setup>) => {
@@ -453,9 +450,7 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     expect(screen.getByTestId("native-multisig-role-chooser")).toBeInTheDocument();
     await act(() => user.click(screen.getByTestId("setup-role-participant")));
     expect(
-      within(screen.getByTestId("participant-share-account-select")).getByTestId(
-        `selected-address-tile-${mockBlsAddress().pkh}`
-      )
+      within(screen.getByTestId("participant-share-account-select")).getByTitle(mockBlsAddress().pkh)
     ).toBeInTheDocument();
     const participantValue = screen.getByTestId("native-participant-json-value");
     expect(participantValue.textContent).toContain(
@@ -523,17 +518,11 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     );
     expect(screen.getByTestId("participant-fragment-continue")).toBeDisabled();
     expect(
-      within(screen.getByTestId("participant-fragment-account-select")).getByTestId(
-        `selected-address-tile-${mockBlsAddress().pkh}`
-      )
+      within(screen.getByTestId("participant-fragment-account-select")).getByTitle(mockBlsAddress().pkh)
     ).toBeInTheDocument();
     expect(getAccount().setup?.stage).toBe("generate-proof-fragment");
 
-    selectWizardAccount(
-      "participant-fragment-account-select",
-      mockBlsAddress().pkh,
-      mockBlsAddressB().pkh
-    );
+    selectWizardAccount("participant-fragment-account-select", mockBlsAddressB().pkh);
     expect(screen.queryByTestId("native-proof-fragment-json-value")).not.toBeInTheDocument();
     await act(() => user.click(screen.getByTestId("generate-participant-fragment")));
     await submitPassword(user);
@@ -828,16 +817,10 @@ describe("<NativeMultisigSetupWizardModal />", () => {
     );
     expect(screen.getByTestId("participant-fragment-continue")).toBeDisabled();
     expect(
-      within(screen.getByTestId("participant-fragment-account-select")).getByTestId(
-        `selected-address-tile-${mockBlsAddress().pkh}`
-      )
+      within(screen.getByTestId("participant-fragment-account-select")).getByTitle(mockBlsAddress().pkh)
     ).toBeInTheDocument();
 
-    selectWizardAccount(
-      "participant-fragment-account-select",
-      mockBlsAddress().pkh,
-      mockBlsAddressB().pkh
-    );
+    selectWizardAccount("participant-fragment-account-select", mockBlsAddressB().pkh);
     expect(screen.queryByTestId("native-proof-fragment-json-value")).not.toBeInTheDocument();
     await act(() => user.click(screen.getByTestId("generate-participant-fragment")));
     await submitPassword(user);
@@ -857,11 +840,7 @@ describe("<NativeMultisigSetupWizardModal />", () => {
       storedFragments?.[mockBlsAddressB().pkh]
     );
 
-    selectWizardAccount(
-      "participant-fragment-account-select",
-      mockBlsAddressB().pkh,
-      mockBlsAddress().pkh
-    );
+    selectWizardAccount("participant-fragment-account-select", mockBlsAddress().pkh);
     const selectedFirstFragment = screen.getByTestId("native-proof-fragment-json-value");
     expect(JSON.parse(selectedFirstFragment.textContent).participant).toBe(
       mockBlsAddress().pkh

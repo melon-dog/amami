@@ -69,7 +69,7 @@ describe("<Form />", () => {
     it("renders an empty form by default", () => {
       render(fixture(), { store });
 
-      expect(screen.getByLabelText("From")).toHaveValue("");
+      expect(screen.getByLabelText("From")).toHaveTextContent("Select an account");
       expect(screen.getByLabelText("From")).toBeEnabled();
       expect(screen.getByTestId("real-address-input-recipient")).toHaveValue("");
       expect(screen.getByLabelText("Amount")).toHaveValue(null);
@@ -78,7 +78,7 @@ describe("<Form />", () => {
     it("renders a form with a prefilled sender", () => {
       render(fixture({ sender: mockImplicitAccount(0) }), { store });
 
-      expect(screen.getByTestId("real-address-input-sender")).toHaveValue(
+      expect(screen.getByTestId("account-selector-input-sender")).toHaveValue(
         mockImplicitAccount(0).address.pkh
       );
     });
@@ -96,7 +96,7 @@ describe("<Form />", () => {
       );
 
       await waitFor(() =>
-        expect(screen.getByTestId("real-address-input-sender")).toHaveValue(
+        expect(screen.getByTestId("account-selector-input-sender")).toHaveValue(
           mockImplicitAccount(0).address.pkh
         )
       );
@@ -120,7 +120,7 @@ describe("<Form />", () => {
       );
 
       await waitFor(() =>
-        expect(screen.getByTestId("real-address-input-sender")).toHaveValue(
+        expect(screen.getByTestId("account-selector-input-sender")).toHaveValue(
           mockImplicitAccount(0).address.pkh
         )
       );
@@ -158,7 +158,7 @@ describe("<Form />", () => {
 
         fireEvent.blur(screen.getByLabelText("From"));
         await waitFor(() =>
-          expect(screen.getByTestId("from-error")).toHaveTextContent("Invalid address or contact")
+          expect(screen.getByTestId("from-error")).toHaveTextContent("Select an account")
         );
       });
 
@@ -166,36 +166,38 @@ describe("<Form />", () => {
         addTestAccount(store, mockMnemonicAccount(0));
         render(fixture(), { store });
 
-        fireEvent.change(screen.getByLabelText("From"), {
-          target: { value: mockImplicitAccount(1).address.pkh },
-        });
-        await waitFor(() =>
-          expect(screen.getByTestId("from-error")).toHaveTextContent("Invalid address or contact")
+        fireEvent.click(screen.getByLabelText("From"));
+        expect(
+          screen.queryByTestId(`account-option-${mockImplicitAccount(1).address.pkh}`)
+        ).not.toBeInTheDocument();
+
+        fireEvent.click(
+          screen.getByTestId(`account-option-${mockMnemonicAccount(0).address.pkh}`)
         );
 
-        fireEvent.change(screen.getByLabelText("From"), {
-          target: { value: mockImplicitAccount(0).address.pkh },
-        });
-
         await waitFor(() => expect(screen.queryByTestId("from-error")).not.toBeInTheDocument());
+        expect(screen.getByTestId("account-selector-input-sender")).toHaveValue(
+          mockMnemonicAccount(0).address.pkh
+        );
       });
 
       it("allows owned multisig accounts", async () => {
         addTestAccount(store, mockMultisigAccount(0));
         render(fixture(), { store });
 
-        fireEvent.change(screen.getByLabelText("From"), {
-          target: { value: mockMultisigAccount(1).address.pkh },
-        });
-        await waitFor(() =>
-          expect(screen.getByTestId("from-error")).toHaveTextContent("Invalid address or contact")
+        fireEvent.click(screen.getByLabelText("From"));
+        expect(
+          screen.queryByTestId(`account-option-${mockMultisigAccount(1).address.pkh}`)
+        ).not.toBeInTheDocument();
+
+        fireEvent.click(
+          screen.getByTestId(`account-option-${mockMultisigAccount(0).address.pkh}`)
         );
 
-        fireEvent.change(screen.getByLabelText("From"), {
-          target: { value: mockMultisigAccount(0).address.pkh },
-        });
-
         await waitFor(() => expect(screen.queryByTestId("from-error")).not.toBeInTheDocument());
+        expect(screen.getByTestId("account-selector-input-sender")).toHaveValue(
+          mockMultisigAccount(0).address.pkh
+        );
       });
     });
 

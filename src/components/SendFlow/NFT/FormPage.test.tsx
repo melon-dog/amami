@@ -58,7 +58,7 @@ describe("<FormPage />", () => {
     it("renders a form with a prefilled sender", () => {
       render(fixture({ sender: mockImplicitAccount(1) }), { store });
 
-      expect(screen.getByTestId("address-tile")).toHaveTextContent(
+      expect(screen.getByTestId("account-selector-sender")).toHaveTextContent(
         truncateHash(mockImplicitAccount(1).address.pkh)
       );
     });
@@ -77,7 +77,7 @@ describe("<FormPage />", () => {
       );
 
       await waitFor(() => {
-        expect(screen.getByTestId("real-address-input-sender")).toHaveValue(
+        expect(screen.getByTestId("account-selector-input-sender")).toHaveValue(
           mockImplicitAccount(0).address.pkh
         );
       });

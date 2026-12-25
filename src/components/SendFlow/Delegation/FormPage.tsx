@@ -5,7 +5,8 @@ import { Dialog, Field } from "@amami/components";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { SignPage } from "./SignPage";
-import { BakersAutocomplete, OwnedAccountsAutocomplete } from "../../AddressAutocomplete";
+import { BakersAutocomplete } from "../../AddressAutocomplete";
+import { OwnedAccountsSelector } from "../../AccountSelector";
 import { FormErrorMessage } from "../../FormErrorMessage";
 import { BakerIcon } from "../../../assets/icons";
 import { FlowModalShell } from "../FlowModalShell";
@@ -72,10 +73,9 @@ export const FormPage = (props: FormPageProps<FormValues>) => {
         title={baker ? "Change Baker" : "Delegate"}
       >
         <Field.Root invalid={!!errors.sender}>
-          <OwnedAccountsAutocomplete
-            allowUnknown={false}
+          <OwnedAccountsSelector
+            disabled={!!props.sender}
             inputName="sender"
-            isDisabled={!!props.sender}
             label="From"
             labelSize="sm"
           />

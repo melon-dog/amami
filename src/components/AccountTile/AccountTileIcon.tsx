@@ -10,6 +10,10 @@ import { type AddressTileIconSize } from "../AddressTile/AddressTileIconSize";
 import { Identicon } from "../Identicon";
 
 const TILE_SIZES = {
+  xs: {
+    tile: "size-6",
+    glyph: "size-4",
+  },
   sm: {
     tile: "size-7.5",
     glyph: "size-5",
@@ -24,15 +28,24 @@ const TILE_SIZES = {
   },
 } as const;
 
-const IDENTICON_SIZES = { sm: 30, lg: 48, xl: 72 } as const;
+const IDENTICON_SIZES = { xs: 24, sm: 30, lg: 48, xl: 72 } as const;
 
 const BADGE_SIZES = {
+  xs: { badge: "block-3 inline-3", glyph: "block-1.5 inline-1.5" },
   sm: { badge: "block-3.5 inline-3.5", glyph: "block-2 inline-2" },
   lg: { badge: "block-4.5 inline-4.5", glyph: "block-2.5 inline-2.5" },
   xl: { badge: "block-6 inline-6", glyph: "block-3.5 inline-3.5" },
 } as const;
 
 const SIZES = {
+  xs: {
+    mnemonic: {
+      identiconSize: 24,
+    },
+    secret_key: {
+      identiconSize: 24,
+    },
+  },
   xl: {
     mnemonic: {
       identiconSize: 72,

@@ -23,7 +23,7 @@ import { useEffect, useMemo, useState } from "react";
 import { FormProvider, useForm, useWatch } from "react-hook-form";
 
 import { useEstimateAccountOperations } from "../../hooks/useEstimateAccountOperations";
-import { AddressAutocomplete } from "../AddressAutocomplete";
+import { OwnedImplicitAccountsSelector } from "../AccountSelector";
 import { CopyableText } from "../CopyableText";
 import { SignButton } from "../SendFlow/SignButton";
 
@@ -62,14 +62,6 @@ export const FundTzaStep = ({
   });
   const senderPkh = useWatch({ control: form.control, name: "sender" });
   const sender = senderPkh ? getImplicitAccount(senderPkh) : undefined;
-  const senderOptions = useMemo(
-    () =>
-      accounts.map(account => ({
-        name: account.label,
-        pkh: account.address.pkh,
-      })),
-    [accounts]
-  );
   const [estimated, setEstimated] = useState<EstimatedAccountOperations>();
   const [estimateError, setEstimateError] = useState<string>();
   const missingMutez = Math.max(0, minimumMutez - (balance ?? 0));
@@ -200,9 +192,7 @@ export const FundTzaStep = ({
                   onSubmit={event => event.preventDefault()}
                 >
                   <Field.Root>
-                    <AddressAutocomplete
-                      allowUnknown={false}
-                      contacts={senderOptions}
+                    <OwnedImplicitAccountsSelector
                       inputName="sender"
                       label="From"
                       labelSize="sm"

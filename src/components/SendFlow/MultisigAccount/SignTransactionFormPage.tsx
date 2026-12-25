@@ -7,7 +7,7 @@ import { type TezosToolkit } from "@taquito/taquito";
 import { FormProvider } from "react-hook-form";
 
 import { type FormValues } from "./FormValues";
-import { OwnedImplicitAccountsAutocomplete } from "../../AddressAutocomplete";
+import { OwnedImplicitAccountsSelector } from "../../AccountSelector";
 import { MultisigApproversList } from "./MultisigApproversList";
 import { MultisigThreshold } from "./MultisigThreshold";
 import { AdvancedSettingsAccordion } from "../../AdvancedSettingsAccordion";
@@ -115,14 +115,12 @@ export const SignTransactionFormPage = (props: SignPageProps<FormValues>) => {
 
               <div>
                 <Field.Root className="mbs-6 mbe-3">
-                  <OwnedImplicitAccountsAutocomplete
-                    allowUnknown={false}
+                  <OwnedImplicitAccountsSelector
                     inputName="signer"
-                    isLoading={isLoading}
-                    keepValid
                     label="Creation Fee Payer"
+                    labelSize="sm"
+                    loading={isLoading}
                     onUpdate={reEstimate}
-                    suggestionsPlacement="top"
                   />
                 </Field.Root>
                 <div className="flex justify-end">

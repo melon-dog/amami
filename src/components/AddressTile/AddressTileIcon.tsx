@@ -33,6 +33,10 @@ export const AddressTileIcon = memo(
     let sizeInPx;
     let padding;
     switch (size) {
+      case "xs":
+        sizeInPx = "24px";
+        padding = "4px";
+        break;
       case "sm":
         sizeInPx = "30px";
         padding = "5px";

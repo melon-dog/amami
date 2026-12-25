@@ -6,7 +6,7 @@ import { Dialog, Field } from "@amami/components";
 import { FormProvider, useForm } from "react-hook-form";
 
 import { SignPage } from "./SignPage";
-import { OwnedAccountsAutocomplete } from "../../AddressAutocomplete";
+import { OwnedAccountsSelector } from "../../AccountSelector";
 import { AddressTile } from "../../AddressTile/AddressTile";
 import { BakerIcon } from "../../../assets/icons";
 import { FlowModalShell } from "../FlowModalShell";
@@ -68,10 +68,9 @@ export const FormPage = (props: FormPagePropsWithSender<FormValues>) => {
         title="End Delegation"
       >
         <Field.Root>
-          <OwnedAccountsAutocomplete
-            allowUnknown={false}
+          <OwnedAccountsSelector
+            disabled
             inputName="sender"
-            isDisabled
             label="From"
             labelSize="sm"
           />

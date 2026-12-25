@@ -121,8 +121,8 @@ describe("<SignPage />", () => {
     render(fixture(props), { store });
 
     expect(await screen.findByTestId("fee")).toHaveTextContent(`1.234567 ${TEZ}`);
-    fireEvent.click(screen.getByTestId(`selected-address-tile-${mockImplicitAddress(0).pkh}`));
-    fireEvent.mouseDown(screen.getByTestId(`suggestion-${mockImplicitAddress(1).pkh}`));
+    fireEvent.click(screen.getByTestId("account-selector-signer"));
+    fireEvent.click(screen.getByTestId(`account-option-${mockImplicitAddress(1).pkh}`));
 
     await waitFor(() => expect(estimateWithKeyringMock).toHaveBeenCalledTimes(1));
     expect(screen.getByTestId("fee-loading")).toBeInTheDocument();

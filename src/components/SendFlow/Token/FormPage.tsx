@@ -17,7 +17,8 @@ import { FormProvider, useForm } from "react-hook-form";
 
 import { SignPage } from "./SignPage";
 import { ArrowDownIcon } from "../../../assets/icons";
-import { KnownAccountsAutocomplete, OwnedAccountsAutocomplete } from "../../AddressAutocomplete";
+import { KnownAccountsAutocomplete } from "../../AddressAutocomplete";
+import { OwnedAccountsSelector } from "../../AccountSelector";
 import { FormErrorMessage } from "../../FormErrorMessage";
 import { FormPageHeader } from "../FormPageHeader";
 import {
@@ -110,10 +111,9 @@ export const FormPage = (
               </Field.Root>
 
               <Field.Root className="mbs-4" invalid={!!errors.sender}>
-                <OwnedAccountsAutocomplete
-                  allowUnknown={false}
+                <OwnedAccountsSelector
+                  disabled
                   inputName="sender"
-                  isDisabled={true}
                   label="From"
                   labelSize="sm"
                 />

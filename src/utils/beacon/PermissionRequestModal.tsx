@@ -15,7 +15,7 @@ import { FormProvider, useForm } from "react-hook-form";
 
 import { useToast } from "../../hooks/useToast";
 import { WindowLinkIcon } from "../../assets/icons/WindowLink";
-import { OwnedImplicitAccountsAutocomplete } from "../../components/AddressAutocomplete";
+import { OwnedImplicitAccountsSelector } from "../../components/AccountSelector";
 import { ModalHeader } from "../../components/ModalHeader";
 import { DappInfoCard } from "./DappInfoCard";
 import { PermissionRequestDetails } from "./PermissionRequestDetails";
@@ -99,12 +99,10 @@ export const PermissionRequestModal = ({
         <div className="mbs-6 shrink-0">
           <FormProvider {...form}>
             <Field.Root invalid={!!errors.address}>
-              <OwnedImplicitAccountsAutocomplete
-                allowUnknown={false}
+              <OwnedImplicitAccountsSelector
                 inputName="address"
                 label="Connect with"
                 placeholder="Select an account"
-                suggestionsPlacement="top"
               />
               {errors.address && <Field.ErrorText>{errors.address.message}</Field.ErrorText>}
             </Field.Root>

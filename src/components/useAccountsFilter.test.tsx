@@ -32,7 +32,7 @@ const TestComponent = () => {
   return accountsFilter;
 };
 
-const getAccountListItems = () => screen.getAllByTestId("address-tile");
+const getAccountListItems = () => screen.getAllByTestId("account-list-row");
 
 describe("AccountsFilter", () => {
   describe("initial state", () => {
@@ -58,7 +58,7 @@ describe("AccountsFilter", () => {
 
         await act(() => user.click(screen.getByTestId("account-filter")));
 
-        const listItems = screen.getAllByTestId("address-tile");
+        const listItems = screen.getAllByTestId("account-list-row");
         expect(listItems).toHaveLength(3);
         expect(listItems[0]).toHaveTextContent(accounts[0].label);
         expect(listItems[1]).toHaveTextContent(accounts[1].label);
@@ -74,7 +74,7 @@ describe("AccountsFilter", () => {
 
         await act(() => user.click(screen.getByTestId("account-filter")));
 
-        const listItems = screen.getAllByTestId("address-tile");
+        const listItems = screen.getAllByTestId("account-list-row");
         expect(listItems).toHaveLength(2);
         expect(listItems[0]).toHaveTextContent(accounts[0].label);
         expect(listItems[1]).toHaveTextContent(accounts[2].label);
@@ -115,7 +115,7 @@ describe("AccountsFilter", () => {
 
         await act(() => user.click(screen.getByTestId("account-filter")));
 
-        const listItems = screen.getAllByTestId("address-tile");
+        const listItems = screen.getAllByTestId("account-list-row");
         expect(listItems).toHaveLength(1);
         expect(listItems[0]).toHaveTextContent(accounts[1].label);
       });

@@ -541,9 +541,7 @@ describe("<NativeMultisigRequestWizardModal /> participant", () => {
     expect(screen.getByTestId("signing-request-review")).toBeInTheDocument();
     expect(screen.getByTestId("decoded-signing-operation-0")).toHaveTextContent("Send");
     expect(
-      within(screen.getByTestId("signing-participant-select")).getByTestId(
-        `selected-address-tile-${mockBlsAddressB().pkh}`
-      )
+      within(screen.getByTestId("signing-participant-select")).getByTitle(mockBlsAddressB().pkh)
     ).toBeInTheDocument();
     const added = store.getState().multisigs.items.find(
       account => account.address.pkh === mockBlsAddress().pkh
@@ -566,9 +564,7 @@ describe("<NativeMultisigRequestWizardModal /> participant", () => {
     await act(() => user.click(screen.getByTestId("continue-signing-request-button")));
     expect(await screen.findByTestId("signing-request-review")).toBeInTheDocument();
     expect(
-      within(screen.getByTestId("signing-participant-select")).getByTestId(
-        `selected-address-tile-${mockBlsAddressB().pkh}`
-      )
+      within(screen.getByTestId("signing-participant-select")).getByTitle(mockBlsAddressB().pkh)
     ).toBeInTheDocument();
 
     await act(() => user.click(screen.getByTestId("sign-native-request-button")));
@@ -588,9 +584,7 @@ describe("<NativeMultisigRequestWizardModal /> participant", () => {
     await act(() => user.click(signAnother));
     expect(screen.getByTestId("back-button")).toBeInTheDocument();
     expect(
-      within(await screen.findByTestId("signing-participant-select")).getByTestId(
-        `selected-address-tile-${mockBlsAddress().pkh}`
-      )
+      within(await screen.findByTestId("signing-participant-select")).getByTitle(mockBlsAddress().pkh)
     ).toBeInTheDocument();
     await act(() => user.click(screen.getByTestId("sign-native-request-button")));
     await submitPassword(user);

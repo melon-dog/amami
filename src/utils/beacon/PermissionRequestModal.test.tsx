@@ -74,9 +74,9 @@ describe("<PermissionRequestModal />", () => {
 
     expect(grantButton).toBeDisabled();
 
-    fireEvent.blur(screen.getByLabelText("address"));
+    fireEvent.blur(screen.getByLabelText("Connect with"));
 
-    await screen.findByText("Invalid address or contact name");
+    await screen.findByText("Select an account");
   });
 
   it("allows user to select account and grant permission", async () => {
@@ -88,8 +88,8 @@ describe("<PermissionRequestModal />", () => {
 
     // select account
     const account = mockMnemonicAccount(1);
-    const input = screen.getByLabelText("address");
-    await act(() => user.type(input, account.address.pkh));
+    await act(() => user.click(screen.getByLabelText("Connect with")));
+    await act(() => user.click(screen.getByTestId(`account-option-${account.address.pkh}`)));
 
     // grant permission
     const grantButton = screen.getByRole("button", { name: "Allow" });
@@ -119,8 +119,8 @@ describe("<PermissionRequestModal />", () => {
 
     // select account
     const account = mockMnemonicAccount(1);
-    const input = screen.getByLabelText("address");
-    await act(() => user.type(input, account.address.pkh));
+    await act(() => user.click(screen.getByLabelText("Connect with")));
+    await act(() => user.click(screen.getByTestId(`account-option-${account.address.pkh}`)));
 
     // grant permission
     const grantButton = screen.getByRole("button", { name: "Allow" });
