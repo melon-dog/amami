@@ -28,7 +28,7 @@ const ROUTE_METADATA: Record<string, RouteMetadata> = {
   },
   [DOWNLOADS_PATH]: {
     description:
-      "Download Amami for Windows, macOS (Apple Silicon and Intel) and Linux (.deb and .rpm) from the latest release.",
+      "Download Amami for Windows, macOS (Apple Silicon and Intel) and Linux (.deb, .rpm and AppImage) from the latest release.",
     path: DOWNLOADS_PATH,
     title: "Downloads — Amami",
   },
