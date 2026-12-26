@@ -20,5 +20,10 @@ export const MAINNET_GRADIENT = networkGradient("--color-content-glow");
 export const CONTENT_GLOW =
   "radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--color-content-glow) 8%, transparent), transparent 70%)";
 
+// Fixed vertical radius so every web page gets the same glow size instead of
+// scaling it with the page height.
+export const WEB_PAGE_GLOW =
+  "radial-gradient(120% 1536px at 50% 0%, color-mix(in srgb, var(--color-content-glow) 8%, transparent), transparent 70%)";
+
 export const NETWORK_GLOW =
   "radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--color-network-glow) 9%, transparent), transparent 70%)";

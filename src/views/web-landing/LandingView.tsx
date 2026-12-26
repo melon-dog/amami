@@ -1,6 +1,6 @@
 import { DownloadIcon } from "../../assets/icons/Download";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { ButtonLink, CONTENT_GLOW, Separator } from "../web-ui";
+import { ButtonLink, Separator, WEB_PAGE_GLOW } from "../web-ui";
 import { DOWNLOADS_PATH } from "./downloads-page/constants";
 import { LandingDownloads } from "./LandingDownloads";
 import { LandingFeatures } from "./LandingFeatures";
@@ -12,7 +12,7 @@ export const LandingView = () => {
   usePageTitle("Amami — A feature-rich Tezos desktop wallet");
 
   return (
-    <div className="bg-surface min-block-screen" style={{ background: CONTENT_GLOW }}>
+    <div className="bg-surface min-block-screen" style={{ background: WEB_PAGE_GLOW }}>
       <WebHeader />
       <div className="mx-auto flex flex-col px-6 pbe-12 max-inline-280">
         <main className="flex-1">
