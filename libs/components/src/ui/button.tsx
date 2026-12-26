@@ -57,7 +57,7 @@ const variantClasses: Record<ButtonVariant, string> = {
 const isCustomSized = (variant: ButtonVariant) =>
   ["specialCTA", "CTAWithIcon", "popover", "unstyled"].includes(variant);
 
-const getButtonClassName = ({
+export const getButtonClassName = ({
   className,
   size = "md",
   unstyled = false,

@@ -6,6 +6,7 @@ import { BackupNotice } from "../components/BackupNotice";
 import { SideNavbar } from "../components/SideNavbar";
 import { PageTopBar } from "../components/TopBar";
 import { LocationSync } from "../components/useIsActiveNavItem";
+import { CONTENT_GLOW, NETWORK_GLOW } from "./web-ui";
 
 export const AppLayout = ({ children }: PropsWithChildren) => {
   const network = useSelectedNetwork();
@@ -21,11 +22,7 @@ export const AppLayout = ({ children }: PropsWithChildren) => {
           block-full
         "
         data-testid="side-menu-content"
-        style={{
-          backgroundImage: isMainnet
-            ? "radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--color-content-glow) 8%, transparent), transparent 70%)"
-            : "radial-gradient(120% 60% at 50% 0%, color-mix(in srgb, var(--color-network-glow) 9%, transparent), transparent 70%)",
-        }}
+        style={{ backgroundImage: isMainnet ? CONTENT_GLOW : NETWORK_GLOW }}
       >
         <PageTopBar />
         <div className="flex flex-1 flex-col min-block-0">{children ?? <Outlet />}</div>
