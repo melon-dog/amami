@@ -37,10 +37,14 @@ const buildPackage = (
 
 export const getDownloadGroups = (links: LatestReleaseDownloads): DownloadGroup[] => [
   {
-    description: "Windows 10 or 11 · 64-bit",
-    id: "windows",
-    packages: [buildPackage(links, "windows", "Windows installer", "64-bit setup executable")],
-    title: "Windows",
+    description: "Debian, Ubuntu, Fedora and other distributions",
+    id: "linux",
+    packages: [
+      buildPackage(links, "linuxDeb", "Debian / Ubuntu", "amd64 · .deb package"),
+      buildPackage(links, "linuxRpm", "Fedora / RHEL", "x86_64 · .rpm package"),
+      buildPackage(links, "linuxAppImage", "AppImage", "x86_64 · portable application"),
+    ],
+    title: "Linux",
   },
   {
     description: "macOS disk image",
@@ -52,12 +56,9 @@ export const getDownloadGroups = (links: LatestReleaseDownloads): DownloadGroup[
     title: "macOS",
   },
   {
-    description: "Debian, Ubuntu and Fedora",
-    id: "linux",
-    packages: [
-      buildPackage(links, "linuxDeb", "Debian / Ubuntu", "amd64 · .deb package"),
-      buildPackage(links, "linuxRpm", "Fedora / RHEL", "x86_64 · .rpm package"),
-    ],
-    title: "Linux",
+    description: "Windows 10 or 11 · 64-bit",
+    id: "windows",
+    packages: [buildPackage(links, "windows", "Windows installer", "64-bit setup executable")],
+    title: "Windows",
   },
 ];

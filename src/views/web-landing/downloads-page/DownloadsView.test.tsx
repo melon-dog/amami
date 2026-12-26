@@ -17,9 +17,9 @@ describe("DownloadsView", () => {
     expect(screen.getByRole("heading", { level: 1, name: "Downloads" })).toBeInTheDocument();
     expect(document.title).toBe("Downloads — Amami");
 
-    for (const title of ["Windows", "macOS", "Linux"]) {
-      expect(screen.getByRole("heading", { level: 2, name: title })).toBeInTheDocument();
-    }
+    expect(
+      screen.getAllByRole("heading", { level: 2 }).map(heading => heading.textContent)
+    ).toEqual(["Linux", "macOS", "Windows"]);
 
     expect(screen.getByRole("link", { name: "Download Windows installer" })).toHaveAttribute(
       "href",
@@ -40,6 +40,10 @@ describe("DownloadsView", () => {
     expect(screen.getByRole("link", { name: "Download Fedora / RHEL" })).toHaveAttribute(
       "href",
       RELEASE_URLS.linuxRpm
+    );
+    expect(screen.getByRole("link", { name: "Download AppImage" })).toHaveAttribute(
+      "href",
+      RELEASE_URLS.linuxAppImage
     );
     expect(fetchMock).not.toHaveBeenCalled();
   });

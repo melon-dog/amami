@@ -7,6 +7,7 @@ const RELEASE_DOWNLOAD_BASE =
   `https://github.com/melon-dog/amami/releases/download/${RELEASE_TAG}`;
 
 export const RELEASE_URLS = {
+  linuxAppImage: `${RELEASE_DOWNLOAD_BASE}/amami-${RELEASE_VERSION}.x86_64.AppImage`,
   linuxDeb: `${RELEASE_DOWNLOAD_BASE}/amami_${RELEASE_VERSION}_amd64.deb`,
   linuxRpm: `${RELEASE_DOWNLOAD_BASE}/amami-${RELEASE_VERSION}.x86_64.rpm`,
   macosArm64: `${RELEASE_DOWNLOAD_BASE}/Amami-${RELEASE_VERSION}-arm64.dmg`,

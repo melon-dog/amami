@@ -9,6 +9,10 @@ describe("release asset names", () => {
       `Amami-${RELEASE_VERSION}-arm64.dmg`,
     ],
     [{ architecture: "x64" as const, platform: "macos" as const }, `Amami-${RELEASE_VERSION}.dmg`],
+    [
+      { format: "appimage" as const, platform: "linux" as const },
+      `amami-${RELEASE_VERSION}.x86_64.AppImage`,
+    ],
     [{ format: "deb" as const, platform: "linux" as const }, `amami_${RELEASE_VERSION}_amd64.deb`],
     [
       { format: "rpm" as const, platform: "linux" as const },
@@ -32,6 +36,7 @@ describe("getLatestReleaseDownloads", () => {
     const releaseBase = "https://github.com/melon-dog/amami/releases/download/v1.2.3";
 
     expect(getLatestReleaseDownloads("1.2.3")).toEqual({
+      linuxAppImage: `${releaseBase}/amami-1.2.3.x86_64.AppImage`,
       linuxDeb: `${releaseBase}/amami_1.2.3_amd64.deb`,
       linuxRpm: `${releaseBase}/amami-1.2.3.x86_64.rpm`,
       macosArm64: `${releaseBase}/Amami-1.2.3-arm64.dmg`,

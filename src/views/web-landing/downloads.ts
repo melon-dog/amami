@@ -2,7 +2,7 @@ import { version as appVersion } from "../../../package.json";
 
 export type DownloadPlatform = "windows" | "macos" | "linux";
 export type MacArchitecture = "arm64" | "x64";
-export type LinuxPackageFormat = "deb" | "rpm";
+export type LinuxPackageFormat = "appimage" | "deb" | "rpm";
 
 export type DownloadRequest =
   | { platform: "windows" }
@@ -13,6 +13,7 @@ export type DownloadAssetKey =
   | "windows"
   | "macosArm64"
   | "macosX64"
+  | "linuxAppImage"
   | "linuxDeb"
   | "linuxRpm";
 
@@ -23,6 +24,7 @@ export const GITHUB_REPOSITORY_URL = "https://github.com/melon-dog/amami";
 const RELEASES_URL = `${GITHUB_REPOSITORY_URL}/releases`;
 
 export const DOWNLOAD_REQUESTS: Record<DownloadAssetKey, DownloadRequest> = {
+  linuxAppImage: { format: "appimage", platform: "linux" },
   linuxDeb: { format: "deb", platform: "linux" },
   linuxRpm: { format: "rpm", platform: "linux" },
   macosArm64: { architecture: "arm64", platform: "macos" },
@@ -39,9 +41,14 @@ export const getReleaseAssetName = (request: DownloadRequest, version: string): 
         ? `Amami-${version}-arm64.dmg`
         : `Amami-${version}.dmg`;
     case "linux":
-      return request.format === "deb"
-        ? `amami_${version}_amd64.deb`
-        : `amami-${version}.x86_64.rpm`;
+      switch (request.format) {
+        case "appimage":
+          return `amami-${version}.x86_64.AppImage`;
+        case "deb":
+          return `amami_${version}_amd64.deb`;
+        case "rpm":
+          return `amami-${version}.x86_64.rpm`;
+      }
   }
 };
 
@@ -59,6 +66,7 @@ export const getLatestReleaseDownloads = (
   };
 
   return {
+    linuxAppImage: getDownloadUrl("linuxAppImage"),
     linuxDeb: getDownloadUrl("linuxDeb"),
     linuxRpm: getDownloadUrl("linuxRpm"),
     macosArm64: getDownloadUrl("macosArm64"),
