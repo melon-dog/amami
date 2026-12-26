@@ -13,6 +13,7 @@ export const LandingWalletPreview = () => (
     aria-label="Amami wallet interface preview"
     className="
       overflow-hidden rounded-2xl border border-border bg-surface shadow-lg
+      select-none
       hover:shadow-xl
       motion-safe:transition-shadow motion-safe:duration-150
     "
