@@ -31,11 +31,13 @@ export const DownloadsList = ({ links }: { links: LatestReleaseDownloads }) => (
           </div>
         </div>
 
-        <ul className="mbs-5 flex flex-col gap-3">
+        <ul className="mbs-5 flex flex-col divide-y divide-border">
           {group.packages.map(download => (
             <li
               className="
-                flex flex-col gap-3 rounded-lg border border-border p-4
+                flex flex-col gap-3 pbs-3 pbe-3
+                first:pbs-0
+                last:pbe-0
                 sm:flex-row sm:items-center sm:justify-between
               "
               key={download.key}
