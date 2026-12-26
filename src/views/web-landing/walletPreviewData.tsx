@@ -28,50 +28,50 @@ export const PREVIEW_ACCOUNTS: Array<{
   selected?: boolean;
   status: string;
 }> = [
-  {
-    address: "tz1VSU...jcjb",
-    balance: "945.126424 ꜩ",
-    color: `#${hashString(MAIN_ACCOUNT_PKH).slice(0, 6)}`,
-    icon: (
-      <ReactIdenticon
-        background="white"
-        className="block shrink-0 rounded-sm"
-        size={40}
-        string={MAIN_ACCOUNT_PKH}
-      />
-    ),
-    label: "Main Account",
-    selected: true,
-    status: "Staked: 400 ꜩ",
-  },
-  {
-    address: "tz1aSk...9Kp2",
-    balance: "528.048211 ꜩ",
-    color: "var(--color-text-subtle)",
-    icon: (
-      <div className="
-        grid shrink-0 place-items-center rounded-sm bg-surface-raised block-10
-        inline-10
-      ">
-        <LedgerIcon className="block-6 inline-6" />
-      </div>
-    ),
-    label: "Amami Ledger",
-    status: "Delegated",
-  },
-  {
-    address: "KT19Nr...W7vK",
-    balance: "2,122.766103 ꜩ",
-    color: "var(--color-text-subtle)",
-    icon: (
-      <div className="
-        grid shrink-0 place-items-center rounded-sm bg-surface-raised block-10
-        inline-10
-      ">
-        <KeyIcon className="stroke-text-muted block-6 inline-6" />
-      </div>
-    ),
-    label: "Team Multisig",
-    status: "2 of 3 threshold",
-  },
-];
+    {
+      address: "tz1VSU...jcjb",
+      balance: "945.126424 ꜩ",
+      color: `#${hashString(MAIN_ACCOUNT_PKH).slice(0, 6)}`,
+      icon: (
+        <ReactIdenticon
+          background="white"
+          className="block shrink-0 rounded-sm"
+          size={40}
+          string={MAIN_ACCOUNT_PKH}
+        />
+      ),
+      label: "Main Account",
+      selected: true,
+      status: "Staked: 400 ꜩ",
+    },
+    {
+      address: "tz1aSk...9Kp2",
+      balance: "528.048211 ꜩ",
+      color: "var(--color-text-subtle)",
+      icon: (
+        <div className="
+          grid shrink-0 place-items-center rounded-sm bg-surface-raised block-10
+          inline-10
+        ">
+          <LedgerIcon className="block-6 inline-6" />
+        </div>
+      ),
+      label: "Amami Ledger",
+      status: "Delegated",
+    },
+    {
+      address: "KT19Nr...W7vK",
+      balance: "2,122.766103 ꜩ",
+      color: "var(--color-text-subtle)",
+      icon: (
+        <div className="
+          grid shrink-0 place-items-center rounded-sm bg-surface-raised block-10
+          inline-10
+        ">
+          <KeyIcon className="stroke-text-muted block-6 inline-6" />
+        </div>
+      ),
+      label: "Team Multisig",
+      status: "2 of 3 threshold",
+    },
+  ];
