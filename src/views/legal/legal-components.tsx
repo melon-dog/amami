@@ -3,26 +3,12 @@ import { type PropsWithChildren, type ReactNode } from "react";
 import { ArrowLeftIcon } from "../../assets/icons/ArrowLeft";
 import { MAKI_BRAND_COLOR, MakiIcon } from "../../assets/icons/Maki";
 import { usePageTitle } from "../../hooks/usePageTitle";
-import { ButtonLink, MAINNET_GRADIENT, Separator } from "../web-ui";
-import { FONT_LICENSE_URL, LEGAL_LAST_UPDATED, MIT_LICENSE_URL } from "./constants";
+import { ButtonLink, CONTENT_GLOW, Separator } from "../web-ui";
+import { WebFooter } from "../web-landing/WebFooter";
+import { WebHeader } from "../web-landing/WebHeader";
+import { LEGAL_LAST_UPDATED } from "./constants";
 
-export const LegalLink = ({ children, href }: PropsWithChildren<{ href: string }>) => {
-  const isExternal = /^https?:/.test(href);
-
-  return (
-    <a
-      className="
-        text-primary underline underline-offset-2
-        hover:text-primary-light
-      "
-      href={href}
-      rel={isExternal ? "noopener noreferrer" : undefined}
-      target={isExternal ? "_blank" : undefined}
-    >
-      {children}
-    </a>
-  );
-};
+export { LegalLink } from "./LegalLink";
 
 export const LegalSection = ({ children, title }: PropsWithChildren<{ title: string }>) => (
   <section>
@@ -57,13 +43,11 @@ export const LegalPage = ({
   usePageTitle(`${title} — Amami`);
 
   return (
-    <main
-      className="bg-black p-6 min-block-screen"
-      style={{ background: MAINNET_GRADIENT }}
-    >
-      <div className="mx-auto max-inline-208">
+    <div className="bg-surface min-block-screen" style={{ background: CONTENT_GLOW }}>
+      <WebHeader />
+      <div className="mx-auto px-6 pbe-12 max-inline-208">
         <ButtonLink
-          className="mbe-6"
+          className="mbs-6"
           href="/"
           leftIcon={<ArrowLeftIcon className="block-4 inline-4" stroke="currentColor" />}
           size="sm"
@@ -73,7 +57,7 @@ export const LegalPage = ({
         </ButtonLink>
 
         <article className="
-          rounded-lg border border-border bg-surface p-6
+          rounded-lg border border-border bg-card p-6
           sm:p-10
         ">
           <MakiIcon
@@ -89,19 +73,10 @@ export const LegalPage = ({
           <Separator className="mbs-6 mbe-8" />
 
           <div className="space-y-8 text-sm/6 text-text">{children}</div>
-
-          <footer className="
-            mbs-10 border-bs border-border pbs-6 text-xs text-text-subtle
-          ">
-            <p>
-              Amami is open source under the{" "}
-              <LegalLink href={MIT_LICENSE_URL}>MIT License</LegalLink>. Inter is self-hosted
-              under the{" "}
-              <LegalLink href={FONT_LICENSE_URL}>SIL Open Font License 1.1</LegalLink>.
-            </p>
-          </footer>
         </article>
+
+        <WebFooter />
       </div>
-    </main>
+    </div>
   );
 };
