@@ -1,5 +1,6 @@
+import { ChevronDownIcon } from "../../assets/icons/ChevronDown";
 import { MAKI_BRAND_COLOR, MakiIcon } from "../../assets/icons/Maki";
-import { Capsule, Separator, cn } from "../web-ui";
+import { Separator, cn } from "../web-ui";
 import { PREVIEW_NAV } from "./walletPreviewData";
 
 export const PreviewSidebar = () => (
@@ -19,12 +20,17 @@ export const PreviewSidebar = () => (
       </div>
       <Separator className="mbs-4 mbe-4" />
       <div className="mbe-4">
-        <Capsule className="
-          inline-flex items-center rounded-md border border-border-strong px-2.5
-          py-1
+        <div className="
+          flex items-center gap-1.5 rounded-md bg-surface-raised px-2 py-1
+          font-mono text-xs text-text inline-full
         ">
-          mainnet
-        </Capsule>
+          <span className="rounded-full bg-success block-1.5 inline-1.5" />
+          Mainnet
+          <ChevronDownIcon
+            className="ms-auto block-3.5 inline-3.5"
+            stroke="currentcolor"
+          />
+        </div>
       </div>
       <div className="mbe-5">
         <p className="mbe-1 text-xs tracking-wide text-text-subtle uppercase">Balance</p>
