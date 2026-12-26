@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 
 import { RELEASE_URLS } from "./latestReleaseTestUtils";
 import { LandingView } from "./LandingView";
@@ -12,10 +12,16 @@ describe("LandingView", () => {
   it("shows the download call to action, platform buttons, preview, features and legal links", () => {
     render(<LandingView />);
 
-    expect(screen.getByRole("heading", { level: 1, name: "Amami" })).toBeInTheDocument();
-    expect(screen.getByText(/feature-rich, self-custodial/i)).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { level: 1, name: "A Powerful Tezos wallet" })
+    ).toBeInTheDocument();
+    expect(screen.getByText("Self-custodial Tezos wallet for the desktop")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse all packages" })).toHaveAttribute(
+      "href",
+      "/downloads"
+    );
 
-    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", "#download");
+    expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", "/downloads");
     expect(screen.getByRole("link", { name: /^download amami$/i })).toHaveAttribute(
       "href",
       "#download"
@@ -54,13 +60,26 @@ describe("LandingView", () => {
       .getByRole("heading", { name: "HD & Hardware Accounts" })
       .closest("article");
 
-    expect(featureCard).toHaveClass("rounded-xl", "border", "border-border", "bg-surface");
+    expect(featureCard).toHaveClass("rounded-xl", "bg-surface/60");
+    expect(featureCard).not.toHaveClass("border");
     expect(featureCard?.querySelector(".rounded-full")).toBeNull();
+
+    expect(screen.getByRole("contentinfo")).not.toHaveTextContent("Guides");
 
     expect(screen.getByRole("link", { name: "Terms of Service" })).toHaveAttribute("href", "/tos");
     expect(screen.getByRole("link", { name: "Privacy Policy" })).toHaveAttribute(
       "href",
       "/privacypolicy"
     );
+  });
+
+  it("exposes the guides from the header menu", () => {
+    render(<LandingView />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Guides" }));
+
+    expect(
+      within(screen.getByRole("dialog")).getByRole("link", { name: "Signing curves" })
+    ).toHaveAttribute("href", "/curve");
   });
 });

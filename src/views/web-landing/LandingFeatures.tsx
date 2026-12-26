@@ -45,14 +45,14 @@ const FEATURES: Array<{
     },
     {
       description:
-        "Connect to Tezos dApps.",
+        "Connect to Tezos dApps while your keys stay encrypted on your machine.",
       icon: <LockIcon aria-hidden="true" className="block-6 inline-6" />,
       title: "DApps & Local Security",
     },
   ];
 
 export const LandingFeatures = () => (
-  <section aria-labelledby="capabilities-heading" className="mbs-16">
+  <section aria-labelledby="capabilities-heading" className="mbs-16" id="features">
     <div className="mbe-6 flex items-baseline justify-between gap-4">
       <h2 className="text-xl font-semibold" id="capabilities-heading">
         Built for everyday Tezos operations

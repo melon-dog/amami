@@ -15,8 +15,9 @@ export const LandingCard = ({
   <Card.Root
     as={Component}
     className={cn(
-      "rounded-xl border bg-surface",
-      highlighted ? "border-primary/50" : "border-border",
+      highlighted ? "rounded-xl border border-primary/50 bg-surface" : `
+        rounded-xl bg-surface/60
+      `,
       className
     )}
     unstyled
@@ -44,7 +45,7 @@ export const LandingCardHeader = ({
     <IconTile
       className={
         iconTone === "accent" ? "bg-primary/10 text-primary-light" : `
-          bg-surface-raised text-text
+          bg-surface-raised/60 text-text
         `
       }
     >
