@@ -21,6 +21,7 @@ describe("LandingView", () => {
       "/downloads"
     );
 
+    expect(screen.getByRole("link", { name: "Amami" })).toHaveAttribute("href", "/");
     expect(screen.getByRole("link", { name: "Download" })).toHaveAttribute("href", "/downloads");
     expect(screen.getByRole("link", { name: /^download amami$/i })).toHaveAttribute(
       "href",

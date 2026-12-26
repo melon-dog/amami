@@ -52,20 +52,26 @@ export const WebHeader = () => (
       max-inline-280
     ">
       <div className="flex items-end gap-2.5">
-        <MakiIcon
-          aria-hidden="true"
-          className="block-9.5 inline-9.5"
-          fishColor={MAKI_BRAND_COLOR}
-        />
-        <div className="flex items-baseline gap-2.5">
+        <a
+          className="
+            flex items-end gap-2.5 transition-opacity
+            hover:opacity-80
+          "
+          href="/"
+        >
+          <MakiIcon
+            aria-hidden="true"
+            className="block-9.5 inline-9.5"
+            fishColor={MAKI_BRAND_COLOR}
+          />
           <span className="
             font-mono text-2xl leading-none font-light tracking-widest text-text
             uppercase
           ">
             Amami
           </span>
-          <AppVersion className="text-xs text-text-subtle" short />
-        </div>
+        </a>
+        <AppVersion className="text-xs text-text-subtle" short />
       </div>
 
       <nav aria-label="Main" className="flex items-center gap-2">
