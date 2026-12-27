@@ -24,6 +24,8 @@ const THEME_GROUPS: { title: string; themes: { id: ThemeId; label: string }[] }[
       { id: "ume", label: "Ume" },
       { id: "matcha", label: "Matcha" },
       { id: "sakura", label: "Sakura" },
+      { id: "kohaku", label: "Kohaku" },
+      { id: "sumi", label: "Sumi" },
     ],
   },
 ];

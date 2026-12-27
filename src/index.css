@@ -494,6 +494,52 @@
   --palette-info-light: #fad59c;
 }
 
+/* Kohaku: cool slate surfaces on the classic six-step contrast ladder with a
+   bright amber accent, distinct from Miso's warm charcoal and peach. */
+[data-theme="kohaku"] {
+  --palette-black: #000000;
+  --palette-gray-900: #04070a;
+  --palette-gray-850: #111215;
+  --palette-gray-800: #1d1f23;
+  --palette-gray-700: #2b2f35;
+  --palette-gray-600: #3d4149;
+  --palette-gray-500: #595f6b;
+  --palette-gray-450: #b2bdca;
+  --palette-gray-400: #d2dae4;
+  --palette-gray-50: #f5f9ff;
+  --palette-primary: #f5d76e;
+  --palette-primary-light: #ffe69c;
+  --palette-positive: #4fe3a5;
+  --palette-positive-light: #7ff0c0;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #7db8ff;
+  --palette-info-light: #a4ceff;
+}
+
+/* Sumi: neutral ink-charcoal surfaces with a silver-white accent, offering a
+   monochrome high-contrast option without hue collisions. */
+[data-theme="sumi"] {
+  --palette-black: #000000;
+  --palette-gray-900: #050506;
+  --palette-gray-850: #111212;
+  --palette-gray-800: #1e1f1f;
+  --palette-gray-700: #2d2e30;
+  --palette-gray-600: #404043;
+  --palette-gray-500: #5d5e62;
+  --palette-gray-450: #b7b9c0;
+  --palette-gray-400: #d5d7dc;
+  --palette-gray-50: #f7f8fa;
+  --palette-primary: #e6e9f0;
+  --palette-primary-light: #f5f7fa;
+  --palette-positive: #4fe3a5;
+  --palette-positive-light: #7ff0c0;
+  --palette-danger: #ff6363;
+  --palette-danger-light: #ff9f98;
+  --palette-info: #9ccfd8;
+  --palette-info-light: #b8e0e7;
+}
+
 @theme static {
   /* Shared top strip height; the sidebar and page header dividers sit on this line. */
   --app-header-height: 108px;
