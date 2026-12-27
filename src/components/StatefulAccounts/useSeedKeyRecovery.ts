@@ -1,6 +1,7 @@
 import { type MnemonicAccount } from "@amami/core";
 import { type Keyring } from "@amami/pq-crypto";
 import {
+  type DerivedPqKey,
   type RootState,
   accountsActions,
   derivedPqKeysOf,
@@ -19,6 +20,17 @@ export type SeedKeyRecovery = {
   recovered: number;
 };
 
+export type SeedKeyRecoveryProgress = {
+  done: number;
+  total: number;
+};
+
+type PendingSecret = {
+  pkh: string;
+  keyName: string;
+  derived: DerivedPqKey;
+};
+
 /**
  * Stores the secrets of the keys which the TZIP derivation cached for a seed
  * and which belong to the keyrings of its accounts on the selected network.
@@ -34,12 +46,18 @@ export const useSeedKeyRecovery = () => {
     seedFingerPrint,
     password,
     keyrings,
+    onProgress,
+    isCancelled,
   }: {
     mnemonic: string;
     seedFingerPrint: string;
     password: string;
     /** Keyrings to use instead of the cached ones, keyed by address. */
     keyrings?: Record<string, Keyring | undefined>;
+    /** Called before encrypting and after each stored secret. */
+    onProgress?: (progress: SeedKeyRecoveryProgress) => void;
+    /** Stops the recovery between secrets when the caller is gone. */
+    isCancelled?: () => boolean;
   }): Promise<SeedKeyRecovery> => {
     const state = store.getState();
     const cache = derivedPqKeysOf(state.settings, seedFingerPrint);
@@ -53,7 +71,7 @@ export const useSeedKeyRecovery = () => {
         account.seedFingerPrint === seedFingerPrint
     );
     let matched = 0;
-    let recovered = 0;
+    const pending: PendingSecret[] = [];
 
     for (const account of accounts) {
       const pkh = account.address.pkh;
@@ -74,29 +92,48 @@ export const useSeedKeyRecovery = () => {
         if (stored[entry.name]) {
           continue;
         }
-        const material =
-          derived.role === "rescue"
-            ? deriveRescueKey({
-                mnemonic,
-                accountIndex: derived.accountIndex,
-                keyIndex: derived.keyIndex,
-              })
-            : deriveKeyringKey({
-                mnemonic,
-                accountIndex: derived.accountIndex,
-                scheme: derived.scheme,
-                keyIndex: derived.keyIndex,
-              });
-        dispatch(
-          accountsActions.addKeyringSecretKey({
-            networkName: network.name,
-            pkh,
-            keyName: entry.name,
-            encryptedSecretKey: await encrypt(material.secretKey, password),
-          })
-        );
-        recovered += 1;
+        pending.push({ pkh, keyName: entry.name, derived });
       }
+    }
+
+    if (pending.length === 0 || isCancelled?.()) {
+      return { matched, recovered: 0 };
+    }
+
+    let recovered = 0;
+    const total = pending.length;
+    onProgress?.({ done: 0, total });
+    for (const { pkh, keyName, derived } of pending) {
+      if (isCancelled?.()) {
+        break;
+      }
+      const material =
+        derived.role === "rescue"
+          ? deriveRescueKey({
+              mnemonic,
+              accountIndex: derived.accountIndex,
+              keyIndex: derived.keyIndex,
+            })
+          : deriveKeyringKey({
+              mnemonic,
+              accountIndex: derived.accountIndex,
+              scheme: derived.scheme,
+              keyIndex: derived.keyIndex,
+            });
+      const encryptedSecretKey = await encrypt(material.secretKey, password);
+      if (isCancelled?.()) {
+        break;
+      }
+      dispatch(
+        accountsActions.addKeyringSecretKey({
+          networkName: network.name,
+          pkh,
+          keyName,
+          encryptedSecretKey,
+        })
+      );
+      recovered += 1;
+      onProgress?.({ done: recovered, total });
     }
 
     return { matched, recovered };

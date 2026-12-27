@@ -1,7 +1,10 @@
 import { Button, Dialog, cn } from "@amami/components";
 import { useSelectedNetwork } from "@amami/state";
 
-import { PqScanProgress } from "../../../components/StatefulAccounts/PqScanProgress";
+import {
+  PqScanProgress,
+  RecoveryProgress,
+} from "../../../components/StatefulAccounts/PqScanProgress";
 import { useHasOverflowY } from "../../../hooks/useHasOverflowY";
 import { useWalletSecrets } from "./useWalletSecrets";
 import { WalletSecretsList } from "./WalletSecretsList";
@@ -15,6 +18,7 @@ export const WalletSecretsUnlockedBody = ({ password }: { password: string }) =>
     hasSeeds,
     isScanAll,
     progress,
+    recoveryProgress,
     scanSummary,
     seedCount,
     seedIndex,
@@ -50,7 +54,11 @@ export const WalletSecretsUnlockedBody = ({ password }: { password: string }) =>
         </p>
         {isScanAll ? (
           <>
-            <PqScanProgress progress={progress} />
+            {recoveryProgress ? (
+              <RecoveryProgress progress={recoveryProgress} />
+            ) : (
+              <PqScanProgress progress={progress} />
+            )}
             <p
               className="m-0 font-mono text-xs text-text-subtle"
               data-testid="wallet-secrets-scan-seed"

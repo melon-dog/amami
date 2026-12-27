@@ -16,6 +16,7 @@ type CryptoModule = {
     password: string,
     mode?: "V1" | "V2"
   ) => Promise<string>;
+  encrypt: (data: string, password: string) => Promise<EncryptedData>;
 };
 
 const discoveryMock = vi.hoisted(() => ({
@@ -34,10 +35,34 @@ vi.mock(
   })
 );
 
+vi.mock("../../../components/StatefulAccounts/pqKeyDerivation", () => ({
+  deriveRescueKey: vi.fn(
+    ({ accountIndex, keyIndex }: { accountIndex: number; keyIndex: number }) => ({
+      publicKey: `SLpk-${accountIndex}-${keyIndex}`,
+      secretKey: `SLsk-${accountIndex}-${keyIndex}`,
+    })
+  ),
+  deriveKeyringKey: vi.fn(
+    ({
+      accountIndex,
+      scheme,
+      keyIndex,
+    }: {
+      accountIndex: number;
+      scheme: string;
+      keyIndex: number;
+    }) => ({
+      publicKey: `${scheme}-${accountIndex}-${keyIndex}`,
+      secretKey: `secret-${scheme}-${accountIndex}-${keyIndex}`,
+    })
+  ),
+}));
+
 const decryptMock = vi.hoisted(() => vi.fn());
+const encryptMock = vi.hoisted(() => vi.fn());
 vi.mock("@amami/crypto", async () => {
   const actual = await vi.importActual<CryptoModule>("@amami/crypto");
-  return { ...actual, decrypt: decryptMock };
+  return { ...actual, decrypt: decryptMock, encrypt: encryptMock };
 });
 
 import { WalletSecretsModal } from "./WalletSecretsModal";
@@ -82,11 +107,43 @@ const unlock = async (user: ReturnType<typeof userEvent.setup>) => {
   await screen.findByText("Seed phrases");
 };
 
+const addDerivedKeyring = (
+  keys: Array<{ name: string; keyIndex: number }>
+) => {
+  store.dispatch(
+    settingsActions.recordDerivedPqKeys({
+      seedFingerPrint: mnemonic.seedFingerPrint,
+      keys: keys.map(({ keyIndex }) => ({
+        role: "rescue" as const,
+        scheme: "slh-dsa-sha2-128s" as const,
+        accountIndex: 0,
+        keyIndex,
+        publicKey: `SLpk-0-${keyIndex}`,
+      })),
+    })
+  );
+  store.dispatch(
+    accountsActions.setAccountKeyring({
+      networkName: "mainnet",
+      pkh: mnemonic.address.pkh,
+      keyring: {
+        keys: keys.map(({ name, keyIndex }) => ({
+          name,
+          scheme: "slh-dsa-sha2-128s" as const,
+          publicKey: `SLpk-0-${keyIndex}`,
+        })),
+      },
+    })
+  );
+};
+
 beforeEach(async () => {
   store = makeStore();
   const actualCrypto = await vi.importActual<CryptoModule>("@amami/crypto");
   decryptMock.mockReset();
   decryptMock.mockImplementation(actualCrypto.decrypt);
+  encryptMock.mockReset();
+  encryptMock.mockImplementation(actualCrypto.encrypt);
   mnemonic = mockMnemonicAccount(0, { label: "Seed account" });
   secretKeyAccount = mockSecretKeyAccount(1, "Key account");
   addTestAccount(store, secretKeyAccount);
@@ -309,7 +366,7 @@ describe("<WalletSecretsModal />", () => {
       screen.queryByRole("button", { name: "Cancel" })
     ).not.toBeInTheDocument();
 
-    // The list stays frozen while the scan stores new secrets.
+    // The list follows the store while the scan stores new secrets.
     const newSecretId = `keyring:mainnet:${secretKeyAccount.address.pkh}:frozen`;
     await act(async () =>
       store.dispatch(
@@ -321,7 +378,7 @@ describe("<WalletSecretsModal />", () => {
         })
       )
     );
-    expect(screen.queryByTestId(`secret-${newSecretId}`)).not.toBeInTheDocument();
+    expect(screen.getByTestId(`secret-${newSecretId}`)).toBeInTheDocument();
 
     await act(async () =>
       resolveScan({
@@ -332,6 +389,125 @@ describe("<WalletSecretsModal />", () => {
       })
     );
     expect(await screen.findByTestId(`secret-${newSecretId}`)).toBeInTheDocument();
+  });
+
+  it("shows the encryption progress while recovered keys are stored", async () => {
+    const user = userEvent.setup();
+    addDerivedKeyring([
+      { name: "rescue_key", keyIndex: 0 },
+      { name: "backup_key", keyIndex: 1 },
+    ]);
+    discoveryMock.scan.mockReset();
+    discoveryMock.scan.mockResolvedValue({
+      accounts: 1,
+      derived: 60,
+      matched: 2,
+      elapsedMs: 1,
+    });
+    discoveryMock.progress = undefined;
+    renderModal();
+    await unlock(user);
+    const actualCrypto = await vi.importActual<CryptoModule>("@amami/crypto");
+    const encrypted = await actualCrypto.encrypt("derived-secret", PASSWORD);
+    const resolvers: Array<(value: EncryptedData) => void> = [];
+    encryptMock.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolvers.push(resolve);
+        })
+    );
+
+    await act(() => user.click(screen.getByTestId("wallet-secrets-scan")));
+
+    await waitFor(() =>
+      expect(screen.getByTestId("recovery-progress-text")).toHaveTextContent(
+        "Encrypting recovered keys · 0 of 2"
+      )
+    );
+    expect(
+      screen.getByTestId("recovery-progress-bar").firstElementChild
+    ).toHaveStyle({ width: "0%" });
+
+    await act(async () => resolvers[0](encrypted));
+    await waitFor(() =>
+      expect(screen.getByTestId("recovery-progress-text")).toHaveTextContent(
+        "Encrypting recovered keys · 1 of 2"
+      )
+    );
+    expect(
+      screen.getByTestId("recovery-progress-bar").firstElementChild
+    ).toHaveStyle({ width: "50%" });
+    expect(
+      screen.getByTestId(
+        `secret-keyring:mainnet:${mnemonic.address.pkh}:rescue_key`
+      )
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByTestId(
+        `secret-keyring:mainnet:${mnemonic.address.pkh}:backup_key`
+      )
+    ).not.toBeInTheDocument();
+    await waitFor(() => expect(resolvers).toHaveLength(2));
+
+    await act(async () => resolvers[1](encrypted));
+    expect(
+      await screen.findByTestId("wallet-secrets-scan-summary")
+    ).toHaveTextContent("2 recovered");
+    expect(
+      screen.queryByTestId("recovery-progress-text")
+    ).not.toBeInTheDocument();
+    expect(
+      screen.getByTestId(
+        `secret-keyring:mainnet:${mnemonic.address.pkh}:backup_key`
+      )
+    ).toBeInTheDocument();
+  });
+
+  it("stops the scan and the recovery when the modal is closed", async () => {
+    const user = userEvent.setup();
+    const other = mockMnemonicAccount(2, {
+      label: "Other seed account",
+      seedFingerPrint: "otherPrint",
+    });
+    store.dispatch(
+      accountsActions.addMnemonicAccounts({
+        seedFingerprint: "otherPrint",
+        accounts: [other],
+        encryptedMnemonic: await encrypt("other seed phrase", PASSWORD),
+      })
+    );
+    addDerivedKeyring([{ name: "rescue_key", keyIndex: 0 }]);
+    let resolveScan: (value: unknown) => void = () => {};
+    discoveryMock.scan.mockReset();
+    discoveryMock.scan.mockImplementation(
+      () =>
+        new Promise(resolve => {
+          resolveScan = resolve;
+        })
+    );
+    discoveryMock.progress = undefined;
+    const view = renderModal();
+    await unlock(user);
+    encryptMock.mockClear();
+
+    await act(() => user.click(screen.getByTestId("wallet-secrets-scan")));
+    await waitFor(() => expect(discoveryMock.scan).toHaveBeenCalledTimes(1));
+
+    view.unmount();
+    await act(async () =>
+      resolveScan({
+        accounts: 1,
+        derived: 60,
+        matched: 1,
+        elapsedMs: 1,
+      })
+    );
+
+    expect(encryptMock).not.toHaveBeenCalled();
+    expect(discoveryMock.scan).toHaveBeenCalledTimes(1);
+    expect(
+      store.getState().accounts.keyringSecretKeys.mainnet?.[mnemonic.address.pkh]
+    ).toBeUndefined();
   });
 
   it("keeps one progress bar across every seed", async () => {

@@ -1,5 +1,6 @@
 import { truncateMiddle } from "@amami/tezos";
 
+import { type SeedKeyRecoveryProgress } from "./useSeedKeyRecovery";
 import { type PqScanProgress as PqScanProgressState } from "./usePqKeyDiscovery";
 
 const progressLabel = (progress: PqScanProgressState): string => {
@@ -26,6 +27,29 @@ const progressWidth = (progress?: PqScanProgressState): number => {
   return (progress.keyIndex / progress.keysPerAccount) * 100;
 };
 
+const ProgressTrack = ({
+  percent,
+  testId,
+}: {
+  percent: number;
+  testId: string;
+}) => (
+  <div
+    className="
+      relative overflow-hidden rounded-full bg-surface-raised block-1
+      inline-full
+    "
+    data-testid={testId}
+  >
+    <div
+      className="rounded-full bg-primary block-full"
+      style={{
+        width: `${percent}%`,
+      }}
+    />
+  </div>
+);
+
 /** Progress of a TZIP key scan: a bar plus monospaced counters. */
 export const PqScanProgress = ({
   progress,
@@ -33,20 +57,7 @@ export const PqScanProgress = ({
   progress?: PqScanProgressState;
 }) => (
   <div data-testid="pq-scan-progress">
-    <div
-      className="
-        relative overflow-hidden rounded-full bg-surface-raised block-1
-        inline-full
-      "
-      data-testid="scan-progress-bar"
-    >
-      <div
-        className="rounded-full bg-primary block-full"
-        style={{
-          width: `${progressWidth(progress)}%`,
-        }}
-      />
-    </div>
+    <ProgressTrack percent={progressWidth(progress)} testId="scan-progress-bar" />
     <p
       className="mbs-3 font-mono text-xs text-text-muted"
       data-testid="scan-progress-text"
@@ -58,3 +69,26 @@ export const PqScanProgress = ({
     </p>
   </div>
 );
+
+/** Progress of the key encryption phase after a seed scan. */
+export const RecoveryProgress = ({
+  progress,
+}: {
+  progress: SeedKeyRecoveryProgress;
+}) => {
+  const percent =
+    progress.total > 0
+      ? Math.min(100, (progress.done / progress.total) * 100)
+      : 0;
+  return (
+    <div data-testid="pq-recovery-progress">
+      <ProgressTrack percent={percent} testId="recovery-progress-bar" />
+      <p
+        className="mbs-3 font-mono text-xs text-text-muted"
+        data-testid="recovery-progress-text"
+      >
+        Encrypting recovered keys · {progress.done} of {progress.total}
+      </p>
+    </div>
+  );
+};

@@ -8,7 +8,10 @@ import {
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { KEYS_PER_ACCOUNT, usePqKeyDiscovery } from "../../../components/StatefulAccounts/usePqKeyDiscovery";
-import { useSeedKeyRecovery } from "../../../components/StatefulAccounts/useSeedKeyRecovery";
+import {
+  type SeedKeyRecoveryProgress,
+  useSeedKeyRecovery,
+} from "../../../components/StatefulAccounts/useSeedKeyRecovery";
 import { type WalletSecretEntry } from "./useWalletSecrets";
 
 /**
@@ -31,13 +34,17 @@ export const useSeedKeyScan = ({
   const [seedIndex, setSeedIndex] = useState<number>();
   const [scanSummary, setScanSummary] = useState<string>();
   const [isScanAll, setIsScanAll] = useState(false);
-  // Keep the list stable while the scan stores secrets, then refresh once.
-  const [frozenEntries, setFrozenEntries] = useState<WalletSecretEntry[]>();
+  const [recoveryProgress, setRecoveryProgress] =
+    useState<SeedKeyRecoveryProgress>();
   const cancelRef = useRef(cancel);
   cancelRef.current = cancel;
+  const cancelledRef = useRef(false);
+  // Read through a function so control-flow analysis does not narrow the ref.
+  const isCancelled = () => cancelledRef.current;
 
   useEffect(
     () => () => {
+      cancelledRef.current = true;
       cancelRef.current();
     },
     []
@@ -56,8 +63,9 @@ export const useSeedKeyScan = ({
   );
 
   const startScan = useCallback(async () => {
+    cancelledRef.current = false;
     setScanSummary(undefined);
-    setFrozenEntries(liveEntries);
+    setRecoveryProgress(undefined);
     setIsScanAll(true);
     let matched = 0;
     let recovered = 0;
@@ -67,6 +75,9 @@ export const useSeedKeyScan = ({
     let progressBase = { keyIndex: 0, derived: 0, matched: 0 };
     try {
       for (let index = 0; index < seeds.length; index++) {
+        if (isCancelled()) {
+          break;
+        }
         const seed = seeds[index];
         const account = mnemonicAccounts.find(a => a.seedFingerPrint === seed);
         if (!account) {
@@ -80,15 +91,27 @@ export const useSeedKeyScan = ({
           // The matching is scoped to the selected network, so refresh the
           // keyrings of the seed first (best effort, like Manage keyring).
           for (const groupAccount of seedAccounts) {
+            if (isCancelled()) {
+              break;
+            }
             await syncAccountKeyring(groupAccount, network).catch(() => undefined);
           }
+          if (isCancelled()) {
+            break;
+          }
           const mnemonic = await getDecryptedMnemonic(account, password);
+          if (isCancelled()) {
+            break;
+          }
           const result = await scan({
             mnemonic,
             seedFingerPrint: seed,
             progressBase,
             progressTotalKeys,
           });
+          if (isCancelled()) {
+            break;
+          }
           progressBase = {
             keyIndex:
               progressBase.keyIndex + seedAccounts.length * KEYS_PER_ACCOUNT,
@@ -97,29 +120,36 @@ export const useSeedKeyScan = ({
           };
           matched += result.matched;
           elapsedMs += result.elapsedMs;
-          const recovery = await recoverMatchedKeys({
-            mnemonic,
-            seedFingerPrint: seed,
-            password,
-          });
-          recovered += recovery.recovered;
+          try {
+            const recovery = await recoverMatchedKeys({
+              mnemonic,
+              seedFingerPrint: seed,
+              password,
+              onProgress: setRecoveryProgress,
+              isCancelled,
+            });
+            recovered += recovery.recovered;
+          } finally {
+            setRecoveryProgress(undefined);
+          }
         } catch {
           // A seed which cannot be decrypted is skipped.
         }
       }
-      setSeedIndex(undefined);
-      setIsScanAll(false);
-      setScanSummary(
-        `${matched} key(s) matched · ${recovered} recovered across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
-      );
+      if (!isCancelled()) {
+        setSeedIndex(undefined);
+        setIsScanAll(false);
+        setScanSummary(
+          `${matched} key(s) matched · ${recovered} recovered across ${seeds.length} seed(s) in ${(elapsedMs / 1000).toFixed(1)} s.`
+        );
+      }
     } finally {
-      setFrozenEntries(undefined);
+      setRecoveryProgress(undefined);
       clearProgress();
     }
   }, [
     clearProgress,
     getDecryptedMnemonic,
-    liveEntries,
     mnemonicAccounts,
     network,
     password,
@@ -130,10 +160,11 @@ export const useSeedKeyScan = ({
   ]);
 
   return {
-    entries: frozenEntries ?? liveEntries,
+    entries: liveEntries,
     hasSeeds: seeds.length > 0,
     isScanAll,
     progress,
+    recoveryProgress,
     scanSummary,
     seedCount: seeds.length,
     seedIndex,
