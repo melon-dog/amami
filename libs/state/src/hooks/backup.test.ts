@@ -388,7 +388,6 @@ describe("useDownloadBackupFile", () => {
         errors: "log",
         protocolSettings: "{}",
         session: "{}",
-        walletconnect: "{}",
         _persist: { version: 10 },
         multisigs: "keep",
         networks: "keep",

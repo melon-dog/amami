@@ -29,10 +29,9 @@ export type VersionedBackup = {
 };
 
 const PRUNED_KEYS: Record<"accounts" | "root", readonly string[]> = {
-  // `current` is the selected account and `walletconnect` only holds a UI
-  // toggle: both are regenerated, so they do not belong in a backup.
+  // `current` is the selected account: it is regenerated, so it does not belong in a backup.
   accounts: ["password", "current"],
-  root: ["assets", "tokens", "errors", "protocolSettings", "session", "walletconnect"],
+  root: ["assets", "tokens", "errors", "protocolSettings", "session"],
 };
 
 // redux-persist stores every slice value as a JSON string, `_persist` included.

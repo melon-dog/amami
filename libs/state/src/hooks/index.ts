@@ -22,7 +22,6 @@ export * from "./settings";
 export * from "./staking";
 export * from "./tokens";
 export * from "./visibleAccounts";
-export * from "./WalletConnect";
 export * from "./pendingTza";
 export * from "./vienna";
 export * from "./useImplicitAccounts";

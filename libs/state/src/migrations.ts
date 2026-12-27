@@ -3,7 +3,7 @@ import { SHADOWNET, isValidContractPkh, isValidImplicitPkh } from "@amami/tezos"
 import { produce } from "immer";
 import { fromPairs, identity } from "@amami/utils";
 
-export const VERSION = 30;
+export const VERSION = 31;
 
 export const mainStoreMigrations = {
   0: (state: any) =>
@@ -251,6 +251,11 @@ export const mainStoreMigrations = {
     }),
   // Pending `tza` accounts live in the accounts store.
   30: identity,
+  // WalletConnect is no longer part of the app; drop the leftover UI slice.
+  31: (state: any) =>
+    produce(state, (draft: any) => {
+      delete draft.walletconnect;
+    }),
 } as any;
 
 export const accountsMigrations = {
@@ -392,4 +397,6 @@ export const accountsMigrations = {
       }
       delete draft.tzaDrafts;
     }),
+  // WalletConnect removal only affects the main store.
+  31: identity,
 } as any;

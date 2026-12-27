@@ -392,6 +392,15 @@ describe("migrations", () => {
       ).toEqual({ settings: { pqDerivedKeys: { seed: [] } } });
     });
 
+    test("31 removes the legacy walletconnect slice", () => {
+      expect(
+        mainStoreMigrations[31]({
+          walletconnect: { peerListUpdatedToggle: true },
+          networks: { current: { name: "mainnet" } },
+        })
+      ).toEqual({ networks: { current: { name: "mainnet" } } });
+    });
+
     test("all migrations can run on a sparse root", async () => {
       let state: any = {};
       for (let version = 0; version <= VERSION; version++) {

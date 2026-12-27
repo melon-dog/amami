@@ -159,15 +159,3 @@ vi.spyOn(console, "error").mockImplementation((...args) => {
   }
   originalError(...args);
 });
-
-vi.mock("@walletconnect/core", async () => ({
-  Core: vi.fn().mockImplementation(config => ({
-    projectId: config.projectId,
-  })),
-}));
-vi.mock("@reown/walletkit", async () => ({
-  WalletKit: vi.fn(),
-}));
-vi.mock("@walletconnect/utils", async () => ({
-  WalletConnect: vi.fn(),
-}));

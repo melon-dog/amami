@@ -6,7 +6,7 @@ import {
   parseImplicitPkh,
   parsePkh,
 } from "@amami/tezos";
-import { WalletConnectError, WcErrorCode } from "@amami/utils";
+import { CustomError, ErrorCode } from "@amami/utils";
 
 import { type ImplicitAccount } from "./Account";
 import { type ImplicitOperations } from "./AccountOperations";
@@ -25,7 +25,7 @@ export const toAccountOperations = (
   signer: ImplicitAccount
 ): ImplicitOperations => {
   if (operationDetails.length === 0) {
-    throw new WalletConnectError("Empty operation details!", WcErrorCode.INVALID_PARAMS, null);
+    throw new CustomError("Empty operation details!", ErrorCode.INVALID_PARAMS);
   }
 
   const operations = operationDetails.map(operation =>
@@ -58,10 +58,9 @@ export const partialOperationToOperation = (
     case TezosOperationType.TRANSACTION: {
       const { destination, amount, parameters } = partialOperation;
       if (!isValidTransferRecipientPkh(destination)) {
-        throw new WalletConnectError(
+        throw new CustomError(
           `Unsupported destination address: ${destination}`,
-          WcErrorCode.INVALID_PARAMS,
-          null
+          ErrorCode.INVALID_PARAMS
         );
       }
       if (parameters) {
@@ -97,10 +96,9 @@ export const partialOperationToOperation = (
 
       if (delegate) {
         if (!isValidDelegatePkh(delegate)) {
-          throw new WalletConnectError(
+          throw new CustomError(
             `Unsupported delegate address: ${delegate}`,
-            WcErrorCode.INVALID_PARAMS,
-            null
+            ErrorCode.INVALID_PARAMS
           );
         }
         return {
@@ -126,10 +124,9 @@ export const partialOperationToOperation = (
       };
     }
     default:
-      throw new WalletConnectError(
+      throw new CustomError(
         `Unsupported operation kind: ${partialOperation.kind}`,
-        WcErrorCode.METHOD_UNSUPPORTED,
-        null
+        ErrorCode.METHOD_UNSUPPORTED
       );
   }
 };

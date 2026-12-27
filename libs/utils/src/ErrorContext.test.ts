@@ -2,12 +2,10 @@ import { TezosOperationError, type TezosOperationErrorWithMessage } from "@taqui
 
 import {
   CustomError,
-  WalletConnectError,
-  WcErrorCode,
+  ErrorCode,
   getErrorContext,
   getHttpErrorMessage,
   getTezErrorMessage,
-  getWcErrorResponse,
 } from "./ErrorContext";
 
 describe("getErrorContext", () => {
@@ -64,20 +62,16 @@ describe("getErrorContext", () => {
     expect(context.timestamp).toBeDefined();
   });
 
-  it("should handle WalletConnectError instances", () => {
-    const error = new WalletConnectError(
-      "Custom WC error message",
-      WcErrorCode.INTERNAL_ERROR,
-      null
-    );
+  it("should handle CustomError instances with an error code", () => {
+    const error = new CustomError("Custom coded error message", ErrorCode.INVALID_PARAMS);
 
     const context = getErrorContext(error);
 
     expect(context.technicalDetails).toBeUndefined();
-    expect(context.description).toBe("Custom WC error message");
+    expect(context.description).toBe("Custom coded error message");
     expect(context.stacktrace).toBeDefined();
     expect(context.timestamp).toBeDefined();
-    expect(context.code).toBe(WcErrorCode.INTERNAL_ERROR);
+    expect(context.code).toBe(ErrorCode.INVALID_PARAMS);
   });
 
   it("should handle HttpErrorResponse instances", () => {
@@ -197,11 +191,11 @@ describe("getTezErrorMessage", () => {
     expect(context.description).toBe("Custom error message");
   });
 
-  it("should return WalletConnectError message", () => {
-    const error = new WalletConnectError("WC error custom text", WcErrorCode.INTERNAL_ERROR, null);
+  it("should return CustomError message and code", () => {
+    const error = new CustomError("Custom coded error text", ErrorCode.METHOD_UNSUPPORTED);
     const context = getErrorContext(error);
-    expect(context.description).toBe("WC error custom text");
-    expect(context.code).toBe(WcErrorCode.INTERNAL_ERROR);
+    expect(context.description).toBe("Custom coded error text");
+    expect(context.code).toBe(ErrorCode.METHOD_UNSUPPORTED);
     expect(context.technicalDetails).toBeUndefined();
   });
 
@@ -226,13 +220,4 @@ describe("getTezErrorMessage", () => {
     ]);
   });
 
-  it("should return error response for getWcErrorResponse", () => {
-    const error = new Error("Unknown error");
-    const response = getWcErrorResponse(error);
-    expect(response.message).toBe(
-      "Something went wrong. Please try again. Contact support if the issue persists."
-    );
-    expect(response.code).toBe(WcErrorCode.INTERNAL_ERROR);
-    expect(response.data).toBe("Unknown error");
-  });
 });

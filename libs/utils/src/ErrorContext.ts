@@ -1,8 +1,6 @@
 import { type BeaconErrorType } from "@tezos-x/octez.connect-wallet";
 import { type MichelsonV1ExpressionBase, type TezosGenericOperationError } from "@taquito/rpc";
 import { TezosOperationError, type TezosOperationErrorWithMessage } from "@taquito/taquito";
-import { type ErrorResponse } from "@walletconnect/jsonrpc-utils";
-import { type SessionTypes } from "@walletconnect/types";
 import sanitizeHtml from "sanitize-html";
 
 import { TezosRpcErrors } from "./TezosRpcErrors";
@@ -17,9 +15,11 @@ export type ErrorContext = {
 };
 
 export class CustomError extends Error {
-  constructor(message: string) {
+  code?: number;
+  constructor(message: string, code?: number) {
     super(message);
     this.name = "CustomError";
+    this.code = code;
   }
 }
 
@@ -32,47 +32,11 @@ export class BeaconError extends CustomError {
   }
 }
 
-export class WalletConnectError extends CustomError {
-  code: WcErrorCode;
-  context?: string | number;
-  constructor(
-    message: string,
-    code: WcErrorCode,
-    session: SessionTypes.Struct | null,
-    context?: string | number
-  ) {
-    const dappName = session?.peer.metadata.name ?? "unknown";
-    super(session ? `Request from ${dappName} is rejected. ${message}` : message);
-    this.name = "WalletConnectError";
-    this.code = code;
-    this.context = context;
-  }
-}
-
-export enum WcErrorCode {
-  // JSON-RPC reserved error codes
-
-  PARSE_ERROR = -32700,
-  INVALID_REQUEST = -32600,
-  METHOD_NOT_FOUND = -32601,
+export enum ErrorCode {
   INVALID_PARAMS = -32602,
   INTERNAL_ERROR = -32603,
-
-  // Application-specific errors (codes >= 0 for clarity)
-  USER_REJECTED = 4001,
-  UNSUPPORTED_CHAINS = 4002,
   METHOD_UNSUPPORTED = 4003,
-  SESSION_NOT_FOUND = 4004,
-  MISSING_ACCOUNT_IN_REQUEST = 4005,
-  INTERNAL_SIGNER_IS_MISSING = 4006,
-  SIGNER_ADDRESS_NOT_REVEALED = 4007,
-  UNKNOWN_CURVE_FOR_PUBLIC_KEY = 4008,
   REJECTED_BY_CHAIN = 4009,
-  DELEGATE_UNCHANGED = 4010,
-  DAPP_NOTIFICATION_FAILED = 4011,
-  WALLET_BUSY = 4012,
-
-  UNKNOWN_ERROR = 4100,
 }
 
 // Converts a known L1 error message to a more user-friendly one
@@ -145,7 +109,7 @@ export const getErrorContext = (error: any, silent: boolean = false): ErrorConte
     "Something went wrong. Please try again. Contact support if the issue persists.";
   let description = defaultDescription;
   let technicalDetails: any = undefined;
-  let code: WcErrorCode | number = WcErrorCode.INTERNAL_ERROR;
+  let code: number = ErrorCode.INTERNAL_ERROR;
   const errorMessage = typeof error === "string" ? error : error.message;
 
   let stacktrace = "";
@@ -157,14 +121,13 @@ export const getErrorContext = (error: any, silent: boolean = false): ErrorConte
 
   if (error instanceof BeaconError) {
     description = errorMessage;
-  } else if (error instanceof WalletConnectError) {
-    code = error.code;
-    description = errorMessage;
-    technicalDetails = error.context;
   } else if (error instanceof CustomError) {
     description = errorMessage;
+    if (error.code !== undefined) {
+      code = error.code;
+    }
   } else if (error instanceof TezosOperationError) {
-    code = WcErrorCode.REJECTED_BY_CHAIN;
+    code = ErrorCode.REJECTED_BY_CHAIN;
     const lastError = error.lastError;
     description =
       "Rejected by chain. " +
@@ -212,14 +175,4 @@ export const getErrorContext = (error: any, silent: boolean = false): ErrorConte
     technicalDetails,
     code,
   };
-};
-
-export const getWcErrorResponse = (error: any): ErrorResponse => {
-  const context = getErrorContext(error);
-  const response: ErrorResponse = {
-    code: context.code,
-    message: context.description,
-    data: context.technicalDetails,
-  };
-  return response;
 };

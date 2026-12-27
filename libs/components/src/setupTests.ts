@@ -26,18 +26,6 @@ Object.assign(navigator, {
   },
 });
 
-vi.mock("@walletconnect/core", () => ({
-  Core: vi.fn().mockImplementation(config => ({
-    projectId: config.projectId,
-  })),
-}));
-vi.mock("@reown/walletkit", () => ({
-  WalletKit: vi.fn(),
-}));
-vi.mock("@walletconnect/utils", () => ({
-  WalletConnect: vi.fn(),
-}));
-
 // jsdom does not implement the native <dialog> methods.
 if (!("showModal" in HTMLDialogElement.prototype)) {
   Object.defineProperties(HTMLDialogElement.prototype, {

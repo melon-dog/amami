@@ -4,7 +4,6 @@ import createWebStorage from "redux-persist/lib/storage/createWebStorage";
 
 import { createAsyncMigrate } from "./createAsyncMigrate";
 import { VERSION, accountsMigrations, mainStoreMigrations } from "./migrations";
-import { wcSlice } from "./slices";
 import { accountsSlice } from "./slices/accounts/accounts";
 import { assetsSlice } from "./slices/assets";
 import { batchesSlice } from "./slices/batches";
@@ -38,7 +37,6 @@ const makeRootReducers = () => ({
   assets: assetsSlice.reducer,
   batches: batchesSlice.reducer,
   beacon: beaconSlice.reducer,
-  walletconnect: wcSlice.reducer,
   contacts: contactsSlice.reducer,
   errors: errorsSlice.reducer,
   multisigs: multisigsSlice.reducer,
