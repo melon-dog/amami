@@ -97,9 +97,14 @@ export const AccountTile = memo(function AccountTile({
 
   useEffect(() => {
     if (isInitialized && !nftsSectionHidden) {
-      writeCachedNftPreviewCount(network.name, pkh, previewNFTs.length);
+      writeCachedNftPreviewCount(
+        network.name,
+        pkh,
+        previewNFTs.length +
+        (hasMoreNFTs && previewNFTs.length > 0 ? 1 : 0)
+      );
     }
-  }, [isInitialized, network.name, pkh, previewNFTs.length, nftsSectionHidden]);
+  }, [isInitialized, network.name, pkh, previewNFTs.length, hasMoreNFTs, nftsSectionHidden]);
 
   const hideNFT = (nft: NFTBalance) => {
     const nftId = fullId(nft);
@@ -243,7 +248,7 @@ export const AccountTile = memo(function AccountTile({
                 to={`/home/${pkh}?tab=nfts`}
               >
                 <div className="
-                  rounded-sm border border-transparent bg-border-strong block-8
+                  rounded-sm border border-transparent bg-surface-raised block-8
                   hover:border-primary/60
                   motion-safe:transition-opacity motion-safe:duration-150
                 ">
