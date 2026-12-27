@@ -48,7 +48,8 @@ export const BackupNotice = () => {
                   : "Your seed phrases and secret keys exist only on this device. Download a backup or write them down to keep a copy outside it."}
               </p>
               <p className="mbs-1 text-xs text-text-subtle">
-                The rescue key is not a backup and cannot recover a lost key.
+                The rescue key is not a backup: it cannot recover a lost key, only the
+                account's funds if the network deprecates an insecure signature scheme.
               </p>
               <div className="mbs-3 flex items-center gap-2">
                 <Button onClick={onOpen} size="xs" type="button">

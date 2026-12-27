@@ -144,7 +144,7 @@ export const AccountTile = memo(function AccountTile({
                 <h2 className="truncate text-sm font-semibold">{addressKind.label}</h2>
               )}
               {isPending && (
-                <Tooltip content="This post-quantum account is not initialized on-chain yet. Fund it and initialize it before it can send operations.">
+                <Tooltip content="This stateful account is not initialized on-chain yet. Fund it and initialize it before it can send operations.">
                   <Capsule
                     className="
                       shrink-0 rounded-md bg-danger/15 px-1.5 py-0.5

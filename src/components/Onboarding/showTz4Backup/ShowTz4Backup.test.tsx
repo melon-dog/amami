@@ -47,13 +47,13 @@ describe("<ShowTz4Backup />", () => {
     render(fixture());
 
     const learnMore = screen.getByRole("link", {
-      name: "Learn more about tz4 addresses",
+      name: "Learn more about tz4 accounts",
     });
     expect(learnMore).toBeVisible();
     expect(learnMore).toHaveAttribute("href", "https://amami.jtez.xyz/tz4");
     expect(learnMore).toHaveAttribute("target", "_blank");
 
-    const warning = screen.getByText("Anyone with this key controls the tz4 address.");
+    const warning = screen.getByText("Anyone with this key controls the tz4 account.");
     expect(warning.parentElement).toBe(learnMore.parentElement);
     expect(warning.parentElement).toHaveClass("flex");
     expect(warning.parentElement).not.toHaveClass("flex-col");
@@ -155,7 +155,7 @@ describe("<ShowTz4Backup />", () => {
       encryptedSecretKey
     );
     expect(mockToast).toHaveBeenCalledWith({
-      description: "tz4 address created!",
+      description: "tz4 account created!",
       status: "success",
     });
   });

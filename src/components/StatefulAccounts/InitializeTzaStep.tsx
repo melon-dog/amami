@@ -113,7 +113,7 @@ export const InitializeTzaStep = ({
         );
         if (!matches) {
           throw new CustomError(
-            "This tza address is already initialized with a different keyring."
+            "This tza account is already initialized with a different keyring."
           );
         }
         await savePreparedTzaAccount(draft);

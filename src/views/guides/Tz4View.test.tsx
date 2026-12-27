@@ -17,7 +17,7 @@ describe("Tz4View", () => {
       screen.getByRole("heading", { name: "Keys, addresses and backups" })
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Generating tz4 addresses in Amami" })
+      screen.getByRole("heading", { name: "Generating tz4 accounts in Amami" })
     ).toBeInTheDocument();
     expect(
       screen.getByRole("heading", { name: "What Amami supports today" })
@@ -26,7 +26,7 @@ describe("Tz4View", () => {
       screen.getByRole("heading", { name: "Current limitations" })
     ).toBeInTheDocument();
 
-    expect(screen.getByText("Generate tz4 address")).toBeInTheDocument();
+    expect(screen.getByText("Generate tz4 account")).toBeInTheDocument();
     expect(
       screen.getByText(/Tezos defines two signing schemes for native multisig accounts/)
     ).toBeInTheDocument();

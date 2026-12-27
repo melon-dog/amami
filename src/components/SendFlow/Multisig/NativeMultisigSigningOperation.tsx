@@ -51,7 +51,7 @@ export const NativeMultisigSigningOperation = ({
             {operation.public_key}
           </p>
           {operation.proof && (
-            <p className="mbs-1 text-xs text-text-subtle">Reveal proof included</p>
+            <p className="mbs-1 text-xs text-text-subtle">Proof of possession included</p>
           )}
         </OperationRow>
       );

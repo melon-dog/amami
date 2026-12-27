@@ -27,12 +27,12 @@ beforeEach(() => {
 });
 
 describe("useOnboardingModal tz4 generation flow", () => {
-  it("generates a tz4 address end-to-end and persists it only after backup confirmation", async () => {
+  it("generates a tz4 account end-to-end and persists it only after backup confirmation", async () => {
     const user = userEvent.setup();
     render(<Harness />, { store });
 
     await act(() => user.click(screen.getByRole("button", { name: "Open onboarding" })));
-    await act(() => user.click(screen.getByRole("button", { name: "Generate tz4 address" })));
+    await act(() => user.click(screen.getByRole("button", { name: "Generate tz4 account" })));
     expect(screen.getByRole("heading", { name: "Name Your Account" })).toBeInTheDocument();
 
     await act(() => user.click(screen.getByRole("button", { name: "Continue" })));

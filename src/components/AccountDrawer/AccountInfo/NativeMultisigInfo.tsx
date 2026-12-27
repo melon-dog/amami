@@ -12,9 +12,9 @@ export const NativeMultisigInfo = ({ account }: { account: NativeMultisigAccount
       value={account.publicKey}
     />
     <PublicInfoRow
-      copyLabel="Copy reveal proof"
+      copyLabel="Copy proof of possession"
       emptyText="Not collected yet"
-      label="Reveal proof"
+      label="Proof of possession"
       testId="multisig-reveal-proof"
       value={account.proof}
     />

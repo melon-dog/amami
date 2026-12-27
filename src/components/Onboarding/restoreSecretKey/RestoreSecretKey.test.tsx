@@ -54,10 +54,10 @@ describe("<RestoreSecretKey />", () => {
 
       const notice = screen.getByTestId("tz4-import-notice");
       expect(notice).toHaveTextContent(
-        "This is a tz4 (BLS) secret key. Amami can import and use it. To create a new tz4 address instead, use Generate tz4 address in Add Account."
+        "This is a tz4 (BLS) secret key. Amami can import and use it. To create a new tz4 account instead, use Generate tz4 account in Add Account."
       );
       expect(
-        screen.getByRole("link", { name: "Learn more about tz4 addresses" })
+        screen.getByRole("link", { name: "Learn more about tz4 accounts" })
       ).toHaveAttribute("href", "https://amami.jtez.xyz/tz4");
       expect(screen.queryByTestId("password")).not.toBeInTheDocument();
 

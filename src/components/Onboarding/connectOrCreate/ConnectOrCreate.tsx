@@ -11,7 +11,7 @@ export const ConnectOrCreate = ({
 }) => (
   <ModalContentWrapper
     icon={<WalletPlusIcon />}
-    subtitle="Create a new wallet, import an existing one, or generate a tz4 address."
+    subtitle="Create a new wallet, import an existing one, or generate a tz4 account."
     title="Add Account"
   >
     <div className="flex flex-col gap-4 inline-full">
@@ -40,7 +40,7 @@ export const ConnectOrCreate = ({
         size="lg"
         variant="tertiary"
       >
-        Generate tz4 address
+        Generate tz4 account
       </Button>
     </div>
   </ModalContentWrapper>

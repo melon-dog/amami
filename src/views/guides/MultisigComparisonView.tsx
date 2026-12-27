@@ -34,7 +34,7 @@ export const MultisigComparisonView = () => (
         aggregation; setup and signing use JSON packets.
       </p>
       <p>
-        Native tz4 multisig keys are standalone BLS keys: each participant needs a reveal proof of
+        Native tz4 multisig keys are standalone BLS keys: each participant needs a proof of
         possession for the first operation, and the keys are not derived from the seed phrase or
         supported by Ledger.
       </p>

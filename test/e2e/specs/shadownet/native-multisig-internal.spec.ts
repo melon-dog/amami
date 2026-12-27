@@ -137,7 +137,7 @@ test("shows public info and the saved reveal proof for both participants", async
     "Not collected yet"
   );
   const revealProof = await clickAndReadClipboard(page, () =>
-    page.getByRole("button", { name: "Copy reveal proof" }).click()
+    page.getByRole("button", { name: "Copy proof of possession" }).click()
   );
   expect(revealProof).toMatch(/^BLsig/);
   await expect(page.getByTestId("multisig-reveal-proof")).toContainText(

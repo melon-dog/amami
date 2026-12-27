@@ -397,7 +397,7 @@ describe("<AccountsList />", () => {
       fireEvent.mouseEnter(badge.parentElement!);
 
       expect(screen.getByRole("tooltip")).toHaveTextContent(
-        "This post-quantum account is not initialized on-chain yet. Fund it and initialize it before it can send operations."
+        "This stateful account is not initialized on-chain yet. Fund it and initialize it before it can send operations."
       );
     });
 

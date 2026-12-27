@@ -20,7 +20,7 @@ describe("<ConnectOrCreate />", () => {
 
     expect(screen.getByRole("heading", { name: "Add Account" })).toBeInTheDocument();
     expect(
-      screen.getByText("Create a new wallet, import an existing one, or generate a tz4 address.")
+      screen.getByText("Create a new wallet, import an existing one, or generate a tz4 account.")
     ).toBeInTheDocument();
   });
 
@@ -50,12 +50,12 @@ describe("<ConnectOrCreate />", () => {
     expect(goToStepMock).toHaveBeenCalledWith({ type: "connectOptions" });
   });
 
-  test("Generate tz4 address", async () => {
+  test("Generate tz4 account", async () => {
     const user = userEvent.setup();
     render(fixture(), { store });
 
     const generateBtn = screen.getByRole("button", {
-      name: "Generate tz4 address",
+      name: "Generate tz4 account",
     });
     await act(() => user.click(generateBtn));
 

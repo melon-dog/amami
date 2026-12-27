@@ -61,7 +61,7 @@ export const Tz4View = () => (
       </p>
       <p>
         Before its first operation, a <code>tz4</code> account must be revealed with a proof of
-        possession. For a native multisig, the reveal proof is built from the participants&apos;
+        possession. For a native multisig, the proof of possession is built from the participants&apos;
         proofs over the aggregate key.
       </p>
       <p>
@@ -104,7 +104,7 @@ export const Tz4View = () => (
       />
     </LegalSection>
 
-    <LegalSection title="Generating tz4 addresses in Amami">
+    <LegalSection title="Generating tz4 accounts in Amami">
       <p>
         Amami can generate a fresh <code>tz4</code> keypair locally using secure randomness. The
         key is independent of any seed phrase: it is not derived from your 24 words. Amami
@@ -112,14 +112,14 @@ export const Tz4View = () => (
       </p>
       <p>
         To create one, open <code>Add Account</code> (or the initial onboarding) and choose{" "}
-        <code>Generate tz4 address</code>. Pick a name and your master password; Amami generates
+        <code>Generate tz4 account</code>. Pick a name and your master password; Amami generates
         the key locally and shows its <code>BLsk</code> secret key during the backup step, with
-        show/hide and copy controls. After you confirm you have saved it, the address is added to
+        show/hide and copy controls. After you confirm you have saved it, the account is added to
         your wallet and Amami will not show that key again. Because it is not part of your seed
         phrase, store it safely or keep an encrypted Amami backup.
       </p>
       <p>
-        To restore a generated tz4 address, import its <code>BLsk</code>/<code>BLesk</code> key
+        To restore a generated tz4 account, import its <code>BLsk</code>/<code>BLesk</code> key
         through <code>Import with Secret Key</code> or restore an Amami backup. You can still
         create keys outside Amami, for example with Octez, and import them:
       </p>
@@ -129,7 +129,7 @@ export const Tz4View = () => (
     <LegalSection title="What Amami supports today">
       <LegalList
         items={[
-          "Generate a fresh tz4 keypair locally with Generate tz4 address, and back up its BLsk key during the creation flow.",
+          "Generate a fresh tz4 keypair locally with Generate tz4 account, and back up its BLsk key during the creation flow.",
           "Import an existing tz4 secret key (BLsk or BLesk) through Import with Secret Key.",
           "Receive funds, reveal the account with its proof of possession, send tez, FA1.2/FA2 tokens and NFTs, delegate, stake, unstake and finalize unstakes.",
           "Create or join a native N-of-N multisig with a guided setup wizard that exchanges participant, invite, proof fragment and ready JSON packets.",

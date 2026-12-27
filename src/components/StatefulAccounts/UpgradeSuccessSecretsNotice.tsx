@@ -14,9 +14,10 @@ export const UpgradeSuccessSecretsNotice = ({
       Write down your secrets
     </p>
     <p className="mbs-1 text-xs text-text-muted">
-      Your seed phrase, your tz4 address key and this account&apos;s recovery
+      Your seed phrase, your tz4 account key and this account&apos;s rescue
       key only exist on this device and in your backup. The rescue key cannot
-      recover a lost key, and your master password cannot be reset.
+      recover a lost key; it only recovers the account&apos;s funds if the network
+      deprecates an insecure signature scheme, and your master password cannot be reset.
     </p>
     <Button
       className="mbs-3"

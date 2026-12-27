@@ -35,7 +35,7 @@ export const ParticipantCompleteStep = ({
             The multisig is ready in your Amami
           </h3>
           <p className="mbs-1 text-sm text-text">
-            It now has the reveal proof saved and can sign multisig requests.
+            It now has the proof of possession saved and can sign multisig requests.
           </p>
         </div>
         <AddressField address={account.address} label="Multisig" pkhVisibleChars={10} />

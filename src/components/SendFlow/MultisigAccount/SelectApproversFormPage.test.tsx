@@ -68,7 +68,7 @@ describe("SelectApproversFormPage", () => {
     render(fixture(), { store });
 
     expect(
-      screen.queryByRole("link", { name: "Learn more about tz4 addresses" })
+      screen.queryByRole("link", { name: "Learn more about tz4 accounts" })
     ).not.toBeInTheDocument();
   });
 

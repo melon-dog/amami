@@ -26,7 +26,7 @@ export const CoordinatorReadyStep = ({
     <AddressField address={account.address} label="Multisig" pkhVisibleChars={10} />
     <PublicInfoRow
       copyLabel="Copy multisig proof"
-      label="Reveal proof"
+      label="Proof of possession"
       testId="native-ready-proof"
       value={account.proof}
     />

@@ -5,7 +5,7 @@ import { ExternalLink } from "./ExternalLink";
 
 export const Tz4LearnMoreLink = ({
   className,
-  label = "Learn more about tz4 addresses",
+  label = "Learn more about tz4 accounts",
   href = TZ4_URL,
 }: {
   className?: string;

@@ -6,13 +6,13 @@ import { ModalHeader } from "../ModalHeader";
 import { KeyringManagerModal } from "./KeyringManagerModal";
 
 const CHECKLIST = [
-  "The tza address is initialized on-chain.",
+  "The tza account is initialized on-chain.",
   "Your keyring is saved in this wallet.",
   "You can now send tez and tokens from this account.",
 ];
 
 const RECOVERED_CHECKLIST = [
-  "The address was already initialized on-chain.",
+  "The account was already initialized on-chain.",
   "Your keyring is saved in this wallet.",
   "You can now send tez and tokens from this account.",
 ];
@@ -38,8 +38,8 @@ export const TzaInitSuccess = ({
         icon={<QuantumIcon className="block-6 inline-6" />}
         subtitle={
           isRecovered
-            ? "The address was already initialized on-chain, so nothing was resubmitted."
-            : "Your post-quantum account is ready to send."
+            ? "The account was already initialized on-chain, so nothing was resubmitted."
+            : "Your stateful account is ready to send."
         }
         title={isRecovered ? "Account recovered" : "Account initialized"}
       />

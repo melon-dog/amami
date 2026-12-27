@@ -95,7 +95,7 @@ export const getNativeMultisigSetupStatusDescription = (
 ): string => {
   switch (status) {
     case "missing-proof":
-      return "Collect every participant's proof fragments to complete the reveal proof before sending operations.";
+      return "Collect every participant's proof fragments to complete the proof of possession before sending operations.";
     case "incomplete-proof":
       return "Generate your proof fragment and send it to the coordinator.";
     case "waiting-final-proof":

@@ -71,7 +71,7 @@ export const PendingTzaKeyRecovery = ({
         .find(candidate => candidate.address === account.address.pkh);
       if (!material) {
         throw new CustomError(
-          "The keys derived from this seed do not match the pending address."
+          "The keys derived from this seed do not match the pending account."
         );
       }
       const pkh = account.address.pkh;

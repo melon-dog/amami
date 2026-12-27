@@ -2,11 +2,11 @@ import { expect, test } from "../../helpers/test-fixtures";
 import { openOnboarding, submitMasterPassword } from "../../helpers/onboarding";
 import { deriveTz4KeyPair } from "../../helpers/tz4";
 
-test("generates a tz4 address and shows its secret key during backup", async ({ page }) => {
+test("generates a tz4 account and shows its secret key during backup", async ({ page }) => {
   test.setTimeout(180_000);
   await openOnboarding(page);
 
-  await page.getByRole("button", { name: "Generate tz4 address" }).click();
+  await page.getByRole("button", { name: "Generate tz4 account" }).click();
   await page.getByTestId("name").fill("Generated TZ4");
   await page.getByRole("button", { name: "Continue" }).click();
 
@@ -16,7 +16,7 @@ test("generates a tz4 address and shows its secret key during backup", async ({ 
     timeout: 30_000,
   });
   const learnMore = page.getByRole("link", {
-    name: "Learn more about tz4 addresses",
+    name: "Learn more about tz4 accounts",
   });
   await expect(learnMore).toBeVisible();
   await expect(learnMore).toHaveAttribute("href", "https://amami.jtez.xyz/tz4");
@@ -36,7 +36,7 @@ test("generates a tz4 address and shows its secret key during backup", async ({ 
   await expect(confirm).toBeEnabled();
   await confirm.click();
 
-  await expect(page.getByText("tz4 address created!")).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByText("tz4 account created!")).toBeVisible({ timeout: 30_000 });
   const tile = page
     .getByTestId("account-tile-container")
     .filter({ hasText: "Generated TZ4" });

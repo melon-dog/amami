@@ -20,7 +20,8 @@ describe("<BackupNotice />", () => {
     expect(screen.getByTestId("backup-notice")).toBeInTheDocument();
     expect(screen.getByRole("alert")).toHaveTextContent("No backup yet");
     expect(screen.getByRole("alert")).toHaveTextContent(
-      "The rescue key is not a backup and cannot recover a lost key."
+      "The rescue key is not a backup: it cannot recover a lost key, only the " +
+      "account's funds if the network deprecates an insecure signature scheme."
     );
     act(() => {
       store.dispatch(settingsActions.recordBackup(100));

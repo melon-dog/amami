@@ -22,7 +22,7 @@ describe("MultisigComparisonView", () => {
     ).toBeInTheDocument();
     expect(screen.getByText(/JSON packets/)).toBeInTheDocument();
     expect(screen.queryByText(/clipboard/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/reveal proof of possession/)).toBeInTheDocument();
+    expect(screen.getByText(/proof of possession/)).toBeInTheDocument();
     expect(
       screen.getByText(/not derived from the seed phrase or supported by Ledger/)
     ).toBeInTheDocument();

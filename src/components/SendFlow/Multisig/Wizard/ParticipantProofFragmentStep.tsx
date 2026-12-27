@@ -76,7 +76,7 @@ export const ParticipantProofFragmentStep = ({
             />
           </div>
           <p className="mbs-3 text-xs text-text-subtle">
-            The coordinator will paste this JSON to aggregate the reveal proof. Continue to
+            The coordinator will paste this JSON to aggregate the proof of possession. Continue to
             enter the final JSON when you receive it, or complete it later from Pending.
           </p>
         </>

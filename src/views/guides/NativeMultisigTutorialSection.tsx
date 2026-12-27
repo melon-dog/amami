@@ -5,7 +5,7 @@ export const NativeMultisigTutorialSection = () => (
     <p>
       A native tz4 multisig is an implicit account controlled by several BLS keys. Each
       participant needs a <code>tz4</code> account with its proof: create one with{" "}
-      <code>Generate tz4 address</code> or import a <code>BLsk</code>/<code>BLesk</code> key
+      <code>Generate tz4 account</code> or import a <code>BLsk</code>/<code>BLesk</code> key
       with <code>Import with Secret Key</code> from <code>Add Account</code>.
     </p>
     <p>

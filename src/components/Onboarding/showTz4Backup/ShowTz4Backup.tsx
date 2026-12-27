@@ -40,7 +40,7 @@ export const ShowTz4Backup = ({
   const onConfirm = () =>
     handleAsyncAction(async () => {
       await savePreparedSecretKeyAccount({ account, encryptedSecretKey });
-      toast({ description: "tz4 address created!", status: "success" });
+      toast({ description: "tz4 account created!", status: "success" });
       onClose();
     });
 
@@ -95,7 +95,7 @@ export const ShowTz4Backup = ({
           mbs-4 flex flex-wrap items-baseline justify-center gap-x-1.5
         ">
           <p className="text-center text-xs text-danger">
-            Anyone with this key controls the tz4 address.
+            Anyone with this key controls the tz4 account.
           </p>
           <Tz4LearnMoreLink className="text-xs" />
         </div>

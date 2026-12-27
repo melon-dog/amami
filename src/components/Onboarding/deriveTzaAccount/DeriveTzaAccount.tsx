@@ -58,7 +58,7 @@ export const DeriveTzaAccount = ({
     <ModalContentWrapper
       icon={<KeyIcon className="block-6 inline-6" />}
       subtitle="Your post-quantum keyring is derived from the seed phrase you just saved."
-      title="Post-quantum account"
+      title="Stateful account"
     >
       <div className="flex flex-col gap-4 inline-full">
         {error !== undefined && (
