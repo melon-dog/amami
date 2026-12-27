@@ -6,7 +6,7 @@ import {
   isNativeMultisigAccount,
   sortedByLastUpdate,
 } from "@amami/core";
-import { useAccountNfts, useIsAssetsInitialized, usePendingMultisigOperationCount, usePendingTzaPkhSet, useSelectedNetwork } from "@amami/state";
+import { useAccountNfts, useHiddenSections, useIsAssetsInitialized, usePendingMultisigOperationCount, usePendingTzaPkhSet, useSelectedNetwork } from "@amami/state";
 
 import { memo, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
@@ -60,6 +60,8 @@ export const AccountTile = memo(function AccountTile({
   const pkh = account.address.pkh;
   const isPending = usePendingTzaPkhSet().has(pkh);
   const addressKind = useAddressKind(account.address);
+  const hiddenSections = useHiddenSections();
+  const nftsSectionHidden = hiddenSections.includes("/nfts");
   // Counterfactual addresses are not polled for NFTs.
   const nfts = sortedByLastUpdate(useAccountNfts(isPending ? undefined : pkh));
   const network = useSelectedNetwork();
@@ -85,14 +87,19 @@ export const AccountTile = memo(function AccountTile({
     () => readCachedNftPreviewCount(network.name, pkh),
     [network.name, pkh]
   );
-  const previewCount =
-    previewNFTs.length > 0 ? previewNFTs.length : isInitialized ? 0 : cachedPreviewCount;
+  const previewCount = nftsSectionHidden
+    ? 0
+    : previewNFTs.length > 0
+      ? previewNFTs.length
+      : isInitialized
+        ? 0
+        : cachedPreviewCount;
 
   useEffect(() => {
-    if (isInitialized) {
+    if (isInitialized && !nftsSectionHidden) {
       writeCachedNftPreviewCount(network.name, pkh, previewNFTs.length);
     }
-  }, [isInitialized, network.name, pkh, previewNFTs.length]);
+  }, [isInitialized, network.name, pkh, previewNFTs.length, nftsSectionHidden]);
 
   const hideNFT = (nft: NFTBalance) => {
     const nftId = fullId(nft);
