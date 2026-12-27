@@ -23,6 +23,7 @@ const THEME_GROUPS: { title: string; themes: { id: ThemeId; label: string }[] }[
       { id: "miso", label: "Miso" },
       { id: "ume", label: "Ume" },
       { id: "matcha", label: "Matcha" },
+      { id: "sakura", label: "Sakura" },
     ],
   },
 ];

@@ -471,6 +471,29 @@
   --palette-info-light: #cddaff;
 }
 
+/* Rose Pine Main: plum-charcoal surfaces on the classic six-step contrast
+   ladder, lavender iris accent and Rose Pine's foam, love and gold roles. */
+[data-theme="sakura"] {
+  --palette-black: #191724;
+  --palette-gray-900: #191724;
+  --palette-gray-850: #201e30;
+  --palette-gray-800: #2a2740;
+  --palette-gray-700: #393550;
+  --palette-gray-600: #4a4566;
+  --palette-gray-500: #6b6484;
+  --palette-gray-450: #b0abca;
+  --palette-gray-400: #cbc7df;
+  --palette-gray-50: #e0def4;
+  --palette-primary: #c4a7e7;
+  --palette-primary-light: #d8c4f2;
+  --palette-positive: #9ccfd8;
+  --palette-positive-light: #b8e0e7;
+  --palette-danger: #eb6f92;
+  --palette-danger-light: #f398b0;
+  --palette-info: #f6c177;
+  --palette-info-light: #fad59c;
+}
+
 @theme static {
   /* Shared top strip height; the sidebar and page header dividers sit on this line. */
   --app-header-height: 108px;

@@ -9,7 +9,8 @@ export type ThemeId =
   | "fuji"
   | "miso"
   | "ume"
-  | "matcha";
+  | "matcha"
+  | "sakura";
 
 export type PqKeyIndexRecord = {
   rescue?: number;
