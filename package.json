@@ -44,16 +44,16 @@
   "dependencies": {
     "@babel/runtime": "^8.1.8",
     "@floating-ui/react": "^0.27.20",
-    "@fontsource-variable/geist-mono": "^6.0.0",
-    "@fontsource-variable/inter": "^6.0.0",
-    "@fontsource-variable/source-code-pro": "^6.0.0",
+    "@fontsource-variable/geist-mono": "^6.0.1",
+    "@fontsource-variable/inter": "^6.0.1",
+    "@fontsource-variable/source-code-pro": "^6.0.1",
     "@ledgerhq/hw-transport-webusb": "^6.35.0",
     "@noble/curves": "2.5.2",
     "@noble/hashes": "^2.5.1",
     "@noble/post-quantum": "^0.8.1",
     "@reduxjs/toolkit": "^2.17.0",
     "@reown/walletkit": "^1.7.0",
-    "@tanstack/react-query": "^5.108.10",
+    "@tanstack/react-query": "^5.108.11",
     "@taquito/ledger-signer": "^25.2.0",
     "@taquito/local-forging": "^25.2.0",
     "@taquito/michel-codec": "^25.2.0",
@@ -132,7 +132,8 @@
   "allowScripts": {
     "@parcel/watcher@2.6.0": true,
     "classic-level@3.0.0": true,
-    "esbuild@0.28.2": true
+    "esbuild@0.28.2": true,
+    "electron-winstaller@5.4.0": true
   },
   "overrides": {
     "eslint-plugin-jsx-a11y": {
