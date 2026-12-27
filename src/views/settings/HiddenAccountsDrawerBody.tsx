@@ -5,7 +5,7 @@ import { useMemo } from "react";
 
 import { useToast } from "../../hooks/useToast";
 import { EyeIcon } from "../../assets/icons";
-import { AddressTile } from "../../components/AddressTile/AddressTile";
+import { ProfileCard } from "../../components/ProfileCard/ProfileCard";
 
 export const HiddenAccountsDrawerBody = () => {
   const allAccounts = useAllAccounts();
@@ -36,20 +36,20 @@ export const HiddenAccountsDrawerBody = () => {
       {accounts.length === 0 ? (
         <p className="text-sm text-text-muted select-none">No hidden accounts.</p>
       ) : (
-        <div className="flex flex-col gap-2" data-testid="hidden-accounts-list">
+        <div className="flex flex-col gap-4" data-testid="hidden-accounts-list">
           {accounts.map(account => (
-            <AddressTile
-              address={account.address}
-              hideBalance
+            <ProfileCard
               key={account.address.pkh}
+              name={account.label}
+              pkh={account.address.pkh}
               rightElement={
                 <Button
-                  className="ms-2.5 shrink-0"
+                  className="min-inline-15"
                   onClick={() => unhideAccount(account.address.pkh)}
                   variant="specialCTA"
                 >
                   <EyeIcon className="block-4 inline-4" />
-                  Unhide
+                  <p className="text-sm font-medium">Unhide</p>
                 </Button>
               }
             />
