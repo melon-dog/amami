@@ -156,7 +156,7 @@ export default ({ mode }: { mode: "development" | "production" | "test" }) => {
       rolldownOptions: {
         checks: { bundlerTimings: false },
         output: {
-          comments: { legal: false },
+          comments: false,
           entryFileNames: "assets/[hash].js",
           chunkFileNames: "assets/[hash].js",
           assetFileNames: "assets/[hash][extname]",
